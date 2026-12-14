@@ -1,0 +1,100 @@
+
+## baseline (no edit), layer 2 content visible share
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":30480,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":11374,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":4444,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":2365,"visiblePct":100,"sheetsOk":true,"n":5}
+
+## layer 2 moved right by 300 px (a quarter of the picture)
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":30480,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":11374,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":4444,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":2583,"visiblePct":100,"sheetsOk":true,"n":5}
+
+## layer 2 moved right by 1500 px (more than the picture width)
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":30480,"visiblePct":0,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":11374,"visiblePct":0,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":4444,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":3781,"visiblePct":100,"sheetsOk":true,"n":5}
+
+## layer 2 moved down-left by 4000 px
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":30480,"visiblePct":0,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":11374,"visiblePct":0,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":4444,"visiblePct":0,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":644,"visiblePct":0,"sheetsOk":true,"n":5}
+
+## layer 2 moved 1,000,000 px right
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":30480,"visiblePct":0,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":11374,"visiblePct":0,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":4444,"visiblePct":0,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":true,"quadArea":0,"visiblePct":0,"sheetsOk":true,"n":5}
+
+## layer 2 scaled x6
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":1097265,"visiblePct":62.8,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":409449,"visiblePct":89.9,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":159997,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":85845,"visiblePct":100,"sheetsOk":true,"n":5}
+
+## layer 2 scaled x0.02
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":12,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":5,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":2,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":1,"visiblePct":100,"sheetsOk":true,"n":5}
+
+## layer 2 depth z = +5000 px
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":true,"quadArea":15266,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":true,"quadArea":50622,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":719603,"visiblePct":0,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":7143,"visiblePct":0,"sheetsOk":true,"n":5}
+
+## layer 2 depth z = -5000 px
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":2617,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":1858,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":1204,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":1211,"visiblePct":100,"sheetsOk":true,"n":5}
+
+## layer 2 depth z = 1e6 px
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":true,"quadArea":0,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":true,"quadArea":0,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":true,"quadArea":0,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":true,"quadArea":0,"visiblePct":0,"sheetsOk":true,"n":5}
+
+## layer 2 rotated ry = 90 (edge-on)
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":2059,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":468,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":698,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":2431,"visiblePct":100,"sheetsOk":true,"n":5}
+
+## layer 2 rotated rx = 90 (edge-on)
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":2656,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":602,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":146,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":658,"visiblePct":100,"sheetsOk":true,"n":5}
+
+## layer 2 rotated ry = 180 (back to camera)
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":30480,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":11374,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":4444,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":2365,"visiblePct":100,"sheetsOk":true,"n":5}
+
+## layer 2 rz = 1e9 deg
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":30480,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":11374,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":4444,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":2365,"visiblePct":100,"sheetsOk":true,"n":5}
+
+## layer 2 sx = -3 (mirrored, big)
+  {"stretch":0,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":274316,"visiblePct":90.3,"sheetsOk":true,"n":5}
+  {"stretch":0.6,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":102362,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[0,0,0],"finite":true,"behind":false,"quadArea":39999,"visiblePct":100,"sheetsOk":true,"n":5}
+  {"stretch":1,"rot":[-14,-38,0],"finite":true,"behind":false,"quadArea":21322,"visiblePct":100,"sheetsOk":true,"n":5}
+
+## hidden layers
+  {"label":"all visible","n":5,"sheets":[{"name":"Background","vis":true,"has":true},{"name":"Part 1","vis":true,"has":true},{"name":"Part 2","vis":true,"has":true},{"name":"Part 3","vis":true,"has":true},{"name":"Part 4","vis":true,"has":true}],"tags":[]}
+  {"label":"layers 1 and 3 hidden","n":3,"sheets":[{"name":"Background","vis":true,"has":true},{"name":"Part 1","vis":false,"has":false},{"name":"Part 2","vis":true,"has":true},{"name":"Part 3","vis":false,"has":false},{"name":"Part 4","vis":true,"has":true}],"tags":[]}
+  {"label":"all hidden","n":0,"sheets":[{"name":"Background","vis":false,"has":false},{"name":"Part 1","vis":false,"has":false},{"name":"Part 2","vis":false,"has":false},{"name":"Part 3","vis":false,"has":false},{"name":"Part 4","vis":false,"has":false}],"tags":[]}
+  {"renderAllHiddenError":null,"empty":"none"}
+  {"label":"after 6 undos","n":5,"sheets":[{"name":"Background","vis":true,"has":true},{"name":"Part 1","vis":true,"has":true},{"name":"Part 2","vis":true,"has":true},{"name":"Part 3","vis":true,"has":true},{"name":"Part 4","vis":true,"has":true}],"tags":[]}
+
+console errors: []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

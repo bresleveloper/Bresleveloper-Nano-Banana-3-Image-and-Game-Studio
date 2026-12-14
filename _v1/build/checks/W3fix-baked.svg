@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="scene-root" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141a2b"/>
+      <stop offset="1" stop-color="#2b1a2f"/>
+    </linearGradient>
+  </defs>
+  <rect id="bg-plate" x="0" y="0" width="1024" height="1024" fill="url(#bgGrad)"/>
+  <g transform="translate(672,360) translate(-512,-360)"><g id="sun">
+    <circle cx="512" cy="360" r="150" fill="#e5484d"/>
+    <circle cx="512" cy="360" r="178" fill="none" stroke="#e5484d" stroke-opacity="0.35" stroke-width="10"/>
+  </g></g>
+  <g transform="translate(512,650) rotate(35) translate(-512,-650)"><g id="card">
+    <rect x="380" y="560" width="264" height="180" rx="28" fill="#3056d3"/>
+    <rect x="404" y="584" width="216" height="132" rx="16" fill="#4c7dff"/>
+  </g></g>
+  <g id="arrow">
+    <path d="M 748 430 L 748 590 L 900 510 Z" fill="#f5c518"/>
+  </g>
+  <text id="title" x="512" y="880" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="700" fill="#f2f4fa" letter-spacing="14">NB3 SCENE</text>
+</svg>

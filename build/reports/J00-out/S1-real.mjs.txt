@@ -1,0 +1,78 @@
+page ready: {"gl":"WebGL 2.0 (OpenGL ES 3.0 Chromium)","size":{"w":1440,"h":900},"instant":false}
+PASS R1 real drag orbits
+     got:  angle error 0 rad for a 200 px drag
+     want: < 0.002 rad vs qY(200*0.0055)*Q0
+PASS R2 fling keeps turning, then stops
+     got:  turned 0.4753 rad in the 250 ms after release, 0 rad in the last 400 ms
+     want: moving after release (> 0.05 rad), at rest after 2.9 s (< 1e-4 rad)
+PASS R3 real Shift-drag rolls
+     got:  angle error 0 rad, rot.z 90
+     want: 90 deg about Z (rot.z = +90)
+PASS R4 real wheel zooms about the cursor
+     got:  zoom 1.8221, point moved 0 px
+     want: zoom exp(0.6) = 1.8221, point moved < 1 px
+PASS R5 real click selects
+     got:  click on the star -> Lharness3, click on empty -> null
+     want: Lharness3 then null
+PASS R6 real hover
+     got:  over the star -> Lharness3, over empty -> null
+     want: Lharness3 then null
+PASS R7 real rotate handle drag
+     got:  hover axis Y, layer turned (0, 94.8, 0), deck turned 0 rad, one undo -> (0, 0, 0)
+     want: the Y ring under the pointer; a turn about Y reads as ry only (rx = rz = 0, even past 90 degrees); the deck does not turn; one undo restores
+PASS R8 real move handle drag
+     got:  t (102.5, 0, 0), deck turned 0 rad
+     want: x moves along the arrow, y and z stay, the deck does not turn
+PASS R9 Space-drag pans
+     got:  pan (-0.1067, 0.0534)
+     want: (-0.1067, 0.0534) = (-100*wpp, +50*wpp)
+PASS R10 spin
+     got:  turned at 19.9501 deg/s, 0 rad after switching off
+     want: 20 deg/s (+-2), stops when switched off
+PASS R11 preset and frame glides
+     got:  top preset error 0 rad; before frame zoom 1.5683 pan (0.0058, 0.0963), after zoom 1 pan (0, 0)
+     want: Q = rot -90,0,0 after the glide; frame() returns zoom to 1 and pan to 0
+PASS R12 double click frames
+     got:  zoomed out to 0.6376, double click on empty -> 1; zoomed in to 1.5683 and a double click on a layer left it
+     want: empty stage: back to 1; on a layer: no framing
+PASS R13 name tags
+     got:  tag click selected Lharness3, wheel over the tag zoomed 1 -> 1.3499
+     want: click selects its layer, wheel over a tag still zooms
+PASS R14 resize
+     got:  size 1000x700, corners inside true, back to 1440x900
+     want: follows the window, keeps everything in view
+PASS R15 playOpen
+     got:  mid-way stretch 0.148 to 0.3627 at 1017 ms; promise true; end stretch 0.4, rot {"x":-14,"y":-38,"z":0}, rotation error 0 rad, sheets settled true; stretch monotonic true; 111 frames drawn over 2191 ms (largest gap 127 ms)
+     want: stretch eases 0 -> 0.4 with the turn to rot -14,-38,0, mid-way screenshot at 0.02-0.38, then settled
+PASS R16 input cancels playOpen
+     got:  promise false, stretch stays 0.016
+     want: resolves false and stops where the user took over
+PASS R17 reduced motion
+     got:  instant with the preference on: true; playOpen resolved true after 1 ms at stretch 0.4, rot {"x":-14,"y":-38,"z":0}; instant after switching it off: false
+     want: playOpen lands at once (0.4, rot -14,-38,0) while the preference is on, and smoothing returns when it is off
+PASS R18 stretch 0 -> 1 in ten real steps is continuous
+     got:  every step settled true; largest move of any sheet centre between consecutive steps 220.1618 px (0.1529 of the canvas width, 0.2446 of its height; sheet 1 from stretch 0.7 to 0.8), largest corner move 267.3834 px; per step (px): 56, 107, 121, 116, 104, 45, 129, 220, 218, 158
+     want: no sheet jumps more than a sixth of the canvas (240 px) between consecutive settled steps
+PASS R19 turntable distance is steady over a full turn (front, stepped clock)
+     got:  distance before spin 3.7172, then over 190 steps of 0.1 s (380 deg turned) from 5.6003 to 5.6077 = 0.1333% of its mean; the fit offset varied by 0.5717 px in x and 0 px in y
+     want: fit distance varies by less than 0.5% over more than 360 degrees
+PASS R19 turntable distance is steady over a full turn (three-quarter, stepped clock)
+     got:  distance before spin 2.7005, then over 190 steps of 0.1 s (380 deg turned) from 2.7025 to 2.7032 = 0.0271% of its mean; the fit offset varied by 0.2765 px in x and 0.0739 px in y
+     want: fit distance varies by less than 0.5% over more than 360 degrees
+PASS R19 turntable distance is steady over a full turn (front, real clock)
+     got:  1108 frames over 18499 ms (369.97 deg at 20 deg/s): fit distance from 5.5996 to 5.6078 = 0.1447% of its mean; the fit offset varied by 0.6743 px in x and 0 px in y
+     want: fit distance varies by less than 0.5% over a full turn (18 s at 20 deg/s)
+PASS R20 gizmo colours
+     got:  rotate at rest {"XYZE":"a8adb7@0.5","X":"f2555a@1","Y":"6fcf5a@1","Z":"4c8df6@1","E":"a8adb7@0.5"}; hovering Y {"X":"f2555a@1","Y":"ffd23f@1","Z":"4c8df6@1"}; dragging Y (true) {"X":"f2555a@1","Y":"ffd23f@1","Z":"4c8df6@1"}; pointer away {"Y":"6fcf5a@1"}; move at rest {"X":"f2555a@1","Y":"6fcf5a@1","Z":"4c8df6@1","XYZ":"a8adb7@0.5","XY":"4c8df6@0.25","YZ":"f2555a@0.25","XZ":"6fcf5a@0.25"}
+     want: X #F2555A, Y #6FCF5A, Z #4C8DF6, free-rotate ring #A8ADB7 at 0.5; the hovered and the dragged handle #FFD23F; plane handles at 0.25 in the colour of the axis they are perpendicular to
+PASS R22 every ordered pair of presets ends on the second one's own triple
+     got:  20 distinct ordered pairs in 21 real key presses (1 2 1 3 1 4 1 5 2 3 2 4 2 5 3 4 3 5 4 5 1): every landing read the preset's own triple on the store and on the stage; glides cut by the next key: top cut by back ok, back cut by top ok, right cut by back ok, front cut by top ok
+     want: front 0,0,0 · threeQuarter -14,-38,0 · right 0,-90,0 · top -90,0,0 · back 0,180,0 exactly, for all 20 ordered pairs, also when the next key arrives mid-glide
+PASS R23 the orientation cube works from a side panel
+     got:  canvas in the side panel, outside the stage element: true, 84x84 CSS px, bitmap 84x84; a real click on the "+Z" end -> rot {"x":0,"y":0,"z":0}; a real drag from the cube to 340 px outside it turned the deck 2.0717 rad; hidden (0 CSS px, bitmap 84) and shown again (84 CSS px, bitmap 84x84); at device pixel ratio 2: bitmap 168x168, after five redraws, a hide and a show 168x168 (CSS 84)
+     want: a click on the +Z end lands exactly on front (0, 0, 0); an orbit drag that leaves the canvas keeps turning the deck; hidden = no drawing and no growth; at DPR 2 the bitmap is 168x168 for the 84x84 canvas and never grows
+PASS R21 no console errors during any of it
+     got:  none
+     want: no console.error and no uncaught exception
+
+FAILURES: 0

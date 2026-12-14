@@ -1,0 +1,26 @@
+{
+ "boat-probe": {
+  "dust_px": 1115,
+  "dust_share_of_frame": 0.0011202337319958847,
+  "dust_within12px_of_shape": 0.9910313901345291,
+  "dust_max_alpha": 15
+ },
+ "boat-split": {
+  "dust_px": 5355,
+  "dust_share_of_frame": 0.005380135995370371,
+  "dust_within12px_of_shape": 0.3150326797385621,
+  "dust_max_alpha": 15
+ },
+ "lighthouse": {
+  "dust_px": 7430,
+  "dust_share_of_frame": 0.007464875900205762,
+  "dust_within12px_of_shape": 0.07631224764468371,
+  "dust_max_alpha": 15
+ },
+ "clouds": {
+  "dust_px": 6489,
+  "dust_share_of_frame": 0.006519458912037037,
+  "dust_within12px_of_shape": 0.3354908306364617,
+  "dust_max_alpha": 15
+ }
+}

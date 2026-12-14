@@ -1,0 +1,5 @@
+﻿J00 baseline snapshot (NB3 Studio, 14 Dec)
+taken: 2026-12-14T16:44:52
+files: 129
+bytes: 3624972
+contents: app\ (all), docs\ (all), server.js, build\checks\*.mjs (top level), build\tools\*.mjs and *.ps1 (top level)

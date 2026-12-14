@@ -1,0 +1,104 @@
+{
+ "boat-probe(alpha)": {
+  "contour_px": 1311,
+  "soft_px_16_239": 1698,
+  "soft_width_px": 1.2951945080091534,
+  "dust_px_alpha_1_15": 1115,
+  "components_ge128": [
+   19838
+  ],
+  "component_count": 1,
+  "specks_lt200px": 0,
+  "alpha_exact_0_share": 0.9781026957947531
+ },
+ "boat-split(alpha)": {
+  "contour_px": 1316,
+  "soft_px_16_239": 2027,
+  "soft_width_px": 1.540273556231003,
+  "dust_px_alpha_1_15": 5355,
+  "components_ge128": [
+   22835
+  ],
+  "component_count": 1,
+  "specks_lt200px": 0,
+  "alpha_exact_0_share": 0.9706780076517489
+ },
+ "lighthouse(alpha)": {
+  "contour_px": 839,
+  "soft_px_16_239": 1022,
+  "soft_width_px": 1.2181168057210965,
+  "dust_px_alpha_1_15": 7430,
+  "components_ge128": [
+   13781
+  ],
+  "component_count": 1,
+  "specks_lt200px": 0,
+  "alpha_exact_0_share": 0.9782312966177984
+ },
+ "clouds(alpha)": {
+  "contour_px": 1157,
+  "soft_px_16_239": 1525,
+  "soft_width_px": 1.3180639585133966,
+  "dust_px_alpha_1_15": 6489,
+  "components_ge128": [
+   25158,
+   18016
+  ],
+  "component_count": 2,
+  "specks_lt200px": 0,
+  "alpha_exact_0_share": 0.9493131912294238
+ },
+ "boat-key-pull0.35": {
+  "contour_px": 1294,
+  "soft_px_16_239": 2108,
+  "soft_width_px": 1.6290571870170016,
+  "dust_px_alpha_1_15": 0,
+  "components_ge128": [
+   20670
+  ],
+  "component_count": 1,
+  "specks_lt200px": 0,
+  "alpha_exact_0_share": 0.9777158886316872
+ },
+ "boat-key-pull0.5": {
+  "contour_px": 1306,
+  "soft_px_16_239": 1927,
+  "soft_width_px": 1.4754977029096479,
+  "dust_px_alpha_1_15": 0,
+  "components_ge128": [
+   21476
+  ],
+  "component_count": 1,
+  "specks_lt200px": 0,
+  "alpha_exact_0_share": 0.9777158886316872
+ },
+ "boat-key-pull0.6": {
+  "contour_px": 1306,
+  "soft_px_16_239": 1815,
+  "soft_width_px": 1.389739663093415,
+  "dust_px_alpha_1_15": 0,
+  "components_ge128": [
+   21476
+  ],
+  "component_count": 1,
+  "specks_lt200px": 0,
+  "alpha_exact_0_share": 0.9777158886316872
+ },
+ "rebuild_boat_template": {
+  "before": {
+   "best_err": 1.5072346925735474,
+   "dx_from_original": 170,
+   "dy_from_original": 0
+  },
+  "after": {
+   "best_err": 3.7151968479156494,
+   "dx_from_original": 271,
+   "dy_from_original": -3
+  },
+  "original": {
+   "best_err": 3.5971202850341797,
+   "dx_from_original": 0,
+   "dy_from_original": 0
+  }
+ }
+}

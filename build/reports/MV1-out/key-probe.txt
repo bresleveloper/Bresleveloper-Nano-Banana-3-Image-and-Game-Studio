@@ -1,0 +1,2 @@
+﻿openrouter=True gemini=False ffmpeg=True
+GET / -> 200

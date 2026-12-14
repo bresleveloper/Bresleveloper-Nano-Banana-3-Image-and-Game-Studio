@@ -1,0 +1,15 @@
+server up on http://127.0.0.1:4584 (started hidden by this script)
+PASS R1 first screen 1440x900: the real studio has the cube tile (96 x 96, canvas 84 x 84) in the View panel and nothing of it on the stage  [{"tile":{"x":1153,"y":92,"w":96,"h":96},"canvas":{"x":1159,"y":98,"w":84,"h":84},"fields":[{"x":1261,"y":92,"w":167,"h":28},{"x":1261,"y":126,"w":167,"h":28},{"x":1261,"y":160,"w":167,"h":28}],"inPanel":true,"onStage":false,"error":""}]
+PASS R1b and the three fields are stacked beside it, 28 px high, 6 px apart, level with the tile top  [[{"x":1261,"y":92,"w":167,"h":28},{"x":1261,"y":126,"w":167,"h":28},{"x":1261,"y":160,"w":167,"h":28}]]
+PASS R2 after the opening move the dock percent is a whole number, never "27.0"  [dock shows "27" for stretch 0.2701623164834718]
+PASS R2b the stage still gets 16 px top and right insets (nothing floats at the top right now)  [{"top":16,"right":16,"bottom":82,"left":70}]
+     screenshot S2-real-01-first-screen.png
+PASS R3 all the way, front: the dock reads 100, the view is straight on  [{"pct":"100","text":"100%","rot":{"x":0,"y":0,"z":0},"n":13}]
+     screenshot S2-real-02-all-the-way-front.png
+PASS R4 1280x720, a layer selected: the layers list shows at least 4 whole rows above the inspector  [list 236 px = 5 whole rows of 44 px (13 rows in all); view panel 155, layers panel 280, inspector 237, side 672, top bar 48]
+     screenshot S2-real-03-1280x720-selected.png
+PASS R5 empty state: the rail and the dock are hidden, the View block (cube and fields) stays, dimmed to 45 % and inert  [{"flag":true,"inert":true,"opacity":0.45,"rail":true,"dock":true,"headline":"Drop a picture or a layered SVGPNG, JPG, WebP, SVG or a save"}]
+     screenshot S2-real-04-empty.png
+PASS R6 no paid call was made: the call log has the same number of lines before and after  [14 -> 14]
+server stopped; port 4584 is free
+all 8 checks passed

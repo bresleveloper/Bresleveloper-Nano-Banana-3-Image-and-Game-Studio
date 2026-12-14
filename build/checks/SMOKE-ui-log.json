@@ -1,0 +1,536 @@
+[
+  {
+    "t": 476,
+    "at": "13:36:38.615",
+    "region": "spend",
+    "text": "$0.00"
+  },
+  {
+    "t": 13408,
+    "at": "13:36:51.547",
+    "region": "modalTitle",
+    "text": "Generate a picture"
+  },
+  {
+    "t": 13408,
+    "at": "13:36:51.548",
+    "region": "dlgInfo",
+    "text": "One Nano Banana 3 call, about $0.05."
+  },
+  {
+    "t": 13408,
+    "at": "13:36:51.548",
+    "region": "footer",
+    "text": "Cancel | Generate (off)"
+  },
+  {
+    "t": 13907,
+    "at": "13:36:52.047",
+    "region": "footer",
+    "text": "Cancel | Generate"
+  },
+  {
+    "t": 14205,
+    "at": "13:36:52.345",
+    "region": "modalTitle",
+    "text": ""
+  },
+  {
+    "t": 14205,
+    "at": "13:36:52.345",
+    "region": "dlgInfo",
+    "text": ""
+  },
+  {
+    "t": 14205,
+    "at": "13:36:52.345",
+    "region": "footer",
+    "text": ""
+  },
+  {
+    "t": 25106,
+    "at": "13:37:03.246",
+    "region": "modalTitle",
+    "text": "Split into layers"
+  },
+  {
+    "t": 25106,
+    "at": "13:37:03.246",
+    "region": "dlgInfo",
+    "text": "Add at least one part."
+  },
+  {
+    "t": 25106,
+    "at": "13:37:03.246",
+    "region": "footer",
+    "text": "Cancel | Split into layers (off)"
+  },
+  {
+    "t": 25603,
+    "at": "13:37:03.743",
+    "region": "modalTitle",
+    "text": ""
+  },
+  {
+    "t": 25603,
+    "at": "13:37:03.743",
+    "region": "dlgInfo",
+    "text": ""
+  },
+  {
+    "t": 25603,
+    "at": "13:37:03.743",
+    "region": "footer",
+    "text": ""
+  },
+  {
+    "t": 26544,
+    "at": "13:37:04.684",
+    "region": "modalTitle",
+    "text": "Rebuild with Nano Banana 3"
+  },
+  {
+    "t": 26544,
+    "at": "13:37:04.684",
+    "region": "dlgInfo",
+    "text": "1 call, about $0.05. The result opens as a new picture."
+  },
+  {
+    "t": 26544,
+    "at": "13:37:04.684",
+    "region": "footer",
+    "text": "Cancel | Rebuild"
+  },
+  {
+    "t": 27405,
+    "at": "13:37:05.545",
+    "region": "modalTitle",
+    "text": ""
+  },
+  {
+    "t": 27405,
+    "at": "13:37:05.545",
+    "region": "dlgInfo",
+    "text": ""
+  },
+  {
+    "t": 27405,
+    "at": "13:37:05.545",
+    "region": "footer",
+    "text": ""
+  },
+  {
+    "t": 32906,
+    "at": "13:37:11.046",
+    "region": "modalTitle",
+    "text": "Generate a picture"
+  },
+  {
+    "t": 32906,
+    "at": "13:37:11.046",
+    "region": "dlgInfo",
+    "text": "One Nano Banana 3 call, about $0.05."
+  },
+  {
+    "t": 32906,
+    "at": "13:37:11.046",
+    "region": "footer",
+    "text": "Cancel | Generate"
+  },
+  {
+    "t": 33706,
+    "at": "13:37:11.845",
+    "region": "busy",
+    "text": "Generating the picture…"
+  },
+  {
+    "t": 33706,
+    "at": "13:37:11.845",
+    "region": "dlgInfo",
+    "text": "Generating the picture…"
+  },
+  {
+    "t": 33706,
+    "at": "13:37:11.845",
+    "region": "footer",
+    "text": "Cancel (off) | Generate (off)"
+  },
+  {
+    "t": 43806,
+    "at": "13:37:21.946",
+    "region": "spend",
+    "text": "$0.04"
+  },
+  {
+    "t": 43901,
+    "at": "13:37:22.041",
+    "region": "toasts",
+    "text": "Picture ready · $0.04 [button: Bring back the last picture]"
+  },
+  {
+    "t": 43901,
+    "at": "13:37:22.041",
+    "region": "busy",
+    "text": ""
+  },
+  {
+    "t": 43901,
+    "at": "13:37:22.041",
+    "region": "modalTitle",
+    "text": ""
+  },
+  {
+    "t": 43901,
+    "at": "13:37:22.041",
+    "region": "dlgInfo",
+    "text": ""
+  },
+  {
+    "t": 43901,
+    "at": "13:37:22.041",
+    "region": "footer",
+    "text": ""
+  },
+  {
+    "t": 48006,
+    "at": "13:37:26.146",
+    "region": "toasts",
+    "text": ""
+  },
+  {
+    "t": 59306,
+    "at": "13:37:37.446",
+    "region": "modalTitle",
+    "text": "Split into layers"
+  },
+  {
+    "t": 59306,
+    "at": "13:37:37.446",
+    "region": "dlgInfo",
+    "text": "Add at least one part."
+  },
+  {
+    "t": 59306,
+    "at": "13:37:37.446",
+    "region": "footer",
+    "text": "Cancel | Split into layers (off)"
+  },
+  {
+    "t": 59906,
+    "at": "13:37:38.046",
+    "region": "busy",
+    "text": "Looking for the parts…"
+  },
+  {
+    "t": 59906,
+    "at": "13:37:38.046",
+    "region": "dlgInfo",
+    "text": "Looking for the parts…"
+  },
+  {
+    "t": 62006,
+    "at": "13:37:40.146",
+    "region": "busy",
+    "text": ""
+  },
+  {
+    "t": 62006,
+    "at": "13:37:40.146",
+    "region": "dlgInfo",
+    "text": "7 calls, about $0.32."
+  },
+  {
+    "t": 62006,
+    "at": "13:37:40.146",
+    "region": "footer",
+    "text": "Cancel | Split into 7 layers"
+  },
+  {
+    "t": 125204,
+    "at": "13:38:43.344",
+    "region": "dlgInfo",
+    "text": "6 calls, about $0.27."
+  },
+  {
+    "t": 125204,
+    "at": "13:38:43.344",
+    "region": "footer",
+    "text": "Cancel | Split into 6 layers"
+  },
+  {
+    "t": 125405,
+    "at": "13:38:43.545",
+    "region": "dlgInfo",
+    "text": "5 calls, about $0.23."
+  },
+  {
+    "t": 125405,
+    "at": "13:38:43.545",
+    "region": "footer",
+    "text": "Cancel | Split into 5 layers"
+  },
+  {
+    "t": 125606,
+    "at": "13:38:43.746",
+    "region": "dlgInfo",
+    "text": "4 calls, about $0.18."
+  },
+  {
+    "t": 125606,
+    "at": "13:38:43.746",
+    "region": "footer",
+    "text": "Cancel | Split into 4 layers"
+  },
+  {
+    "t": 126009,
+    "at": "13:38:44.149",
+    "region": "modalTitle",
+    "text": ""
+  },
+  {
+    "t": 126009,
+    "at": "13:38:44.149",
+    "region": "dlgInfo",
+    "text": ""
+  },
+  {
+    "t": 126009,
+    "at": "13:38:44.149",
+    "region": "footer",
+    "text": ""
+  },
+  {
+    "t": 188808,
+    "at": "13:39:46.948",
+    "region": "modalTitle",
+    "text": "Split into layers"
+  },
+  {
+    "t": 188808,
+    "at": "13:39:46.948",
+    "region": "dlgInfo",
+    "text": "4 calls, about $0.18."
+  },
+  {
+    "t": 188808,
+    "at": "13:39:46.948",
+    "region": "footer",
+    "text": "Cancel | Split into 4 layers"
+  },
+  {
+    "t": 189749,
+    "at": "13:39:47.889",
+    "region": "busy",
+    "text": "Cutting out… 0 of 4"
+  },
+  {
+    "t": 189749,
+    "at": "13:39:47.889",
+    "region": "dlgInfo",
+    "text": ""
+  },
+  {
+    "t": 189749,
+    "at": "13:39:47.889",
+    "region": "progress",
+    "text": "red sailboat Cutting out… white lighthouse Cutting out… white clouds Cutting out… Background Cutting out…"
+  },
+  {
+    "t": 189749,
+    "at": "13:39:47.889",
+    "region": "footer",
+    "text": "Stop"
+  },
+  {
+    "t": 201807,
+    "at": "13:39:59.947",
+    "region": "busy",
+    "text": "Cutting out… 1 of 4"
+  },
+  {
+    "t": 201807,
+    "at": "13:39:59.947",
+    "region": "progress",
+    "text": "red sailboat Cutting out… white lighthouse Cutting out… white clouds Cutting out… Background Done"
+  },
+  {
+    "t": 202928,
+    "at": "13:40:01.067",
+    "region": "busy",
+    "text": "Cutting out… 2 of 4"
+  },
+  {
+    "t": 202928,
+    "at": "13:40:01.067",
+    "region": "progress",
+    "text": "red sailboat Cutting out… white lighthouse Cutting out… white clouds Done Background Done"
+  },
+  {
+    "t": 204409,
+    "at": "13:40:02.549",
+    "region": "busy",
+    "text": "Cutting out… 3 of 4"
+  },
+  {
+    "t": 204409,
+    "at": "13:40:02.549",
+    "region": "progress",
+    "text": "red sailboat Cutting out… white lighthouse Done white clouds Done Background Done"
+  },
+  {
+    "t": 232928,
+    "at": "13:40:31.067",
+    "region": "toasts",
+    "text": "Split into 4 layers · $0.20"
+  },
+  {
+    "t": 232928,
+    "at": "13:40:31.067",
+    "region": "busy",
+    "text": ""
+  },
+  {
+    "t": 232928,
+    "at": "13:40:31.067",
+    "region": "spend",
+    "text": "$0.24"
+  },
+  {
+    "t": 232928,
+    "at": "13:40:31.067",
+    "region": "modalTitle",
+    "text": ""
+  },
+  {
+    "t": 232928,
+    "at": "13:40:31.067",
+    "region": "progress",
+    "text": ""
+  },
+  {
+    "t": 232928,
+    "at": "13:40:31.067",
+    "region": "footer",
+    "text": ""
+  },
+  {
+    "t": 237105,
+    "at": "13:40:35.245",
+    "region": "toasts",
+    "text": ""
+  },
+  {
+    "t": 352523,
+    "at": "13:42:30.663",
+    "region": "modalTitle",
+    "text": "Rebuild with Nano Banana 3"
+  },
+  {
+    "t": 352523,
+    "at": "13:42:30.663",
+    "region": "dlgInfo",
+    "text": "1 call, about $0.05. The result opens as a new picture."
+  },
+  {
+    "t": 352523,
+    "at": "13:42:30.663",
+    "region": "footer",
+    "text": "Cancel | Rebuild"
+  },
+  {
+    "t": 353530,
+    "at": "13:42:31.669",
+    "region": "busy",
+    "text": "Rebuilding the picture…"
+  },
+  {
+    "t": 353530,
+    "at": "13:42:31.669",
+    "region": "dlgInfo",
+    "text": "Rebuilding the picture…"
+  },
+  {
+    "t": 353530,
+    "at": "13:42:31.669",
+    "region": "footer",
+    "text": "Cancel (off) | Rebuild (off)"
+  },
+  {
+    "t": 367524,
+    "at": "13:42:45.664",
+    "region": "busy",
+    "text": ""
+  },
+  {
+    "t": 367525,
+    "at": "13:42:45.664",
+    "region": "spend",
+    "text": "$0.28"
+  },
+  {
+    "t": 367525,
+    "at": "13:42:45.664",
+    "region": "modalTitle",
+    "text": "Rebuilt"
+  },
+  {
+    "t": 367525,
+    "at": "13:42:45.664",
+    "region": "dlgInfo",
+    "text": ""
+  },
+  {
+    "t": 367525,
+    "at": "13:42:45.664",
+    "region": "footer",
+    "text": "Close | Save PNG | Open the result"
+  },
+  {
+    "t": 379205,
+    "at": "13:42:57.344",
+    "region": "busy",
+    "text": "Opening…"
+  },
+  {
+    "t": 379205,
+    "at": "13:42:57.344",
+    "region": "modalTitle",
+    "text": ""
+  },
+  {
+    "t": 379205,
+    "at": "13:42:57.344",
+    "region": "footer",
+    "text": ""
+  },
+  {
+    "t": 379304,
+    "at": "13:42:57.443",
+    "region": "toasts",
+    "text": "Opened A flat paper-cut illustration: a rebuilt [button: Bring back the last picture]"
+  },
+  {
+    "t": 379304,
+    "at": "13:42:57.443",
+    "region": "busy",
+    "text": ""
+  },
+  {
+    "t": 380305,
+    "at": "13:42:58.445",
+    "region": "toasts",
+    "text": "Opened A flat paper-cut illustration: a rebuilt [button: Bring back the last picture] || Brought back A flat paper-cut illustration: a"
+  },
+  {
+    "t": 380406,
+    "at": "13:42:58.546",
+    "region": "toasts",
+    "text": "Brought back A flat paper-cut illustration: a"
+  },
+  {
+    "t": 1163601,
+    "at": "13:56:01.741",
+    "region": "toasts",
+    "text": ""
+  }
+]

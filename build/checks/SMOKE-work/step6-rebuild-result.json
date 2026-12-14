@@ -1,0 +1,129 @@
+{
+  "ok": true,
+  "wallMs": 14187,
+  "budget": {
+    "spent": 0.327498,
+    "worst": 0.05,
+    "limit": 1
+  },
+  "form": {
+    "title": "Rebuild with Nano Banana 3",
+    "sheet": "The picture shows the new layout. Changes made by hand:\n- white lighthouse: hidden (remove it and fill in what was behind).\n- red sailboat: moved 15% of the picture width to the right.\nUnchanged parts stay exactly as they are.",
+    "extra": "",
+    "size": "1K",
+    "note": "1 call, about $0.05. The result opens as a new picture.",
+    "preview": {
+      "w": 640,
+      "h": 480
+    }
+  },
+  "running": {
+    "note": null,
+    "info": "Rebuilding the picture…",
+    "busy": "Rebuilding the picture…"
+  },
+  "call": {
+    "n": 9,
+    "kind": "image",
+    "t0": 353514,
+    "purpose": "rebuild",
+    "background": null,
+    "size": "1K",
+    "aspect": "4:3",
+    "prompt": "Redraw this picture as one clean finished image. Keep its style, its colours and every part exactly where it is placed now.\nBlend the moved parts in naturally: repaint the areas they left, and fix edges, shadows and lighting so nothing looks cut out or pasted. Do not move, add or remove anything else.\nThe picture shows the new layout. Changes made by hand:\n- white lighthouse: hidden (remove it and fill in what was behind).\n- red sailboat: moved 15% of the picture width to the right.\nUnchanged parts stay exactly as they are.",
+    "images": 1,
+    "imageChars": [
+      5691666
+    ],
+    "imageHash": [
+      "e446bbda"
+    ],
+    "imageHead": [
+      "data:image/png;base64,iVBORw0K"
+    ],
+    "status": 200,
+    "ms": 13965,
+    "error": null,
+    "cost": 0.0457545,
+    "mediaType": "image/jpeg",
+    "usage": {
+      "prompt_tokens": 1243,
+      "completion_tokens": 2492,
+      "total_tokens": 3735,
+      "cost": 0.0457545,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0457545,
+        "upstream_inference_prompt_cost": 0.0018645,
+        "upstream_inference_completions_cost": 0.04389
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1372,
+        "image_tokens": 1120
+      }
+    },
+    "answerChars": 681958,
+    "refused": false,
+    "serverMs": 13928
+  },
+  "saved": [
+    {
+      "cap": "Before",
+      "w": 2048,
+      "h": 1536,
+      "file": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\07-rebuild-before-in-dialog.jpg",
+      "mediaType": "image/jpeg",
+      "info": {
+        "bytes": 320695,
+        "format": "jpeg",
+        "h": 1536,
+        "w": 2048,
+        "components": 3,
+        "progressive": false,
+        "hasAlphaChannel": false
+      }
+    },
+    {
+      "cap": "After",
+      "w": 1152,
+      "h": 864,
+      "file": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\07-rebuild-after-in-dialog.jpg",
+      "mediaType": "image/jpeg",
+      "info": {
+        "bytes": 511082,
+        "format": "jpeg",
+        "h": 864,
+        "w": 1152,
+        "components": 3,
+        "progressive": false,
+        "hasAlphaChannel": false
+      }
+    }
+  ],
+  "raw": {
+    "file": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\07-rebuild-answer-raw.jpg",
+    "mediaType": "image/jpeg",
+    "info": {
+      "bytes": 511082,
+      "format": "jpeg",
+      "h": 864,
+      "w": 1152,
+      "components": 3,
+      "progressive": false,
+      "hasAlphaChannel": false
+    },
+    "png": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\07-rebuild-answer-raw.png"
+  },
+  "title": "Rebuilt",
+  "toasts": [],
+  "shotForm": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-shots\\SMOKE-07b-rebuild-dialog-form.png",
+  "shotResult": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-shots\\SMOKE-07c-rebuild-dialog-result.png",
+  "spendMeter": "$0.28",
+  "newErrors": []
+}

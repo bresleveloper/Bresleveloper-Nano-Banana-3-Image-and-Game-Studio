@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>probe</title>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head><body style="margin:0;background:#fff">
+<canvas id="c" width="400" height="300"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
+const out = document.body;
+try {
+  const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 400 / 300, 0.1, 100); camera.position.z = 5;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.4), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
+  mesh.rotation.y = 0.6; scene.add(mesh);
+  const tc = new TransformControls(camera, renderer.domElement); scene.add(tc); tc.attach(mesh);
+  let n = 0;
+  (function loop() {
+    renderer.render(scene, camera);
+    if (++n < 5) requestAnimationFrame(loop);
+    else {
+      const gl = renderer.getContext();
+      out.setAttribute('data-webgl', 'ok');
+      out.setAttribute('data-rev', THREE.REVISION);
+      out.setAttribute('data-gl', String(gl.getParameter(gl.VERSION)));
+      out.setAttribute('data-aniso', String(renderer.capabilities.getMaxAnisotropy()));
+      out.setAttribute('data-maxtex', String(renderer.capabilities.maxTextureSize));
+    }
+  })();
+} catch (e) { out.setAttribute('data-webgl', 'fail:' + e.message); }
+</script></body></html>

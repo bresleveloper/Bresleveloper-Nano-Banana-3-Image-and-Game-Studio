@@ -1,0 +1,110 @@
+ok   node --check server.js
+ok   require("./server.js") opens no port: the process ends by itself, and exports only upstreamFailure
+ok   require("server.js").upstreamFailure is a function
+ok   upstreamFailure(401, "Nano Banana 3") → 401 "OpenRouter refused the key (401). Check OPENROUT…"
+ok   upstreamFailure(402, "Nano Banana 3") → 402 "OpenRouter says the balance is too low for this …"
+ok   upstreamFailure(403, "Nano Banana 3") → 403 "Nano Banana 3 refused this request (403). Blocke…"
+ok   upstreamFailure(429, "Nano Banana 3") → 429 "Nano Banana 3 is busy (429). Wait a moment and t…"
+ok   upstreamFailure(500, "Nano Banana 3") → 502 "Nano Banana 3 did not answer (500). Internal err…"
+ok   upstreamFailure(401, "The part finder") → 401 "OpenRouter refused the key (401). Check OPENROUT…"
+ok   upstreamFailure(402, "The part finder") → 402 "OpenRouter says the balance is too low for this …"
+ok   upstreamFailure(403, "The part finder") → 403 "The part finder refused this request (403). Bloc…"
+ok   upstreamFailure(429, "The part finder") → 429 "The part finder is busy (429). Wait a moment and…"
+ok   upstreamFailure(500, "The part finder") → 502 "The part finder did not answer (500). Internal e…"
+ok   upstreamFailure: the message is collapsed to one line and cut at 200 characters
+ok   upstreamFailure: no message → the sentence ends at the full stop, no trailing space
+ok   upstreamFailure: 400, 404, 408, 500, 502, 503, 504 all stay 502
+ok   server.js loaded in a sandbox listens on nothing: its routes and readers are there
+ok   readBody: a body over 64 MB → 413 "That is too large to send. Try a smaller picture."
+ok   readBody: a request cut off → 400 "The request was cut off. Try again."
+ok   readBody: a whole body still comes through
+ok   readRawBody (video frames): over its limit → 413, the same sentence
+ok   readRawBody (video frames): a request cut off → 400, the same sentence
+ok   readRawBody: a body exactly at the limit still comes through
+ok   route image: upstream 401 → 401, the key sentence
+ok   route image: upstream 402 → 402, the balance sentence
+ok   route image: upstream 403 → 403, "Nano Banana 3 refused…", a key in the message blanked
+ok   route image: upstream 429 → 429, "Nano Banana 3 is busy"
+ok   route image: upstream 500 (not JSON) → 502, "Nano Banana 3 did not answer (500)"
+ok   route image: upstream 400 on a request with background → 422
+ok   route image: upstream 400 on a request without background → 502
+ok   route image: upstream 429 on a request with background stays 429 (only 400 becomes 422)
+ok   route image: no connection → 502, "Nano Banana 3 could not be reached."
+ok   route image: timeout → 504, "Nano Banana 3 took longer than 5 minutes."
+ok   route detect: upstream 401 → 401, the key sentence
+ok   route detect: upstream 402 → 402, the balance sentence
+ok   route detect: upstream 403 → 403, "The part finder refused…"
+ok   route detect: upstream 429 → 429, "The part finder is busy"
+ok   route detect: upstream 500 → 502, "The part finder did not answer (500)"
+ok   route detect: upstream 400 → 502 (detect never sends background)
+ok   route detect: no connection → 502, "The part finder could not be reached."
+ok   route detect: timeout → 504, "The part finder took longer than 5 minutes."
+ok   route image: a good upstream answer → 200 with the picture and its cost
+ok   route detect: a good upstream answer → 200 with the parts
+ok   every upstream call, failed or not, wrote one line to the (temporary) call log
+ok   the only addresses called were the two OpenRouter constants
+ok   server started on port 4579
+ok   the start line is exactly "NB3 Studio on http://localhost:4579"
+ok   GET / serves the studio page
+ok   GET /vendor/three/three.module.js :: 1272972 bytes
+ok   GET /fonts/Archivo-Variable.ttf
+ok   refused /../server.js
+ok   refused /%2e%2e/server.js
+ok   refused /..%5cserver.js
+ok   refused /%2e%2e%2fserver.js
+ok   refused /vendor/../../server.js
+ok   refused /%00
+ok   refused /exports/../server.js
+ok   GET /api/status :: openrouter=true gemini=false ffmpeg=true
+ok   GET /api/log?tail=3 :: total 0.5878363000000001, 3 entries
+ok   GET /api/log?tail=200 holds no request, response or key text
+ok   POST /api/image {} → 400 "Write a prompt first."
+ok   POST /api/image size 9K → 400
+ok   POST /api/image aspect 7:3 → 400
+ok   POST /api/image as text/plain → 415
+ok   POST /api/image background "pink" → 400
+ok   POST /api/image aspect 21:9 with size 9K → 400
+ok   POST /api/detect {} → 400 "Send a picture first."
+ok   guard: foreign Origin → 403
+ok   guard: foreign Host → 403
+ok   guard: Origin http://localhost:4579 → 200
+ok   guard: Host localhost:4579 → 200
+ok   GET /api/nope → 404 JSON
+ok   PUT /api/status → 405 JSON
+ok   ffmpeg makes two test frames
+ok   POST /api/video/start → id
+ok   finish before the frames arrive → 400
+ok   POST /api/video/frame n=1 → ok
+ok   POST /api/video/frame n=2 → ok
+ok   POST /api/video/finish → file, url, bytes :: /exports/h1-check-20261214-181601.mp4
+ok   the mp4 exists in exports/ with the reported size :: C:\Users\Ariel\source\GENERAL\Claude Movies\nb3-studio\exports\h1-check-20261214-181601.mp4
+     width=64
+     height=48
+     pix_fmt=yuv420p
+     color_range=tv
+     color_space=bt709
+     color_transfer=bt709
+     color_primaries=bt709
+     nb_read_frames=2
+ok   ffprobe: 2 frames, yuv420p, bt709, 64x48
+ok   ffprobe: color_space, color_primaries and color_transfer all read bt709 (range tv)
+ok   GET the mp4 url → 200 video/mp4
+ok   Range bytes=0-99 → 206 with 100 bytes
+ok   test mp4 deleted
+ok   video start with frames 0 → 400
+ok   POST /api/video/cancel → ok
+ok   two recordings finished back to back in one second → two different files, the second "-2" :: h1-names-20261214-181603.mp4 + h1-names-20261214-181603-2.mp4 (attempt 1)
+ok   both files of the pair exist, with the sizes the answers gave :: 1666 bytes + 1666 bytes
+ok   both files of the pair: 2 frames, yuv420p, color_space + primaries + transfer bt709, range tv
+ok   three recordings finished at the same moment → three different files (name, name-2, name-3) :: h1-names-20261214-181604-2.mp4 + h1-names-20261214-181604-3.mp4 + h1-names-20261214-181604.mp4 (attempt 1)
+ok   all three files exist, with the sizes the answers gave
+ok   all three files: 2 frames, yuv420p, color_space + primaries + transfer bt709, range tv
+ok   the naming test mp4s are deleted again
+ok   POST /api/image with a body over 64 MB → 413 "That is too large to send."
+ok   POST /api/video/frame with a body over 48 MB → 413, the same sentence
+ok   a request cut off half way does not hurt the server: it still answers
+ok   a second server on the same port prints "already running" and exits 0
+ok   no /api/ answer carries an Access-Control header :: 49 answers checked
+ok   exports/ ends as it was found :: empty
+ok   logs/calls.jsonl is byte for byte as found: this run made no paid call
+101 passed, 0 failed

@@ -1,0 +1,35 @@
+app.css: 485 lines, braces 347 open / 347 close, ends with "px; line-height: 18px; }"
+
+classes used by the code with no rule in the stylesheets (review: pure JS hooks are fine):
+  dialog-rebuild.js: After, Before, For, Nothing, Rebuild, The, What, a, about, as, changed, data-autofocus, div, figcaption, figure, has, img, it, make, moved, new, only, opens, p, redraw, result, text, the, will
+  dialog-split.js: Add, Banana, Cut-out, Name, Nano, Part, Remove, Size, What, about, and, aria-hidden, aria-label, at, background, behind, button, check, close, cuts, div, done, each, failed, first, grip, is, it, least, li, like, list, looks, name, nearest, one, out, p, part__desc, part__name, part__remove, repaints, span, split, text, the, ul, warning, where
+  dialog-video.js: Banana, Copy, Move, Nano, Saved, a, aria-hidden, aria-label, aria-valuemax, aria-valuemin, check, div, in, label, p, path, progressbar, radio__text, radiogroup, span, video
+  dialogs.js: All, Banana, Cost, Describe, Failed, Full, Nano, No, One, Seconds, Shape, What, When, about, aria-label, bottom-end, calls, data-autofocus, div, h2, img, li, p, picture, span, table, tbody, td, th, the, thead, time, tr, ul
+  dock.js: All, Fit, Flat, Lens, More, Spin, Stage, View, Views, Wide, all, aria-expanded, aria-haspopup, aria-hidden, aria-label, aria-pressed, btn--views, button, chevronDown, data-act, dialog, div, fit, flat, frame, more, options, seg--opt, separator, span, stage, the, to, top-end, views, way
+  dom.js: click
+  inspector.js: Centre, Keep, Layer, Layers, On, Reset, Size, Unlock, aria-label, aria-pressed, button, centre-layer, data-act, div, dl, dt, h2, h3, header, in, insp-body--layer, insp-body--picture, is-layer, it, layers, li, link, list, p, proportions, reset-layer, span, stage, the, to, ul
+  kit.js: alert, aria-hidden, button, data-act, div, label, p, span, warning
+  layers.js: Add, Drop, Layer, Layers, More, No, add, add-layer, aria-haspopup, aria-hidden, aria-label, as, button, data-act, div, h2, has-modal, has-pop, header, here, layers, listbox, lr, lrow__eye, name, option, pictures, span, text, them, to
+  menus.js: aria-hidden, bottom-start, button, check, dialog, div, has-pop, presentation, separator, span
+  modal.js: Close, aria-label, aria-labelledby, aria-modal, button, close, dialog, div, h2, has-modal, header
+  orient.js: Click, Drag, an, axis, div, down, look, to
+  overlays.js: Drop, Generate, Load, Open, SVG, a, aria-hidden, busy__label, button, data-act, demo, div, file, generate, h1, has-modal, layered, load-demo, open, open-file, or, p, picture, span, the, to
+  scrub.js: aria-hidden, aria-label, data-unit, decimal, span, spinbutton, text
+  shell.js: aria-expanded, has-pop
+  slider.js: aria-hidden, aria-label, div, i
+  sortable.js: aria-hidden, div
+  toast.js: Close, alert, aria-hidden, aria-label, button, close, div, error, span, toast__msg
+  toolrail.js: aria-label, aria-pressed, button, data-tool
+  topbar.js: Export, Generate, NB3, Open, Picture, Rebuild, Redo, Shortcuts, Split, Studio, Undo, aria-expanded, aria-haspopup, aria-hidden, aria-label, button, chevronDown, data-act, dialog, div, export, generate, help, into, layers, name, open, redo, rename, span, spend, spendBtn, split, text, undo
+  viewpanel.js: Straight, View, aria-label, button, data-act, div, h2, header, reset, span, straight
+  widgets.js: aria-checked, aria-hidden, aria-label, button, div, radiogroup, span
+
+CSS variables used but never defined: none
+
+hex colours in app.css that are not token values: #fffx2 #0e0f11x2 #6f7582x1 #d5d7ddx1 #3a3e47x1 #aeb2bcx1 #3a3e46x1 #c9cdd6x1 #5e6571x1 #c8c8cex1 #5b606bx1 #3a3d44x2 #2e3137x2 #000x2
+
+code hygiene: clean
+
+non-ASCII characters in the code: U+2014 — x26, U+2026 … x10, U+00A7 § x19, U+00B7 · x1, U+2192 → x4, U+00D7 × x11, U+2190 ← x2, U+2191 ↑ x2, U+2193 ↓ x2, U+2013 – x4, U+00B0 ° x5, U+2212 − x3, U+00B1 ± x1
+
+required files missing: none

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NB3 video test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<script>
+// Error hooks first: any uncaught error, rejected promise, failed resource or console.error lands in
+// document.body.dataset.error, so the check can read it from the page.
+(function () {
+  var errs = [];
+  window.__nb3Errors = errs;
+  function flush() {
+    if (document.body) document.body.dataset.error = errs.join(' | ');
+  }
+  function push(msg) {
+    errs.push(String(msg).slice(0, 300));
+    flush();
+  }
+  window.addEventListener('error', function (e) {
+    if (e.target && e.target !== window && (e.target.src || e.target.href)) push('resource: ' + (e.target.src || e.target.href));
+    else push('error: ' + e.message + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno);
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    push('rejection: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+  });
+  var ce = console.error;
+  console.error = function () {
+    push('console.error: ' + Array.prototype.slice.call(arguments).map(String).join(' '));
+    ce.apply(console, arguments);
+  };
+  document.addEventListener('DOMContentLoaded', flush);
+})();
+</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; font: 12px/1.3 system-ui, sans-serif; }
+  #stageMount { position: absolute; left: 0; top: 0; width: 960px; height: 600px; overflow: hidden; background: #fff; }
+</style>
+</head>
+<body>
+<main id="stageMount"></main>
+<script type="module" src="video-test.js"></script>
+</body>
+</html>

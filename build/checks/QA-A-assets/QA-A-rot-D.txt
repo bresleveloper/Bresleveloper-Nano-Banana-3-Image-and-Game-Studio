@@ -1,0 +1,23 @@
+canvas {"x":10,"y":58,"w":1116,"h":832,"cx":568,"cy":474}
+
+== A: ten full turns about screen Y (horizontal drags), each way
+
+== B: ten full turns about screen X (vertical drags), each way
+
+== C: ten rolls with Shift, each way (a circle of radius 280 px around the canvas centre)
+
+== D: 80 random strokes (orbit, Shift = roll), seeded
+D-random final: fields ["114.5","−26.9","179.3"] store rot {"x":114.5,"y":-26.9,"z":179.3}
+   {"n":1023,"maxStep":46.81,"stops":0,"jumps":0,"worstJump":null,"readoutJumpOverStep":60.95,"eventsWithReadoutJumpOver10deg":16,"worstReadout":{"dRot":66,"step":5.05,"rotFrom":{"x":-157.2,"y":88.8,"z":157.3},"rotTo":{"x":141.5,"y":90.9,"z":-136.7}},"fieldsVsDrawingMaxDeg":0.1,"storeRotVsDrawingMaxDeg":0.1,"nanSeen":0,"rollBigSteps":0}
+   {"overshoot":0,"behind":0}
+
+== E: typed into the X, Y, Z fields
+  final quaternion finite: true
+
+== F: the orientation cube
+cube rect {"x":1159,"y":98,"w":84,"h":84,"cx":1201,"cy":140}
+  axis-end clicks: 0; landed on the named view with exact numbers: 0
+  cube drag: rot {"x":-12.9,"y":15.6,"z":1.8} fields ["−12.9","15.6","1.8"] angle to identity 20.17
+
+console errors: []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

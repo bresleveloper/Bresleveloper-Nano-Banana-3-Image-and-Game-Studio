@@ -1,0 +1,32 @@
+﻿NB3 Studio - state at the stop. Written 2026-12-14 18:32:09
+
+== 1. Processes ==
+  nothing to stop.
+  listeners left on ports 4577-4590: 0
+  hidden Chromes left: 0
+
+== 2. Product files written after the last green regression ==
+  cut line = last write of build\reports\SMOKE.md = 2026-12-14 16:10:37
+  (everything below was written by the two interrupted build rounds)
+  18:15:13  server.js  35994 bytes
+  18:15:18  app\dev\ui-test.js  15851 bytes
+  18:15:26  app\js\ui\dialog-video.js  7238 bytes
+  18:15:31  app\js\ui\dialogs.js  7715 bytes
+  18:19:55  README.md  967 bytes
+
+== 3. Check scripts and reports written after the cut ==
+  16:12:07  build\checks\QA-A-rot.mjs
+  16:13:21  build\checks\QA-A-rot2.mjs
+  16:17:27  build\checks\QA-A-keys.mjs
+  16:20:01  build\checks\QA-A-keys2.mjs
+  16:21:45  build\checks\QA-A-dbg1.mjs
+  16:22:55  build\checks\QA-A-keys3.mjs
+  17:04:44  build\reports\J00-baseline.md
+  18:15:22  build\checks\S4-gen.mjs
+
+== 4. Syntax check ==
+  files checked: 49, failures: 0
+
+== 5. Money log and exports ==
+  logs\calls.jsonl: 14 lines, total $0.5878  (expected: 14 lines, $0.5878)
+  exports\: 0 files (expected: 0)

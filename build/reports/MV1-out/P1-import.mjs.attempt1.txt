@@ -1,0 +1,10 @@
+file:///C:/Users/Ariel/source/GENERAL/Claude%20Movies/nb3-studio/build/tools/cdp.mjs:140
+          if (Date.now() - start > t) throw new Error('cdp: timed out waiting for ' + expression);
+                                            ^
+
+Error: cdp: timed out waiting for document.body.dataset.ready === "1"
+    at Object.waitFor (file:///C:/Users/Ariel/source/GENERAL/Claude%20Movies/nb3-studio/build/tools/cdp.mjs:140:45)
+    at async Object.goto (file:///C:/Users/Ariel/source/GENERAL/Claude%20Movies/nb3-studio/build/tools/cdp.mjs:124:22)
+    at async file:///C:/Users/Ariel/source/GENERAL/Claude%20Movies/nb3-studio/build/checks/P1-import.mjs:58:3
+
+Node.js v24.18.0

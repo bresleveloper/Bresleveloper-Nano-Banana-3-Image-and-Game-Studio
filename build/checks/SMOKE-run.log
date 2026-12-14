@@ -1,0 +1,61 @@
+13:36:37.338 ledger baseline: 4 lines (4 now)
+13:36:37.609 server started on http://127.0.0.1:4585 pid 26152 status {"ok":true,"version":2,"openrouter":true,"gemini":false,"ffmpeg":true,"imageModel":"google/gemini-nano-banana-3","detectModel":"google/gemini-3.5-flash-lite"}
+13:36:39.388 studio page ready
+13:36:48.372 command status {}
+13:36:48.376 done status spent so far $0.0000
+13:36:51.467 command generate {"dry":true}
+13:36:52.662 done generate spent so far $0.0000
+13:37:03.202 command find {"dry":true}
+13:37:03.992 done find spent so far $0.0000
+13:37:04.608 command rebuild {"dry":true}
+13:37:05.756 done rebuild spent so far $0.0000
+13:37:10.397 command status {}
+13:37:10.402 done status spent so far $0.0000
+13:37:11.015 command generate {}
+13:37:22.826 done generate spent so far $0.0409
+13:37:36.774 command ledger {}
+13:37:36.777 done ledger spent so far $0.0409
+13:37:37.394 command find {}
+13:37:40.673 done find spent so far $0.0418
+13:38:43.251 command trim {"keep":["red sailboat","white lighthouse","white clouds"]}
+13:38:44.084 done trim spent so far $0.0418
+13:38:48.431 command probe {"part":{"name":"red sailboat","description":"red and white paper sailboat floating on the left side of the waves"}}
+13:39:12.147 done probe spent so far $0.0876
+13:39:46.865 command split {"mode":"Automatic","allowCalls":8}
+13:40:33.299 done split spent so far $0.2836
+13:41:12.922 command deck {}
+13:41:18.243 done deck spent so far $0.2836
+13:41:31.903 command compare {}
+13:41:45.813 done compare spent so far $0.3275
+13:42:03.477 command rearrange {"move":"red sailboat","hide":"white lighthouse","percent":15,"direction":"right"}
+13:42:05.831 done rearrange spent so far $0.3275
+13:42:15.768 command ledger {}
+13:42:15.771 done ledger spent so far $0.3275
+13:42:30.636 command rebuild {}
+13:42:46.441 done rebuild spent so far $0.3733
+13:42:57.290 command openresult {}
+13:43:00.643 done openresult spent so far $0.3733
+13:43:45.287 command keyvariants {"call":8,"key":"magenta","pulls":[0.35,0.5,0.6],"name":"06-compare-key-keyed"}
+13:43:45.432 done keyvariants spent so far $0.3733
+13:44:48.152 command dumpcalls {}
+13:44:48.161 done dumpcalls spent so far $0.3733
+13:51:58.143 command keyvariants {"call":8,"key":"magenta","pulls":[0,0.1,0.2],"name":"06-compare-key-keyed"}
+13:51:58.294 done keyvariants spent so far $0.3733
+13:51:58.919 command keyvariants {"call":8,"key":"magenta","pulls":[0.1,0.2,0.35],"name":"06-compare-key-keyed","low":45,"high":110}
+13:51:59.040 done keyvariants spent so far $0.3733
+13:52:57.016 command ledger {}
+13:52:57.019 done ledger spent so far $0.3733
+13:52:57.632 command extra {"label":"green-key","kind":"key","key":"green","hypothesis":"H1: on this part (white sails, red hull) a pure green screen leaves a smaller colour fringe than the magenta one did. At the studio defaul
+13:53:11.907 done extra spent so far $0.4183
+13:53:19.021 command keyvariants {"call":10,"key":"green","pulls":[0,0.1,0.2,0.35,0.6],"name":"08-extra1-green-key-variant"}
+13:53:19.220 done keyvariants spent so far $0.4183
+13:53:19.530 command keyvariants {"call":10,"key":"green","pulls":[0.1,0.35],"name":"08-extra1-green-key-variant","low":45,"high":110}
+13:53:19.611 done keyvariants spent so far $0.4183
+13:54:29.212 command dumpcalls {}
+13:54:29.219 done dumpcalls spent so far $0.4183
+13:55:57.559 command calllog {}
+13:55:58.511 done calllog spent so far $0.4183
+14:07:25.519 command ledger {}
+14:07:25.522 done ledger spent so far $0.4183
+14:07:54.706 command shutdown {}
+14:07:55.461 shutdown: Chrome closed, server stopped

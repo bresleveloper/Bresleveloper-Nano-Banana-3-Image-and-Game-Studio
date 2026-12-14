@@ -1,0 +1,9 @@
+{
+  "endpoint": "/api/quick",
+  "body_as_sent": {
+    "prompt": "Rebuild this exact picture, same items same style, only change: add a small blue star in the lower left corner.",
+    "aspect": "3:4",
+    "imageDataURL": "data:image/png;base64,<base64, 753752 chars>"
+  },
+  "note": "Authorization header added server-side from root .env; body contains no secrets; dataURL blob truncated here (real size in W5-calls.jsonl)."
+}

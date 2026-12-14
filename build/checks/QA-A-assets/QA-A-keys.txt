@@ -1,0 +1,47 @@
+== K1: typing in the layer-name field (F2 on the selected layer)
+  F2 opens the rename field: true
+  field text after the keys: "omrsfthl12345,.[]?"; committed name: "omrsfthl12345,.[]?"
+  snapshot differences other than the layers: none
+  layers that changed: [2] (only index 2, its name, is expected); layer count 6 -> 6
+  downloads started by Ctrl+S inside the field: 0
+
+== K2: rename, Escape, then a shortcut
+  after Esc the selection is kept; pressing H then hides layer 2: true; name unchanged: true
+
+== K3: Generate dialog open
+  has-modal: true; active element: TEXTAREA.textarea
+  focus on Cancel, all keys + Ctrl+Z/D/O: differences []
+  focus in the textarea: differences []; text typed: "omh1,["
+  focus on the body behind the dialog: differences []
+  Escape closes the dialog: true; selection after Escape: kept; layer count 6
+
+== K4: Export menu open
+  has-pop: true
+  keys with the menu open: differences []
+  Escape closes the menu: true; selection kept
+
+== K5: Hebrew keyboard layout (key is a Hebrew letter, code is the physical key)
+  ok   Hebrew mem (physical O) -> orbit tool
+  ok   Hebrew tsadi (physical M) -> move tool
+  ok   Hebrew resh (physical R) -> rotate tool
+  ok   Hebrew dalet (physical S) -> scale tool
+  ok   Hebrew alef (physical T) -> spin on
+  FAIL Hebrew yod (physical H) -> hides the selected layer
+  ok   Hebrew lamed-final (physical L) -> locks the selected layer
+  ok   Hebrew kaf (physical F) -> frame (no error)
+  ok   Hebrew zayin + Ctrl (physical Z) -> undo
+  ok   Hebrew zayin + Ctrl + Shift -> redo
+  ok   Hebrew tet + Ctrl (physical Y) -> redo
+  ok   Hebrew gimel + Ctrl (physical D) -> duplicate
+  ok   Hebrew dalet + Ctrl (physical S) -> project file download
+  ok   Hebrew qof + Ctrl (physical E) -> PNG download
+  ok   Hebrew mem-final + Ctrl (physical O) -> opens the file picker
+  ok   physical Comma key (types tav) -> stretch down
+  ok   physical Quote key (types ,) -> stretch down
+  ok   physical Period key (types final tsadi) -> stretch up
+  ok   physical Slash key (types .) -> stretch up
+  ok   digits on the Hebrew layout: 3 -> Right view
+  19 of 20 probes behaved as on a Latin layout
+
+console errors: []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

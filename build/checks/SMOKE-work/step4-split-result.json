@@ -1,0 +1,516 @@
+{
+  "ok": true,
+  "outcome": "closed",
+  "wallMs": 43597,
+  "budget": {
+    "spent": 0.087564,
+    "worst": 0.4,
+    "limit": 1
+  },
+  "form": {
+    "rows": [
+      {
+        "name": "red sailboat",
+        "description": "red and white paper sailboat floating on the left side of the waves"
+      },
+      {
+        "name": "white lighthouse",
+        "description": "white and red paper lighthouse standing on the green hill on the right"
+      },
+      {
+        "name": "white clouds",
+        "description": "two fluffy white paper clouds floating in the upper sky"
+      }
+    ],
+    "size": "1K",
+    "cutout": "Automatic",
+    "note": "4 calls, about $0.18.",
+    "submitLabel": "Split into 4 layers"
+  },
+  "seen": [
+    {
+      "t": 267,
+      "text": "red sailboat Cutting out… white lighthouse Cutting out… white clouds Cutting out… Background Cutting out…",
+      "busy": "Cutting out… 0 of 4"
+    },
+    {
+      "t": 12361,
+      "text": "red sailboat Cutting out… white lighthouse Cutting out… white clouds Cutting out… Background Done",
+      "busy": "Cutting out… 1 of 4"
+    },
+    {
+      "t": 13648,
+      "text": "red sailboat Cutting out… white lighthouse Cutting out… white clouds Done Background Done",
+      "busy": "Cutting out… 2 of 4"
+    },
+    {
+      "t": 14961,
+      "text": "red sailboat Cutting out… white lighthouse Done white clouds Done Background Done",
+      "busy": "Cutting out… 3 of 4"
+    }
+  ],
+  "shots": [
+    "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-shots\\SMOKE-04b-split-running-1.png",
+    "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-shots\\SMOKE-04b-split-running-2.png"
+  ],
+  "shotForm": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-shots\\SMOKE-04a-split-dialog-form.png",
+  "shotAfterDialog": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-shots\\SMOKE-04c-after-split-dialog.png",
+  "toastsAfter": [
+    "Split into 4 layers · $0.20"
+  ],
+  "banners": [],
+  "progressFinal": null,
+  "calls": [
+    {
+      "n": 4,
+      "kind": "image",
+      "t0": 189645,
+      "purpose": "plate",
+      "background": null,
+      "size": "1K",
+      "aspect": "4:3",
+      "prompt": "Edit this picture. Remove these things completely: red sailboat (red and white paper sailboat floating on the left side of the waves); white lighthouse (white and red paper lighthouse standing on the green hill on the right); white clouds (two fluffy white paper clouds floating in the upper sky).\nPaint what would be behind them so the background continues naturally, as if they were never there.\nChange nothing else: same framing, same style, same colours, same light. Add nothing new.",
+      "images": 1,
+      "imageChars": [
+        6201666
+      ],
+      "imageHash": [
+        "65b2dd4b"
+      ],
+      "imageHead": [
+        "data:image/png;base64,iVBORw0K"
+      ],
+      "status": 200,
+      "ms": 12051,
+      "error": null,
+      "cost": 0.0410535,
+      "mediaType": "image/jpeg",
+      "usage": {
+        "prompt_tokens": 1219,
+        "completion_tokens": 1870,
+        "total_tokens": 3089,
+        "cost": 0.0410535,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0410535,
+          "upstream_inference_prompt_cost": 0.0018285,
+          "upstream_inference_completions_cost": 0.039225
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 750,
+          "image_tokens": 1120
+        }
+      },
+      "answerChars": 704354,
+      "refused": false,
+      "serverMs": 12010
+    },
+    {
+      "n": 5,
+      "kind": "image",
+      "t0": 189672,
+      "purpose": "cutout",
+      "background": "transparent",
+      "size": "1K",
+      "aspect": "4:3",
+      "prompt": "Edit this picture. Keep only one thing: red sailboat (red and white paper sailboat floating on the left side of the waves).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nRemove everything else, so that it stands isolated on a fully transparent background: no shadows, no reflections, no outline, no other objects, no text.",
+      "images": 1,
+      "imageChars": [
+        6201666
+      ],
+      "imageHash": [
+        "65b2dd4b"
+      ],
+      "imageHead": [
+        "data:image/png;base64,iVBORw0K"
+      ],
+      "status": 200,
+      "ms": 43154,
+      "error": null,
+      "cost": 0.0687195,
+      "mediaType": "image/png",
+      "usage": {
+        "prompt_tokens": 1213,
+        "completion_tokens": 5560,
+        "total_tokens": 6773,
+        "cost": 0.0687195,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0687195,
+          "upstream_inference_prompt_cost": 0.0018195,
+          "upstream_inference_completions_cost": 0.0669
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3676,
+          "image_tokens": 1120
+        }
+      },
+      "answerChars": 2062015,
+      "refused": false,
+      "serverMs": 43077
+    },
+    {
+      "n": 6,
+      "kind": "image",
+      "t0": 189700,
+      "purpose": "cutout",
+      "background": "transparent",
+      "size": "1K",
+      "aspect": "4:3",
+      "prompt": "Edit this picture. Keep only one thing: white lighthouse (white and red paper lighthouse standing on the green hill on the right).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nRemove everything else, so that it stands isolated on a fully transparent background: no shadows, no reflections, no outline, no other objects, no text.",
+      "images": 1,
+      "imageChars": [
+        6201666
+      ],
+      "imageHash": [
+        "65b2dd4b"
+      ],
+      "imageHead": [
+        "data:image/png;base64,iVBORw0K"
+      ],
+      "status": 200,
+      "ms": 14634,
+      "error": null,
+      "cost": 0.0432945,
+      "mediaType": "image/png",
+      "usage": {
+        "prompt_tokens": 1213,
+        "completion_tokens": 2170,
+        "total_tokens": 3383,
+        "cost": 0.0432945,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0432945,
+          "upstream_inference_prompt_cost": 0.0018195,
+          "upstream_inference_completions_cost": 0.041475
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1050,
+          "image_tokens": 1120
+        }
+      },
+      "answerChars": 2076157,
+      "refused": false,
+      "serverMs": 14555
+    },
+    {
+      "n": 7,
+      "kind": "image",
+      "t0": 189730,
+      "purpose": "cutout",
+      "background": "transparent",
+      "size": "1K",
+      "aspect": "4:3",
+      "prompt": "Edit this picture. Keep only one thing: white clouds (two fluffy white paper clouds floating in the upper sky).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nRemove everything else, so that it stands isolated on a fully transparent background: no shadows, no reflections, no outline, no other objects, no text.",
+      "images": 1,
+      "imageChars": [
+        6201666
+      ],
+      "imageHash": [
+        "65b2dd4b"
+      ],
+      "imageHead": [
+        "data:image/png;base64,iVBORw0K"
+      ],
+      "status": 200,
+      "ms": 13122,
+      "error": null,
+      "cost": 0.04293,
+      "mediaType": "image/png",
+      "usage": {
+        "prompt_tokens": 1210,
+        "completion_tokens": 2122,
+        "total_tokens": 3332,
+        "cost": 0.04293,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.04293,
+          "upstream_inference_prompt_cost": 0.001815,
+          "upstream_inference_completions_cost": 0.041115
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1002,
+          "image_tokens": 1120
+        }
+      },
+      "answerChars": 2101766,
+      "refused": false,
+      "serverMs": 13018
+    }
+  ],
+  "newErrors": [],
+  "pics": [
+    {
+      "n": 4,
+      "part": "plate",
+      "background": null,
+      "status": 200,
+      "pic": {
+        "file": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\04-split-answer-04-plate.jpg",
+        "mediaType": "image/jpeg",
+        "info": {
+          "bytes": 527879,
+          "format": "jpeg",
+          "h": 864,
+          "w": 1152,
+          "components": 3,
+          "progressive": false,
+          "hasAlphaChannel": false
+        },
+        "png": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\04-split-answer-04-plate.png"
+      }
+    },
+    {
+      "n": 5,
+      "part": "red sailboat",
+      "background": "transparent",
+      "status": 200,
+      "pic": {
+        "file": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\04-split-answer-05-red-sailboat-transparent.png",
+        "mediaType": "image/png",
+        "info": {
+          "bytes": 1546127,
+          "format": "png",
+          "w": 1152,
+          "h": 864,
+          "bitDepth": 8,
+          "colorType": 6,
+          "colorTypeName": "RGBA",
+          "chunks": [
+            "IHDR",
+            "caBX",
+            "IDAT",
+            "IEND"
+          ],
+          "hasAlphaChannel": true
+        }
+      }
+    },
+    {
+      "n": 6,
+      "part": "white lighthouse",
+      "background": "transparent",
+      "status": 200,
+      "pic": {
+        "file": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\04-split-answer-06-white-lighthouse-transparent.png",
+        "mediaType": "image/png",
+        "info": {
+          "bytes": 1556733,
+          "format": "png",
+          "w": 1152,
+          "h": 864,
+          "bitDepth": 8,
+          "colorType": 6,
+          "colorTypeName": "RGBA",
+          "chunks": [
+            "IHDR",
+            "caBX",
+            "IDAT",
+            "IEND"
+          ],
+          "hasAlphaChannel": true
+        }
+      }
+    },
+    {
+      "n": 7,
+      "part": "white clouds",
+      "background": "transparent",
+      "status": 200,
+      "pic": {
+        "file": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\04-split-answer-07-white-clouds-transparent.png",
+        "mediaType": "image/png",
+        "info": {
+          "bytes": 1575944,
+          "format": "png",
+          "w": 1152,
+          "h": 864,
+          "bitDepth": 8,
+          "colorType": 6,
+          "colorTypeName": "RGBA",
+          "chunks": [
+            "IHDR",
+            "caBX",
+            "IDAT",
+            "IEND"
+          ],
+          "hasAlphaChannel": true
+        }
+      }
+    }
+  ],
+  "doc": {
+    "name": "A flat paper-cut illustration: a",
+    "frame": {
+      "w": 1152,
+      "h": 864
+    },
+    "source": "nb3",
+    "prompt": "A flat paper-cut illustration: a small white lighthouse on a green hill at the right, a red sailboat on the sea at the left, a big yellow sun in the sky, two white clouds. Simple shapes with clear gaps between them, soft blue sky.",
+    "n": 4,
+    "spend": 0.2377998,
+    "view": {
+      "stretch": 0.6,
+      "arrangement": "depth",
+      "rot": {
+        "x": -14,
+        "y": -38,
+        "z": 0
+      },
+      "zoom": 1,
+      "pan": {
+        "x": 0,
+        "y": 0
+      },
+      "fov": 30,
+      "spin": false,
+      "showSheets": true,
+      "showLabels": true,
+      "stageTheme": "light"
+    },
+    "canUndo": true
+  },
+  "layers": [
+    {
+      "id": "Lvupr6vnt",
+      "name": "Background",
+      "kind": "background",
+      "visible": true,
+      "locked": true,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1152,
+        "h": 864
+      },
+      "t": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "rx": 0,
+        "ry": 0,
+        "rz": 0,
+        "sx": 1,
+        "sy": 1,
+        "opacity": 1
+      },
+      "bmp": [
+        1152,
+        864
+      ],
+      "srcType": "bitmap"
+    },
+    {
+      "id": "Lj1h244oz",
+      "name": "white clouds",
+      "kind": "cutout",
+      "visible": true,
+      "locked": false,
+      "box": {
+        "x": 111,
+        "y": 119,
+        "w": 745,
+        "h": 248
+      },
+      "t": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "rx": 0,
+        "ry": 0,
+        "rz": 0,
+        "sx": 1,
+        "sy": 1,
+        "opacity": 1
+      },
+      "bmp": [
+        745,
+        248
+      ],
+      "srcType": "bitmap"
+    },
+    {
+      "id": "Lbwn69wad",
+      "name": "white lighthouse",
+      "kind": "cutout",
+      "visible": true,
+      "locked": false,
+      "box": {
+        "x": 881,
+        "y": 245,
+        "w": 86,
+        "h": 233
+      },
+      "t": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "rx": 0,
+        "ry": 0,
+        "rz": 0,
+        "sx": 1,
+        "sy": 1,
+        "opacity": 1
+      },
+      "bmp": [
+        86,
+        233
+      ],
+      "srcType": "bitmap"
+    },
+    {
+      "id": "Li2pzaql8",
+      "name": "red sailboat",
+      "kind": "cutout",
+      "visible": true,
+      "locked": false,
+      "box": {
+        "x": 170,
+        "y": 482,
+        "w": 190,
+        "h": 265
+      },
+      "t": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "rx": 0,
+        "ry": 0,
+        "rz": 0,
+        "sx": 1,
+        "sy": 1,
+        "opacity": 1
+      },
+      "bmp": [
+        190,
+        265
+      ],
+      "srcType": "bitmap"
+    }
+  ],
+  "spendMeter": "$0.24"
+}

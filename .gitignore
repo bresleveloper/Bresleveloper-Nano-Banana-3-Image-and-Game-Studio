@@ -1,0 +1,7 @@
+# The OpenRouter key lives in ..\Claude Movies\.env, never in this folder or the repo.
+.env
+
+# local Claude settings and OS junk
+.claude/settings.local.json
+Thumbs.db
+desktop.ini

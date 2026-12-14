@@ -1,0 +1,42 @@
+PASS E1 one pane about Y, 640x360
+     got:  84: 819 px, paint 412.42, farthest 0.9 px out | 87: 934 px, paint 342.8, farthest 0.92 px out | 88.5: 852 px, paint 121.4, farthest 0.91 px out | 89.5: 51 px, paint 12.94, farthest 0.57 px out | 90: 0 px, paint 0, farthest 0 px out | 90.5: 118 px, paint 16.89, farthest 0.61 px out | 93: 935 px, paint 347.52, farthest 0.92 px out; pixels farther than 1.5 px: 0
+     want: nothing painted farther than 1.5 px from the pane quad, paint never grows toward 90 from either side (5% + 0.5 allowed), exactly 0 at 90
+PASS E1 one pane about X, 640x360
+     got:  84: 2278 px, paint 661.22, farthest 0.87 px out | 87: 1918 px, paint 511.62, farthest 0.92 px out | 88.5: 1831 px, paint 194.07, farthest 0.88 px out | 89.5: 316 px, paint 25.55, farthest 0.51 px out | 90: 0 px, paint 0, farthest 0 px out | 90.5: 624 px, paint 36.29, farthest 0.58 px out | 93: 1918 px, paint 520.84, farthest 0.92 px out; pixels farther than 1.5 px: 0
+     want: nothing painted farther than 1.5 px from the pane quad, paint never grows toward 90 from either side (5% + 0.5 allowed), exactly 0 at 90
+PASS E1 wall of 8 about Y, 640x360
+     got:  84: 2170 px, paint 934.14, farthest 0.9 px out | 87: 2096 px, paint 684.56, farthest 0.91 px out | 88.5: 1571 px, paint 287.37, farthest 0.92 px out | 89.5: 466 px, paint 29.27, farthest 0.59 px out | 90: 0 px, paint 0, farthest 0 px out | 90.5: 761 px, paint 44.45, farthest 0.75 px out | 93: 2144 px, paint 708.32, farthest 0.9 px out; pixels farther than 1.5 px: 0
+     want: nothing painted farther than 1.5 px from the pane quad, paint never grows toward 90 from either side (5% + 0.5 allowed), exactly 0 at 90
+PASS E1 wall of 8 about X, 640x360
+     got:  84: 4985 px, paint 1881.39, farthest 0.9 px out | 87: 4225 px, paint 1550.21, farthest 0.91 px out | 88.5: 3663 px, paint 533.57, farthest 0.88 px out | 89.5: 385 px, paint 48.86, farthest 0.53 px out | 90: 0 px, paint 0, farthest 0 px out | 90.5: 1436 px, paint 79.72, farthest 0.46 px out | 93: 4521 px, paint 1375.42, farthest 0.92 px out; pixels farther than 1.5 px: 0
+     want: nothing painted farther than 1.5 px from the pane quad, paint never grows toward 90 from either side (5% + 0.5 allowed), exactly 0 at 90
+PASS E1 one pane about Y, 1920x1080
+     got:  84: 7626 px, paint 3524.69, farthest 1.63 px out | 87: 6930 px, paint 3042.07, farthest 1.64 px out | 88.5: 5330 px, paint 1435.1, farthest 1.62 px out | 89.5: 2464 px, paint 165.79, farthest 1.49 px out | 90: 0 px, paint 0, farthest 0 px out | 90.5: 2616 px, paint 181.78, farthest 1.49 px out | 93: 6933 px, paint 3057.87, farthest 1.64 px out; pixels farther than 2.0250000000000004 px: 0
+     want: nothing painted farther than 2.0250000000000004 px from the pane quad, paint never grows toward 90 from either side (5% + 0.5 allowed), exactly 0 at 90
+PASS E1 one pane about X, 1920x1080
+     got:  84: 10733 px, paint 6268.53, farthest 1.62 px out | 87: 10622 px, paint 5334.54, farthest 1.63 px out | 88.5: 10357 px, paint 2246.5, farthest 1.61 px out | 89.5: 3009 px, paint 246.36, farthest 1.43 px out | 90: 0 px, paint 0, farthest 0 px out | 90.5: 3591 px, paint 268.74, farthest 1.45 px out | 93: 10624 px, paint 5364.96, farthest 1.63 px out; pixels farther than 2.0250000000000004 px: 0
+     want: nothing painted farther than 2.0250000000000004 px from the pane quad, paint never grows toward 90 from either side (5% + 0.5 allowed), exactly 0 at 90
+PASS E1 wall of 8 about Y, 1920x1080
+     got:  84: 14224 px, paint 8150.48, farthest 1.61 px out | 87: 11801 px, paint 6469.16, farthest 1.62 px out | 88.5: 9477 px, paint 2647.37, farthest 1.61 px out | 89.5: 5162 px, paint 348.35, farthest 1.48 px out | 90: 0 px, paint 0, farthest 0 px out | 90.5: 5543 px, paint 379.06, farthest 1.52 px out | 93: 12203 px, paint 6673.56, farthest 1.64 px out; pixels farther than 2.0250000000000004 px: 0
+     want: nothing painted farther than 2.0250000000000004 px from the pane quad, paint never grows toward 90 from either side (5% + 0.5 allowed), exactly 0 at 90
+PASS E1 wall of 8 about X, 1920x1080
+     got:  84: 29151 px, paint 16624.06, farthest 1.61 px out | 87: 27957 px, paint 13563, farthest 1.63 px out | 88.5: 23310 px, paint 5184.56, farthest 1.62 px out | 89.5: 8658 px, paint 615.03, farthest 1.49 px out | 90: 0 px, paint 0, farthest 0 px out | 90.5: 10192 px, paint 671.4, farthest 1.36 px out | 93: 26309 px, paint 13235.39, farthest 1.63 px out; pixels farther than 2.0250000000000004 px: 0
+     want: nothing painted farther than 2.0250000000000004 px from the pane quad, paint never grows toward 90 from either side (5% + 0.5 allowed), exactly 0 at 90
+PASS E2 one pane turning through 90 in 0.25 degree steps, 640x360
+     got:  peak paint 414.04, largest change between neighbouring steps 0.183 of the peak (91.5 -> 91.75); paint: 364.81 408.27 342.8 290.41 272.72 264.57 265.02 194.84 121.4 87.13 70.95 51.92 12.94 2.86 0 4.1 16.89 61.93 81.29 96.6 131.19 207.02 277.67 274.97 280.28 295.42 347.52 414.04 368.8
+     want: no step changes the paint by more than a quarter of the peak; nothing outside the quad
+PASS E2 wall of 8 turning through 90 in 0.25 degree steps, 640x360
+     got:  peak paint 804.18, largest change between neighbouring steps 0.128 of the peak (88 -> 88.25); paint: 788.88 765.04 684.56 636.35 564.95 529.7 476.4 373.42 287.37 204.18 139.09 88.28 29.27 5.41 0 8.32 44.45 105.63 163.16 240.29 312.16 395.19 486.53 549.97 611.66 660.73 708.32 779.56 804.18
+     want: no step changes the paint by more than a quarter of the peak; nothing outside the quad
+PASS E3 selected single pane outline in the live view, 1440x900
+     got:  about Y (3.8 px reach): 84: 14784 px, paint 4394.08, farthest 3.11 px out | 87: 10305 px, paint 3409.8, farthest 3.17 px out | 88.5: 7690 px, paint 1467.09, farthest 3.08 px out | 89.5: 3234 px, paint 205.38, farthest 1.8 px out | 90: 0 px, paint 0, farthest 0 px out | 90.5: 3360 px, paint 231.5, farthest 1.85 px out | 93: 10308 px, paint 3428.56, farthest 3.17 px out || about X (3.8 px reach): 84: 24910 px, paint 7888.25, farthest 3.11 px out | 87: 19411 px, paint 6176.92, farthest 3.17 px out | 88.5: 13918 px, paint 2228.14, farthest 3.06 px out | 89.5: 3927 px, paint 307.62, farthest 1.74 px out | 90: 0 px, paint 0, farthest 0 px out | 90.5: 5517 px, paint 347.81, farthest 1.8 px out | 93: 19586 px, paint 6214.24, farthest 3.17 px out
+     want: selection line + casing + fill stay within 3.8 px of the pane quad, never grow toward 90 (from either side), are gone (paint <= 1) at 90
+PASS E3 selected pane of the wall outline in the live view, 1440x900
+     got:  about Y (3.8 px reach): 84: 5053 px, paint 1008.14, farthest 3.05 px out | 87: 2897 px, paint 622.11, farthest 3.18 px out | 88.5: 1710 px, paint 222.38, farthest 2.85 px out | 89.5: 654 px, paint 36.84, farthest 1.71 px out | 90: 0 px, paint 0, farthest 0 px out | 90.5: 418 px, paint 34, farthest 1.52 px out | 93: 2913 px, paint 720.54, farthest 3.16 px out || about X (3.8 px reach): 84: 11205 px, paint 1849.98, farthest 3.1 px out | 87: 6541 px, paint 1441.36, farthest 3.02 px out | 88.5: 4006 px, paint 590.62, farthest 3.01 px out | 89.5: 1049 px, paint 79.55, farthest 2.36 px out | 90: 0 px, paint 0, farthest 0 px out | 90.5: 1043 px, paint 72.98, farthest 1.7 px out | 93: 6501 px, paint 1479.01, farthest 3.16 px out
+     want: selection line + casing + fill stay within 3.8 px of the pane quad, never grow toward 90 (from either side), are gone (paint <= 1) at 90
+CROPS S1-edgeon-crops.png (about Y: 84, 88.5, 89.5), S1-edgeon-crops-x.png (about X: 88.5, 89.5), S1-edgeon-crops-1080.png (1920x1080 stills, about Y: 88.5, 89.5)
+PASS E4 no console errors
+     got:  none
+     want: none
+
+FAILURES: 0

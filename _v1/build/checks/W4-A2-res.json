@@ -1,0 +1,26 @@
+{
+  "png": "data:image/png;base64,<base64, 812356 chars>",
+  "cost": 0.041598,
+  "usage": {
+    "prompt_tokens": 1142,
+    "completion_tokens": 1958,
+    "total_tokens": 3100,
+    "cost": 0.041598,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.041598,
+      "upstream_inference_prompt_cost": 0.001713,
+      "upstream_inference_completions_cost": 0.039885
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 838,
+      "image_tokens": 1120
+    }
+  }
+}

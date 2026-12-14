@@ -1,0 +1,4 @@
+{"gate":"phase B","geminiKeyPresent":false}
+{"tag":"A1","endpoint":"/api/quick","status":200,"ms":14672,"cost":0.049665,"topKeys":["png","cost"],"bodyDataUrlB64Len":0,"error":null}
+{"tag":"A2","endpoint":"/api/quick","status":200,"ms":7826,"cost":0.040428,"topKeys":["png","cost"],"bodyDataUrlB64Len":657080,"error":null}
+{"phase":"B","result":"waiting for key: no GEMINI_API_KEY in root .env"}

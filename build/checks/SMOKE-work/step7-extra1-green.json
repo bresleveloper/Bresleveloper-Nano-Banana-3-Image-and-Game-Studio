@@ -1,0 +1,158 @@
+{
+  "ok": true,
+  "label": "green-key",
+  "hypothesis": "H1: on this part (white sails, red hull) a pure green screen leaves a smaller colour fringe than the magenta one did. At the studio defaults (pull 0.35, low 30, high 85) the green cut-out should show a cast excess under 7 (magenta: 13.3) and an edge luma shift above -15 (magenta: -30), because the green despill (clamp G to max(R,B)) is exact and spares the red hull edge, while the magenta despill lowers R and B together and so also darkens red and white edges. If the two come out about equal, the key colour does not matter and pickKey can stay as it is.",
+  "wallMs": 14171,
+  "budget": {
+    "spent": 0.373252,
+    "worst": 0.05,
+    "limit": 0.5
+  },
+  "extra": {
+    "prompt": "Edit this picture. Keep only one thing: red sailboat (red and white paper sailboat floating on the left side of the waves).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nReplace everything else with one flat, even pure green colour (#00FF00): no shadows, no reflections, no gradients, no texture, no outline, no other objects, no text.",
+    "ms": 14115,
+    "err": null,
+    "key": "green",
+    "mediaType": "image/jpeg",
+    "cost": 0.0450405,
+    "usage": {
+      "prompt_tokens": 1222,
+      "completion_tokens": 2401,
+      "total_tokens": 3623,
+      "cost": 0.0450405,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0450405,
+        "upstream_inference_prompt_cost": 0.001833,
+        "upstream_inference_completions_cost": 0.0432075
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1281,
+        "image_tokens": 1120
+      }
+    },
+    "decoded": {
+      "w": 1152,
+      "h": 864
+    },
+    "alpha": {
+      "w": 1152,
+      "h": 864,
+      "pixels": 995328,
+      "alphaEq0": 0.9760842656893004,
+      "alphaLt128": 0.9775802549511317,
+      "alphaLt250": 0.9781298225308642,
+      "alphaEq255": 0.021870177469135804,
+      "alphaPartial": 0.002045556841563786,
+      "gridSamples": 49152,
+      "gridSoftShare": 0.9782511393229166,
+      "hasRealAlpha": true,
+      "usableAlpha": true,
+      "clearShare": 0.9775802549511317,
+      "solidShare": 0.021870177469135804,
+      "box16": {
+        "x": 170,
+        "y": 482,
+        "w": 190,
+        "h": 259
+      },
+      "box8": {
+        "x": 170,
+        "y": 482,
+        "w": 190,
+        "h": 259
+      }
+    }
+  },
+  "call": {
+    "n": 10,
+    "kind": "image",
+    "t0": 979505,
+    "purpose": "cutout",
+    "background": null,
+    "size": "1K",
+    "aspect": "4:3",
+    "prompt": "Edit this picture. Keep only one thing: red sailboat (red and white paper sailboat floating on the left side of the waves).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nReplace everything else with one flat, even pure green colour (#00FF00): no shadows, no reflections, no gradients, no texture, no outline, no other objects, no text.",
+    "images": 1,
+    "imageChars": [
+      6201666
+    ],
+    "imageHash": [
+      "65b2dd4b"
+    ],
+    "imageHead": [
+      "data:image/png;base64,iVBORw0K"
+    ],
+    "status": 200,
+    "ms": 14105,
+    "error": null,
+    "cost": 0.0450405,
+    "mediaType": "image/jpeg",
+    "usage": {
+      "prompt_tokens": 1222,
+      "completion_tokens": 2401,
+      "total_tokens": 3623,
+      "cost": 0.0450405,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0450405,
+        "upstream_inference_prompt_cost": 0.001833,
+        "upstream_inference_completions_cost": 0.0432075
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1281,
+        "image_tokens": 1120
+      }
+    },
+    "answerChars": 329763,
+    "refused": false,
+    "serverMs": 14045
+  },
+  "newErrors": [],
+  "picture": {
+    "file": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\08-extra1-green-key-answer.jpg",
+    "mediaType": "image/jpeg",
+    "info": {
+      "bytes": 246934,
+      "format": "jpeg",
+      "h": 864,
+      "w": 1152,
+      "components": 3,
+      "progressive": false,
+      "hasAlphaChannel": false
+    },
+    "png": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\08-extra1-green-key-answer.png"
+  },
+  "keyed": {
+    "file": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\08-extra1-green-key-keyed.png",
+    "mediaType": "image/png",
+    "info": {
+      "bytes": 82937,
+      "format": "png",
+      "w": 1152,
+      "h": 864,
+      "bitDepth": 8,
+      "colorType": 6,
+      "colorTypeName": "RGBA",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "hasAlphaChannel": true
+    }
+  },
+  "callN": 10
+}

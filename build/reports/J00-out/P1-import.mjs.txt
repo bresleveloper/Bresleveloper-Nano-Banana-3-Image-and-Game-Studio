@@ -1,0 +1,34 @@
+page console errors: none (a favicon.ico 404 is ignored: the dev server has no icon)
+  ok   no console errors while importing
+
+importer on the current SVG: "Paper theatre", frame 1600x1000, 13 layers
+  # name            kind        box (x y w h)                    strongest  pale
+   1 Sky             background  0 0 1600 1000                     11.83:1    0%   (before P1: 11.83:1, 0% pale)
+   2 Sun             vector      719.01 249.48 721.88 721.09        4.38:1   62%   (before P1: 1.35:1, 62% pale)
+   3 Clouds          vector      58.59 245.31 1502.34 294.01        2.40:1    3%   (before P1: 2.40:1, 3% pale)
+   4 Far hills       vector      0 512.76 1600 191.15              15.25:1    0%   (before P1: 15.25:1, 1% pale)
+   5 Sea             vector      0 648.7 1600 351.3                16.00:1    0%   (before P1: 16.00:1, 0% pale)
+   6 Boat            vector      462.76 579.95 116.16 164.32       17.62:1    6%   (before P1: 17.62:1, 39% pale)
+   7 Town            vector      898.7 465.63 701.3 399.48         17.51:1    2%   (before P1: 17.51:1, 2% pale)
+   8 Palms           vector      116.15 190.36 897.66 698.44       18.75:1    2%   (before P1: 18.75:1, 2% pale)
+   9 Wall            vector      0 835.68 1600 164.32              18.69:1    0%   (before P1: 18.69:1, 0% pale)
+  10 Bougainvillea   vector      0 745.31 1600 254.69               8.03:1    2%   (before P1: 8.03:1, 2% pale)
+  11 Cat             vector      1132.28 722.4 116.16 126.04       19.68:1    1%   (before P1: 19.68:1, 1% pale)
+  12 Birds           vector      94.53 205.73 810.94 203.13        15.09:1    5%   (before P1: 15.09:1, 5% pale)
+  13 Title           text        78.65 76.84 597.4 74.46           12.03:1   42%   (before P1: 1.10:1, 100% pale)
+
+  ok   the importer reads 13 layers from the current SVG
+  ok   the importer read 13 layers from the SVG before P1
+  ok   names and order are the same as before P1
+  ok   the names are the 13 ids in the asked order: sky, sun, clouds, far-hills, sea, boat, town, palms, wall, bougainvillea, cat, birds, title
+  ok   kinds are the same as before P1: background, vector, vector, vector, vector, vector, vector, vector, vector, vector, vector, vector, text
+  ok   every layer is visible
+  ok   frame is 1600x1000
+  ok   the title is still live text (kind "text")
+  ok   the SVG has one live <text id="title"> and no other text
+  boxes that differ from before P1: Title {"x":83.59,"y":81.52,"w":586.98,"h":64.31} -> {"x":78.65,"y":76.84,"w":597.4,"h":74.46}
+  ok   only the title's box changed (its outline is part of it now)
+  ok   the title, from the importer's own bitmap on white: strongest contrast 1.10:1 before, 12.03:1 now
+  ok   every layer has something at 1.3:1 or stronger on white
+
+13 passed, 0 failed

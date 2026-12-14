@@ -1,0 +1,9 @@
+{
+  "endpoint": "/api/quick",
+  "body_as_sent": {
+    "prompt": "A minimalist layered poster of a jazz festival, bold geometric saxophone silhouette, title PARIS JAZZ 2026",
+    "aspect": "3:4",
+    "imageDataURL": null
+  },
+  "note": "Authorization/x-goog-api-key headers are added server-side from the root .env; this body contains no secrets. dataURL blob truncated for the record (real size noted at capture time in W4-calls.jsonl)."
+}

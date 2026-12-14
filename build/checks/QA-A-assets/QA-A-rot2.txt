@@ -1,0 +1,29 @@
+== G: drags of 1 px per event at the Y = -90 pole (Right preset)
+  Right preset, 1 px steps right: {"n":60,"maxStepDeg":1.26,"maxReadoutJumpOverStep":0.1,"worst":{"from":{"x":0,"y":-80.9,"z":0},"to":{"x":0,"y":-80.5,"z":0},"step":0.32},"first":{"x":0,"y":-90,"z":0},"last":{"x":0,"y":-71.1,"z":0}}
+  Right preset, 1 px steps down: {"n":60,"maxStepDeg":1.26,"maxReadoutJumpOverStep":0.1,"worst":{"from":{"x":-5,"y":-90,"z":0},"to":{"x":-5.4,"y":-90,"z":0},"step":0.32},"first":{"x":0,"y":-90,"z":0},"last":{"x":-18.9,"y":-90,"z":0}}
+  Left preset, 1 px steps right: {"n":60,"maxStepDeg":1.26,"maxReadoutJumpOverStep":0.1,"worst":{"from":{"x":0,"y":99.1,"z":0},"to":{"x":0,"y":99.5,"z":0},"step":0.32},"first":{"x":0,"y":90,"z":0},"last":{"x":0,"y":108.9,"z":0}}
+  Top preset, 1 px steps right: {"n":60,"maxStepDeg":1.26,"maxReadoutJumpOverStep":0.1,"worst":{"from":{"x":-90,"y":0,"z":5},"to":{"x":-90,"y":0,"z":5.4},"step":0.32},"first":{"x":-90,"y":0,"z":0},"last":{"x":-90,"y":0,"z":18.9}}
+  Front preset, 1 px steps right (control): {"n":60,"maxStepDeg":1.26,"maxReadoutJumpOverStep":0.1,"worst":{"from":{"x":0,"y":2.8,"z":0},"to":{"x":0,"y":3.2,"z":0},"step":0.32},"first":{"x":0,"y":0,"z":0},"last":{"x":0,"y":18.9,"z":0}}
+
+== H: spin (T), 12 seconds, real frames
+  spin from the front: frames 721, frame ms median 16.7 p95 16.8 max 16.9; deg/s median 20 min 20 p5 20 p95 20 max 20; NaN 0; deck outside canvas max 0 px (121 samples)
+     fields at the end ["0","−113.3","0"] spin=true
+  spin tilted (-30, 20, 40): frames 721, frame ms median 16.7 p95 16.8 max 17.1; deg/s median 20 min 20 p5 20 p95 20 max 20; NaN 0; deck outside canvas max 0 px (121 samples)
+     fields at the end ["72","−52.8","86.8"] spin=true
+  spin from the Right preset: frames 721, frame ms median 16.7 p95 16.8 max 17; deg/s median 20 min 20 p5 20 p95 20 max 20; NaN 0; deck outside canvas max 0 px (121 samples)
+     fields at the end ["0","156.3","0"] spin=true
+  spin on its back: frames 721, frame ms median 16.7 p95 16.8 max 17; deg/s median 20 min 20 p5 20 p95 20 max 20; NaN 0; deck outside canvas max 0 px (121 samples)
+     fields at the end ["90","−113.7","0"] spin=true
+
+== I: presets pressed in the middle of a glide
+  1 then 5 within 100 ms: keys 15 gap 100 ms spin=false -> rot {"x":0,"y":180,"z":0} fields ["0","180","0"] lastPresetExact=true busy=false
+  five presets 60 ms apart: keys 12345 gap 60 ms spin=false -> rot {"x":0,"y":180,"z":0} fields ["0","180","0"] lastPresetExact=true busy=false
+  five presets 250 ms apart: keys 54321 gap 250 ms spin=false -> rot {"x":0,"y":0,"z":0} fields ["0","0","0"] lastPresetExact=true busy=false
+  3 then 1 (before the first lands): keys 31 gap 40 ms spin=false -> rot {"x":0,"y":0,"z":0} fields ["0","0","0"] lastPresetExact=true busy=false
+  spin on, 2 then 3 then 4: keys 234 gap 120 ms spin=true -> rot {"x":-90,"y":86,"z":0} fields ["−90","86","0"] lastPresetExact=false busy=true
+
+== J: resize the window while it spins
+  after eight resizes, still spinning: frames 181, frame ms median 16.7 p95 16.8 max 16.9; deg/s median 20 min 20 p5 20 p95 20 max 20; NaN 0; deck outside canvas max 0 px (31 samples)
+  at rest after the resizes: {"overshoot":0,"behind":0,"nan":0}
+console errors: []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

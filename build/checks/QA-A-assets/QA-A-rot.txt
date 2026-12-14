@@ -1,0 +1,66 @@
+canvas {"x":10,"y":58,"w":1116,"h":832,"cx":568,"cy":474}
+
+== A: ten full turns about screen Y (horizontal drags), each way
+A-right: strokes of up to 700px, total 11424 px = 10 turns -> final angle to identity 0 deg, fields ["0","0","0"], store rot {"x":0,"y":0,"z":0}
+   {"n":326,"maxStep":11.76,"stops":0,"jumps":16,"worstJump":{"d":198.53,"step":11.03,"expected":209.56,"i":20},"readoutJumpOverStep":0.07,"worstReadout":{"dRot":11.1,"step":11.03,"rotFrom":{"x":0,"y":149.1,"z":0},"rotTo":{"x":0,"y":160.2,"z":0}},"fieldsVsDrawingMaxDeg":0.05,"storeRotVsDrawingMaxDeg":0.05,"nanSeen":0,"rollBigSteps":0}
+   deck outside canvas by 0 px; corners behind camera 0
+A-left: strokes of up to 700px, total 11424 px = 10 turns -> final angle to identity 0 deg, fields ["0","0","0"], store rot {"x":0,"y":0,"z":0}
+   {"n":326,"maxStep":11.76,"stops":0,"jumps":16,"worstJump":{"d":198.53,"step":11.03,"expected":209.56,"i":20},"readoutJumpOverStep":0.07,"worstReadout":{"dRot":11.1,"step":11.03,"rotFrom":{"x":0,"y":-149.1,"z":0},"rotTo":{"x":0,"y":-160.2,"z":0}},"fieldsVsDrawingMaxDeg":0.05,"storeRotVsDrawingMaxDeg":0.05,"nanSeen":0,"rollBigSteps":0}
+   deck outside canvas by 0 px; corners behind camera 0
+
+== B: ten full turns about screen X (vertical drags), each way
+B-down: strokes of up to 650px, total 11424 px = 10 turns -> final angle to identity 0 deg, fields ["0","0","0"], store rot {"x":0,"y":0,"z":0}
+   {"n":334,"maxStep":10.78,"stops":0,"jumps":17,"worstJump":{"d":183.41,"step":10.71,"expected":194.12,"i":323},"readoutJumpOverStep":0.09,"worstReadout":{"dRot":10.8,"step":10.71,"rotFrom":{"x":42.9,"y":0,"z":0},"rotTo":{"x":32.1,"y":0,"z":0}},"fieldsVsDrawingMaxDeg":0.05,"storeRotVsDrawingMaxDeg":0.05,"nanSeen":0,"rollBigSteps":0}
+   deck outside canvas by 0 px; corners behind camera 0
+B-up: strokes of up to 650px, total 11424 px = 10 turns -> final angle to identity 0 deg, fields ["0","0","0"], store rot {"x":0,"y":0,"z":0}
+   {"n":334,"maxStep":10.78,"stops":0,"jumps":17,"worstJump":{"d":183.27,"step":10.78,"expected":194.05,"i":304},"readoutJumpOverStep":0.09,"worstReadout":{"dRot":10.8,"step":10.71,"rotFrom":{"x":-42.9,"y":0,"z":0},"rotTo":{"x":-32.1,"y":0,"z":0}},"fieldsVsDrawingMaxDeg":0.05,"storeRotVsDrawingMaxDeg":0.05,"nanSeen":0,"rollBigSteps":0}
+   deck outside canvas by 0 px; corners behind camera 0
+
+== C: ten rolls with Shift, each way (a circle of radius 280 px around the canvas centre)
+C-rollcw: 10 revolutions -> final angle to identity 0 deg, fields ["0","0","0"], store rot {"x":0,"y":0,"z":0}
+   {"n":1200,"maxStep":3,"stops":0,"jumps":0,"worstJump":null,"readoutJumpOverStep":0,"worstReadout":{"dRot":3,"step":3,"rotFrom":{"x":0,"y":0,"z":-72},"rotTo":{"x":0,"y":0,"z":-69}},"fieldsVsDrawingMaxDeg":0,"storeRotVsDrawingMaxDeg":0,"nanSeen":0,"rollBigSteps":0}
+C-rollccw: 10 revolutions -> final angle to identity 0 deg, fields ["0","0","0"], store rot {"x":0,"y":0,"z":0}
+   {"n":1200,"maxStep":3,"stops":0,"jumps":0,"worstJump":null,"readoutJumpOverStep":0,"worstReadout":{"dRot":3,"step":3,"rotFrom":{"x":0,"y":0,"z":-69},"rotTo":{"x":0,"y":0,"z":-72}},"fieldsVsDrawingMaxDeg":0,"storeRotVsDrawingMaxDeg":0,"nanSeen":0,"rollBigSteps":0}
+
+== D: 80 random strokes (orbit, Shift = roll), seeded
+D-random final: fields ["118.8","−18.9","163.1"] store rot {"x":118.8,"y":-18.9,"z":163.1}
+   {"n":1023,"maxStep":46.81,"stops":0,"jumps":79,"worstJump":{"d":278.53,"step":8.7,"expected":287.23,"i":361},"readoutJumpOverStep":49.5,"worstReadout":{"dRot":62.2,"step":12.7,"rotFrom":{"x":-147.3,"y":101.6,"z":-133.9},"rotTo":{"x":-85.1,"y":97.6,"z":171.8}},"fieldsVsDrawingMaxDeg":0.1,"storeRotVsDrawingMaxDeg":0.1,"nanSeen":0,"rollBigSteps":14}
+   {"overshoot":0,"behind":0}
+
+== E: typed into the X, Y, Z fields
+  X <- "720" => fields ["0","0","0"] rot {"x":0,"y":0,"z":0} stage {"x":0,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "-1000" => fields ["80","0","0"] rot {"x":80,"y":0,"z":0} stage {"x":80,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "1e9" => fields ["1","0","0"] rot {"x":1,"y":0,"z":0} stage {"x":1,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "abc" => fields ["1","0","0"] rot {"x":1,"y":0,"z":0} stage {"x":1,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "" => fields ["1","0","0"] rot {"x":1,"y":0,"z":0} stage {"x":1,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "12abc" => fields ["12","0","0"] rot {"x":12,"y":0,"z":0} stage {"x":12,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "45.7" => fields ["45.7","0","0"] rot {"x":45.700000000000045,"y":0,"z":0} stage {"x":45.7,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "−30" => fields ["−30","0","0"] rot {"x":-30,"y":0,"z":0} stage {"x":-30,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "1,5" => fields ["1.5","0","0"] rot {"x":1.5,"y":0,"z":0} stage {"x":1.5,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "+90" => fields ["90","0","0"] rot {"x":90,"y":0,"z":0} stage {"x":90,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- ".5" => fields ["0.5","0","0"] rot {"x":0.5,"y":0,"z":0} stage {"x":0.5,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "-" => fields ["0.5","0","0"] rot {"x":0.5,"y":0,"z":0} stage {"x":0.5,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- " 77 " => fields ["77","0","0"] rot {"x":77,"y":0,"z":0} stage {"x":77,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "٣٣" => fields ["77","0","0"] rot {"x":77,"y":0,"z":0} stage {"x":77,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "３０" => fields ["77","0","0"] rot {"x":77,"y":0,"z":0} stage {"x":77,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "99999999...(400 chars)" => fields ["NaN","0","0"] rot {"x":null,"y":0,"z":0} stage {"x":0,"y":0,"z":0} qFinite=true stillEditing=false
+  X <- "10000000...(310 chars)" => fields ["NaN","0","0"] rot {"x":null,"y":0,"z":0} stage {"x":0,"y":0,"z":0} qFinite=true stillEditing=false
+  Y <- "90" => fields ["NaN","90","0"] rot {"x":null,"y":90,"z":0} stage {"x":0,"y":90,"z":0} qFinite=true stillEditing=false
+  Y <- "91" => fields ["NaN","91","0"] rot {"x":null,"y":91,"z":0} stage {"x":180,"y":89,"z":180} qFinite=true stillEditing=false
+  Y <- "-90" => fields ["NaN","−90","0"] rot {"x":null,"y":-90,"z":0} stage {"x":0,"y":-90,"z":0} qFinite=true stillEditing=false
+  Y <- "180" => fields ["NaN","180","0"] rot {"x":null,"y":180,"z":0} stage {"x":180,"y":0,"z":180} qFinite=true stillEditing=false
+  Y <- "181" => fields ["NaN","−179","0"] rot {"x":null,"y":-179,"z":0} stage {"x":180,"y":-1,"z":180} qFinite=true stillEditing=false
+  Y <- "360" => fields ["NaN","0","0"] rot {"x":null,"y":0,"z":0} stage {"x":0,"y":0,"z":0} qFinite=true stillEditing=false
+  Y <- "-180" => fields ["NaN","180","0"] rot {"x":null,"y":180,"z":0} stage {"x":180,"y":0,"z":180} qFinite=true stillEditing=false
+  Z <- "270" => fields ["NaN","180","−90"] rot {"x":null,"y":180,"z":-90} stage {"x":180,"y":0,"z":90} qFinite=true stillEditing=false
+  Z <- "1e3" => fields ["NaN","180","1"] rot {"x":null,"y":180,"z":1} stage {"x":180,"y":0,"z":-179} qFinite=true stillEditing=false
+  final quaternion finite: true
+
+== F: the orientation cube
+cube rect {"x":1159,"y":98,"w":84,"h":84,"cx":1201,"cy":140}
+  axis-end clicks: 30; landed on the named view with exact numbers: 29
+   MISMATCH {"from":[0,0,0],"key":"-Z","got":{"x":0,"y":0,"z":0},"want":[0,180,0],"fields":["0","0","0"]}
+  cube drag: rot {"x":-12.9,"y":15.6,"z":1.8} fields ["−12.9","15.6","1.8"] angle to identity 20.17
+
+console errors: []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

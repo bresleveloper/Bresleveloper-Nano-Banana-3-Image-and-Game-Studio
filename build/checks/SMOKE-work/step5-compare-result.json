@@ -1,0 +1,171 @@
+{
+  "ok": true,
+  "wallMs": 13804,
+  "budget": {
+    "spent": 0.283561,
+    "worst": 0.05,
+    "limit": 1
+  },
+  "compare": {
+    "prompt": "Edit this picture. Keep only one thing: red sailboat (red and white paper sailboat floating on the left side of the waves).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nReplace everything else with one flat, even pure magenta colour (#FF00FF): no shadows, no reflections, no gradients, no texture, no outline, no other objects, no text.",
+    "pickKeyChose": "magenta",
+    "keyUsed": "magenta",
+    "ms": 13688,
+    "err": null,
+    "sentHash": null,
+    "mediaType": "image/jpeg",
+    "cost": 0.0439365,
+    "usage": {
+      "prompt_tokens": 1221,
+      "completion_tokens": 2254,
+      "total_tokens": 3475,
+      "cost": 0.0439365,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0439365,
+        "upstream_inference_prompt_cost": 0.0018315,
+        "upstream_inference_completions_cost": 0.042105
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1134,
+        "image_tokens": 1120
+      }
+    },
+    "serverMs": 13639,
+    "decoded": {
+      "w": 1152,
+      "h": 864,
+      "naturalW": 1152,
+      "naturalH": 864,
+      "resized": false
+    },
+    "keyOutMs": 45,
+    "backdrop": {
+      "rgb": [
+        255,
+        2,
+        253
+      ],
+      "found": true
+    },
+    "alpha": {
+      "w": 1152,
+      "h": 864,
+      "pixels": 995328,
+      "alphaEq0": 0.9777158886316872,
+      "alphaLt128": 0.9792329764660493,
+      "alphaLt250": 0.979833783436214,
+      "alphaEq255": 0.020166216563786008,
+      "alphaPartial": 0.002117894804526749,
+      "gridSamples": 49152,
+      "gridSoftShare": 0.9797566731770834,
+      "hasRealAlpha": true,
+      "usableAlpha": true,
+      "clearShare": 0.9792329764660493,
+      "solidShare": 0.020166216563786008,
+      "box16": {
+        "x": 170,
+        "y": 482,
+        "w": 189,
+        "h": 248
+      },
+      "box8": {
+        "x": 170,
+        "y": 482,
+        "w": 189,
+        "h": 248
+      }
+    }
+  },
+  "call": {
+    "n": 8,
+    "kind": "image",
+    "t0": 293792,
+    "purpose": "cutout",
+    "background": null,
+    "size": "1K",
+    "aspect": "4:3",
+    "prompt": "Edit this picture. Keep only one thing: red sailboat (red and white paper sailboat floating on the left side of the waves).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nReplace everything else with one flat, even pure magenta colour (#FF00FF): no shadows, no reflections, no gradients, no texture, no outline, no other objects, no text.",
+    "images": 1,
+    "imageChars": [
+      6201666
+    ],
+    "imageHash": [
+      "65b2dd4b"
+    ],
+    "imageHead": [
+      "data:image/png;base64,iVBORw0K"
+    ],
+    "status": 200,
+    "ms": 13679,
+    "error": null,
+    "cost": 0.0439365,
+    "mediaType": "image/jpeg",
+    "usage": {
+      "prompt_tokens": 1221,
+      "completion_tokens": 2254,
+      "total_tokens": 3475,
+      "cost": 0.0439365,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0439365,
+        "upstream_inference_prompt_cost": 0.0018315,
+        "upstream_inference_completions_cost": 0.042105
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1134,
+        "image_tokens": 1120
+      }
+    },
+    "answerChars": 339567,
+    "refused": false,
+    "serverMs": 13639
+  },
+  "newErrors": [],
+  "picture": {
+    "file": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\06-compare-key-answer.jpg",
+    "mediaType": "image/jpeg",
+    "info": {
+      "bytes": 254287,
+      "format": "jpeg",
+      "h": 864,
+      "w": 1152,
+      "components": 3,
+      "progressive": false,
+      "hasAlphaChannel": false
+    },
+    "png": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\06-compare-key-answer.png"
+  },
+  "keyed": {
+    "file": "C:\\Users\\Ariel\\source\\GENERAL\\Claude Movies\\nb3-studio\\build\\checks\\SMOKE-pics\\06-compare-key-keyed-pull0.35.png",
+    "mediaType": "image/png",
+    "info": {
+      "bytes": 79749,
+      "format": "png",
+      "w": 1152,
+      "h": 864,
+      "bitDepth": 8,
+      "colorType": 6,
+      "colorTypeName": "RGBA",
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "hasAlphaChannel": true
+    }
+  },
+  "callN": 8
+}

@@ -1,0 +1,113 @@
+--- doc, nothing selected (5)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+--- a layer selected (7)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    div.mock__pane.is-selected  <outline>  219x381
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+    div#lr3.lrow.is-selected  <shadow>  287x44
+--- darkroom stage, selected (7)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    div.mock__pane.is-selected  <outline>  219x381
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+    div#lr3.lrow.is-selected  <shadow>  287x44
+--- one layer (Split is primary) (5)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Split into layers"  <background>  110x30
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  10x6
+    div.slider__thumb  <border-top>  20x20
+--- empty state (3)
+    rect.mark__front  <fill>  11x11
+    rect.mark-big__front  <fill>  58x58
+    button.btn.btn--primary.btn--lg "Open a file"  <background>  94x36
+--- export menu open (5)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+--- options popover open (7)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+    button.switch  <background>  30x18
+    button.switch  <background>  30x18
+--- layer menu open (7)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    div.mock__pane.is-selected  <outline>  219x381
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+    div#lr3.lrow.is-selected  <shadow>  287x44
+--- busy chip (7)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary.is-disabled "Rebuild"  <background>  68x30
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+    span.spin  <border-top>  14x14
+    span.busy__fill  <background>  63x2
+--- toast with action (6)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+    button.toast__action "Undo"  <text>  32x18
+--- generate dialog (6)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+    button.btn.btn--primary "Generate"  <background>  77x30
+--- split dialog (parts) (6)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+    button.btn.btn--primary "Split into 6 layers"  <background>  120x30
+--- split dialog, running (7)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+    span.spin  <border-top>  14x14
+    span.spin  <border-top>  14x14
+--- rebuild dialog (6)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+--- video dialog, recording (6)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+    div.bar__fill  <background>  131x6
+--- shortcuts dialog (5)
+    rect.mark__front  <fill>  11x11
+    button.btn.btn--primary "Rebuild"  <background>  68x30
+    button.iconbtn.iconbtn--rail.is-active  <background>  36x36
+    div.slider__fill  <background>  210x6
+    div.slider__thumb  <border-top>  20x20
+--- keyboard focus ring (Tab, Tab)
+    button.btn.btn--ghost  outline solid 2px rgb(255, 210, 63)  shadow none

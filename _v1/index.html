@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NB3 Studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">NB3 STUDIO</div>
+  <div class="ctl">
+    <label class="lab" for="spread">DEPTH (3D fan)</label>
+    <input id="spread" type="range" min="0" max="3" step="0.01" value="1">
+    <span id="spreadVal" class="val">1</span>
+    <span class="sep-v"></span>
+    <label class="lab" for="lean">LEAN (fan tilt)</label>
+    <input id="lean" type="range" min="0" max="89.9" step="0.1" value="7">
+    <span id="leanVal" class="val">7</span>
+  </div>
+  <div class="ctl grow"></div>
+  <div class="ctl">
+    <button id="snapBtn" class="btn">SNAP PNG</button>
+    <button id="saveSvgBtn" class="btn">SAVE SVG</button>
+    <button id="rebuildBtn" class="btn prime">REBUILD</button>
+  </div>
+</header>
+
+<div id="main">
+  <aside id="side">
+    <textarea id="prompt" spellcheck="false" placeholder="Describe the layered SVG scene…"></textarea>
+    <div id="modeRow" class="row">
+      <label class="mode"><input type="radio" name="mode" value="openrouter" checked><span>OpenRouter (default)</span></label>
+      <label class="mode"><input type="radio" name="mode" value="svg"><span>SVG mode (needs AI Studio key)</span></label>
+    </div>
+    <div class="row">
+      <select id="aspect" class="sel" aria-label="aspect">
+        <option value="1:1" selected>1:1</option>
+        <option value="3:4">3:4</option>
+        <option value="4:3">4:3</option>
+        <option value="16:9">16:9</option>
+      </select>
+      <button id="makeBtn" class="btn prime grow">MAKE</button>
+      <button id="splitBtn" class="btn prime" hidden>SPLIT</button>
+    </div>
+    <div id="orOnly" hidden>
+      <textarea id="splitList" spellcheck="false" placeholder="one item description per line">main object
+secondary object
+title text</textarea>
+      <div class="row">
+        <label class="mini-lab">key <input id="splitKey" type="color" value="#ff00ff"></label>
+        <label class="mini-lab">tol <input id="splitTol" type="range" min="0" max="100" step="1" value="30"></label>
+        <span id="tolVal" class="val">30</span>
+      </div>
+      <div id="costNote" class="costnote">make ≈ $0.045, split ≈ $0.05 per item</div>
+      <div class="sep"></div>
+      <div class="h">LOAD (LOCAL, NO API)</div>
+      <div class="row presets">
+        <button id="presetPoster" class="btn dim">Poster</button>
+        <button id="presetPosterSax" class="btn dim">Poster + sax cutout</button>
+        <button id="presetSplitSax" class="btn dim">Split (magenta)</button>
+        <button id="presetRebuildStar" class="btn dim">Rebuild (star)</button>
+        <button id="presetPosterBerlin" class="btn dim">Berlin poster</button>
+      </div>
+      <div class="row">
+        <input id="loadImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <button id="loadImageBtn" class="btn dim">LOAD IMAGE…</button>
+      </div>
+    </div>
+    <button id="quickBtn" class="btn">QUICK</button>
+    <button id="loadSampleBtn" class="btn dim">DEV: LOAD SAMPLE</button>
+
+    <div id="snapPrevWrap" class="thumbwrap" hidden>
+      <img id="snapPrev" class="thumb" alt="last snapshot" title="click to save as PNG">
+      <span class="thumbcap">last SNAP (click to save)</span>
+    </div>
+    <div id="quickPrevWrap" class="thumbwrap" hidden>
+      <img id="quickPrev" class="thumb" alt="QUICK preview" title="click to save as PNG">
+      <span class="thumbcap">QUICK preview (click to save)</span>
+    </div>
+
+    <div class="sep"></div>
+    <div class="h">ITEMS</div>
+    <div id="itemList"></div>
+    <div class="grow"></div>
+    <div id="helpLine" class="helpline">drag = move · alt+drag = turn 3D (↔ = Y, ↕ = X) · wheel = spin · shift+wheel = depth · ctrl+wheel = scale · right/empty-drag = orbit · LEAN slider = fan tilt</div>
+    <div id="status" class="status">Ready. MAKE, QUICK or DEV: LOAD SAMPLE.</div>
+  </aside>
+
+  <div id="stagewrap">
+    <canvas id="stage"></canvas>
+    <div id="busyBanner" class="busy-overlay" hidden>NB3 is rebuilding (1–4 minutes)…</div>
+  </div>
+</div>
+
+<footer id="histbar">
+  <span class="h hrow">HISTORY</span>
+  <div id="histList"></div>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

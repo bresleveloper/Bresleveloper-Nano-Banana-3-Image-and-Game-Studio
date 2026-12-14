@@ -1,0 +1,416 @@
+{
+ "edges": {
+  "boat-probe(alpha)": {
+   "solid_px": 18793,
+   "partial_px": 3002,
+   "perimeter_px": 28,
+   "soft_edge_width_px": 107.21428571428571,
+   "band_px": 2960,
+   "edge_colour_deviation": 29.93653678894043,
+   "edge_luma_shift": 8.8914213180542,
+   "cast_magenta_edge": 3.2482664585113525,
+   "cast_magenta_interior": 2.2743685245513916,
+   "cast_magenta_excess": 0.9738979339599609,
+   "cast_green_edge": 0.2025136649608612,
+   "cast_green_interior": 0.21553348004817963,
+   "cast_green_excess": -0.01301981508731842,
+   "cast_blue_edge": 0.41394364833831787,
+   "cast_blue_interior": 0.0038963567931205034,
+   "cast_blue_excess": 0.41004729154519737,
+   "enclosed_holes": [
+    1428,
+    1019
+   ],
+   "enclosed_hole_count": 2
+  },
+  "boat-split(alpha)": {
+   "solid_px": 21556,
+   "partial_px": 7629,
+   "perimeter_px": 0,
+   "soft_edge_width_px": 7629.0,
+   "band_px": 2974,
+   "edge_colour_deviation": 26.503862380981445,
+   "edge_luma_shift": 6.546070098876953,
+   "cast_magenta_edge": 3.2749218940734863,
+   "cast_magenta_interior": 4.004909038543701,
+   "cast_magenta_excess": -0.7299871444702148,
+   "cast_green_edge": 0.11917195469141006,
+   "cast_green_interior": 0.17856179177761078,
+   "cast_green_excess": -0.059389837086200714,
+   "cast_blue_edge": 0.5878482460975647,
+   "cast_blue_interior": 0.007984031923115253,
+   "cast_blue_excess": 0.5798642141744494,
+   "enclosed_holes": [
+    1437,
+    1032
+   ],
+   "enclosed_hole_count": 2
+  },
+  "lighthouse(alpha)": {
+   "solid_px": 13128,
+   "partial_px": 8539,
+   "perimeter_px": 31,
+   "soft_edge_width_px": 275.4516129032258,
+   "band_px": 1806,
+   "edge_colour_deviation": 19.758398056030273,
+   "edge_luma_shift": 4.097062587738037,
+   "cast_magenta_edge": 1.0852546691894531,
+   "cast_magenta_interior": 0.21698535978794098,
+   "cast_magenta_excess": 0.8682693094015121,
+   "cast_green_edge": 0.3114747703075409,
+   "cast_green_interior": 0.1944519281387329,
+   "cast_green_excess": 0.11702284216880798,
+   "cast_blue_edge": 0.07346464693546295,
+   "cast_blue_interior": 8.977466495707631e-05,
+   "cast_blue_excess": 0.07337487227050588,
+   "enclosed_holes": [
+    247,
+    146,
+    145,
+    103,
+    103
+   ],
+   "enclosed_hole_count": 5
+  },
+  "clouds(alpha)": {
+   "solid_px": 42288,
+   "partial_px": 8162,
+   "perimeter_px": 55,
+   "soft_edge_width_px": 148.4,
+   "band_px": 2761,
+   "edge_colour_deviation": 15.9949312210083,
+   "edge_luma_shift": 2.219024896621704,
+   "cast_magenta_edge": 0.4310551881790161,
+   "cast_magenta_interior": 0.06629087030887604,
+   "cast_magenta_excess": 0.3647643178701401,
+   "cast_green_edge": 0.23281565308570862,
+   "cast_green_interior": 0.25131356716156006,
+   "cast_green_excess": -0.01849791407585144,
+   "cast_blue_edge": 0.5959159135818481,
+   "cast_blue_interior": 0.008468091487884521,
+   "cast_blue_excess": 0.5874478220939636,
+   "enclosed_holes": [],
+   "enclosed_hole_count": 0
+  },
+  "boat-key-pull0.35": {
+   "solid_px": 20072,
+   "partial_px": 2108,
+   "perimeter_px": 14,
+   "soft_edge_width_px": 150.57142857142858,
+   "band_px": 2919,
+   "edge_colour_deviation": 62.62898635864258,
+   "edge_luma_shift": -29.974271774291992,
+   "cast_magenta_edge": 13.954912185668945,
+   "cast_magenta_interior": 0.6530600190162659,
+   "cast_magenta_excess": 13.30185216665268,
+   "cast_green_edge": 0.0,
+   "cast_green_interior": 0.3943761885166168,
+   "cast_green_excess": -0.3943761885166168,
+   "cast_blue_edge": 0.39288219809532166,
+   "cast_blue_interior": 0.0032490547746419907,
+   "cast_blue_excess": 0.38963314332067966,
+   "enclosed_holes": [
+    1541,
+    1090
+   ],
+   "enclosed_hole_count": 2
+  },
+  "boat-key-pull0.5": {
+   "solid_px": 20253,
+   "partial_px": 1927,
+   "perimeter_px": 35,
+   "soft_edge_width_px": 55.05714285714286,
+   "band_px": 2919,
+   "edge_colour_deviation": 66.76423645019531,
+   "edge_luma_shift": -32.273014068603516,
+   "cast_magenta_edge": 14.538454055786133,
+   "cast_magenta_interior": 0.6530600190162659,
+   "cast_magenta_excess": 13.885394036769867,
+   "cast_green_edge": 0.0,
+   "cast_green_interior": 0.3943761885166168,
+   "cast_green_excess": -0.3943761885166168,
+   "cast_blue_edge": 0.42662304639816284,
+   "cast_blue_interior": 0.0032490547746419907,
+   "cast_blue_excess": 0.42337399162352085,
+   "enclosed_holes": [
+    1359,
+    1001
+   ],
+   "enclosed_hole_count": 2
+  },
+  "boat-key-pull0.6": {
+   "solid_px": 20365,
+   "partial_px": 1815,
+   "perimeter_px": 63,
+   "soft_edge_width_px": 28.80952380952381,
+   "band_px": 2919,
+   "edge_colour_deviation": 68.60186004638672,
+   "edge_luma_shift": -33.392417907714844,
+   "cast_magenta_edge": 14.81104564666748,
+   "cast_magenta_interior": 0.6530600190162659,
+   "cast_magenta_excess": 14.157985627651215,
+   "cast_green_edge": 0.0,
+   "cast_green_interior": 0.3943761885166168,
+   "cast_green_excess": -0.3943761885166168,
+   "cast_blue_edge": 0.43609654903411865,
+   "cast_blue_interior": 0.0032490547746419907,
+   "cast_blue_excess": 0.43284749425947666,
+   "enclosed_holes": [
+    1359,
+    1001
+   ],
+   "enclosed_hole_count": 2
+  }
+ },
+ "interior_colour_vs_original": {
+  "boat-probe(alpha)": {
+   "mean_signed_rgb": [
+    -0.03819304704666138,
+    -1.1929117441177368,
+    -1.2513089179992676
+   ],
+   "mad": 2.3889336585998535,
+   "px": 14898
+  },
+  "boat-split(alpha)": {
+   "mean_signed_rgb": [
+    13.097622871398926,
+    -22.11777114868164,
+    -22.365081787109375
+   ],
+   "mad": 21.545124053955078,
+   "px": 17670
+  },
+  "lighthouse(alpha)": {
+   "mean_signed_rgb": [
+    0.23301059007644653,
+    -0.4306722581386566,
+    0.0002740226627793163
+   ],
+   "mad": 2.636554718017578,
+   "px": 10948
+  },
+  "clouds(alpha)": {
+   "mean_signed_rgb": [
+    2.0099360942840576,
+    2.167293071746826,
+    2.5861306190490723
+   ],
+   "mad": 2.5218029022216797,
+   "px": 38848
+  },
+  "boat-key-pull0.35": {
+   "mean_signed_rgb": [
+    3.6595194339752197,
+    -7.924275875091553,
+    -10.811213493347168
+   ],
+   "mad": 10.106202125549316,
+   "px": 16230
+  },
+  "boat-key-pull0.5": {
+   "mean_signed_rgb": [
+    3.6816325187683105,
+    -7.979381561279297,
+    -10.871530532836914
+   ],
+   "mad": 10.161410331726074,
+   "px": 16393
+  },
+  "boat-key-pull0.6": {
+   "mean_signed_rgb": [
+    3.6763012409210205,
+    -8.005210876464844,
+    -10.900805473327637
+   ],
+   "mad": 10.190187454223633,
+   "px": 16503
+  }
+ },
+ "boat_top_part_registration": {
+  "boat-probe(alpha)": {
+   "rows": [
+    483,
+    680
+   ],
+   "px": 11599,
+   "err_at_zero": 2.0851798057556152,
+   "best_err": 2.0851798057556152,
+   "best_shift": [
+    0,
+    0
+   ]
+  },
+  "boat-split(alpha)": {
+   "rows": [
+    483,
+    680
+   ],
+   "px": 11380,
+   "err_at_zero": 3.0152313709259033,
+   "best_err": 3.0152313709259033,
+   "best_shift": [
+    0,
+    0
+   ]
+  },
+  "boat-key-pull0.35": {
+   "rows": [
+    483,
+    680
+   ],
+   "px": 11643,
+   "err_at_zero": 2.642188549041748,
+   "best_err": 2.642188549041748,
+   "best_shift": [
+    0,
+    0
+   ]
+  }
+ },
+ "recomposed_vs_original": {
+  "mad": 4.265375137329102,
+  "share_gt24": 0.02002756880144033,
+  "share_gt48": 0.013005762924382717,
+  "psnr": 26.958261131365077,
+  "worst_box_gt24": [
+   77,
+   137,
+   943,
+   654
+  ]
+ },
+ "recomposed_diff_by_window": {
+  "boat": {
+   "px_gt24": 10624,
+   "window_px": 71300,
+   "mad": 13.799331665039062
+  },
+  "lighthouse": {
+   "px_gt24": 4250,
+   "window_px": 32400,
+   "mad": 10.358652114868164
+  },
+  "clouds-left": {
+   "px_gt24": 3765,
+   "window_px": 57000,
+   "mad": 7.204596519470215
+  },
+  "clouds-right": {
+   "px_gt24": 1257,
+   "window_px": 39000,
+   "mad": 4.689504146575928
+  },
+  "sun-area": {
+   "px_gt24": 857,
+   "window_px": 40000,
+   "mad": 4.0494585037231445
+  },
+  "everything-else": {
+   "px_gt24": 29,
+   "window_px": 764203,
+   "mad": 2.9469330310821533
+  }
+ },
+ "offline_composites_vs_original": {
+  "boat-split(alpha)": {
+   "mad": 4.255975723266602,
+   "share_gt24": 0.020014507780349793,
+   "share_gt48": 0.012935434349279835,
+   "psnr": 26.992875141516194,
+   "vs_studio_capture_mad": 0.24850377440452576
+  },
+  "boat-probe(alpha)": {
+   "mad": 3.86600399017334,
+   "share_gt24": 0.016834651491769548,
+   "share_gt48": 0.00983494888117284,
+   "psnr": 29.137259379878667,
+   "vs_studio_capture_mad": 0.7060125470161438
+  },
+  "boat-key-pull0.35": {
+   "mad": 4.064727783203125,
+   "share_gt24": 0.019116311406893006,
+   "share_gt48": 0.011911651234567902,
+   "psnr": 28.057115633335567,
+   "vs_studio_capture_mad": 0.6028665900230408
+  }
+ },
+ "plate": {
+  "mad_outside_parts_dilated14": 2.995651960372925,
+  "share_gt24_outside": 0.0011600556460617598,
+  "share_gt48_outside": 8.237081510497703e-05,
+  "mad_inside_parts": 45.53669357299805,
+  "mean_rgb_original": [
+   149.40525817871094,
+   187.13748168945312,
+   183.6262664794922
+  ],
+  "mean_rgb_plate": [
+   142.69442749023438,
+   187.77967834472656,
+   185.33152770996094
+  ],
+  "red_px_in_plate_boat_window": 0,
+  "red_px_in_original_boat_window": 6628,
+  "red_px_in_plate_total": 0,
+  "red_px_in_original_total": 7344,
+  "sun_px_original": 30844,
+  "sun_px_plate": 34305
+ },
+ "rebuild_after_vs_before": {
+  "mad": 5.590872764587402,
+  "share_gt24": 0.03957087512860082,
+  "share_gt48": 0.03713047357253087,
+  "psnr": 21.427630630881936,
+  "boat-new-place": {
+   "mad": 39.773216247558594,
+   "share_gt24": 0.4122861150070126
+  },
+  "boat-old-place": {
+   "mad": 6.354647159576416,
+   "share_gt24": 0.03464235624123422
+  },
+  "lighthouse-place": {
+   "mad": 1.5170061588287354,
+   "share_gt24": 0.0
+  },
+  "everything-else": {
+   "mad": 3.0182371139526367,
+   "share_gt24": 0.011908054088074304
+  },
+  "white_px_in_lighthouse_window": {
+   "original": 7209,
+   "before": 0,
+   "after": 0,
+   "plate": 0
+  },
+  "red_px_total": {
+   "original": 7344,
+   "before": 9585,
+   "after": 7507
+  },
+  "red_box": {
+   "original": [
+    172,
+    246,
+    783,
+    480
+   ],
+   "before": [
+    341,
+    484,
+    186,
+    262
+   ],
+   "after": [
+    444,
+    480,
+    184,
+    251
+   ]
+  }
+ },
+ "rebuild_boat_template": {
+  "error": "No module named 'cv2'"
+ }
+}

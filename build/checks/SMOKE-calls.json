@@ -1,0 +1,526 @@
+[
+  {
+    "n": 1,
+    "kind": "image",
+    "t0": 33679,
+    "purpose": "generate",
+    "background": null,
+    "size": "1K",
+    "aspect": "4:3",
+    "prompt": "A flat paper-cut illustration: a small white lighthouse on a green hill at the right, a red sailboat on the sea at the left, a big yellow sun in the sky, two white clouds. Simple shapes with clear gaps between them, soft blue sky.",
+    "images": 0,
+    "imageChars": [],
+    "imageHash": [],
+    "imageHead": [],
+    "status": 200,
+    "ms": 10062,
+    "error": null,
+    "cost": 0.040881,
+    "mediaType": "image/jpeg",
+    "usage": {
+      "prompt_tokens": 54,
+      "completion_tokens": 2080,
+      "total_tokens": 2134,
+      "cost": 0.040881,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.040881,
+        "upstream_inference_prompt_cost": 0.000081,
+        "upstream_inference_completions_cost": 0.0408
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 960,
+        "image_tokens": 1120
+      }
+    },
+    "answerChars": 800606,
+    "refused": false,
+    "serverMs": 10051
+  },
+  {
+    "n": 2,
+    "kind": "detect",
+    "t0": 59871,
+    "purpose": null,
+    "background": null,
+    "size": null,
+    "aspect": null,
+    "prompt": null,
+    "images": 1,
+    "imageChars": [
+      107179
+    ],
+    "imageHash": [
+      "17202fef"
+    ],
+    "imageHead": [
+      "data:image/jpeg;base64,/9j/4AA"
+    ],
+    "status": 200,
+    "ms": 2098,
+    "error": null,
+    "cost": 0.0009208,
+    "mediaType": null,
+    "usage": {
+      "prompt_tokens": 1236,
+      "completion_tokens": 220,
+      "total_tokens": 1456,
+      "cost": 0.0009208,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0009208,
+        "upstream_inference_prompt_cost": 0.0003708,
+        "upstream_inference_completions_cost": 0.00055
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "answerChars": 1116,
+    "refused": false,
+    "detect": {
+      "parts": [
+        {
+          "name": "red sailboat",
+          "description": "red and white paper sailboat floating on the left side of the waves"
+        },
+        {
+          "name": "white lighthouse",
+          "description": "white and red paper lighthouse standing on the green hill on the right"
+        },
+        {
+          "name": "green hills",
+          "description": "layered green paper hills forming the right landmass"
+        },
+        {
+          "name": "blue waves",
+          "description": "layered blue paper waves stretching across the center and left"
+        },
+        {
+          "name": "yellow sun",
+          "description": "large yellow paper sun in the upper left sky"
+        },
+        {
+          "name": "white clouds",
+          "description": "two fluffy white paper clouds floating in the upper sky"
+        }
+      ],
+      "background": "plain light blue paper backdrop"
+    },
+    "serverMs": 2093
+  },
+  {
+    "n": 3,
+    "kind": "image",
+    "t0": 130445,
+    "purpose": "cutout",
+    "background": "transparent",
+    "size": "1K",
+    "aspect": "4:3",
+    "prompt": "Edit this picture. Keep only one thing: red sailboat (red and white paper sailboat floating on the left side of the waves).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nRemove everything else, so that it stands isolated on a fully transparent background: no shadows, no reflections, no outline, no other objects, no text.",
+    "images": 1,
+    "imageChars": [
+      6201666
+    ],
+    "imageHash": [
+      "65b2dd4b"
+    ],
+    "imageHead": [
+      "data:image/png;base64,iVBORw0K"
+    ],
+    "status": 200,
+    "ms": 23196,
+    "error": null,
+    "cost": 0.045762,
+    "mediaType": "image/png",
+    "usage": {
+      "prompt_tokens": 1213,
+      "completion_tokens": 2499,
+      "total_tokens": 3712,
+      "cost": 0.045762,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.045762,
+        "upstream_inference_prompt_cost": 0.0018195,
+        "upstream_inference_completions_cost": 0.0439425
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1379,
+        "image_tokens": 1120
+      }
+    },
+    "answerChars": 1478847,
+    "refused": false,
+    "serverMs": 23144
+  },
+  {
+    "n": 4,
+    "kind": "image",
+    "t0": 189645,
+    "purpose": "plate",
+    "background": null,
+    "size": "1K",
+    "aspect": "4:3",
+    "prompt": "Edit this picture. Remove these things completely: red sailboat (red and white paper sailboat floating on the left side of the waves); white lighthouse (white and red paper lighthouse standing on the green hill on the right); white clouds (two fluffy white paper clouds floating in the upper sky).\nPaint what would be behind them so the background continues naturally, as if they were never there.\nChange nothing else: same framing, same style, same colours, same light. Add nothing new.",
+    "images": 1,
+    "imageChars": [
+      6201666
+    ],
+    "imageHash": [
+      "65b2dd4b"
+    ],
+    "imageHead": [
+      "data:image/png;base64,iVBORw0K"
+    ],
+    "status": 200,
+    "ms": 12051,
+    "error": null,
+    "cost": 0.0410535,
+    "mediaType": "image/jpeg",
+    "usage": {
+      "prompt_tokens": 1219,
+      "completion_tokens": 1870,
+      "total_tokens": 3089,
+      "cost": 0.0410535,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0410535,
+        "upstream_inference_prompt_cost": 0.0018285,
+        "upstream_inference_completions_cost": 0.039225
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 750,
+        "image_tokens": 1120
+      }
+    },
+    "answerChars": 704354,
+    "refused": false,
+    "serverMs": 12010
+  },
+  {
+    "n": 5,
+    "kind": "image",
+    "t0": 189672,
+    "purpose": "cutout",
+    "background": "transparent",
+    "size": "1K",
+    "aspect": "4:3",
+    "prompt": "Edit this picture. Keep only one thing: red sailboat (red and white paper sailboat floating on the left side of the waves).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nRemove everything else, so that it stands isolated on a fully transparent background: no shadows, no reflections, no outline, no other objects, no text.",
+    "images": 1,
+    "imageChars": [
+      6201666
+    ],
+    "imageHash": [
+      "65b2dd4b"
+    ],
+    "imageHead": [
+      "data:image/png;base64,iVBORw0K"
+    ],
+    "status": 200,
+    "ms": 43154,
+    "error": null,
+    "cost": 0.0687195,
+    "mediaType": "image/png",
+    "usage": {
+      "prompt_tokens": 1213,
+      "completion_tokens": 5560,
+      "total_tokens": 6773,
+      "cost": 0.0687195,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0687195,
+        "upstream_inference_prompt_cost": 0.0018195,
+        "upstream_inference_completions_cost": 0.0669
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 3676,
+        "image_tokens": 1120
+      }
+    },
+    "answerChars": 2062015,
+    "refused": false,
+    "serverMs": 43077
+  },
+  {
+    "n": 6,
+    "kind": "image",
+    "t0": 189700,
+    "purpose": "cutout",
+    "background": "transparent",
+    "size": "1K",
+    "aspect": "4:3",
+    "prompt": "Edit this picture. Keep only one thing: white lighthouse (white and red paper lighthouse standing on the green hill on the right).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nRemove everything else, so that it stands isolated on a fully transparent background: no shadows, no reflections, no outline, no other objects, no text.",
+    "images": 1,
+    "imageChars": [
+      6201666
+    ],
+    "imageHash": [
+      "65b2dd4b"
+    ],
+    "imageHead": [
+      "data:image/png;base64,iVBORw0K"
+    ],
+    "status": 200,
+    "ms": 14634,
+    "error": null,
+    "cost": 0.0432945,
+    "mediaType": "image/png",
+    "usage": {
+      "prompt_tokens": 1213,
+      "completion_tokens": 2170,
+      "total_tokens": 3383,
+      "cost": 0.0432945,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0432945,
+        "upstream_inference_prompt_cost": 0.0018195,
+        "upstream_inference_completions_cost": 0.041475
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1050,
+        "image_tokens": 1120
+      }
+    },
+    "answerChars": 2076157,
+    "refused": false,
+    "serverMs": 14555
+  },
+  {
+    "n": 7,
+    "kind": "image",
+    "t0": 189730,
+    "purpose": "cutout",
+    "background": "transparent",
+    "size": "1K",
+    "aspect": "4:3",
+    "prompt": "Edit this picture. Keep only one thing: white clouds (two fluffy white paper clouds floating in the upper sky).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nRemove everything else, so that it stands isolated on a fully transparent background: no shadows, no reflections, no outline, no other objects, no text.",
+    "images": 1,
+    "imageChars": [
+      6201666
+    ],
+    "imageHash": [
+      "65b2dd4b"
+    ],
+    "imageHead": [
+      "data:image/png;base64,iVBORw0K"
+    ],
+    "status": 200,
+    "ms": 13122,
+    "error": null,
+    "cost": 0.04293,
+    "mediaType": "image/png",
+    "usage": {
+      "prompt_tokens": 1210,
+      "completion_tokens": 2122,
+      "total_tokens": 3332,
+      "cost": 0.04293,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.04293,
+        "upstream_inference_prompt_cost": 0.001815,
+        "upstream_inference_completions_cost": 0.041115
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1002,
+        "image_tokens": 1120
+      }
+    },
+    "answerChars": 2101766,
+    "refused": false,
+    "serverMs": 13018
+  },
+  {
+    "n": 8,
+    "kind": "image",
+    "t0": 293792,
+    "purpose": "cutout",
+    "background": null,
+    "size": "1K",
+    "aspect": "4:3",
+    "prompt": "Edit this picture. Keep only one thing: red sailboat (red and white paper sailboat floating on the left side of the waves).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nReplace everything else with one flat, even pure magenta colour (#FF00FF): no shadows, no reflections, no gradients, no texture, no outline, no other objects, no text.",
+    "images": 1,
+    "imageChars": [
+      6201666
+    ],
+    "imageHash": [
+      "65b2dd4b"
+    ],
+    "imageHead": [
+      "data:image/png;base64,iVBORw0K"
+    ],
+    "status": 200,
+    "ms": 13679,
+    "error": null,
+    "cost": 0.0439365,
+    "mediaType": "image/jpeg",
+    "usage": {
+      "prompt_tokens": 1221,
+      "completion_tokens": 2254,
+      "total_tokens": 3475,
+      "cost": 0.0439365,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0439365,
+        "upstream_inference_prompt_cost": 0.0018315,
+        "upstream_inference_completions_cost": 0.042105
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1134,
+        "image_tokens": 1120
+      }
+    },
+    "answerChars": 339567,
+    "refused": false,
+    "serverMs": 13639
+  },
+  {
+    "n": 9,
+    "kind": "image",
+    "t0": 353514,
+    "purpose": "rebuild",
+    "background": null,
+    "size": "1K",
+    "aspect": "4:3",
+    "prompt": "Redraw this picture as one clean finished image. Keep its style, its colours and every part exactly where it is placed now.\nBlend the moved parts in naturally: repaint the areas they left, and fix edges, shadows and lighting so nothing looks cut out or pasted. Do not move, add or remove anything else.\nThe picture shows the new layout. Changes made by hand:\n- white lighthouse: hidden (remove it and fill in what was behind).\n- red sailboat: moved 15% of the picture width to the right.\nUnchanged parts stay exactly as they are.",
+    "images": 1,
+    "imageChars": [
+      5691666
+    ],
+    "imageHash": [
+      "e446bbda"
+    ],
+    "imageHead": [
+      "data:image/png;base64,iVBORw0K"
+    ],
+    "status": 200,
+    "ms": 13965,
+    "error": null,
+    "cost": 0.0457545,
+    "mediaType": "image/jpeg",
+    "usage": {
+      "prompt_tokens": 1243,
+      "completion_tokens": 2492,
+      "total_tokens": 3735,
+      "cost": 0.0457545,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0457545,
+        "upstream_inference_prompt_cost": 0.0018645,
+        "upstream_inference_completions_cost": 0.04389
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1372,
+        "image_tokens": 1120
+      }
+    },
+    "answerChars": 681958,
+    "refused": false,
+    "serverMs": 13928
+  },
+  {
+    "n": 10,
+    "kind": "image",
+    "t0": 979505,
+    "purpose": "cutout",
+    "background": null,
+    "size": "1K",
+    "aspect": "4:3",
+    "prompt": "Edit this picture. Keep only one thing: red sailboat (red and white paper sailboat floating on the left side of the waves).\nShow it exactly where it is now, at the same size, in the same colours and style, and paint in any piece of it that other things were hiding.\nReplace everything else with one flat, even pure green colour (#00FF00): no shadows, no reflections, no gradients, no texture, no outline, no other objects, no text.",
+    "images": 1,
+    "imageChars": [
+      6201666
+    ],
+    "imageHash": [
+      "65b2dd4b"
+    ],
+    "imageHead": [
+      "data:image/png;base64,iVBORw0K"
+    ],
+    "status": 200,
+    "ms": 14105,
+    "error": null,
+    "cost": 0.0450405,
+    "mediaType": "image/jpeg",
+    "usage": {
+      "prompt_tokens": 1222,
+      "completion_tokens": 2401,
+      "total_tokens": 3623,
+      "cost": 0.0450405,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0450405,
+        "upstream_inference_prompt_cost": 0.001833,
+        "upstream_inference_completions_cost": 0.0432075
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 1281,
+        "image_tokens": 1120
+      }
+    },
+    "answerChars": 329763,
+    "refused": false,
+    "serverMs": 14045
+  }
+]
