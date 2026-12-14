@@ -1,4 +1,36 @@
-# NB3 Studio v2 — where the build stands (14 Dec 2026, 16:27)
+# NB3 Studio v2 — where the build stands
+
+## 0. Latest: 14 Dec 2026 evening, Linux cloud container (Opus orchestrator). Stopped on Ariel's word: "Stop. Write little handoff and commit"
+
+Ariel asked: "finish the job … serve me the thing, enable me for testing phase in the HTML itself to put the openrouter api key …
+when it will work we will do login and everything", then "use sonnet and haiku subagents … u orchestrate", then "Don't do multiple
+prs, just 1 when u done". The work runs on branch `claude/vigilant-babbage-1kkqak`. No PR has been opened.
+
+**Done (planning only; no product file changed):**
+- `docs/KEY.md`: the contract for the key typed in the page. The page key wins over `.env`. A free `Check the key` uses
+  OpenRouter's `GET /api/v1/key`. A no-server mode lets a copy of `app/` on GitHub Pages call openrouter.ai straight from the browser.
+- `build/jobs/LINUX.md` replaces the Windows-only rules of COMMON.md for this container. New jobs: `J01-linux-baseline.md`,
+  `KEY-S-server-api-direct.md`, `U3-key-dialog.md`, `L4-key-actions.md`. L1 and L2 ownership moved: `api.js` and `H1-check.mjs` go to KEY-S.
+- `build/jobs/LEDGER.md`: rulings R7–R11 and the new rows.
+- `build/tools/cdp.mjs` and `shot.mjs` now find `/opt/pw-browsers/chromium` and add `--no-sandbox` on Linux (J01 step 1).
+
+**Not done:** J01's baseline was stopped with no result: `build/reports/J01-out/` stayed empty. Likely cause (proved in the code, not
+by a run): `build/.checklock/owner.txt` ("REG-MV", left over from the Windows session) is in git. `lock.mjs` (line 79) judges
+staleness by the file's mtime, and the clone gave it a fresh mtime, so `take` waits for 45 minutes. **First step next time:**
+`node build/tools/lock.mjs status`. If it shows REG-MV, delete `build/.checklock/` (nobody holds it), then run J01 again.
+Then follow the ledger: L1 + U1 + KEY-S → L2 + U2 → L3 + U3 → L4 → review, regression, QA → one PR.
+
+**Facts found:**
+- The repo is public, and the token has admin rights. But the container's proxy refuses the GitHub Pages API, so Pages must be
+  switched on by hand (Settings → Pages). The root `index.html` and `.nojekyll` that it needs are in job KEY-S, which has not run.
+- Artifacts cannot host a working studio: their content policy blocks `fetch` to openrouter.ai.
+- OpenRouter's CORS for browser calls is NOT verified: openrouter.ai is blocked from this container.
+- Step 5 (the real graphics card, Windows screen scaling, Ariel's default browser) cannot run here. Step 7 (a paid call) still needs
+  his word.
+
+---
+
+# 14 Dec 2026, 16:27 — the Fable planner's handoff
 
 Ariel stopped the planning session on 14 Dec: "done with over fable limit. stop everything
 and make handoff where we stand and i will continue with a smaller model … write the entire

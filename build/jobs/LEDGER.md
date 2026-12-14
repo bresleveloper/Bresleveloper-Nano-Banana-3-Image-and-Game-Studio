@@ -42,7 +42,7 @@ of L1/U1. It is NOT the word for Step 7 (a paid call): R4 stands.
 | MV1 | Haiku | the six path edits of R6, checks at the old place | done: edits applied; 6 scripts (F0, H1, P1, S2-strings, S2-classes, S2-contrast) and the key probe match (P1 needed the static server on 4578 first) |
 | MV2-MV6 | Haiku | rename the folder whole, hash-compare every file, key probe at the new place | done (MV6, third try): IDENTICAL, 840 files, key found (`openrouter` true), syntax 49/0; MV2 failed on the wrapper's working folder, MV3/MV5 found why |
 | REG-MV | Haiku | full table of PLAN §2 at the new place (`REG.md`) | next: only the syntax check and the key probe have run since the move |
-| J01 | Haiku | Linux Chromium in cdp/shot, baseline on Linux | running |
+| J01 | Haiku | Linux Chromium in cdp/shot, baseline on Linux | step 1 done (tools find Chromium); baseline STOPPED by Ariel with no result, probably waiting on the stale committed lock (HANDOFF §0): rerun first |
 | L1 | Haiku | A lens 16, D prices, E names, G0 store default | after J01 (pause lifted 15 Dec) |
 | U1 | Sonnet | B inspector numbers, C3 Rebuild list, D/A mock | after J01, with L1 |
 | KEY-S | Sonnet | server key header, /api/key, api.js (+F signal), key.js, direct.js, root index.html | after J01, with L1 and U1 |
