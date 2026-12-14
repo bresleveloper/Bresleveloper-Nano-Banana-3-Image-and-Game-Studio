@@ -15,6 +15,7 @@ const candidates = [
   'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  '/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome',
 ].filter(Boolean);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -40,7 +41,7 @@ export async function launch({ width = 1440, height = 900, scale = 1, timeout = 
   const exe = candidates.find((p) => existsSync(p));
   if (!exe) throw new Error('cdp: no Chrome or Edge found');
   const profile = mkdtempSync(join(tmpdir(), 'nb3-cdp-'));
-  const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--remote-allow-origins=*',
+  const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--remote-allow-origins=*', ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--mute-audio',
     '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--force-device-scale-factor=1',
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
