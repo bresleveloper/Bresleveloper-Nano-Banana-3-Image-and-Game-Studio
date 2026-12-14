@@ -8,9 +8,10 @@ numbers in the plan are a little off (search by function name). The interface ha
 (U2) in parallel: do not touch `app/js/ui/*`, `app/css/*`, `app/dev/*` or any `S2-*` check.
 
 ## Files that are yours (edit only these)
-`app/js/nb3/api.js`, `app/js/nb3/pipeline.js`, `app/js/main.js`, `app/js/store.js` (only if you need a new store function),
+`app/js/nb3/pipeline.js`, `app/js/main.js`, `app/js/store.js` (only if you need a new store function),
 `build/checks/S3-run.mjs`, `build/checks/S5-run.mjs`, `build/checks/S5-lib.mjs`, `build/checks/S5-sizes.mjs`,
 `docs/NB3.md`, `docs/MAIN.md`, `docs/CONTRACT.md`.
+15 Dec: `app/js/nb3/api.js` is no longer yours: job KEY-S already made `requestImage` take `signal` and reject `Stopped.` (no `status`) — read it, use it; anything missing goes to "Needs from the owner of api.js". `api.js` also adds the `X-OpenRouter-Key` header (`docs/KEY.md`).
 Earlier work already in the files (do not undo it): the lens is 16, `PRICE` is `{ '1K': 0.05, '2K': 0.07, '4K': 0.135, detect: 0.002 }`,
 `nameFromPrompt` and `tidyPartNames` exist, the store's default `caps` holds `previous: null`, the Rebuild dialog (U1) already calls
 `actions.rebuild({ extra, size, signal })` and reads `actions.changeSheet()` as an array of `{ id, name, what }`.

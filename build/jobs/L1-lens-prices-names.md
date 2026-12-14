@@ -10,7 +10,7 @@ and **E**. The code for E is in the plan; the two helpers below are given here. 
   Another worker will edit other parts of this file later, never at the same time as you.
 - `app/js/main.js` and `app/js/ui/dock.js`: only if they hold a lens default of 30 (see A).
 - `build/checks/F0-store.test.mjs`, `build/checks/S3-run.mjs`, `build/checks/S5-run.mjs`, `build/checks/S5-lib.mjs`,
-  `build/checks/S5-sizes.mjs`, and any other `build/checks/S1-*`, `S6-*`, `H1-*`, `P1-*` script whose expected figure changes
+  `build/checks/S5-sizes.mjs`, and any other `build/checks/S1-*`, `S6-*`, `P1-*` script (15 Dec: NOT `H1-check.mjs`, now owned by job KEY-S) whose expected figure changes
   because of A or D. NOT the `S2-*` scripts and NOT `app/dev/*`: another worker owns those and updates them.
 
 ## Do, in this order
