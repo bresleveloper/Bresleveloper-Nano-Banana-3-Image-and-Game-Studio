@@ -1,7 +1,7 @@
 // QA-A dig 2, parts A-F: rotate fully. Real mouse events, real clock, real inertia and glides (page NOT in debug mode).
 // A: ten turns each way about screen Y.  B: ten turns each way about screen X.  C: ten rolls (Shift) each way.
 // D: 80 random mixed strokes.  E: typed values in the X/Y/Z fields.  F: the orientation cube.
-import { ensureServer, openPage, openOut, say, j, installOpenHelper, SHOTS, join, round, sleep } from './QA-A-lib.mjs';
+import { ensureServer, openPage, openOut, say, j, installOpenHelper, SHOTS, join, round, sleep, stopIfStarted } from './QA-A-lib.mjs';
 
 const ONLY = process.argv[2] || 'ABCDEF';
 openOut('rot' + (process.argv[2] ? '-' + process.argv[2] : ''));
@@ -196,13 +196,17 @@ const ends = async () => b.eval(`window.__nb3.stage.navcube.ends.map((e) => ({ k
 const startOrientations = [[0, 0, 0], [20, 130, 40], [-60, -30, 170], [80, 80, 80], [-10, 200, -90]];
 const expectedPreset = { '+X': 'right', '-X': 'left', '+Y': 'top', '-Y': 'bottom', '+Z': 'front', '-Z': 'back' };
 const PRESETS = { front: [0, 0, 0], back: [0, 180, 0], right: [0, -90, 0], left: [0, 90, 0], top: [-90, 0, 0], bottom: [90, 0, 0] };
-let cubeClicks = 0, cubeOk = 0;
+let cubeClicks = 0, cubeOk = 0, cubeHidden = 0;
 const cubeBad = [];
 for (const o of ONLY.includes('F') ? startOrientations : []) {
   for (const key of ['+X', '-X', '+Y', '-Y', '+Z', '-Z']) {
     await b.eval(`(() => { const { stage, store } = window.__nb3; stage.rig.cancelMotion(); store.setView({ rot: { x: ${o[0]}, y: ${o[1]}, z: ${o[2]} } }, { source: 'qa' }); stage.renderNow(); return true; })()`);
     await sleep(60);
-    const e = (await ends()).find((x) => x.key === key);
+    const all = await ends();
+    const e = all.find((x) => x.key === key);
+    // Review fix (step 4): an axis end that points away and sits under a nearer end (-Z seen from the front) cannot be
+    // clicked by anyone; the click lands on the nearer end. It was counted as a MISMATCH; it is now skipped and counted.
+    if (all.some((o) => o.key !== key && Math.hypot(o.x - e.x, o.y - e.y) < 6 && o.z > e.z)) { cubeHidden++; continue; }
     await b.click(cubeRect.x + e.x, cubeRect.y + e.y);
     const s = await settle();
     cubeClicks++;
@@ -212,7 +216,7 @@ for (const o of ONLY.includes('F') ? startOrientations : []) {
     if (okAngles) cubeOk++; else cubeBad.push({ from: o, key, got, want, fields: s.fields });
   }
 }
-say(`  axis-end clicks: ${cubeClicks}; landed on the named view with exact numbers: ${cubeOk}`);
+say(`  axis-end clicks: ${cubeClicks}; landed on the named view with exact numbers: ${cubeOk}; ends skipped as hidden under a nearer end: ${cubeHidden}`);
 for (const c of cubeBad.slice(0, 10)) say('   MISMATCH ' + j(c));
 // drag on the cube
 await reset();
@@ -225,3 +229,4 @@ say('  cube drag: rot ' + j(sF.rot) + ' fields ' + j(sF.fields) + ' angle to ide
 say('\nconsole errors: ' + j(b.errors));
 const t = await page.close();
 say('guard tally ' + j(t));
+stopIfStarted();

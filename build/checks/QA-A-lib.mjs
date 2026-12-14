@@ -5,7 +5,7 @@
 //   fake is refused by the sentinel, and anything that gets past that is failed by the browser's Fetch domain.
 import { spawn } from 'node:child_process';
 import { createConnection } from 'node:net';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,15 +64,35 @@ async function statusOf() {
 export function serverPid() {
   try { return Number(readFileSync(PIDFILE, 'utf8')) || null; } catch { return null; }
 }
-/** Starts (or reuses) my own server on 4586. Writes its pid to QA-A-assets/server.pid. */
-export async function ensureServer() {
+// Review fix (step 4): the pid file could be stale (the one found here was copied from another machine: pid 19816), and
+// stopServer() killed whatever pid the file named, and no script ever called it. Now a pid is trusted only when this run
+// started it, or when the process behind it is a `node server.js` (checked through /proc where there is one).
+let startedPid = null;
+function pidIsMyServer(pid) {
+  if (!pid) return false;
+  if (pid === startedPid) return true;
+  try {
+    return /server\.js/.test(readFileSync('/proc/' + pid + '/cmdline', 'utf8'));
+  } catch {
+    return process.platform === 'win32'; // no /proc on Windows: the old behaviour there
+  }
+}
+/**
+ * Starts (or reuses) my own server on 4586. Writes its pid to QA-A-assets/server.pid.
+ * @param {{logFile?: string}} [o] logFile: the server's stdout and stderr go to this file (only when this call starts it).
+ */
+export async function ensureServer({ logFile = null } = {}) {
   let st = await statusOf();
   if (st) return { base: BASE, status: st, pid: serverPid(), reused: true };
   if (await portBusy(PORT)) throw new Error('QA-A: port 4586 is busy and does not answer /api/status');
+  try { rmSync(PIDFILE, { force: true }); } catch { /* ok */ }
+  let stdio = 'ignore';
+  if (logFile) { const fd = openSync(logFile, 'w'); stdio = ['ignore', fd, fd]; }
   const child = spawn(process.execPath, ['server.js'], {
-    cwd: ROOT, env: { ...process.env, NB3_PORT: String(PORT) }, windowsHide: true, detached: true, stdio: 'ignore',
+    cwd: ROOT, env: { ...process.env, NB3_PORT: String(PORT) }, windowsHide: true, detached: true, stdio,
   });
   child.unref();
+  startedPid = child.pid;
   writeFileSync(PIDFILE, String(child.pid));
   for (let i = 0; i < 80 && !st; i++) {
     await sleep(100);
@@ -85,9 +105,15 @@ export async function ensureServer() {
 export function stopServer() {
   const pid = serverPid();
   if (!pid) return false;
-  try { process.kill(pid); } catch { /* gone already */ }
+  const mine = pidIsMyServer(pid);
+  if (mine) { try { process.kill(pid); } catch { /* gone already */ } }
   try { rmSync(PIDFILE, { force: true }); } catch { /* ok */ }
-  return true;
+  return mine;
+}
+/** Stops my server only when this run started it (scripts call this at the end). */
+export function stopIfStarted() {
+  if (startedPid && serverPid() === startedPid) return stopServer();
+  return false;
 }
 
 // ---------------------------------------------------------------- the guard (in-page scripts)
@@ -188,7 +214,12 @@ export async function openPage({ width = 1440, height = 900, scale = 1, path = '
     try { await b.eval('(() => { if (window.__qa) { window.__qa.seen = 0; window.__qa.reached = 0; window.__qa.seenLog.length = 0; window.__qa.blocked.length = 0; } if (window.__fake) { window.__fake.calls.length = 0; window.__fake.log.length = 0; } })()'); } catch { /* ok */ }
     return page.totals;
   };
-  page.tally = () => ({ seen: page.totals.seen, answeredByFake: page.totals.fakeLog, reachedSentinel: page.totals.reached, pausedByCdp: page.cdpBlocked.length, letThrough: 0 });
+  // Review fix (step 4): letThrough was the constant 0. It is now measured: requests to a paid path that the browser's
+  // network layer saw (Network.requestWillBeSent) and that the Fetch backstop did not pause and fail.
+  page.tally = () => {
+    const netPaid = page.requests.filter((r) => { try { const p = new URL(r.url).pathname; return PAID_PATHS.some((x) => p === x || p.startsWith(x + '/')); } catch { return false; } }).length;
+    return { seen: page.totals.seen, answeredByFake: page.totals.fakeLog, reachedSentinel: page.totals.reached, pausedByCdp: page.cdpBlocked.length, networkPaid: netPaid, letThrough: Math.max(0, netPaid - page.cdpBlocked.length) };
+  };
   page.goto = async (url, wait = 'document.body.dataset.ready === "1"') => {
     await page.sync();
     await b.goto(url.startsWith('http') ? url : BASE + url, { waitFor: ready ? wait : null, timeout: 40000 });

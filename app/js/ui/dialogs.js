@@ -10,6 +10,8 @@ import { createSplit } from './dialog-split.js';
 import { createRebuild } from './dialog-rebuild.js';
 import { createVideo } from './dialog-video.js';
 
+const STOPPED = 'Stopped.';
+
 const SHAPES = [
   { value: '1:1', label: 'Square', html: shapeGlyph(1, 1) },
   { value: '3:4', label: 'Portrait', html: shapeGlyph(3, 4) },
@@ -53,7 +55,7 @@ function createGenerate({ ctx }) {
       return;
     }
     // The size is not kept here: all three picture dialogs share the one remembered size (size.js), 1K until picked.
-    const st = { ...memo, size: getSize(), running: false, error: '' };
+    const st = { ...memo, size: getSize(), running: false, error: '', controller: null };
     modal = showModal({
       title: 'Generate a picture', width: 540, canClose: () => !st.running,
       onClose: () => { modal = null; },
@@ -71,6 +73,12 @@ function createGenerate({ ctx }) {
     const info = h('div', { class: 'dlg-info' });
     const cancel = button('Cancel', { act: 'cancel', onClick: () => modal.close() });
     const go = button('Generate', { kind: 'primary', act: 'submit', onClick: run });
+    const stop = button('Stop', { act: 'stop', onClick: () => {
+      if (st.controller && !st.controller.signal.aborted) {
+        setDisabled(stop, true);
+        st.controller.abort();
+      }
+    } });
     modal.body.append(prompt, field('Shape', shape.el), field('Size', size.el), info);
     modal.footer.append(cancel, go);
 
@@ -80,7 +88,10 @@ function createGenerate({ ctx }) {
       shape.setDisabled(st.running);
       size.setDisabled(st.running);
       setDisabled(go, empty || st.running);
-      setDisabled(cancel, st.running);
+      setDisabled(stop, false);
+      // While the call runs the dialog is not locked: Stop takes the place of Cancel and Generate (DESIGN.md §8, 14 Dec).
+      if (st.running) modal.footer.replaceChildren(stop);
+      else modal.footer.replaceChildren(cancel, go);
       const cost = money(actions.estimate('generate', { size: st.size }));
       replace(info, st.running
         ? statusLine('Generating the picture…')
@@ -92,13 +103,24 @@ function createGenerate({ ctx }) {
       if (st.running || !st.prompt.trim()) return;
       st.running = true;
       st.error = '';
+      st.controller = new AbortController();
+      const signal = st.controller.signal;
       sync();
+      if (modal) stop.focus({ preventScroll: true });
       try {
-        await actions.generate({ prompt: st.prompt.trim(), aspect: st.aspect, size: st.size });
+        await actions.generate({ prompt: st.prompt.trim(), aspect: st.aspect, size: st.size, signal });
+        st.controller = null;
+        if (signal.aborted) {
+          st.running = false;
+          if (modal) { sync(); prompt.focus(); }
+          return;
+        }
         if (modal) modal.close();
       } catch (err) {
         st.running = false;
-        st.error = sentence(err);
+        st.controller = null;
+        // The user's own Stop: back to the form with the prompt kept and no error line (the action raises the note).
+        st.error = signal.aborted || (err && err.message === STOPPED) ? '' : sentence(err);
         if (modal) {
           sync();
           prompt.focus();

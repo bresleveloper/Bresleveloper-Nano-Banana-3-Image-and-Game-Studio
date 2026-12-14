@@ -264,9 +264,10 @@ outline inset 10 px, radius 12, words "Drop to open". Drop → `actions.openFile
     note `Failed parts are missing from the layers until they are cut out.`; when the service
     stopped the run, a banner with its sentence followed by `The finished parts were kept.`
     Buttons: `Close` and the primary `Try the failed parts again` with the price line
-    `{n} calls, about {cost}.` for exactly the pieces that will be asked again →
+    `{n} calls, about {cost}.` (`1 call, about {cost}.` for one) for exactly the pieces that will be asked again →
     `actions.splitRetry({ onProgress, signal })`, progress on those rows, `Stop` while it
-    runs; it can be pressed again after another partial result. All done → the dialog closes.
+    runs; it can be pressed again after another partial result. All done → the dialog closes
+    with the toast `{n} layers added` (`1 layer added` for one).
   - Nothing was made (`actions.split` rejected): banner + `Close` + `Try again` (the whole
     split), as before.
 - **Rebuild**: two columns — left the flat preview (`actions.flatPreview()`, caption) · right
@@ -372,5 +373,5 @@ result: `Rebuilt` · `Before` · `After` · `Open the result` · `Save PNG` · `
 5 back · T spin · `,` `.` stretch less / more · `[` `]` send back / bring forward · H hide or show ·
 L lock · Delete remove · Ctrl+D duplicate · arrows nudge 1 px (Shift 10) · Ctrl+Z undo ·
 Ctrl+Shift+Z redo · Ctrl+O open · Ctrl+S project file · Ctrl+E view as PNG · Esc clear selection.
-**Toasts** — `Saved {file}` · `Opened {name}` · `{n} layers added` · errors show the thrown sentence.
+**Toasts** — `Saved {file}` · `Opened {name}` · `{n} layers added` · `1 layer added` · errors show the thrown sentence.
 Money is always `$0.00` (two decimals); under one cent: `under $0.01`.

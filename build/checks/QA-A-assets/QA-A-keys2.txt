@@ -10,13 +10,13 @@
   Ctrl+S (project file): downloads 1 -> 2
   Ctrl+O (open picker): file pickers opened 1
   F (frame): zoom 1 -> 1
-  3 (Right view): rot {"x":0,"y":-84.7,"z":0}
+  3 (Right view): rot {"x":0,"y":-89.4,"z":0}
   ArrowRight held (21 events): layer 2 x 0 -> 21; undo entries added 2
   "," held (31 events): stretch 0.6 -> 0
 
 == K7: a locked layer, selected
   ArrowRight: no change; Shift+ArrowLeft: no change; Delete: no change; Backspace: no change; [: no change; ]: no change; M then drag: no change
-  Move tool, drag on the locked sheet: LAYER MOVED {"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}; gizmo visible: true
+  Move tool, drag on the centre of the locked sheet: layers moved [0] (locked layer 2 did not move); selection changed to another layer; gizmo visible: true
   inspector shows the locked note and disabled fields: {"disabled":null,"note":false}
 
 == K8: focus on an inspector field (Position X)
@@ -33,8 +33,8 @@
   after Escape: modal closed true; focus returned to BODY. 
 
 == K11: Ctrl+Z pressed in the middle of a gizmo drag
-  layer 2 t.x/t.y: start 0/0; mid-drag 0/0; right after Ctrl+Z 0/0; after releasing 0/0; can undo now: true
+  layer 2 t.x/t.y: start 0/0; mid-drag 120.2/60.1; right after Ctrl+Z 0/0; after releasing 240.4/120.2; can undo now: true
   one more Ctrl+Z gives x/y 0/0 (the start was 0/0)
 
 console errors: []
-guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0}

@@ -26,9 +26,9 @@
   ok   Hebrew resh (physical R) -> rotate tool
   ok   Hebrew dalet (physical S) -> scale tool
   ok   Hebrew alef (physical T) -> spin on
-  FAIL Hebrew yod (physical H) -> hides the selected layer
+  ok   Hebrew yod (physical H) -> hides the selected layer
   ok   Hebrew lamed-final (physical L) -> locks the selected layer
-  ok   Hebrew kaf (physical F) -> frame (no error)
+  ok   Hebrew kaf (physical F) -> frame
   ok   Hebrew zayin + Ctrl (physical Z) -> undo
   ok   Hebrew zayin + Ctrl + Shift -> redo
   ok   Hebrew tet + Ctrl (physical Y) -> redo
@@ -41,7 +41,7 @@
   ok   physical Period key (types final tsadi) -> stretch up
   ok   physical Slash key (types .) -> stretch up
   ok   digits on the Hebrew layout: 3 -> Right view
-  19 of 20 probes behaved as on a Latin layout
+  20 of 20 probes behaved as on a Latin layout
 
 console errors: []
-guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0}

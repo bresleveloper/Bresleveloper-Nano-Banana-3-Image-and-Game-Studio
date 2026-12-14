@@ -3,7 +3,8 @@
 //   state=empty|doc  w1=1  select=<index from the back>  tool=orbit|move|rotate|scale  theme=light|dark
 //   stretch=0..1  rot=x,y,z  zoom=n  fov=n  sheets=0|1  labels=0|1  spend=<dollars>
 //   busy=1  toast=1|ok|error|info  nokey=1  noffmpeg=1  menu=export|views|options|more|log|layer
-//   dialog=generate|split|rebuild|video|shortcuts  phase=progress|result|done|partial|error  empty=1  fail=1
+//   dialog=generate|split|rebuild|video|shortcuts  phase=progress|result|done|partial|stopped|plate|error  empty=1  fail=1
+//   changes=0|3|9|he  (entries of the mock changeSheet)  previous=<name>  (caps.previous: the way-back button)
 //   stage=real  mounts S1's real Stage (WebGL) in place of the mock deck, to prove the shell against it
 // With any param present the page sets <html data-motion="off"> (see the inline script) and applies the state at once.
 import { createStore } from '../js/store.js';
@@ -21,9 +22,11 @@ const num = (k, d) => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const phase = str('phase');
 const REAL = str('stage') === 'real';
-const STOPPED = 'Stopped. Nothing was changed.';
-// The real per-call prices (app/js/nb3/pipeline.js PRICE): 1K $0.045, 2K $0.065, 4K $0.13.
-const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13 };
+// The exact sentence of the user's own Stop (api.js / pipeline.js), and the note main.js raises for it.
+const STOPPED = 'Stopped.';
+const STOPPED_NOTE = 'Stopped. The call that was running may still be charged.';
+// The real per-call prices (app/js/nb3/pipeline.js PRICE, 14 Dec): 1K $0.05, 2K $0.07, 4K $0.135.
+const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135 };
 const FILE_DIR = 'C:\\Users\\Ariel\\source\\GENERAL\\Nano Banana 3 Studio\\';
 
 function wait(ms, signal) {
@@ -55,6 +58,25 @@ function summarize(args) {
     if (typeof v === 'string' && v.length > 60) return v.slice(0, 40) + '...';
     return v;
   }));
+}
+
+/** The mock "What changed" entries: changes=0 none, 9 nine (the list scrolls), he a Hebrew name, else three. */
+function mockChanges(kind) {
+  const all = [
+    { id: 'l-palm', name: 'Palm', what: 'moved, turned' },
+    { id: 'l-birds', name: 'Birds', what: 'hidden' },
+    { id: 'l-moon', name: 'Moon', what: 'faded to 60%' },
+    { id: 'l-lant', name: 'Lanterns', what: 'resized' },
+    { id: 'l-title', name: 'Title', what: 'moved' },
+    { id: 'l-curt', name: 'Curtain', what: 'turned' },
+    { id: 'l-cloud', name: 'Cloud 2', what: 'added' },
+    { id: 'l-boat', name: 'A very long layer name that has to end with an ellipsis', what: 'moved, resized, faded to 40%' },
+    { id: 'l-sun', name: 'Sun', what: 'moved' },
+  ];
+  if (kind === '0') return [];
+  if (kind === '9') return all;
+  if (kind === 'he') return [{ id: 'l-he', name: 'סירה אדומה', what: 'moved' }, ...all.slice(0, 2)];
+  return all.slice(0, 3);
 }
 
 function logEntries() {
@@ -110,6 +132,7 @@ async function main() {
   const calls = [];
   const ctx = { store, actions: null, stage: null };
   let shell = null;
+  let lastSplit = null; // the mock split's missing pieces, for splitRetry
   let stage = null;
   const toast = (m, o) => shell.toast(m, o);
   const dialogs = () => shell.dialogs;
@@ -136,6 +159,7 @@ async function main() {
       toast('Opened Paper theatre', { kind: 'ok' });
     }),
     newFromDataURL: rec('newFromDataURL', (url, name) => {
+      if (store.state.doc) store.setCaps({ previous: store.state.doc.name });
       const d = buildSingleDoc();
       d.name = name;
       store.setDoc(d);
@@ -146,9 +170,14 @@ async function main() {
     showRebuild: rec('showRebuild', () => dialogs().rebuild.open()),
     showVideo: rec('showVideo', () => dialogs().video.open()),
     showShortcuts: rec('showShortcuts', () => dialogs().shortcuts.open()),
-    generate: rec('generate', async ({ size } = {}) => {
-      if (phase === 'progress') await never();
-      await wait(700);
+    generate: rec('generate', async ({ size, signal } = {}) => {
+      try {
+        if (phase === 'progress') await never(signal);
+        await wait(700, signal);
+      } catch (e) {
+        if (e.message === STOPPED) toast(STOPPED_NOTE, { kind: 'info' });
+        throw e;
+      }
       failing();
       store.addSpend(est('generate', { size }));
       toast('Opened Generated picture', { kind: 'ok' });
@@ -163,31 +192,84 @@ async function main() {
         { name: 'Curtain', description: 'The red stage curtains on both sides' },
       ];
     }),
+    // phase=partial: the second part fails · phase=stopped: the service stops the run (402) after the first part, the
+    // rest read Stopped · phase=plate: the background fails · then splitRetry asks again for just the missing pieces.
     split: rec('split', async ({ parts, size, onProgress, signal }) => {
       const order = [...parts.map((p, i) => i), 'background'];
+      const missing = new Set();
+      let asked = 0;
       for (let k = 0; k < order.length; k++) {
+        if (phase === 'stopped' && k >= 1) {
+          onProgress({ part: order[k], state: 'stopped' });
+          missing.add(order[k]);
+          continue;
+        }
         onProgress({ part: order[k], state: 'working' });
         if (phase === 'progress' && k === 2) await never(signal);
         await wait(420, signal);
+        asked++;
         if (phase === 'error' && k === 0) throw new Error('Nothing could be cut out. Try a larger size or a different cut-out colour.');
-        const failedHere = phase === 'partial' && k === 1;
+        const failedHere = (phase === 'partial' && k === 1) || (phase === 'plate' && order[k] === 'background');
+        if (failedHere) missing.add(order[k]);
         onProgress(failedHere
           ? { part: order[k], state: 'failed', error: 'The picture came back without a cut-out.' }
           : { part: order[k], state: 'done' });
       }
-      const failed = phase === 'partial' ? [parts[1].name] : [];
-      const cost = est('split', { size, parts: parts.length });
+      const failed = parts.filter((p, i) => missing.has(i)).map((p) => p.name);
+      const plateFailed = missing.has('background');
+      const cost = Math.round(asked * (PRICE[size] || PRICE['1K']) * 10000) / 10000;
       store.addSpend(cost);
-      return { layers: parts.length + 1 - failed.length, cost, failed };
+      lastSplit = { missing, size };
+      return {
+        layers: parts.length + 1 - failed.length, cost, failed, plateFailed,
+        stopped: phase === 'stopped' ? 'You are out of OpenRouter credits. Add credits at openrouter.ai, then try again.' : null,
+      };
     }),
-    changeSheet: rec('changeSheet', () => 'Palm: moved right 36 px, turned 4 degrees.\nBirds: hidden.'),
+    splitRetry: rec('splitRetry', async ({ onProgress, signal } = {}) => {
+      if (!lastSplit || !lastSplit.missing.size) throw new Error('Nothing to try again.');
+      const keys = [...lastSplit.missing];
+      keys.forEach((k) => onProgress({ part: k, state: 'waiting' }));
+      for (const k of keys) {
+        onProgress({ part: k, state: 'working' });
+        try {
+          await wait(has('retryslow') ? 2147483000 : 380, signal);
+        } catch (e) {
+          keys.forEach((x) => { if (lastSplit.missing.has(x)) onProgress({ part: x, state: 'stopped' }); });
+          toast(STOPPED_NOTE, { kind: 'info' });
+          throw e;
+        }
+        lastSplit.missing.delete(k);
+        onProgress({ part: k, state: 'done' });
+      }
+      const cost = Math.round(keys.length * (PRICE[lastSplit.size] || PRICE['1K']) * 10000) / 10000;
+      store.addSpend(cost);
+      return { layers: keys.length, cost, failed: [], plateFailed: false, stopped: null };
+    }),
+    canRetrySplit: () => Boolean(lastSplit && lastSplit.missing.size),
+    // The read-only "What changed" list (CONTRACT.md §7): [{ id, name, what }]; nothing in it is ever sent.
+    changeSheet: rec('changeSheet', () => mockChanges(str('changes'))),
+    bringBack: rec('bringBack', () => {
+      const name = store.state.caps.previous;
+      if (!name) return;
+      const was = store.state.doc ? store.state.doc.name : null;
+      const d = buildDoc();
+      d.name = name;
+      store.setDoc(d);
+      store.setCaps({ previous: was });
+      toast('Opened ' + name, { kind: 'ok' });
+    }),
     flatPreview: rec('flatPreview', async () => {
       await wait(150);
       return compose(store.state.doc, 640).toDataURL('image/jpeg', 0.85);
     }),
-    rebuild: rec('rebuild', async ({ size } = {}) => {
-      if (phase === 'progress') await never();
-      await wait(600);
+    rebuild: rec('rebuild', async ({ size, signal } = {}) => {
+      try {
+        if (phase === 'progress') await never(signal);
+        await wait(600, signal);
+      } catch (e) {
+        if (e.message === STOPPED) toast(STOPPED_NOTE, { kind: 'info' });
+        throw e;
+      }
       failing();
       store.addSpend(est('rebuild', { size }));
       return {
@@ -235,7 +317,7 @@ async function main() {
   ctx.actions = actions;
 
   // state before the shell mounts, so the first render is the real first render
-  store.setCaps({ openrouter: !has('nokey'), gemini: false, ffmpeg: !has('noffmpeg') });
+  store.setCaps({ openrouter: !has('nokey'), gemini: false, ffmpeg: !has('noffmpeg'), previous: str('previous') || null });
   const empty = str('state') === 'empty';
   const single = has('w1');
   if (!empty) store.setDoc(single ? buildSingleDoc() : buildDoc());
@@ -244,7 +326,7 @@ async function main() {
     stretch: num('stretch', empty || single ? 0 : 0.4),
     rot: rotParam ? { x: rotParam[0] || 0, y: rotParam[1] || 0, z: rotParam[2] || 0 } : (empty || single ? { x: 0, y: 0, z: 0 } : { x: -10, y: 28, z: 0 }),
     zoom: num('zoom', 1),
-    fov: num('fov', 30),
+    fov: num('fov', 16),
     showSheets: str('sheets') !== '0',
     showLabels: str('labels') !== '0',
     stageTheme: str('theme') === 'dark' ? 'dark' : 'light',

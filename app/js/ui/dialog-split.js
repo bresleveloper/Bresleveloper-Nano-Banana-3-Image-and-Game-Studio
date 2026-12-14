@@ -1,5 +1,6 @@
 // dialog-split.js — "Split into layers": a parts list, then a progress list while Nano Banana 3 cuts each part out.
-// Contract (CONTRACT.md §7.2): split() resolves { layers, cost, failed } or rejects with a sentence.
+// Contract (CONTRACT.md §7.2): split() resolves { layers, cost, failed, plateFailed, stopped } or rejects with a sentence;
+// after a partial result splitRetry({ onProgress, signal }) asks again for the missing pieces only (DESIGN.md §6, 14 Dec).
 import { h, money, sentence, setDisabled, uniq, replace } from './dom.js';
 import { icon } from './icons.js';
 import { showModal } from './modal.js';
@@ -14,7 +15,9 @@ const CUTOUTS = [
   { value: 'magenta', label: 'Magenta screen' },
   { value: 'blue', label: 'Blue screen' },
 ];
-const STATE_WORDS = { waiting: 'Waiting', working: 'Cutting out…', done: 'Done', failed: 'Failed' };
+const STATE_WORDS = { waiting: 'Waiting', working: 'Cutting out…', done: 'Done', failed: 'Failed', stopped: 'Stopped' };
+const MISSING_NOTE = 'Failed parts are missing from the layers until they are cut out.';
+const KEPT = 'The finished parts were kept.';
 
 /**
  * Creates the Split dialog.
@@ -41,7 +44,7 @@ export function createSplit({ ctx, toast }) {
     const st = {
       phase: 'form', rows: memo.rows.map((r) => ({ ...r })), size: getSize(), cutout: memo.cutout,
       detecting: false, detectError: '', progress: new Map(), submitted: [], error: '', controller: null, stopping: false,
-      footerPhase: null,
+      footerPhase: null, partial: null, retrying: false,
     };
     let sortable = null;
     modal = showModal({
@@ -218,16 +221,20 @@ export function createSplit({ ctx, toast }) {
         const ico = p.state === 'working' ? spinner()
           : p.state === 'done' ? h('span', { class: 'prow__ico', html: icon('check'), 'aria-hidden': 'true' })
             : p.state === 'failed' ? h('span', { class: 'prow__ico', html: icon('warning'), 'aria-hidden': 'true' })
-              : h('span', { class: 'prow__dot', 'aria-hidden': 'true' });
+              : p.state === 'stopped' ? h('span', { class: 'prow__ico', html: icon('close'), 'aria-hidden': 'true' })
+                : h('span', { class: 'prow__dot', 'aria-hidden': 'true' });
         return h('li', { class: 'prow is-' + p.state, dataset: { part: String(r.key) } },
           ico,
           h('span', { class: 'prow__text' }, h('span', { class: 'prow__name', dir: 'auto' }, r.label),
             p.state === 'failed' && p.error ? h('span', { class: 'prow__err' }, p.error) : null),
           h('span', { class: 'prow__state' }, STATE_WORDS[p.state] || STATE_WORDS.waiting));
       }));
-      const foot = st.phase === 'running'
-        ? statusLine('Cutting out ' + done + ' of ' + rows.length + '…')
-        : st.phase === 'error' ? errorLine(st.error) : null;
+      const asked = st.retrying ? rows.filter((r) => (st.progress.get(r.key) || {}).asked).length : rows.length;
+      const doneAsked = st.retrying ? rows.filter((r) => { const p = st.progress.get(r.key) || {}; return p.asked && p.state === 'done'; }).length : done;
+      let foot = null;
+      if (st.phase === 'running') foot = statusLine('Cutting out ' + doneAsked + ' of ' + asked + '…');
+      else if (st.phase === 'error') foot = errorLine(st.error);
+      else if (st.phase === 'partial') foot = partialInfo();
       replace(modal.body, list, foot);
       // The footer is only rebuilt when the phase changes, so a click on Stop is never lost to a progress update.
       if (st.footerPhase !== st.phase) {
@@ -246,6 +253,11 @@ export function createSplit({ ctx, toast }) {
             button('Close', { act: 'close', onClick: () => modal.close() }),
             button('Try again', { kind: 'primary', act: 'retry', onClick: renderForm }),
           );
+        } else if (st.phase === 'partial' && actions.canRetrySplit()) {
+          modal.footer.replaceChildren(
+            button('Close', { act: 'close', onClick: () => modal.close() }),
+            button('Try the failed parts again', { kind: 'primary', act: 'retry-failed', onClick: retry }),
+          );
         } else {
           modal.footer.replaceChildren(button('Close', { kind: 'primary', act: 'close', onClick: () => modal.close() }));
         }
@@ -254,9 +266,85 @@ export function createSplit({ ctx, toast }) {
     }
 
     function onProgress(ev) {
-      if (!ev || st.phase !== 'running' || !modal) return;
-      st.progress.set(ev.part, { state: ev.state, error: ev.error ? sentence(ev.error, '') : '' });
+      if (!ev || ev.part === undefined || st.phase !== 'running' || !modal) return;
+      const was = st.progress.get(ev.part) || {};
+      st.progress.set(ev.part, { state: ev.state, error: ev.error ? sentence(ev.error, '') : '', asked: was.asked });
       renderProgress();
+    }
+
+    /** The keys of the rows that are not in the picture yet: the pieces "Try the failed parts again" asks for. */
+    function missingKeys() {
+      return progressRows().map((r) => r.key).filter((k) => (st.progress.get(k) || {}).state !== 'done');
+    }
+
+    /** Under the list of a partial result: the note, the service's sentence, and the price of asking again. */
+    function partialInfo() {
+      const res = st.partial || {};
+      const n = missingKeys().length;
+      const anyPart = missingKeys().some((k) => k !== 'background');
+      const can = actions.canRetrySplit();
+      return h('div', { class: 'dlg-info' },
+        res.error ? errorLine(res.error) : null,
+        res.stopped ? errorLine(String(res.stopped).trim() + ' ' + KEPT) : null,
+        anyPart ? h('p', { class: 'note' }, MISSING_NOTE) : null,
+        can && n ? h('p', { class: 'note split__price' }, n + (n === 1 ? ' call' : ' calls') + ', about '
+          + money(actions.estimate('split', { size: st.size, parts: n - 1 })) + '.') : null);
+    }
+
+    /** A run ended with some pieces in the picture and some not: keep the list and offer to ask again. */
+    function showPartial(res, error) {
+      st.partial = { stopped: res ? res.stopped : null, error: error || '' };
+      // Whatever did not finish reads Failed; a row the run never reached keeps its grey Stopped.
+      for (const [key, p] of st.progress) {
+        if (p.state === 'working' || p.state === 'waiting') st.progress.set(key, { ...p, state: 'failed' });
+      }
+      if (res) {
+        st.submitted.forEach((part, i) => {
+          const p = st.progress.get(i) || {};
+          if (res.failed && res.failed.includes(part.name) && p.state === 'done') st.progress.set(i, { ...p, state: 'failed' });
+        });
+        if (res.plateFailed && (st.progress.get('background') || {}).state === 'done') {
+          st.progress.set('background', { ...st.progress.get('background'), state: 'failed' });
+        }
+      }
+      st.phase = 'partial';
+      st.retrying = false;
+      renderProgress();
+      const primary = modal.footer.querySelector('[data-act="retry-failed"]') || modal.footer.querySelector('[data-act="close"]');
+      if (primary) primary.focus({ preventScroll: true });
+    }
+
+    async function retry() {
+      if (st.phase !== 'partial' || !actions.canRetrySplit()) return;
+      const keys = new Set(missingKeys());
+      for (const [key, p] of st.progress) {
+        st.progress.set(key, keys.has(key) ? { state: 'waiting', error: '', asked: true } : { ...p, asked: false });
+      }
+      st.phase = 'running';
+      st.retrying = true;
+      st.stopping = false;
+      st.controller = new AbortController();
+      renderProgress();
+      try {
+        const res = await actions.splitRetry({ onProgress, signal: st.controller.signal });
+        st.controller = null;
+        if (!modal) return;
+        const left = (res && Array.isArray(res.failed) ? res.failed.length : 0) + (res && res.plateFailed ? 1 : 0);
+        if (res && res.layers) toast(res.layers === 1 ? '1 layer added' : res.layers + ' layers added', { kind: 'ok' });
+        if (left === 0) {
+          modal.close();
+          return;
+        }
+        showPartial(res);
+      } catch (err) {
+        st.controller = null;
+        if (!modal) return;
+        // The user's Stop (or a failure where nothing came back): nothing was added, so the last partial view returns.
+        const mine = st.stopping;
+        st.stopping = false;
+        for (const [key, p] of st.progress) if (p.asked && p.state !== 'done' && p.state !== 'failed') st.progress.set(key, { ...p, state: mine ? 'stopped' : 'failed' });
+        showPartial(null, mine ? '' : sentence(err));
+      }
     }
 
     async function run() {
@@ -279,16 +367,13 @@ export function createSplit({ ctx, toast }) {
         st.controller = null;
         if (!modal) return;
         const failed = res && Array.isArray(res.failed) ? res.failed : [];
-        toast('Split into ' + (res ? res.layers : '') + ' layers · ' + money(res ? res.cost : 0), { kind: 'ok' });
-        if (failed.length === 0) {
+        const k = failed.length + (res && res.plateFailed ? 1 : 0);
+        toast('Split into ' + (res ? res.layers : '') + ' layers · ' + money(res ? res.cost : 0) + (k ? ' · ' + k + ' failed' : ''), { kind: 'ok' });
+        if (k === 0) {
           modal.close();
           return;
         }
-        parts.forEach((p, i) => {
-          if (failed.includes(p.name)) st.progress.set(i, { state: 'failed', error: (st.progress.get(i) || {}).error || '' });
-        });
-        st.phase = 'done';
-        renderProgress();
+        showPartial(res);
       } catch (err) {
         st.controller = null;
         if (!modal) return;

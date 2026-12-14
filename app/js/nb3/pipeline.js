@@ -12,7 +12,7 @@ import { makeLayer } from '../model.js';
 export const ASPECTS = ['1:1', '1:4', '1:8', '2:3', '3:2', '3:4', '4:1', '4:3', '4:5', '5:4', '8:1', '9:16', '16:9', '21:9'];
 
 /** Dollars per call, for estimates only. */
-export const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13, detect: 0.002 };
+export const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135, detect: 0.002 };
 
 /** When true, a cut-out first asks for real transparency and falls back to a key colour by itself. */
 export const AUTO_TRIES_ALPHA = true;
@@ -105,22 +105,6 @@ export function platePrompt(parts) {
     + 'Change nothing else: same framing, same style, same colours, same light. Add nothing new.';
 }
 
-/**
- * Prompt that asks for the rearranged picture to be redrawn as one image.
- * @param {string} sheet the change sheet.
- * @param {string} [extra] extra wishes from the user.
- * @returns {string} the prompt.
- */
-export function rebuildPrompt(sheet, extra) {
-  const lines = [
-    'Redraw this picture as one clean finished image. Keep its style, its colours and every part exactly where it is placed now.',
-    'Blend the moved parts in naturally: repaint the areas they left, and fix edges, shadows and lighting so nothing looks cut out or pasted. Do not move, add or remove anything else.',
-    sheet,
-  ];
-  if (tidy(extra)) lines.push(tidy(extra));
-  return lines.join('\n');
-}
-
 // ---------------------------------------------------------------- change sheet
 
 const SCALE_TOLERANCE = 0.01 + 1e-9;
@@ -159,22 +143,73 @@ function layerChanges(layer, frame) {
 }
 
 /**
- * Describes, in plain words for the model, what the user changed by hand.
+ * Every layer the user changed by hand, front layer first (like the Layers panel). A layer whose id is not in
+ * `doc.meta.baseIds` was added after the picture took the table (PLAN.md feature K); without baseIds nothing is "added".
  * @param {object} doc the Doc as it is now.
- * @returns {string} the change sheet, or 'Nothing was moved.' when nothing changed.
+ * @returns {{layer: object, kind: 'hidden'|'added'|'changed', bits: string[]}[]} the changes.
+ */
+function changedLayers(doc) {
+  const base = doc.meta && Array.isArray(doc.meta.baseIds) ? doc.meta.baseIds : null;
+  const out = [];
+  for (const layer of [...doc.layers].reverse()) {
+    const added = !!base && !base.includes(layer.id);
+    if (!layer.visible) { if (!added) out.push({ layer, kind: 'hidden', bits: [] }); continue; }
+    const bits = layerChanges(layer, doc.frame);
+    if (added) out.push({ layer, kind: 'added', bits });
+    else if (bits.length) out.push({ layer, kind: 'changed', bits });
+  }
+  return out;
+}
+
+/**
+ * What the user changed by hand, for the user's eyes only (the Rebuild dialog). Never sent to the model.
+ * @param {object} doc the Doc as it is now.
+ * @returns {{id: string, name: string, what: string}[]} one entry per changed layer, front first; [] when nothing changed.
  */
 export function changeSheet(doc) {
+  return changedLayers(doc).map(({ layer, kind, bits }) => ({
+    id: layer.id,
+    name: layer.name,
+    what: kind === 'hidden' ? 'hidden' : kind === 'added' ? 'added' : bits.join('; '),
+  }));
+}
+
+/**
+ * What the user changed by hand, for the model: names only, no directions, no amounts (NB3.md §3.3 amendment).
+ * @param {object} doc the Doc as it is now.
+ * @returns {string} up to four lines; '' when nothing changed.
+ */
+export function promptSheet(doc) {
+  const all = changedLayers(doc);
+  const isFade = (b) => b.startsWith('faded to');
+  const pick = (test) => all.filter(test).map((c) => c.layer.name).join(', ');
+  const placed = pick((c) => c.kind === 'changed' && c.bits.some((b) => !isFade(b)));
+  const added = pick((c) => c.kind === 'added');
+  const gone = pick((c) => c.kind === 'hidden');
+  const faded = pick((c) => c.kind !== 'hidden' && c.bits.some(isFade));
   const lines = [];
-  for (const layer of doc.layers) {
-    if (!layer.visible) {
-      lines.push(`- ${layer.name}: hidden (remove it and fill in what was behind).`);
-      continue;
-    }
-    const bits = layerChanges(layer, doc.frame);
-    if (bits.length) lines.push(`- ${layer.name}: ${bits.join('; ')}.`);
-  }
-  if (!lines.length) return 'Nothing was moved.';
-  return ['The picture shows the new layout. Changes made by hand:', ...lines, 'Unchanged parts stay exactly as they are.'].join('\n');
+  if (placed) lines.push(`Parts placed by hand — they are already at their final place, size and angle; leave them exactly there and only blend them in: ${placed}.`);
+  if (added) lines.push(`Parts added by hand — they belong in the picture exactly where they are; blend them in: ${added}.`);
+  if (gone) lines.push(`Parts taken out — they are already gone; do not bring them back: ${gone}.`);
+  if (faded) lines.push(`Parts made partly see-through on purpose — keep them see-through: ${faded}.`);
+  return lines.join('\n');
+}
+
+/**
+ * The words sent with the picture to be rebuilt. The picture is the truth: nothing here can be applied as a move.
+ * @param {object|null} doc the Doc as it is now (null: no change lines).
+ * @param {string} [extra] extra wishes from the user ("Anything else?").
+ * @returns {string} the prompt.
+ */
+export function rebuildPrompt(doc, extra) {
+  const lines = [
+    'Edit this picture. It is a finished composition: keep every part exactly where it is now, at the same size and angle, in the same colours and style. Do not move, resize, turn, add or remove anything.',
+    'Some parts were placed by hand, so they can look cut out or pasted on, and the places they came from can look patched. Fix only that: blend their edges into the scene, give them the shadows and light of the scene, and repaint patched areas so the background continues naturally.',
+  ];
+  const sheet = doc && typeof doc === 'object' ? promptSheet(doc) : '';
+  if (sheet) lines.push(sheet);
+  if (tidy(extra)) lines.push('Also: ' + tidy(extra));
+  return lines.join('\n');
 }
 
 // ---------------------------------------------------------------- sending a picture
@@ -253,8 +288,44 @@ function isFatal(e) {
 
 // ---------------------------------------------------------------- generate and detect
 
-function firstWords(text, n) {
-  return tidy(text).split(' ').slice(0, n).join(' ').replace(/[,.;:!?]+$/, '');
+const JOINING = new Set(['a', 'an', 'the', 'of', 'on', 'in', 'at', 'with', 'and', 'to', 'for', 'by', 'under', 'over', 'from']);
+
+/**
+ * A short name for a picture made from a prompt (NB3.md §3.3): the text before the first stop mark when that is 2 to 6
+ * words, else the first 5 words; no trailing joining words; at most 40 characters cut at a word; capital first letter.
+ * @param {string} prompt the prompt.
+ * @returns {string} the name, or 'Picture'.
+ */
+export function nameFromPrompt(prompt) {
+  const text = tidy(prompt);
+  if (!text) return 'Picture';
+  let words = text.split(/[.:;,!?—\n]/)[0].trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2 || words.length > 6) words = text.replace(/[.:;,!?—]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 5);
+  while (words.length > 1 && JOINING.has(words[words.length - 1].toLowerCase())) words.pop();
+  let name = words.join(' ');
+  if (name.length > 40) { name = name.slice(0, 40); const cut = name.lastIndexOf(' '); if (cut > 0) name = name.slice(0, cut); }
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : 'Picture';
+}
+
+/**
+ * Tidies the part names the model gave: single spaces, capital first Latin letter, at most 40 characters cut at a word,
+ * unique in the list (`Cloud`, `Cloud 2`).
+ * @param {string[]} names the names as given.
+ * @returns {string[]} the tidy names, same order.
+ */
+export function tidyPartNames(names) {
+  const used = new Set();
+  return names.map((raw) => {
+    let name = tidy(raw);
+    if (name.length > 40) { name = name.slice(0, 40); const cut = name.lastIndexOf(' '); if (cut > 0) name = name.slice(0, cut); }
+    if (/^[a-z]/.test(name)) name = name.charAt(0).toUpperCase() + name.slice(1);
+    if (!name) name = 'Part';
+    let out = name;
+    let k = 1;
+    while (used.has(out.toLowerCase())) { k += 1; out = `${name} ${k}`; }
+    used.add(out.toLowerCase());
+    return out;
+  });
 }
 
 /**
@@ -263,12 +334,13 @@ function firstWords(text, n) {
  * @param {string} args.prompt what to draw.
  * @param {string} [args.aspect] one of ASPECTS.
  * @param {string} [args.size] '1K', '2K' or '4K'.
+ * @param {AbortSignal} [args.signal] Stop: rejects with `Stopped.`.
  * @returns {Promise<{doc: object, cost: number}>} the document and what the call cost.
  */
-export async function generateDoc({ prompt, aspect, size }) {
+export async function generateDoc({ prompt, aspect, size, signal } = {}) {
   if (!tidy(prompt)) throw new Error('Write a prompt first.');
-  const res = await requestImage({ prompt, aspect, size, purpose: 'generate' });
-  const doc = await docFromImageDataURL(res.image, firstWords(prompt, 5) || 'Picture');
+  const res = await requestImage({ prompt, aspect, size, purpose: 'generate', signal });
+  const doc = await docFromImageDataURL(res.image, nameFromPrompt(prompt));
   doc.meta.source = 'nb3';
   doc.meta.prompt = prompt;
   return { doc, cost: res.cost || 0 };
@@ -281,7 +353,9 @@ export async function generateDoc({ prompt, aspect, size }) {
  */
 export async function detectParts(pictureCanvas) {
   const res = await requestDetect({ image: toSendable(pictureCanvas, 1024, true) });
-  return { parts: res.parts, background: res.background, cost: res.cost || 0 };
+  const list = Array.isArray(res.parts) ? res.parts : [];
+  const names = tidyPartNames(list.map((p) => p && p.name));
+  return { parts: list.map((p, i) => ({ ...p, name: names[i] })), background: res.background, cost: res.cost || 0 };
 }
 
 // ---------------------------------------------------------------- split
@@ -310,13 +384,24 @@ function usableAlpha(canvas) {
  * @param {{name: string, description?: string}[]} opts.parts the parts, nearest first.
  * @param {string} [opts.size='1K'] picture size.
  * @param {string} [opts.cutout='auto'] 'auto', 'green', 'magenta' or 'blue'.
- * @param {function} [opts.onProgress] gets {part, state, error?} events, and {spent} just before a failure.
- * @param {AbortSignal} [opts.signal] stops the run; calls already sent finish and are counted.
- * @returns {Promise<{layers: object[], cost: number, failed: string[], mode: 'alpha'|'key'}>} background first, then the cut-outs farthest to nearest.
+ * @param {function} [opts.onProgress] gets {part, state, error?} events (state: waiting, working, done, failed, stopped),
+ *   and {spent} just before a rejection.
+ * @param {AbortSignal} [opts.signal] the user's Stop: no new call starts, the run rejects with `Stopped.`.
+ * @param {{parts?: number[], plate?: boolean}} [opts.only] make just these pieces (NB3.md §3.2 item 10): the listed part
+ *   indexes and the plate when asked. Progress events carry the original indexes.
+ * @returns {Promise<{layers: object[], pieces: {plate: object|null, cuts: (object|null)[]}, cost: number, failed: string[],
+ *   plateFailed: boolean, mode: 'alpha'|'key', stopped: string|null}>} `layers`: background first, then the cut-outs
+ *   farthest to nearest (in an `only` run: the new cut-outs only). `stopped`: the sentence of a fatal answer that ended
+ *   the run after some pieces were made (NB3.md §3.2 item 12).
  */
-export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', cutout = 'auto', onProgress, signal } = {}) {
+export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', cutout = 'auto', onProgress, signal, only } = {}) {
   const list = (parts || []).map((p) => ({ name: tidy(p && p.name), description: tidy(p && p.description) })).filter((p) => p.name);
   if (!list.length) throw new Error('Choose at least one part to cut out.');
+  const wantParts = only
+    ? [...new Set((only.parts || []).filter((i) => Number.isInteger(i) && i >= 0 && i < list.length))]
+    : list.map((_, i) => i);
+  const wantPlate = only ? !!only.plate : true;
+  if (only && !wantParts.length && !wantPlate) throw new Error('Nothing to try again.');
   const emit = (e) => {
     if (!onProgress) return;
     try { onProgress(e); } catch { /* a broken listener must not stop the run */ }
@@ -332,7 +417,13 @@ export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', c
 
   async function ask(prompt, purpose, background) {
     if (stopped()) throw new Error('Stopped.');
-    const res = await requestImage({ prompt, aspect: sent.aspect, size, images: [sent.dataURL], purpose, background });
+    let res;
+    try {
+      res = await requestImage({ prompt, aspect: sent.aspect, size, images: [sent.dataURL], purpose, background, signal });
+    } catch (e) {
+      if (e && e.cost) cost += e.cost; // the answer came and was paid for, then Stop
+      throw e;
+    }
     cost += res.cost || 0;
     return res;
   }
@@ -396,10 +487,12 @@ export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', c
         return layer;
       } catch (e) {
         last = e;
+        if (signal && signal.aborted) break;
         if (isFatal(e)) { fatal = fatal || e; break; }
       }
     }
-    if (!stopped()) emit({ part: i, state: 'failed', error: (last && last.message) || 'Nano Banana 3 could not cut this part out.' });
+    if (stopped()) { emit({ part: i, state: 'stopped' }); return null; }
+    emit({ part: i, state: 'failed', error: (last && last.message) || 'Nano Banana 3 could not cut this part out.' });
     return null;
   }
 
@@ -412,6 +505,7 @@ export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', c
     return hydrateLayer(layer, frame);
   }
 
+  let plateReal = false;
   async function runPlate() {
     emit({ part: 'background', state: 'working' });
     let last = null;
@@ -425,44 +519,63 @@ export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', c
           src: { type: 'bitmap', dataURL: keep ? res.image : encodeBitmapURL(canvas) }, bitmap: canvas,
         });
         await hydrateLayer(layer, frame);
+        plateReal = true;
         emit({ part: 'background', state: 'done' });
         return layer;
       } catch (e) {
         last = e;
+        if (signal && signal.aborted) break;
         if (isFatal(e)) { fatal = fatal || e; break; }
       }
     }
-    if (stopped()) return null;
+    if (stopped()) { emit({ part: 'background', state: 'stopped' }); return null; }
     emit({ part: 'background', state: 'failed', error: (last && last.message) || 'Nano Banana 3 could not repaint the background.' });
-    return originalAsBackground();
+    return null;
   }
 
-  list.forEach((_, i) => emit({ part: i, state: 'waiting' }));
-  emit({ part: 'background', state: 'waiting' });
+  wantParts.forEach((i) => emit({ part: i, state: 'waiting' }));
+  if (wantPlate) emit({ part: 'background', state: 'waiting' });
 
   const results = new Array(list.length).fill(null);
-  let next = 0;
+  const queue = wantParts.slice();
+  const plateRun = wantPlate ? runPlate() : Promise.resolve(null);
+  // One probe before the crowd (NB3.md §3.2 item 9): in alpha mode the first part settles `mode` alone, so a model
+  // that ignores transparency wastes one call, not one per parallel part.
+  if (mode === 'alpha' && queue.length > 1) {
+    const first = queue.shift();
+    results[first] = await runPart(first);
+  }
   const worker = async () => {
-    while (!stopped()) {
-      const i = next++;
-      if (i >= list.length) return;
+    while (!stopped() && queue.length) {
+      const i = queue.shift();
       results[i] = await runPart(i);
     }
   };
-  const plateRun = runPlate();
-  await Promise.all([plateRun, ...Array.from({ length: Math.min(PARALLEL, list.length) }, worker)]);
+  await Promise.all([plateRun, ...Array.from({ length: Math.min(PARALLEL, queue.length) }, worker)]);
   const plate = await plateRun;
+  queue.forEach((i) => emit({ part: i, state: 'stopped' })); // never started
 
   const spent = round6(cost);
-  if (fatal) { emit({ spent }); throw fatal; }
   if (signal && signal.aborted) { emit({ spent }); throw new Error('Stopped.'); }
-  const failed = list.filter((_, i) => !results[i]).map((p) => p.name);
-  if (failed.length === list.length) {
+  const made = wantParts.filter((i) => results[i]).length;
+  const failed = wantParts.filter((i) => !results[i]).map((i) => list[i].name);
+  const plateLayer = plateReal ? plate : null;
+  if (fatal && made === 0 && !(only && plateLayer)) { emit({ spent }); throw fatal; }
+  if (!only && made === 0) {
     emit({ spent });
     throw new Error('Nano Banana 3 could not cut the parts out. Try again, or describe them differently.');
   }
-  const cuts = results.filter(Boolean).reverse();
-  return { layers: [plate, ...cuts], cost: spent, failed, mode };
+  const cuts = results.filter(Boolean).reverse(); // farthest first, nearest last
+  const layers = only ? cuts : [plateLayer || await originalAsBackground(), ...cuts];
+  return {
+    layers,
+    pieces: { plate: plateLayer, cuts: results }, // cuts: one slot per part, null = not made
+    cost: spent,
+    failed,
+    plateFailed: wantPlate && !plateReal,
+    mode,
+    stopped: fatal ? (fatal.message || 'Nano Banana 3 stopped answering.') : null,
+  };
 }
 
 // ---------------------------------------------------------------- rebuild
@@ -471,15 +584,16 @@ export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', c
  * Sends the rearranged picture back to Nano Banana 3 to be redrawn as one image.
  * @param {HTMLCanvasElement} flatCanvas the picture as it stands now.
  * @param {object} opts
- * @param {string} opts.sheet the change sheet from changeSheet.
+ * @param {object} opts.doc the Doc as it is now: the words are built from it (rebuildPrompt). A `sheet` is ignored.
  * @param {string} [opts.extra=''] extra wishes from the user.
  * @param {string} [opts.size='1K'] picture size.
+ * @param {AbortSignal} [opts.signal] Stop: rejects with `Stopped.`.
  * @returns {Promise<{image: string, cost: number}>} the new picture as a data URL.
  */
-export async function rebuildPicture(flatCanvas, { sheet, extra = '', size = '1K' } = {}) {
+export async function rebuildPicture(flatCanvas, { doc = null, extra = '', size = '1K', signal } = {}) {
   const sent = prepareForModel(flatCanvas, 2048);
   const res = await requestImage({
-    prompt: rebuildPrompt(sheet, extra), aspect: sent.aspect, size, images: [sent.dataURL], purpose: 'rebuild',
+    prompt: rebuildPrompt(doc, extra), aspect: sent.aspect, size, images: [sent.dataURL], purpose: 'rebuild', signal,
   });
   let image = res.image;
   if (sent.margins) {

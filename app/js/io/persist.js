@@ -89,3 +89,19 @@ export async function loadSession(slot = 'session') {
 export async function clearSession(slot = 'session') {
   await request('readwrite', (store) => store.delete(slot), 'The session could not be cleared.');
 }
+
+/**
+ * The name of the picture kept under a slot, without drawing its layers again (cheap: used for `caps.previous`).
+ * @param {string} [slot='previous'] the key.
+ * @returns {Promise<string|null>} the name, or null when nothing readable is kept there.
+ */
+export async function sessionName(slot = 'previous') {
+  try {
+    const rec = await request('readonly', (store) => store.get(slot), 'The session could not be read.');
+    if (!rec || typeof rec !== 'object' || !rec.doc || typeof rec.doc !== 'object') return null;
+    const name = typeof rec.doc.name === 'string' ? rec.doc.name.trim() : '';
+    return name || 'Picture';
+  } catch {
+    return null;
+  }
+}

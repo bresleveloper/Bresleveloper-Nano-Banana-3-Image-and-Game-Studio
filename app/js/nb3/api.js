@@ -3,21 +3,32 @@
 
 const DOWN = 'The studio server is not answering. Start it with start-studio.bat.';
 
-async function call(method, url, body) {
+const STOPPED = 'Stopped.';
+
+async function call(method, url, body, signal) {
+  if (signal && signal.aborted) throw new Error(STOPPED);
   let res;
   try {
     res = await fetch(url, {
       method,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: signal || undefined,
     });
   } catch {
+    if (signal && signal.aborted) throw new Error(STOPPED); // the user's Stop: no status, not a server fault
     const err = new Error(DOWN);
     err.status = 0;
     throw err;
   }
   let json = null;
   try { json = await res.json(); } catch { /* an answer that is not JSON is handled below */ }
+  if (signal && signal.aborted) {
+    // stopped while the answer was read: the call was made and paid for, so its cost goes with the error
+    const err = new Error(STOPPED);
+    if (res.ok && json && Number.isFinite(json.cost) && json.cost > 0) err.cost = json.cost;
+    throw err;
+  }
   if (!res.ok) {
     const err = new Error((json && typeof json.error === 'string' && json.error) || `The studio server answered with an error (${res.status}).`);
     err.status = res.status;
@@ -61,10 +72,12 @@ export async function getStatus() {
  * @param {string[]} [args.images] pictures to edit, as data URLs.
  * @param {string} [args.background] 'auto', 'transparent' or 'opaque'.
  * @param {string} [args.purpose] 'generate', 'cutout', 'plate' or 'rebuild' (only for the call log).
+ * @param {AbortSignal} [args.signal] the dialog's Stop: the fetch is aborted and this rejects with `Stopped.` (no `status`).
+ *   The server finishes the upstream call anyway, so that call may still be charged.
  * @returns {Promise<{image: string, mediaType: string, cost: number|null, usage: object, ms: number}>} the picture as a data URL.
  */
-export async function requestImage({ prompt, aspect, size, images, background, purpose }) {
-  const j = await call('POST', '/api/image', compact({ prompt, aspect, size, images, background, purpose }));
+export async function requestImage({ prompt, aspect, size, images, background, purpose, signal }) {
+  const j = await call('POST', '/api/image', compact({ prompt, aspect, size, images, background, purpose }), signal);
   return { image: j.image, mediaType: j.mediaType, cost: typeof j.cost === 'number' ? j.cost : null, usage: j.usage, ms: j.ms };
 }
 

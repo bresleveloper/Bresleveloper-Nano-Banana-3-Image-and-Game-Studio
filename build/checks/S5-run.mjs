@@ -1264,7 +1264,7 @@ async function s10() {
   let calls = await E('window.__fake.calls');
   const spent1 = calls.reduce((a, c) => a + c.cost, 0);
   check('10.3 Generate: one call went out, the spend meter shows its cost', calls.length === 1 && calls[0].purpose === 'generate' && near(st.spend, spent1, 1e-9) && (await spendText()) === (await moneyOf(spent1)), J({ calls: calls.map((c) => c.purpose), spend: st.spend, meter: await spendText() }), 'one generate call, meter ' + (await moneyOf(spent1)));
-  check('10.3b Generate: the request carried size 1K (and so cost the 1K price)', calls[0].size === '1K' && near(calls[0].cost, 0.045, 1e-9), J({ size: calls[0].size, cost: calls[0].cost }), '1K, 0.045');
+  check('10.3b Generate: the request carried size 1K (and so cost the 1K price)', calls[0].size === '1K' && near(calls[0].cost, 0.05, 1e-9), J({ size: calls[0].size, cost: calls[0].cost }), '1K, 0.05');
   const tg = await toasts();
   check('10.4 Generate: the toast says "Picture ready" with the cost and offers the previous picture back', tg.some((t) => /^Picture ready · /.test(t)) && (await E(`Boolean(document.querySelector('#toasts .toast__action'))`)), J(tg), 'Picture ready · $…, with the bring-back action');
   await clearOfInterface('10.4b one-layer picture');
@@ -1278,7 +1278,7 @@ async function s10() {
   const rows = await E(`[...document.querySelectorAll('#modalRoot .part')].map((r) => r.querySelector('.part__name').value)`);
   check('10.5 Find the parts for me fills the list', J(rows) === J(['Sun', 'House', 'Tree']), J(rows), '["Sun","House","Tree"]');
   const sSize = { size: await dlgSize(), note: await dlgNote() };
-  check('10.5b Split opens on the same 1K and its price line is 4 calls at the 1K price', sSize.size === '1K' && sSize.note === '4 calls, about $0.18.', J(sSize), '1K, "4 calls, about $0.18."');
+  check('10.5b Split opens on the same 1K and its price line is 4 calls at the 1K price', sSize.size === '1K' && sSize.note === '4 calls, about $0.20.', J(sSize), '1K, "4 calls, about $0.20."');
   await shot('11-dialog-split-form');
   await E('window.__fake.opts.delay = 500');
   await clickSel('#modalRoot [data-act="submit"]');
@@ -1322,8 +1322,10 @@ async function s10() {
   await clickSel('#topbar [data-act="rebuild"]');
   await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
   await sleep(500);
-  const sheet = await E(`document.querySelector('#modalRoot textarea').value`);
-  check('10.12 Rebuild: "What changed" names the moved layer and the hidden one', /House/.test(sheet) && /Tree/.test(sheet) && /hidden/i.test(sheet) && /mov/i.test(sheet), sheet.replace(/\n/g, ' | '), 'a line for House (moved) and one for Tree (hidden)');
+  // 14 Dec, feature C: "What changed" is a read-only list, one row per layer (its name, then what changed)
+  const sheetRows = await E(`[...document.querySelectorAll('#modalRoot .changes .changes__row')].map((r) => r.querySelector('.changes__name').textContent + ': ' + r.querySelector('.changes__what').textContent)`);
+  const noTyping = await E(`document.querySelectorAll('#modalRoot textarea').length === 0`);
+  check('10.12 Rebuild: "What changed" is a list with a row for the moved layer and one for the hidden one, and nothing to type in', sheetRows.length === 2 && sheetRows.some((r) => /^House: .*moved/.test(r)) && sheetRows.some((r) => /^Tree: hidden$/.test(r)) && noTyping, J({ sheetRows, noTyping }), 'House: moved…, Tree: hidden, no textarea');
   const prevOk = await E(`(() => { const i = document.querySelector('#modalRoot .rebuild__preview img'); return Boolean(i) && i.naturalWidth > 0; })()`);
   check('10.13 Rebuild: the flat picture it will see is shown', prevOk === true, String(prevOk), 'an image');
   const rSize = { size: await dlgSize(), note: await dlgNote() };
@@ -1594,6 +1596,8 @@ const modalText = () => E(`document.getElementById('modalRoot').innerText`);
 const partNames = () => E(`[...document.querySelectorAll('#modalRoot .part__name')].map((e) => e.value)`);
 const progressRows = () => E(`[...document.querySelectorAll('#modalRoot .prow')].map((r) => ({ name: r.querySelector('.prow__name').textContent, state: [...r.classList].find((c) => c.startsWith('is-')).slice(3), word: r.querySelector('.prow__state').textContent, err: (r.querySelector('.prow__err') || {}).textContent || '' }))`);
 const countOf = (text, sub) => text.split(sub).length - 1;
+/** The split dialog's price line for "Try the failed parts again" (14 Dec, PLAN.md I). */
+const priceNote = () => E(`(() => { const n = document.querySelector('#modalRoot .dlg-info .split__price'); return n ? n.textContent.trim() : null; })()`);
 
 /** The meter text must be the app's own money() of the app's own spend, and within a cent of what the fake billed. */
 async function meterIs(expected) {
@@ -1636,10 +1640,10 @@ async function s15() {
     prices[s] = await dlgNote();
   }
   const picked = { size: await dlgSize(), stored: await storedSize() };
-  check('15.1 Generate opens on 1K ("about $0.05", nothing stored); 4K reads "about $0.13", 2K "about $0.07"; the last pick, 2K, is stored under nb3.size',
+  check('15.1 Generate opens on 1K ("about $0.05", nothing stored); 4K reads "about $0.14", 2K "about $0.07"; the last pick, 2K, is stored under nb3.size',
     opened.size === '1K' && opened.note === 'One Nano Banana 3 call, about $0.05.' && opened.stored === null
-    && prices['4K'] === 'One Nano Banana 3 call, about $0.13.' && prices['2K'] === 'One Nano Banana 3 call, about $0.07.' && picked.size === '2K' && picked.stored === '2K',
-    J({ opened, prices, picked }), '1K / $0.05 / nothing stored; 4K $0.13; 2K $0.07; stored "2K"');
+    && prices['4K'] === 'One Nano Banana 3 call, about $0.14.' && prices['2K'] === 'One Nano Banana 3 call, about $0.07.' && picked.size === '2K' && picked.stored === '2K',
+    J({ opened, prices, picked }), '1K / $0.05 / nothing stored; 4K $0.14; 2K $0.07; stored "2K"');
   await b.key('Escape');
   await sleep(250);
 
@@ -1651,8 +1655,8 @@ async function s15() {
   await clickByText('#modalRoot [aria-label="Size"] .seg__item', '4K');
   await sleep(80);
   const s1 = { size: await dlgSize(), note: await dlgNote(), stored: await storedSize() };
-  check('15.2 Split opens on the 2K picked in the Generate dialog ("4 calls, about $0.26"); picking 4K reads "4 calls, about $0.52" and is stored',
-    s0.size === '2K' && s0.note === '4 calls, about $0.26.' && s1.size === '4K' && s1.note === '4 calls, about $0.52.' && s1.stored === '4K', J({ opened: s0, picked: s1 }), '2K / 4 calls $0.26; then 4K / 4 calls $0.52; stored "4K"');
+  check('15.2 Split opens on the 2K picked in the Generate dialog ("4 calls, about $0.28"); picking 4K reads "4 calls, about $0.54" and is stored',
+    s0.size === '2K' && s0.note === '4 calls, about $0.28.' && s1.size === '4K' && s1.note === '4 calls, about $0.54.' && s1.stored === '4K', J({ opened: s0, picked: s1 }), '2K / 4 calls $0.28; then 4K / 4 calls $0.54; stored "4K"');
   await b.key('Escape');
   await sleep(250);
 
@@ -1662,14 +1666,14 @@ async function s15() {
   await clickByText('#modalRoot [aria-label="Size"] .seg__item', '2K');
   await sleep(80);
   const r1 = { size: await dlgSize(), note: await dlgNote(), stored: await storedSize() };
-  check('15.3 Rebuild opens on the 4K picked in the Split dialog ("1 call, about $0.13"); picking 2K reads "about $0.07" and is stored',
-    r0.size === '4K' && r0.note === '1 call, about $0.13. The result opens as a new picture.' && r1.size === '2K' && r1.note === '1 call, about $0.07. The result opens as a new picture.' && r1.stored === '2K',
-    J({ opened: r0, picked: r1 }), '4K / $0.13; then 2K / $0.07; stored "2K"');
+  check('15.3 Rebuild opens on the 4K picked in the Split dialog ("1 call, about $0.14"); picking 2K reads "about $0.07" and is stored',
+    r0.size === '4K' && r0.note === '1 call, about $0.14. The result opens as a new picture.' && r1.size === '2K' && r1.note === '1 call, about $0.07. The result opens as a new picture.' && r1.stored === '2K',
+    J({ opened: r0, picked: r1 }), '4K / $0.14; then 2K / $0.07; stored "2K"');
   await shot('32-dialog-rebuild-size-2k');
   await clickSel('#modalRoot [data-act="submit"]');
   await b.waitFor(`document.querySelectorAll('#modalRoot .ba img').length === 2`, 15000);
   const reb = (await fakeCalls()).filter((c) => c.purpose === 'rebuild');
-  check('15.4 the Rebuild request my fake received says size 2K and was billed at the 2K price (the edit in main.js passes it on)', reb.length === 1 && reb[0].size === '2K' && near(reb[0].cost, 0.065, 1e-9), J(reb.map((c) => ({ size: c.size, cost: c.cost }))), 'one call, size 2K, 0.065');
+  check('15.4 the Rebuild request my fake received says size 2K and was billed at the 2K price (the edit in main.js passes it on)', reb.length === 1 && reb[0].size === '2K' && near(reb[0].cost, 0.07, 1e-9), J(reb.map((c) => ({ size: c.size, cost: c.cost }))), 'one call, size 2K, 0.07');
   await clickSel('#modalRoot [data-act="close"]');
   await sleep(250);
 
@@ -1683,7 +1687,7 @@ async function s15() {
   await sleep(300);
   await settle();
   const gen = (await fakeCalls()).filter((c) => c.purpose === 'generate');
-  check('15.5 Generate opens on 2K again and the request my fake received says size 2K', g0 === '2K' && gen.length === 1 && gen[0].size === '2K' && near(gen[0].cost, 0.065, 1e-9), J({ dialog: g0, requests: gen.map((c) => ({ size: c.size, cost: c.cost })) }), 'dialog 2K, one request, size 2K, 0.065');
+  check('15.5 Generate opens on 2K again and the request my fake received says size 2K', g0 === '2K' && gen.length === 1 && gen[0].size === '2K' && near(gen[0].cost, 0.07, 1e-9), J({ dialog: g0, requests: gen.map((c) => ({ size: c.size, cost: c.cost })) }), 'dialog 2K, one request, size 2K, 0.07');
 
   // ---- Split with 2K: every picture call says 2K
   await openDialog('split');
@@ -1697,7 +1701,7 @@ async function s15() {
   const calls = await fakeCalls();
   const picCalls = calls.filter((c) => c.purpose === 'cutout' || c.purpose === 'plate');
   const st = await state();
-  check('15.6 Split opens on 2K and its four picture calls (three cut-outs, the plate) all say size 2K', s2 === '2K' && picCalls.length === 4 && picCalls.every((c) => c.size === '2K' && near(c.cost, 0.065, 1e-9)), J({ dialog: s2, sizes: picCalls.map((c) => c.size) }), 'dialog 2K, four calls, all 2K');
+  check('15.6 Split opens on 2K and its four picture calls (three cut-outs, the plate) all say size 2K', s2 === '2K' && picCalls.length === 4 && picCalls.every((c) => c.size === '2K' && near(c.cost, 0.07, 1e-9)), J({ dialog: s2, sizes: picCalls.map((c) => c.size) }), 'dialog 2K, four calls, all 2K');
   const total = r6(calls.reduce((a, c) => a + c.cost, 0));
   check('15.6b the spend meter adds the 2K prices: rebuild, generate, the part finder and the four split calls', near(st.spend, total, 1e-6) && (await meterIs(total)), J({ spend: st.spend, billed: total, meter: await spendText() }), 'spend ' + total);
 
@@ -1779,7 +1783,8 @@ async function s16() {
     if (code !== 401) await openSplitFive();
     const sentence = SENTENCES[code];
     const r = await splitRun([{ route: '/api/image', status: code, error: sentence, delay: 100 }], 0);
-    check(`${tag}a ${code}: four calls went out (the background and the first three parts), all answered ${code}; no second try, nothing for Cloud or Fence`, r.log.length === 4 && r.log.every((e) => e.status === code) && asked(r.log, 'Cloud', 'Fence') === 0, entries(r.log), `4 requests, all ${code}, none for Cloud or Fence`);
+    // 14 Dec, PLAN H: the first part is a probe that goes out alone (with the background), so a refusal costs two calls, not four
+    check(`${tag}a ${code}: two calls went out (the background and the first part, the probe), both answered ${code}; no second try, nothing for the other four parts`, r.log.length === 2 && r.log.every((e) => e.status === code) && asked(r.log, 'Sun') === 1 && asked(r.log, 'House', 'Tree', 'Cloud', 'Fence') === 0, entries(r.log), `2 requests (plate, Sun), both ${code}`);
     check(`${tag}b ${code}: the dialog stays open and shows the server's sentence once, as its banner`, r.open && J(r.errs) === J([sentence]) && countOf(r.text, sentence) === 1, J({ errs: r.errs, times: countOf(r.text, sentence) }), J([sentence]) + ' once');
     check(`${tag}c ${code}: no part row carries a sentence of its own, and none is left spinning`, r.rows.every((x) => x.err === '') && r.rows.every((x) => x.state !== 'working'), J(r.rows.map((x) => x.name + ': ' + x.word)), 'no .prow__err, no working row');
     check(`${tag}d ${code}: Close and Try again are offered`, J(r.acts) === J(['close', 'retry']), J(r.acts), '["close","retry"]');
@@ -1788,7 +1793,7 @@ async function s16() {
     await clickSel('#modalRoot [data-act="retry"]');
     await sleep(250);
     const back = { names: await partNames(), note: await dlgNote(), acts: await footerActs() };
-    check(`${tag}f ${code}: Try again returns to the form with the five parts kept and the price line`, J(back.names) === J(names5) && back.note === '6 calls, about $0.27.' && J(back.acts) === J(['cancel', 'submit']), J(back), 'the five parts, "6 calls, about $0.27.", Cancel and Split');
+    check(`${tag}f ${code}: Try again returns to the form with the five parts kept and the price line`, J(back.names) === J(names5) && back.note === '6 calls, about $0.30.' && J(back.acts) === J(['cancel', 'submit']), J(back), 'the five parts, "6 calls, about $0.30.", Cancel and Split');
     await clickSel('#modalRoot [data-act="cancel"]');
     await sleep(250);
   }
@@ -1798,18 +1803,27 @@ async function s16() {
     await openSplitFive();
     const sentence = SENTENCES[402];
     const r = await splitRun([{ route: '/api/image', purpose: 'cutout', part: 'House', status: 402, error: sentence, delay: 150 }], 700);
-    check('16.2a 402: the background, Sun and Tree went through, House got the 402, and nothing was asked after it (no Cloud, no Fence, no second try)', r.log.length === 4 && r.log.filter((e) => e.status === 200).length === 3 && r.log.filter((e) => e.status === 402).length === 1 && asked(r.log, 'Cloud', 'Fence') === 0 && asked(r.log, 'House') === 1, entries(r.log), '4 requests: 3 answered, House 402, none after it');
-    check('16.2b 402: the dialog stays open and shows the server\'s sentence once, as its banner', r.open && J(r.errs) === J([sentence]) && countOf(r.text, sentence) === 1, J({ errs: r.errs, times: countOf(r.text, sentence) }), J([sentence]) + ' once');
-    const want = { Sun: 'done', House: 'failed', Tree: 'done', Cloud: 'waiting', Fence: 'waiting', Background: 'done' };
+    // 14 Dec, PLAN H: a split never throws away paid work. The probe (Sun) goes alone, then House, Tree and Cloud run
+    // side by side; House gets the 402, Tree and Cloud were already asked and finish, Fence is never asked.
+    check('16.2a 402: the background and Sun, then House, Tree and Cloud side by side; House got the 402 once, Fence was never asked, no second try', r.log.length === 5 && r.log.filter((e) => e.status === 200).length === 4 && r.log.filter((e) => e.status === 402).length === 1 && asked(r.log, 'House') === 1 && asked(r.log, 'Fence') === 0 && r.log.find((e) => e.status === 402).part === 'House', entries(r.log), '5 requests: plate, Sun, Tree, Cloud answered; House 402; none for Fence');
+    const kept = sentence + ' The finished parts were kept.';
+    check('16.2b 402: the dialog stays open with one banner: the server\'s sentence and "The finished parts were kept."', r.open && J(r.errs) === J([kept]) && countOf(r.text, sentence) === 1, J({ errs: r.errs, times: countOf(r.text, sentence) }), J([kept]) + ' once');
+    const want = { Sun: 'done', House: 'stopped', Tree: 'done', Cloud: 'done', Fence: 'stopped', Background: 'done' };
     const got = Object.fromEntries(r.rows.map((x) => [x.name, x.state]));
-    check('16.2c 402: the rows that finished read Done, the one that was stopped reads Failed, the parts never asked for read Waiting, and no row has a sentence', J(got) === J(want) && r.rows.every((x) => x.err === ''), J(r.rows.map((x) => x.name + ': ' + x.word)), J(want));
-    check('16.2d 402: Close and Try again are offered', J(r.acts) === J(['close', 'retry']), J(r.acts), '["close","retry"]');
-    check('16.2e 402: the three calls that went through are on the spend meter (that money is gone either way), the picture is untouched, no toast repeats the sentence', near(r.spent, 0.135, 1e-6) && (await meterIs(r6(r.before + 0.135))) && sig(await layers()) === one && r.st.busy === null && !r.toasts.some((t) => t.includes(sentence)), J({ spentByTheJob: r.spent, meter: await spendText(), layers: r.st.n, busy: r.st.busy }), 'job spent 0.135 (3 x 0.045), same layers');
+    check('16.2c 402: the rows that finished read Done, House (cut short) and Fence (never asked) read Stopped, and no row has a sentence', J(got) === J(want) && r.rows.every((x) => x.err === ''), J(r.rows.map((x) => x.name + ': ' + x.word)), J(want));
+    check('16.2d 402: Close and "Try the failed parts again" are offered, priced for the two missing parts', J(r.acts) === J(['close', 'retry-failed']) && (await priceNote()) === '2 calls, about $0.10.', J({ acts: r.acts, note: await priceNote() }), '["close","retry-failed"], "2 calls, about $0.10."');
+    const ln = await E('window.__nb3.store.layers().map((l) => l.name)');
+    check('16.2e 402: the four calls that went through are on the spend meter, the document holds the background and the three finished parts, the toast counts the two missing, no toast repeats the sentence',
+      near(r.spent, 0.2, 1e-6) && (await meterIs(r6(r.before + 0.2))) && ln.length === 4 && ['Sun', 'Tree', 'Cloud'].every((n) => ln.includes(n)) && r.st.busy === null
+      && r.toasts.some((t) => /^Split into 4 layers · \$0\.20 · 2 failed$/.test(t)) && !r.toasts.some((t) => t.includes(sentence)),
+      J({ spentByTheJob: r.spent, meter: await spendText(), layers: ln, busy: r.st.busy, toasts: r.toasts }), 'job spent 0.20 (4 x 0.05), 4 layers, "Split into 4 layers · $0.20 · 2 failed"');
     await shot('34-split-402-mid-job');
-    await clickSel('#modalRoot [data-act="retry"]');
+    await clickSel('#modalRoot [data-act="close"]');
     await sleep(250);
-    await clickSel('#modalRoot [data-act="cancel"]');
-    await sleep(250);
+    await b.key('z', { ctrl: true });
+    await sleep(300);
+    await settle();
+    check('16.2f 402: Ctrl+Z brings the single picture back', sig(await layers()) === one, String((await layers()).length) + ' layers', 'the one layer, as before');
     spendBase = (await state()).spend;
   }
 
@@ -1822,10 +1836,11 @@ async function s16() {
     const row = r.rows.find((x) => x.name === part);
     const others = r.rows.filter((x) => x.name !== part);
     check(`${tag}b ${code} on ${part}: its row reads Failed with the server's sentence; the other four parts and the Background read Done`, Boolean(row) && row.state === 'failed' && row.err === sentence && others.length === 5 && others.every((x) => x.state === 'done' && x.err === ''), J(r.rows), part + ' failed with ' + J(sentence));
-    check(`${tag}c ${code} on ${part}: the split went through (no banner), the list stays with Close as its only button (CONTRACT 7.2: no Try again for a single part)`, r.open && r.errs.length === 0 && J(r.acts) === J(['close']), J({ errs: r.errs, acts: r.acts }), 'no banner, ["close"]');
+    // 14 Dec, PLAN I: a split with a failed part now offers "Try the failed parts again" for just that part
+    check(`${tag}c ${code} on ${part}: the split went through (no banner), the list stays with Close and "Try the failed parts again" for 1 call`, r.open && r.errs.length === 0 && J(r.acts) === J(['close', 'retry-failed']) && (await priceNote()) === '1 call, about $0.05.', J({ errs: r.errs, acts: r.acts, note: await priceNote() }), 'no banner, ["close","retry-failed"], "1 call, about $0.05."');
     const layerNames = await E('window.__nb3.store.layers().map((l) => l.name)');
-    const billed = r6(5 * 0.045);
-    check(`${tag}d ${code} on ${part}: the deck is the background and the four other parts, the toast and the meter show what was billed`, layerNames.length === 5 && !layerNames.includes(part) && r.toasts.some((t) => /^Split into 5 layers · \$/.test(t)) && near(r.spent, billed, 1e-6) && (await meterIs(r6(r.before + billed))), J({ layers: layerNames, toasts: r.toasts, spentByTheJob: r.spent }), '5 layers without ' + part + ', job spent 0.225');
+    const billed = r6(5 * 0.05);
+    check(`${tag}d ${code} on ${part}: the deck is the background and the four other parts, the toast and the meter show what was billed`, layerNames.length === 5 && !layerNames.includes(part) && r.toasts.some((t) => /^Split into 5 layers · \$/.test(t)) && near(r.spent, billed, 1e-6) && (await meterIs(r6(r.before + billed))), J({ layers: layerNames, toasts: r.toasts, spentByTheJob: r.spent }), '5 layers without ' + part + ', job spent 0.25');
     await shot(shotName);
     await clickSel('#modalRoot [data-act="close"]');
     await sleep(250);
@@ -1845,14 +1860,14 @@ async function s16() {
     check('16.6a 502 on every part: the background once, each of the five parts twice (11 requests), all the cut-outs answered 502', r.log.length === 11 && r.log.filter((e) => e.status === 502).length === 10 && r.log.filter((e) => e.purpose === 'plate').length === 1, entries(r.log), '11 requests: plate 200, ten cut-outs 502');
     const parts = r.rows.filter((x) => x.name !== 'Background');
     check('16.6b 502 on every part: the dialog shows "could not cut the parts out" once as its banner; each part row reads Failed with the server\'s sentence; the Background reads Done', r.open && J(r.errs) === J([all]) && parts.length === 5 && parts.every((x) => x.state === 'failed' && x.err === sentence) && r.rows.find((x) => x.name === 'Background').state === 'done', J({ errs: r.errs, rows: r.rows.map((x) => x.name + ': ' + x.word + (x.err ? ' (' + x.err.slice(0, 30) + '...)' : '')) }), 'one banner, five failed rows with the sentence');
-    check('16.6c 502 on every part: Close and Try again are offered, the picture is untouched, the one billed call (the background) is on the meter', J(r.acts) === J(['close', 'retry']) && sig(await layers()) === one && near(r.spent, 0.045, 1e-6) && r.st.busy === null, J({ acts: r.acts, layers: r.st.n, spentByTheJob: r.spent }), '["close","retry"], same layers, job spent 0.045');
+    check('16.6c 502 on every part: Close and Try again are offered, the picture is untouched, the one billed call (the background) is on the meter', J(r.acts) === J(['close', 'retry']) && sig(await layers()) === one && near(r.spent, 0.05, 1e-6) && r.st.busy === null, J({ acts: r.acts, layers: r.st.n, spentByTheJob: r.spent }), '["close","retry"], same layers, job spent 0.05');
     await shot('37-split-502-every-part');
     await clickSel('#modalRoot [data-act="retry"]');
     await sleep(250);
     const back = { names: await partNames(), note: await dlgNote() };
-    check('16.6d 502 on every part: Try again returns to the form with the five parts kept', J(back.names) === J(names5) && back.note === '6 calls, about $0.27.', J(back), 'five parts, "6 calls, about $0.27."');
+    check('16.6d 502 on every part: Try again returns to the form with the five parts kept', J(back.names) === J(names5) && back.note === '6 calls, about $0.30.', J(back), 'five parts, "6 calls, about $0.30."');
     const ok = await splitRun([], 0);
-    check('16.6e and with the fault gone the same form splits: the dialog closes, six layers (background and five parts), the toast says so', !ok.open && ok.st.n === 6 && ok.toasts.some((t) => /^Split into 6 layers · \$/.test(t)), J({ open: ok.open, layers: ok.st.n, toasts: ok.toasts }), 'closed, 6 layers, "Split into 6 layers · $0.27"');
+    check('16.6e and with the fault gone the same form splits: the dialog closes, six layers (background and five parts), the toast says so', !ok.open && ok.st.n === 6 && ok.toasts.some((t) => /^Split into 6 layers · \$/.test(t)), J({ open: ok.open, layers: ok.st.n, toasts: ok.toasts }), 'closed, 6 layers, "Split into 6 layers · $0.30"');
     await b.key('z', { ctrl: true });
     await sleep(300);
     await settle();
@@ -1932,6 +1947,203 @@ async function s16() {
   }
 }
 
+// ---------------------------------------------------------------- 17. the amendments of 14 Dec (PLAN.md C, F, G, I, K)
+
+const backBtn = () => E(`(() => { const e = document.querySelector('#topbar [data-act="bring-back"]'); return e ? { shown: !e.hidden && e.getBoundingClientRect().width > 0, tip: e.dataset.tip || e.getAttribute('aria-label') } : null; })()`);
+const layerIds = () => NB('store.layers().map((l) => l.id)');
+
+/** Splits the open one-layer picture into the three found parts with these rules; returns what splitRun returns. */
+async function splitThree(rules) {
+  await openDialog('split');
+  if ((await E(`document.querySelectorAll('#modalRoot .part').length`)) === 0) {
+    await clickSel('#modalRoot [data-act="detect"]');
+    await b.waitFor(`document.querySelectorAll('#modalRoot .part').length === 3`, 8000);
+  }
+  return splitRun(rules, 50);
+}
+
+async function s17() {
+  await load();
+  await E(`localStorage.removeItem('nb3.size')`);
+  await generatePicture();
+  const one = sig(await layers());
+
+  // ---- F. Stop: Generate and Rebuild can be stopped; the typed words stay, nothing changes, the toast says it
+  {
+    await openDialog('generate');
+    const typed = await E(`document.querySelector('#modalRoot textarea').value`) || '';
+    if (!typed) await b.type('A small red house under a yellow sun, a green tree on the right');
+    const prompt = await E(`document.querySelector('#modalRoot textarea').value`);
+    await E('window.__fake.opts.delay = 60000');
+    const mark = await E('window.__fake.log.length');
+    const spend0 = (await state()).spend;
+    await clickSel('#modalRoot [data-act="submit"]');
+    await b.waitFor(`document.querySelector('#modalRoot [data-act="stop"]')`, 4000);
+    await sleep(300);
+    const busyMid = (await state()).busy;
+    await clickSel('#modalRoot [data-act="stop"]');
+    await b.waitFor(`!document.querySelector('#modalRoot [data-act="stop"]')`, 4000);
+    await sleep(300);
+    await E('window.__fake.opts.delay = 0');
+    const g = { open: await modalOpen(), prompt: await E(`document.querySelector('#modalRoot textarea').value`), errs: await bannerTexts(), acts: await footerActs(), st: await state(), toasts: await toasts(), asked: (await fakeLog()).slice(mark).length };
+    check('17.1 Generate: Stop ends the run at once, the dialog is back on its form with the prompt kept and no error, the busy chip is gone, the picture and the spend are untouched, the toast says the call may still be charged',
+      busyMid !== null && g.open && g.prompt === prompt && g.errs.length === 0 && J(g.acts) === J(['cancel', 'submit']) && g.st.busy === null && sig(await layers()) === one && g.st.spend === spend0
+      && g.toasts.includes('Stopped. The call that was running may still be charged.') && g.asked === 1,
+      J({ busyMid: Boolean(busyMid), open: g.open, promptKept: g.prompt === prompt, errs: g.errs, acts: g.acts, busy: g.st.busy, spent: r6(g.st.spend - spend0), toasts: g.toasts, asked: g.asked }), 'form, prompt kept, no banner, busy null, same picture, spent 0, the Stop toast');
+    await clickSel('#modalRoot [data-act="cancel"]');
+    await sleep(250);
+  }
+  // split it (three parts), move House, then stop a Rebuild
+  const sp = await splitThree([]);
+  check('17.2 set-up: three parts split into four layers', sp.st.n === 4 && !sp.open, J({ layers: sp.st.n, open: sp.open }), '4 layers, dialog closed');
+  await clickRow('House', '.lrow__name');
+  for (let i = 0; i < 3; i++) { await b.key('ArrowRight', { shift: true }); await sleep(40); }
+  await sleep(150);
+  const layered = sig(await layers());
+  const layeredName = (await state()).name;
+  {
+    await openDialog('rebuild', 500);
+    await clickSel('#modalRoot .rebuild__fields input');
+    await b.type('make it evening');
+    await E('window.__fake.opts.delay = 60000');
+    const spend0 = (await state()).spend;
+    await clickSel('#modalRoot [data-act="submit"]');
+    await b.waitFor(`document.querySelector('#modalRoot [data-act="stop"]')`, 4000);
+    await sleep(300);
+    await clickSel('#modalRoot [data-act="stop"]');
+    await b.waitFor(`!document.querySelector('#modalRoot [data-act="stop"]')`, 4000);
+    await sleep(300);
+    await E('window.__fake.opts.delay = 0');
+    const r = { open: await modalOpen(), extra: await E(`(document.querySelector('#modalRoot .rebuild__fields input') || {}).value`), errs: await bannerTexts(), acts: await footerActs(), st: await state(), toasts: await toasts() };
+    check('17.3 Rebuild: Stop returns to its form with "Anything else?" kept and no error, the busy chip is gone, the layers and the spend are untouched, the Stop toast shows',
+      r.open && r.extra === 'make it evening' && r.errs.length === 0 && J(r.acts) === J(['cancel', 'submit']) && r.st.busy === null && sig(await layers()) === layered && r.st.spend === spend0
+      && r.toasts.includes('Stopped. The call that was running may still be charged.'),
+      J({ open: r.open, extra: r.extra, errs: r.errs, acts: r.acts, busy: r.st.busy, same: sig(await layers()) === layered, spent: r6(r.st.spend - spend0), toasts: r.toasts }), 'form, extra kept, no banner, same layers, spent 0');
+
+    // ---- C. what the rebuild call is told (the read-only list becomes the prompt's own lines)
+    await clickSel('#modalRoot [data-act="submit"]');
+    await b.waitFor(`document.querySelectorAll('#modalRoot .ba img').length === 2`, 15000);
+    const rc = (await fakeCalls()).filter((c) => c.purpose === 'rebuild').pop();
+    const full = (rc && rc.full) || '';
+    const lines = full.split('\n');
+    check('17.4 the rebuild prompt opens "Edit this picture.", names the moved layer by name, carries no percentages of the stretch, and ends with "Also: make it evening"',
+      /^Edit this picture\. It is a finished composition/.test(lines[0] || '') && /House/.test(full) && !/stretch/i.test(full) && lines[lines.length - 1] === 'Also: make it evening' && !/\{|\}/.test(full),
+      J(lines.map((l) => l.slice(0, 70))), 'line 1 "Edit this picture. It is a finished composition…", a line naming House, last line "Also: make it evening"');
+  }
+
+  // ---- G. a permanent way back to the last picture
+  {
+    await clickSel('#modalRoot [data-act="open-result"]');
+    await sleep(500);
+    await settle();
+    const rebuilt = await state();
+    await sleep(6000); // the toast with its action is gone by now
+    const btn = await backBtn();
+    const toastAction = await E(`Boolean(document.querySelector('#toasts .toast__action'))`);
+    check('17.5 after "Open the result" and 6 s, the toast is gone and the way-back button sits after the title, tip "Bring back the last picture"',
+      rebuilt.n === 1 && rebuilt.name === layeredName + ' rebuilt' && !toastAction && btn && btn.shown && btn.tip === 'Bring back the last picture',
+      J({ layers: rebuilt.n, name: rebuilt.name, toastAction, btn }), '1 layer "' + layeredName + ' rebuilt", no toast action, the button shown');
+    await shot('40-way-back-button');
+    await clickSel('#topbar [data-act="bring-back"]');
+    await sleep(500);
+    await settle();
+    const back = await state();
+    check('17.6 a click brings the layered picture back, with its layers and the move of House', back.n === 4 && back.name === layeredName && sig(await layers()) === layered && (await backBtn()).shown,
+      J({ layers: back.n, name: back.name, same: sig(await layers()) === layered }), '4 layers, "' + layeredName + '", House moved, the button still there');
+    await clickSel('#topbar [data-act="bring-back"]');
+    await sleep(500);
+    await settle();
+    const again = await state();
+    check('17.7 a second click brings the rebuilt picture back', again.n === 1 && again.name === layeredName + ' rebuilt', J({ layers: again.n, name: again.name }), '1 layer, "' + layeredName + ' rebuilt"');
+    await clickSel('#topbar [data-act="bring-back"]');
+    await sleep(500);
+    await settle();
+  }
+
+  // ---- K. a layer added after the split reads "added" in the Rebuild list, and the list survives a reload
+  {
+    await clickRow('Tree', '.lrow__name');
+    await b.key('d', { ctrl: true });
+    await sleep(300);
+    const added = (await layers()).length;
+    await openDialog('rebuild', 500);
+    const rows = await E(`[...document.querySelectorAll('#modalRoot .changes .changes__row')].map((r) => r.querySelector('.changes__name').textContent + ': ' + r.querySelector('.changes__what').textContent)`);
+    check('17.8 a duplicated layer is listed as "added"; the split layers are not', added === 5 && rows.filter((r) => /: added$/.test(r)).length === 1 && !rows.some((r) => /^(Sun|Tree|Background): added/.test(r)),
+      J({ layers: added, rows }), 'one row "…: added"');
+    await clickSel('#modalRoot [data-act="cancel"]');
+    await sleep(250);
+    const ids = await NB('store.state.doc.meta.baseIds');
+    await sleep(1500); // the session save is debounced
+    await load('nointro=1');
+    const ids2 = await NB('(store.state.doc.meta.baseIds || null)');
+    const roundTrip = await E(`(async () => {
+      const m = await import('/js/model.js'); const io = await import('/js/io/import.js');
+      const doc = await io.docFromProjectObject(JSON.parse(JSON.stringify(m.serializeDoc(window.__nb3.store.state.doc))));
+      return doc.meta.baseIds || null;
+    })()`);
+    const now = await layerIds();
+    check('17.9 the base list holds every layer but the duplicate, and survives a reload of the saved session and a project export and import', J(ids2) === J(ids) && J(roundTrip) === J(ids) && now.filter((id) => !ids.includes(id)).length === 1,
+      J({ before: ids.length, afterReload: ids2 && ids2.length, afterProject: roundTrip && roundTrip.length, layersNotInIt: now.filter((id) => !ids.includes(id)).length }), 'the same ids each time; one layer (the duplicate) not in it');
+    await b.key('z', { ctrl: true }); // drop the duplicate (if the history came back with the session; harmless otherwise)
+    await sleep(200);
+  }
+
+  // ---- I. try only the failed parts again
+  {
+    await load();
+    await generatePicture();
+    const single = sig(await layers());
+    const r = await splitThree([{ route: '/api/image', purpose: 'cutout', part: 'House', status: 502, error: SENTENCES[502], delay: 50 }]);
+    const after = await names();
+    check('17.10 set-up: House failed twice, the split kept the background, Sun and Tree, the dialog offers "Try the failed parts again" for 1 call',
+      r.open && J(r.acts) === J(['close', 'retry-failed']) && after.length === 3 && !after.includes('House') && (await priceNote()) === '1 call, about $0.05.',
+      J({ open: r.open, acts: r.acts, layers: after, note: await priceNote() }), '3 layers without House, retry for "1 call, about $0.05."');
+    const mark = await E('window.__fake.log.length');
+    await clickSel('#modalRoot [data-act="retry-failed"]');
+    await b.waitFor(`!document.body.classList.contains('has-modal')`, 15000);
+    await sleep(300);
+    await settle();
+    const log = (await fakeLog()).slice(mark);
+    const n2 = await names();
+    const iH = n2.indexOf('House');
+    check('17.11 the retry sent exactly one call (House), the dialog closed, and House sits between the other two parts, as a full split puts it',
+      log.length === 1 && log[0].part === 'House' && log[0].status === 200 && n2.length === 4 && iH > Math.min(n2.indexOf('Sun'), n2.indexOf('Tree')) && iH < Math.max(n2.indexOf('Sun'), n2.indexOf('Tree')),
+      J({ log: entries(log), layers: n2 }), 'one call for House, 4 layers, House between Sun and Tree');
+    await shot('41-split-retry-added');
+    await b.key('z', { ctrl: true });
+    await sleep(300);
+    await settle();
+    check('17.12 one undo takes the retried part out again', J(await names()) === J(after), J(await names()), J(after));
+    await b.key('z', { ctrl: true });
+    await sleep(300);
+    await settle();
+    check('17.12b a second undo brings the single picture back', sig(await layers()) === single, String((await layers()).length) + ' layers', 'one layer');
+
+    // a failed background
+    const plateOf = () => NB(`(() => { const l = store.layers().find((x) => x.kind === 'background'); return l ? { id: l.id, src: l.src.dataURL ? l.src.dataURL.length + ':' + l.src.dataURL.slice(-40) : null } : null; })()`);
+    const pr = await splitThree([{ route: '/api/image', purpose: 'plate', status: 502, error: SENTENCES[502], delay: 50 }]);
+    const p0 = await plateOf();
+    check('17.13 set-up: the background failed twice: the three parts are layers, the background is the original picture, 1 call is offered',
+      pr.open && J(pr.acts) === J(['close', 'retry-failed']) && pr.st.n === 4 && p0 && (await priceNote()) === '1 call, about $0.05.',
+      J({ open: pr.open, acts: pr.acts, layers: pr.st.n, note: await priceNote() }), '4 layers, retry for one call');
+    const mark2 = await E('window.__fake.log.length');
+    await clickSel('#modalRoot [data-act="retry-failed"]');
+    await b.waitFor(`!document.body.classList.contains('has-modal')`, 15000);
+    await sleep(300);
+    await settle();
+    const log2 = (await fakeLog()).slice(mark2);
+    const p1 = await plateOf();
+    check('17.14 the retry sent one call (the background) and the background picture changed in place', log2.length === 1 && log2[0].purpose === 'plate' && p1 && p1.src !== p0.src && (await layers()).length === 4 && (await names())[0] === 'Background',
+      J({ log: entries(log2), changed: p1 && p1.src !== p0.src, layers: (await layers()).length }), 'one plate call, a new background, 4 layers');
+
+    // retry after the document was replaced
+    await load();
+    await generatePicture();
+    const msg = await E(`window.__nb3.actions.splitRetry({}).then(() => 'resolved', (e) => e.message)`);
+    check('17.15 a retry after another picture took the table says "Nothing to try again."', msg === 'Nothing to try again.', J(msg), '"Nothing to try again."');
+  }
+}
+
 // ---------------------------------------------------------------- run
 
 const hooks = { statusKey: false };
@@ -1954,6 +2166,7 @@ const sections = [
   [14, 'Page switches: state parameters, demo=1, reduced motion, error hooks', s14],
   [15, 'One Nano Banana 3 size for Generate, Split and Rebuild (remembered, priced, sent)', s15],
   [16, 'Failures: the server\'s own statuses and sentences (401, 402, 403, 429, 502) through the fake', s16],
+  [17, 'The amendments of 14 Dec: Stop, the way back, the rebuild words, added layers, try the failed parts again', s17],
 ];
 
 try {

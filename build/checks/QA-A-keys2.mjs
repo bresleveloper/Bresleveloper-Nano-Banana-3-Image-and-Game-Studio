@@ -1,5 +1,5 @@
 // QA-A dig 3, part 2: key auto-repeat, locked layers, focus on the inspector fields, the dialog's focus trap and what the stage does behind a dialog.
-import { ensureServer, openPage, openOut, say, j, installOpenHelper, SHOTS, join, round, sleep } from './QA-A-lib.mjs';
+import { ensureServer, openPage, openOut, say, j, installOpenHelper, SHOTS, join, round, sleep, stopIfStarted } from './QA-A-lib.mjs';
 
 openOut('keys2');
 await ensureServer();
@@ -93,7 +93,10 @@ await fresh();
   const before = await S();
   await b.drag(cr.x + rect.x, cr.y + rect.y, cr.x + rect.x + 80, cr.y + rect.y + 40);
   const after = await S();
-  say(`  Move tool, drag on the locked sheet: ${jsonEq(before.t, after.t) ? 'layer did not move' : 'LAYER MOVED ' + j(after.t[2])}; gizmo visible: ${await b.eval('window.__nb3.stage.gizmo.visible')}`);
+  // Review fix (step 4): this compared the transforms of ALL layers and printed layer 2's, so a drag that picked another
+  // sheet in front read "LAYER MOVED" with layer 2 unchanged. It now names which layers moved and whether the selection changed.
+  const movedIdx = before.t.map((t, i) => (JSON.stringify(t) !== JSON.stringify(after.t[i]) ? i : -1)).filter((i) => i >= 0);
+  say(`  Move tool, drag on the centre of the locked sheet: layers moved ${j(movedIdx)} (locked layer 2 ${movedIdx.includes(2) ? 'MOVED' : 'did not move'}); selection ${after.sel === before.sel ? 'kept' : 'changed to another layer'}; gizmo visible: ${await b.eval('window.__nb3.stage.gizmo.visible')}`);
   const inspector = await b.eval(`(() => { const f = document.querySelector('#inspector .scrub'); return { disabled: f ? f.getAttribute('aria-disabled') : null, note: !document.querySelector('#inspector .insp-note').hidden }; })()`);
   say('  inspector shows the locked note and disabled fields: ' + j(inspector));
 }
@@ -166,8 +169,11 @@ await fresh();
   await b.eval(`window.__nb3.store.setTool('move')`);
   await sleep(200);
   const cr = await b.rect('#stageMount canvas');
-  const info = await b.eval(`(() => { const d = window.__nb3.stage.debugState(); const s = d.sheets.find((x) => x.id === window.__nb3.store.state.selection); const c = s.corners; return { cx: (c[0].x + c[2].x) / 2, cy: (c[0].y + c[2].y) / 2 }; })()`);
-  // press on the sheet body (layer drag), move, undo, move more, release
+  // Review fix (step 4): the press was at the centre of the sheet's pane, which is transparent there (the layer's picture is
+  // a small box), so the press orbited the deck and the layer never moved: the test proved nothing. It now presses on the
+  // centre of the layer's own box (the same mapping as QA-A-keys3's centreOfSelected, pane = frame x 1.08).
+  const info = await b.eval(`(() => { const { stage, store } = window.__nb3; const d = stage.debugState(); const id = store.state.selection; const s = d.sheets.find((x) => x.id === id); const c = s.corners; const L = store.layer(id); const fw = store.state.doc.frame.w, fh = store.state.doc.frame.h; const K = 1.08; const u = (L.box.x + L.box.w / 2 - fw / 2) / (fw * K) + 0.5; const v = (L.box.y + L.box.h / 2 - fh / 2) / (fh * K) + 0.5; return { cx: c[0].x + (c[1].x - c[0].x) * u, cy: c[0].y + (c[3].y - c[0].y) * v }; })()`);
+  // press on the layer's picture (layer drag), move, undo, move more, release
   const x0 = cr.x + info.cx;
   const y0 = cr.y + info.cy;
   const a = await S();
@@ -192,3 +198,4 @@ await b.screenshot(join(SHOTS, 'QA-A-keys2-end.png'));
 say('\nconsole errors: ' + j(b.errors));
 const t = await page.close();
 say('guard tally ' + j(t));
+stopIfStarted();

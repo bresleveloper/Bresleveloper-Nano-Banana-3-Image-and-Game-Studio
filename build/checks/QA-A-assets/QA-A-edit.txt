@@ -1,0 +1,43 @@
+== part 1: each edit through the interface
+   handle for move: {"x":740.4327394958,"y":466.1062659841657,"axis":"X"}
+PASS  1. gizmo move (X arrow)  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+   handle for rotate: {"x":792.4090132421207,"y":466.1062659841657,"axis":"Y"}
+PASS  1. gizmo rotate (a ring)  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+   handle for scale: {"x":792.4090132421207,"y":466.1062659841657,"axis":"X"}
+PASS  1. gizmo scale (a handle)  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. move by dragging the layer itself (Move tool)  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. inspector Position X = 123  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. inspector Rotation Z = 45  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. inspector Scale W = 150 (proportions linked)  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. inspector Depth = -40  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. reorder with ] (one place nearer)  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. reorder with [ (one place farther)  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. reorder by dragging a row in the layers list (two rows down)  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. hide with the eye button  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. show again with the eye button  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. lock with the lock button  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. unlock with the lock button  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. rename by double-click (Latin)  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. rename with F2 (Hebrew)  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. the Hebrew name shows in the row, the inspector and the name tag  {"row":"שמיים כחולים 2","rowDir":"rtl","tag":"שמיים כחולים 2","insp":"שמיים כחולים 2"}
+PASS  1. duplicate with Ctrl+D  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. duplicate from the row menu  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. delete with the Delete key  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+PASS  1. delete from the row menu  changed as asked true; exactly one undo step (undo gives the state before, redo the state after) true
+
+== part 2: thirty random edits, thirty undos, thirty redos
+   ops: lockClick@5, renameUi@1, hideKey@5, rename@5, renameUi@4, renameUi@4, scale@6, reorderStore@4, lockClick@6, deleteKey@3, nudgeKey@0, renameUi@1, lockClick@5, reorderStore@3, deleteKey@5, rename@0, inspectorX@4, scale@2, opacity@1, rot@1, deleteKey@1, move@0, inspectorX@0, inspectorX@3, gizmoMove@1, rot@0, hideKey@1, gizmoMove@3, reorderStore@2, duplicateKey@2
+PASS  2. thirty random edits each changed the document  30 of 30 changed it
+PASS  2. thirty undos walk back through every state to the first document exactly  30 of 30 steps matched; first document back exactly true; mismatched steps []; undo still possible after 30: false (the document was opened with setDoc, so expected false)
+PASS  2. thirty redos walk forward to the last document exactly  30 of 30 steps matched; last document exactly true; mismatched steps []
+PASS  2. the layers list on screen matches the store after the redos  {"same":true,"names":5,"store":5}
+PASS  2. the stage holds the same sheets, in order and visibility, as the store  true
+
+== part 3: an overflowing number typed into the inspector
+FAIL  3. Position X <- 400 nines: the layer keeps a finite number  t.x = null; field shows "Infinity"; the sheet's corners finite true; as JSON {"x":null,"y":45.1,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}
+FAIL  3. Rotation Z <- 400 nines: the layer keeps a finite number  t.rz = null; field shows "NaN"; the sheet's corners finite true; as JSON {"x":0,"y":45.1,"z":0,"rx":0,"ry":0,"rz":null,"sx":1,"sy":1,"opacity":1}
+PASS  3. Scale W <- 400 nines: the layer keeps a finite number  t.sx = 10; field shows "1000"; the sheet's corners finite true; as JSON {"x":0,"y":45.1,"z":0,"rx":0,"ry":0,"rz":0,"sx":10,"sy":10,"opacity":1}
+
+console errors: []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0}
+RESULT edit: 28 pass, 2 fail of 30
