@@ -249,7 +249,7 @@ async function main() {
       const cost = Math.round(calls * PRICE[size] * 10000) / 10000;
       store.addSpend(cost);
       lastSplit = { parts, size, failedIdx, plate, round: 0 };
-      return { layers: parts.length + 1 - failed.length - (plate ? 1 : 0), cost, failed, plateFailed: plate, stopped };
+      return { layers: parts.length + 1 - failed.length - (plate ? 1 : 0), cost, failed, failedIdx: failedIdx.filter((i) => i !== 'background'), plateFailed: plate, stopped };
     }),
     splitRetry: rec('splitRetry', async ({ onProgress, signal }) => {
       if (!lastSplit || str('retry') === 'nothing') throw new Error('Nothing to try again.');
@@ -276,7 +276,7 @@ async function main() {
       L.round += 1;
       L.failedIdx = stillIdx;
       L.plate = stillPlate;
-      return { layers: keys.length - stillIdx.length - (stillPlate ? 1 : 0), cost, failed: stillIdx.map((i) => L.parts[i].name), plateFailed: stillPlate, stopped: null };
+      return { layers: keys.length - stillIdx.length - (stillPlate ? 1 : 0), cost, failed: stillIdx.map((i) => L.parts[i].name), failedIdx: stillIdx.filter((i) => i !== 'background'), plateFailed: stillPlate, stopped: null };
     }),
     bringBack: rec('bringBack', () => toast('Brought back ' + (store.state.caps.previous || 'the last picture'), { kind: 'ok' })),
     changeSheet: rec('changeSheet', () => changeList()),

@@ -370,7 +370,8 @@ result: `Rebuilt` · `Before` · `After` · `Open the result` · `Save PNG` · `
   permanent home of what used to live only in a 4-second toast.
 - Generate and Rebuild while running: the dialog shows `Stop` (as Split does) instead of
   being locked; `Stop` aborts the action's `signal` and returns to the form with the prompt
-  kept. Toast after any Stop: `Stopped. The call that was running may still be charged.`
+  kept. Toast after a Stop in Generate or Rebuild: `Stopped. The call that was running may still be charged.`
+  Toast after a Stop in Split (the parts already made are not kept): `Stopped. Parts already made were not kept, and the call that was running may still be charged.`
 - The Rebuild dialog's "What changed" list also shows `added` layers (NB3.md §3.3).
 **Key** (docs/KEY.md §6) — `OpenRouter key` · `For testing. The key stays in this browser and goes only to the studio server on this computer.` ·
 `For testing. The key stays in this browser and goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it.` · `Saved key: {masked}` · `Forget the key` ·

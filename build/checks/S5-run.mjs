@@ -1352,7 +1352,7 @@ async function s10() {
   // feature C: the words are names only, never a direction or an amount, so the model cannot move a moved part again
   const rp = (rc && rc.promptFull) || '';
   check('10.16c Rebuild: the prompt starts with "Edit this picture." and holds no percent, no direction word, no "Redraw"', rp.startsWith('Edit this picture.') && !/Redraw/.test(rp) && !/\d\s*%/.test(rp) && !/\b(moved|rotated|scaled|right|left|up|down)\b/.test(rp), rp.replace(/\n/g, ' | ').slice(0, 400), 'Edit this picture. … no % and no direction word');
-  check('10.16d Rebuild: the prompt names the moved House and the hidden Tree each in its own line, and not the Sun', /^Parts placed by hand[^\n]*: House\.$/m.test(rp) && /^Parts taken out[^\n]*: Tree\.$/m.test(rp) && !/Sun/.test(rp), rp.replace(/\n/g, ' | ').slice(-300), 'placed … House; taken out … Tree');
+  check('10.16d Rebuild: the prompt names the moved House and the hidden Tree each in its own line, and not the Sun', /^Parts placed by hand[^\n]*: "House"\.$/m.test(rp) && /^Parts taken out[^\n]*: "Tree"\.$/m.test(rp) && !/Sun/.test(rp), rp.replace(/\n/g, ' | ').slice(-300), 'placed … "House"; taken out … "Tree"');
 
   // ---- the call log
   await clickSel('#spendBtn');
@@ -2336,7 +2336,7 @@ async function s21() {
   const rcall = (await E('window.__fake.calls')).slice(markK).find((c) => c.purpose === 'rebuild');
   const prK = (rcall && rcall.promptFull) || '';
   const addedName = sheet.length ? sheet[0].name : '?';
-  check('21.15 K: the Rebuild dialog lists the added layer and the prompt has a "Parts added" line naming it', rowsDlg.length === 1 && /added/i.test(rowsDlg[0].what) && new RegExp('^Parts added[^\\n]*: ' + addedName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\.$', 'm').test(prK), J({ rows: rowsDlg, prompt: prK.replace(/\n/g, ' | ').slice(0, 300) }), 'one "added" row; "Parts added …: ' + addedName + '."');
+  check('21.15 K: the Rebuild dialog lists the added layer and the prompt has a "Parts added" line naming it', rowsDlg.length === 1 && /added/i.test(rowsDlg[0].what) && new RegExp('^Parts added[^\\n]*: "' + addedName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"\\.$', 'm').test(prK), J({ rows: rowsDlg, prompt: prK.replace(/\n/g, ' | ').slice(0, 300) }), 'one "added" row; "Parts added …: \"' + addedName + '\"."');
   await clickSel('#modalRoot [data-act="close"]');
   await sleep(1500); // the autosave
   await navigate(base + '/?nointro=1');
@@ -2432,6 +2432,44 @@ async function s21() {
   await E('window.__fake.opts.delay = 0');
 }
 
+// ---------------------------------------------------------------- 22. FIX-B: the user's Stop during a split says what it dropped (B4)
+
+async function s22() {
+  await load();
+  await generatePicture();
+  await settle();
+  const STOP_SPLIT = 'Stopped. Parts already made were not kept, and the call that was running may still be charged.';
+  const STOP_PLAIN = 'Stopped. The call that was running may still be charged.';
+  const one = sig(await layers());
+  const spend0 = (await state()).spend;
+  await E('window.__fake.opts.delay = 250');
+  const mark = await E('window.__fake.log.length');
+  const res = await E(`(async () => {
+    const { actions } = window.__nb3;
+    const ctl = new AbortController();
+    const events = [];
+    let cutDone = 0;
+    const parts = [{ name: 'Sun', description: 'the sun' }, { name: 'House', description: 'the house' }, { name: 'Tree', description: 'the tree' }];
+    try {
+      await actions.split({ parts, size: '1K', cutout: 'auto', signal: ctl.signal, onProgress: (e) => {
+        if (!e || !e.state) return;
+        events.push(e.part + ':' + e.state);
+        if (e.state === 'done' && typeof e.part === 'number' && !cutDone++) ctl.abort();
+      } });
+      return { ok: true, events };
+    } catch (e) { return { ok: false, message: e.message, status: e.status === undefined ? null : e.status, events }; }
+  })()`);
+  await sleep(700); // the fake finishes the calls it was holding; the page must ignore them
+  await E('window.__fake.opts.delay = 0');
+  const st = await state();
+  const tt = await toasts();
+  const sent = (await fakeLog()).slice(mark);
+  check('22.1 B4: Stop after one part was cut out: split rejects "Stopped." with no status, one part had finished', res.ok === false && res.message === 'Stopped.' && res.status === null && res.events.some((e) => /^\d+:done$/.test(e)), J(res), 'Stopped., status null, a part done first');
+  check('22.2 B4: the toast says the finished parts were not kept and the call may still be charged (the new sentence, not a red error)', tt.includes(STOP_SPLIT) && !tt.includes(STOP_PLAIN) && (await E(`[...document.querySelectorAll('#toasts .toast')].every((t) => !t.classList.contains('toast--error') || !t.textContent.includes('Stopped'))`)), J(tt), J(STOP_SPLIT));
+  check('22.3 B4: no layers were added (the picture is the one before), the busy chip is gone', sig(await layers()) === one && st.busy === null, J({ same: sig(await layers()) === one, busy: st.busy }), 'same picture, busy null');
+  check('22.4 B4: the money for the calls that finished is counted in the spend', st.spend > spend0 && sent.length >= 2, J({ spent: r6(st.spend - spend0), sent: sent.length }), 'spend grew; at least 2 requests were sent');
+}
+
 // ---------------------------------------------------------------- run
 
 const hooks = { statusKey: false };
@@ -2459,6 +2497,7 @@ const sections = [
   [19, 'FIX-A2: a malformed stored key, a sample opened while a job runs', s19],
   [20, 'Stop in Generate and Rebuild (feature F), the Rebuild words reach the server (feature C)', s20],
   [21, 'L3: the way back (G), retry of failed parts (I), added layers (K), Stop through the dialogs (F)', s21],
+  [22, 'FIX-B: Stop during a split says the finished parts were not kept (B4)', s22],
 ];
 
 try {

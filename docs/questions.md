@@ -53,3 +53,9 @@ and the slider ends at the fan.
 the front ones, as in the reference picture. The comparison is
 `build\checks\Q1-lens-grid.png` (12°, 16°, 22°, 30°); the lens is a slider in the view
 options.
+
+**8. Stop during a split.** (FIX-B, 15 Dec)
+When you press Stop during a split, should the parts already made (and paid for) be kept?
+*Default now:* not kept. The plan says a Stop discards them, because you asked to stop; the toast says so:
+`Stopped. Parts already made were not kept, and the call that was running may still be charged.`
+If you want them kept, a Stop would behave like the service running out of credit (finished parts stay, the rest read Stopped).

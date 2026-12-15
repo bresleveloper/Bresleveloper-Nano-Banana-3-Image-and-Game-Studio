@@ -31,10 +31,13 @@ PASS M19 a retry that fails again returns to the partial state with the same but
 PASS M20 pressed a second time it asks again and the dialog closes when nothing is left (2 calls)
 PASS M21 Stop during a retry returns to the partial state, rows as before, no error  [Done,Failed,Done,Done,Done,Done | Close,Try the failed parts again]
 PASS M22 "Nothing to try again." shows as a banner and only Close is left  [Nothing to try again. | Failed parts are missing from the layers until they are cut out. | Close]
+FAIL M16b two parts with the same name, the second fails: exactly one row reads Failed (the second), the twin stays Done  [Failed,Failed,Done,Done,Done,Done]
+FAIL M16c the price line is for exactly 1 piece  [["Failed parts are missing from the layers until they are cut out.","2 calls, about $0.10."]]
+FAIL M16d the retry works on exactly one row (the failed second one) and counts "Cutting out 0 of 1…", not two  [Waiting,Cutting out…,Done,Done,Done,Done | Cutting out 0 of 2…]
 PASS M23 a run stopped by the service: finished parts Done, the rest Stopped  [Done,Done,Stopped,Stopped,Stopped,Stopped]
 PASS M24 the banner is the service sentence followed by "The finished parts were kept."; the price line counts the 4 pieces left  [["OpenRouter says the credits are used up. The finished parts were kept.","4 calls, about $0.20."]]
 PASS M24b buttons are Close and "Try the failed parts again"
 PASS M25 the Stopped state is grey, not the red of Failed  [["rgb(168, 173, 183)","rgb(168, 173, 183)","rgb(168, 173, 183)",true]]
 PASS M26 when split rejects the banner with Close and Try again stays as it was  [Close,Try again]
 PASS Z the browser logged no console errors during all of the above  [0 errors]
-all 39 checks passed
+3 of 42 checks FAILED

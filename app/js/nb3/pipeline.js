@@ -197,6 +197,13 @@ export function changeSheet(doc) {
   }));
 }
 
+// A layer name goes into the prompt in double quotes: line breaks and tabs become spaces, inner double quotes become single,
+// trimmed, cut to 60 characters. '' when nothing is left (the layer is then left out of its line).
+function quoteName(name) {
+  const clean = String(name ?? '').replace(/\s+/g, ' ').replace(/"/g, "'").trim().slice(0, 60).trim();
+  return clean ? `"${clean}"` : '';
+}
+
 /**
  * For the model: names only. No directions, no amounts (the picture is the truth; words that can be applied get applied twice).
  * @param {object} doc the Doc as it is now.
@@ -205,7 +212,7 @@ export function changeSheet(doc) {
 export function promptSheet(doc) {
   const all = changedLayers(doc);
   const isFade = (b) => b.startsWith('faded to');
-  const pick = (test) => all.filter(test).map((c) => c.layer.name).join(', ');
+  const pick = (test) => all.filter(test).map((c) => quoteName(c.layer.name)).filter(Boolean).join(', ');
   const placed = pick((c) => c.kind === 'changed' && c.bits.some((b) => !isFade(b)));
   const added = pick((c) => c.kind === 'added');
   const gone = pick((c) => c.kind === 'hidden');
@@ -370,7 +377,7 @@ function usableAlpha(canvas) {
  * @param {function} [opts.onProgress] gets {part, state, error?} events, and {spent} just before a failure.
  * @param {AbortSignal} [opts.signal] stops the run; the user's own Stop rejects with Error('Stopped.') and discards.
  * @param {{parts?: number[], plate?: boolean}} [opts.only] try again only these parts (indexes into `parts`) and/or the plate; then `layers` holds just the new cut-outs.
- * @returns {Promise<{layers: object[], pieces: object, cost: number, failed: string[], plateFailed: boolean, mode: 'alpha'|'key', stopped: string|null}>} background first, then the cut-outs farthest to nearest. A fatal stop (402...) after some cut-outs resolves with `stopped` set.
+ * @returns {Promise<{layers: object[], pieces: object, cost: number, failed: string[], failedIdx: number[], plateFailed: boolean, mode: 'alpha'|'key', stopped: string|null}>} background first, then the cut-outs farthest to nearest. A fatal stop (402...) after some cut-outs resolves with `stopped` set.
  */
 export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', cutout = 'auto', onProgress, signal, only } = {}) {
   const list = (parts || []).map((p) => ({ name: tidy(p && p.name), description: tidy(p && p.description) })).filter((p) => p.name);
@@ -530,7 +537,8 @@ export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', c
   const spent = round6(cost);
   if (signal && signal.aborted) { emit({ spent }); throw new Error('Stopped.'); }
   const made = wantParts.filter((i) => results[i]).length;
-  const failed = wantParts.filter((i) => !results[i]).map((i) => list[i].name);
+  const failedIdx = wantParts.filter((i) => !results[i]);
+  const failed = failedIdx.map((i) => list[i].name);
   const plateLayer = plateReal ? plate : null;
   if (fatal && made === 0 && !(only && plateLayer)) { emit({ spent }); throw fatal; }
   if (!only && made === 0) {
@@ -544,6 +552,7 @@ export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', c
     pieces: { plate: plateLayer, cuts: results }, // cuts: one slot per part, null = not made
     cost: spent,
     failed,
+    failedIdx, // the same parts as `failed`, by index into `parts` (two parts can share a name)
     plateFailed: wantPlate && !plateReal,
     mode,
     stopped: fatal ? (fatal.message || 'Nano Banana 3 stopped answering.') : null,

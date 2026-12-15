@@ -1,5 +1,5 @@
 // dialog-split.js — "Split into layers": a parts list, then a progress list while Nano Banana 3 cuts each part out.
-// Contract (CONTRACT.md §7.2): split() resolves { layers, cost, failed } or rejects with a sentence.
+// Contract (CONTRACT.md §7.2): split() resolves { layers, cost, failed, failedIdx } or rejects with a sentence.
 import { h, money, sentence, setDisabled, uniq, replace } from './dom.js';
 import { icon } from './icons.js';
 import { showModal } from './modal.js';
@@ -285,7 +285,9 @@ export function createSplit({ ctx, toast }) {
      * `only` is the Set of row keys that were asked this time (null = every row).
      */
     function settle(res, only) {
-      const failed = res && Array.isArray(res.failed) ? res.failed : [];
+      // Failed parts travel by index (two parts can share a name). An older result with names only falls back to the names.
+      const failedIdx = res && Array.isArray(res.failedIdx) ? new Set(res.failedIdx) : null;
+      const failedNames = res && Array.isArray(res.failed) ? res.failed : [];
       st.stoppedSentence = res && typeof res.stopped === 'string' ? res.stopped : '';
       st.plateFailed = Boolean(res && res.plateFailed);
       st.retryError = '';
@@ -293,7 +295,7 @@ export function createSplit({ ctx, toast }) {
       for (const key of keys) {
         if (only && !only.has(key)) continue;
         const p = st.progress.get(key) || { state: 'waiting' };
-        const named = key === 'background' ? st.plateFailed : failed.includes(st.submitted[key].name);
+        const named = key === 'background' ? st.plateFailed : failedIdx ? failedIdx.has(key) : failedNames.includes(st.submitted[key].name);
         // A row that is not done by now either failed or never ran (the run stopped before it).
         if (p.state === 'done' && !named) continue;
         if (named) st.progress.set(key, { state: p.state === 'stopped' ? 'stopped' : 'failed', error: p.error || '' });

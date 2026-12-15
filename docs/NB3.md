@@ -176,7 +176,7 @@ prompt to `/api/image` or `/api/detect`.
 
 ```js
 export const ASPECTS = ['1:1', '1:4', '1:8', '2:3', '3:2', '3:4', '4:1', '4:3', '4:5', '5:4', '8:1', '9:16', '16:9', '21:9'];
-export const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13, detect: 0.002 };   // $ per call, for estimates only
+export const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135, detect: 0.002 };   // $ per call, for estimates only
 export const AUTO_TRIES_ALPHA = true;                                // 'auto' cut-out asks for real transparency first
 export function closestAspect(w, h)             // nearest ASPECTS entry in log-ratio
 export function estimate(kind, { size = '1K', parts = 0 } = {})   // generate|rebuild: PRICE[size]; split: (parts+1)·PRICE[size]; detect: PRICE.detect
@@ -186,7 +186,7 @@ export function rebuildPrompt(doc, extra)       // §3.3 amendment
 export async function generateDoc({ prompt, aspect, size, signal })       // → { doc, cost }
 export async function detectParts(pictureCanvas)                           // → { parts, background, cost }
 export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', cutout = 'auto', onProgress, signal, only })
-                                                                           // → { layers, pieces, cost, failed, plateFailed, mode, stopped }  (§3.2 items 9–13)
+                                                                           // → { layers, pieces, cost, failed, failedIdx, plateFailed, mode, stopped }  (§3.2 items 9–13)
 export async function rebuildPicture(flatCanvas, { doc, extra = '', size = '1K', signal })   // → { image, cost }
 ```
 
@@ -249,7 +249,7 @@ middle discarded three finished, paid cut-outs.)
     Without `only`, every piece is made, as before.
 11. **The result is by piece:**
     `{ pieces: { plate: layer | null, cuts: [layer | null, …] }, layers, cost, failed: [names],
-       plateFailed: boolean, mode, stopped: sentence | null }` — `cuts` has one slot per entry
+       failedIdx: [indexes of `parts` not made — the dialog and `splitRetry` use these, never the names; two parts can share a name], plateFailed: boolean, mode, stopped: sentence | null }` — `cuts` has one slot per entry
     of `parts`. `layers` is what it was (`[background, …cut-outs farthest first]`; the
     background is the plate, or the original picture when the plate failed or never
     finished) and is meant for a full run. In an `only` run `pieces.plate` is a layer only if
@@ -328,13 +328,16 @@ So there are two texts now:
   layer that was also moved reads `added`). No header line, no footer line. Nothing changed
   → `[]`.
 - `promptSheet(doc)` — for the model: names only, no directions, no amounts. Each line
-  appears only if it has names; nothing changed → an empty string.
+  appears only if it has names; nothing changed → an empty string. Every name is printed in double quotes
+  (`"Left tree"`): line breaks and tabs become spaces, inner double quotes become single quotes, trimmed,
+  cut to 60 characters; a layer whose name is empty after that is left out of its line, and a line with no
+  name left is not written (FIX-B, B3: a name such as `Moved 15%` or `Boat, 10% right` stays inside its quotes).
 
 ```
-Parts placed by hand — they are already at their final place, size and angle; leave them exactly there and only blend them in: {name}, {name}.
-Parts added by hand — they belong in the picture exactly where they are; blend them in: {name}.
-Parts taken out — they are already gone; do not bring them back: {name}.
-Parts made partly see-through on purpose — keep them see-through: {name}.
+Parts placed by hand — they are already at their final place, size and angle; leave them exactly there and only blend them in: "{name}", "{name}".
+Parts added by hand — they belong in the picture exactly where they are; blend them in: "{name}".
+Parts taken out — they are already gone; do not bring them back: "{name}".
+Parts made partly see-through on purpose — keep them see-through: "{name}".
 ```
 
   "Placed" = moved, rotated, scaled or tilted beyond the thresholds above. "Taken out" =
@@ -360,6 +363,8 @@ invites a new composition.)
 `rebuildPicture` and every call inside `splitPicture` hand theirs on, so Stop frees the user
 at once (rejecting with `Stopped.`). The server finishes the upstream call anyway and logs
 its cost, so after any Stop the studio says: `Stopped. The call that was running may still be charged.`
+A Stop during Split (and the retry) also drops the parts already made (rule 7), so its toast is
+`Stopped. Parts already made were not kept, and the call that was running may still be charged.` (FIX-B, B4).
 
 **Prices after the real test:** `PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135, detect: 0.002 }`.
 Eight real 1K calls cost $0.041–0.046, one cost $0.069 (the model thought for 43 s); their

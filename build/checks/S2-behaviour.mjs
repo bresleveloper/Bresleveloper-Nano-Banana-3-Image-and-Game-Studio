@@ -1723,6 +1723,22 @@ try {
     ok((await infoText()).includes('Nothing to try again.') && (await btns()).join() === 'Close', 'M22 "Nothing to try again." shows as a banner and only Close is left', (await infoText()).join(' | ') + ' | ' + (await btns()).join());
     await b.key('Escape');
 
+    // B1: two parts typed with the same name, one fails: exactly that row reads Failed, and the retry asks for exactly one piece
+    await open('phase=partial&retry=slow');
+    await b.clickOn('#topbar [data-act="split"]');
+    await b.sleep(200);
+    await b.clickOn('.modal [data-act="detect"]');
+    await b.waitFor("document.querySelectorAll('.modal .part').length === 5", 6000);
+    await E(`(() => { const n = document.querySelectorAll('.modal .part__name'); n[1].value = n[0].value; n[1].dispatchEvent(new Event('input', { bubbles: true })); return n[0].value + '|' + n[1].value; })()`);
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);
+    ok((await states()).join() === 'Done,Failed,Done,Done,Done,Done', 'M16b two parts with the same name, the second fails: exactly one row reads Failed (the second), the twin stays Done', (await states()).join());
+    ok((await infoText()).some((t) => t.includes('1 call, about $0.05.')), 'M16c the price line is for exactly 1 piece', JSON.stringify(await infoText()));
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.sleep(900);
+    ok((await states()).join() === 'Done,Cutting out…,Done,Done,Done,Done' && (await modalText('.status')) === 'Cutting out 0 of 1…', 'M16d the retry works on exactly one row (the failed second one) and counts "Cutting out 0 of 1…", not two', (await states()).join() + ' | ' + (await modalText('.status')));
+    await b.key('Escape');
+
     // stopped by a fatal error
     await openSplit('phase=stopfatal');
     await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);

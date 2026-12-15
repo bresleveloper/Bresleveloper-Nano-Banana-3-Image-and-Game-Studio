@@ -116,7 +116,7 @@ async function runTest(num, title, fn) {
 
 // ------------------------------------------------------------------ the stub server
 
-const STUB = { mode: 'alpha', log: [], charged: 0, delay: 25, failTimes: {}, failStatus: 502, alwaysFail: {}, allFail: null, plateFail: 0, down: false, scene: { w: 800, h: 600, ox: 0, oy: 0 } };
+const STUB = { mode: 'alpha', log: [], charged: 0, delay: 25, failTimes: {}, failStatus: 502, alwaysFail: {}, allFail: null, plateFail: 0, failDesc: {}, down: false, scene: { w: 800, h: 600, ox: 0, oy: 0 } };
 
 const PARTS = [   // nearest first
   { name: 'Star', description: 'yellow star, bottom right' },
@@ -245,7 +245,7 @@ async function stubImage(body) {
       const name = m ? m[1].trim() : 'Sun';
       rec.part = name;
       if (STUB.alwaysFail[name]) { rec.status = STUB.alwaysFail[name][0]; return stubError(STUB.alwaysFail[name][0], STUB.alwaysFail[name][1]); }
-      const fail = STUB.failTimes[name];
+      const fail = STUB.failTimes[name] || Object.entries(STUB.failDesc).map(([d, f]) => (prompt.includes(d) ? f : null)).find(Boolean);
       if (fail && fail.left > 0) {
         fail.left--;
         rec.status = STUB.failStatus;
@@ -910,7 +910,7 @@ async function test11(t) {
   const placedLine = lines.find((l) => l.startsWith('Parts placed by hand'));
   const goneLine = lines.find((l) => l.startsWith('Parts taken out'));
   const fadedLine = lines.find((l) => l.startsWith('Parts made partly see-through'));
-  t.check('C rebuildPrompt names each changed layer in its own line (front layer first)', !!placedLine && placedLine.endsWith(': Gull, Boat.') && !!goneLine && goneLine.endsWith(': Anchor.') && !!fadedLine && fadedLine.endsWith(': Cloud.'), [placedLine, goneLine, fadedLine], 'placed Gull, Boat; gone Anchor; faded Cloud');
+  t.check('C rebuildPrompt names each changed layer in its own line (front layer first)', !!placedLine && placedLine.endsWith(': "Gull", "Boat".') && !!goneLine && goneLine.endsWith(': "Anchor".') && !!fadedLine && fadedLine.endsWith(': "Cloud".'), [placedLine, goneLine, fadedLine], 'placed "Gull", "Boat"; gone "Anchor"; faded "Cloud"');
   t.check('C rebuildPrompt never names the unchanged layer, has 5 lines', !/Hill/.test(rp) && lines.length === 5, [lines.length], 5);
   t.check('C promptSheet carries the same three lines, not the two fixed ones', PIPE.promptSheet(docC).split('\n').length === 3 && PIPE.promptSheet(docC) === [placedLine, goneLine, fadedLine].join('\n'), PIPE.promptSheet(docC), 'three lines');
   const docU = makeDoc({ name: 'plain', frame, layers: [L('Hill', {}), L('Sky', { x: 2 })] });
@@ -920,7 +920,34 @@ async function test11(t) {
   const docK = makeDoc({ name: 'added', frame, layers: [L('Old', {}), L('Fresh', { x: 300 }), L('Pale', { opacity: 0.4 })] });
   docK.meta.baseIds = [docK.layers[0].id];
   const rk = PIPE.promptSheet(docK);
-  t.check('K added layers: "Parts added by hand" line; a faded added layer is also in the see-through line', /^Parts added by hand[^\n]*: Pale, Fresh\.$/m.test(rk) && /^Parts made partly see-through[^\n]*: Pale\.$/m.test(rk) && !/Old/.test(rk), rk, 'added Pale, Fresh; faded Pale');
+  t.check('K added layers: "Parts added by hand" line; a faded added layer is also in the see-through line', /^Parts added by hand[^\n]*: "Pale", "Fresh"\.$/m.test(rk) && /^Parts made partly see-through[^\n]*: "Pale"\.$/m.test(rk) && !/Old/.test(rk), rk, 'added "Pale", "Fresh"; faded "Pale"');
+
+  // B3: names are printed in double quotes and cannot leak a figure, a direction or a line break into the prompt
+  const docN = makeDoc({
+    name: 'names', frame,
+    layers: [
+      L('Hill', {}),
+      L('Moved 15%', { x: 120 }),
+      L('Boat, 10% right', {}, { visible: false }),
+      L('Two\nlines\tand tab', { x: 80 }),
+      L('Say "hi"  ', { y: 60 }),
+      L('  \n ', { x: 90 }),
+      L('', {}, { visible: false }),
+      L('x'.repeat(80), { x: 100 }),
+    ],
+  });
+  const pn = PIPE.promptSheet(docN);
+  const pnLines = pn.split('\n');
+  const pPlaced = pnLines.find((l) => l.startsWith('Parts placed by hand')) || '';
+  const pGone = pnLines.find((l) => l.startsWith('Parts taken out')) || '';
+  t.check('B3 the moved "Moved 15%" and the hidden "Boat, 10% right" are printed in double quotes, each in its own line', pPlaced.includes('"Moved 15%"') && pGone.endsWith(': "Boat, 10% right".') && !pPlaced.includes('Boat') && !pGone.includes('Moved'), [pPlaced, pGone], 'quoted names in their lines');
+  t.check('B3 no line break or tab inside a name, inner double quotes become single, long names cut to 60', pnLines.length === 2 && pPlaced.includes('"Two lines and tab"') && pPlaced.includes('"Say \'hi\'"') && pPlaced.includes('"' + 'x'.repeat(60) + '"') && !pPlaced.includes('x'.repeat(61)) && !/\t/.test(pn), pnLines, 'two lines, cleaned names');
+  t.check('B3 the empty-named changed layers leave no empty quotes and no ": ."', !/""/.test(pn) && !/: \./.test(pn) && !/:\s*"\s*"/.test(pn) && (pn.match(/"/g) || []).length === 2 * (pPlaced.split('", "').length + pGone.split('", "').length), pn, 'no empty entry');
+  const rpn = PIPE.rebuildPrompt(docN, '');
+  const bare = rpn.replace(/"[^"\n]*"/g, '');
+  t.check('B3 with every quoted name removed the prompt holds no percent figure and no direction word', !/\d\s*%/.test(bare) && !/\b(moved|rotated|scaled|right|left|up|down)\b/.test(bare) && rpn.split('\n').length === 4, bare.match(/\d\s*%|\b(moved|rotated|scaled|right|left|up|down)\b/g), 'none');
+  const docE = makeDoc({ name: 'empty', frame, layers: [L('Hill', {}), L('   ', { x: 120 }), L('', {}, { visible: false })] });
+  t.check('B3 a document whose only changed layers have empty names writes no line at all', PIPE.promptSheet(docE) === '' && PIPE.rebuildPrompt(docE, '').split('\n').length === 2, PIPE.promptSheet(docE), '');
   t.info(rp);
   const p = PIPE.isolatePrompt({ name: 'Sun', description: 'orange disc' }, KEYS.magenta);
   t.check('isolate prompt text', p.includes('Keep only one thing: Sun (orange disc).') && p.includes('one flat, even pure magenta colour (#FF00FF): no shadows'), p, 'per NB3.md §3.2');
@@ -1231,7 +1258,7 @@ async function test15(t) {
 
 async function test19(t) {
   const sc = { w: 800, h: 600, ox: 0, oy: 0 };
-  const reset = () => { STUB.mode = 'alpha'; STUB.scene = sc; STUB.log = []; STUB.charged = 0; STUB.failTimes = {}; STUB.failStatus = 502; STUB.alwaysFail = {}; STUB.allFail = null; STUB.plateFail = 0; STUB.delay = 25; STUB.down = false; };
+  const reset = () => { STUB.mode = 'alpha'; STUB.scene = sc; STUB.log = []; STUB.charged = 0; STUB.failTimes = {}; STUB.failStatus = 502; STUB.alwaysFail = {}; STUB.allFail = null; STUB.plateFail = 0; STUB.failDesc = {}; STUB.delay = 25; STUB.down = false; };
   const lastState = (events, part) => events.filter((e) => e.part === part && e.state).map((e) => e.state).pop();
 
   // H: the probe
@@ -1274,6 +1301,18 @@ async function test19(t) {
   reset();
   const H7 = await runSplit('alpha', { signalAt: 'done' });
   t.check('H7 the user\'s own Stop: rejects Stopped., no status', H7.error && H7.error.message === 'Stopped.' && H7.error.status === undefined, H7.error && [H7.error.message, H7.error.status], 'Stopped.');
+
+  // B1: two parts typed with the same name, one fails -> failedIdx names the right one; a retry asks for exactly that one
+  reset();
+  const twins = [{ name: 'Sun', description: 'orange sun disc, top right' }, { name: 'Sun', description: 'pale ghost disc, low left' }];
+  STUB.failDesc = { 'pale ghost disc': { left: 2 } };
+  const B1 = await runSplit('alpha', { parts: twins });
+  t.check('B1 two parts named alike, the second fails twice: failedIdx is [1], failed holds the name once, one cut-out made', !B1.error && JSON.stringify(B1.res.failedIdx) === '[1]' && JSON.stringify(B1.res.failed) === '["Sun"]' && B1.res.pieces.cuts[0] && !B1.res.pieces.cuts[1], [B1.error && B1.error.message, B1.res && B1.res.failedIdx, B1.res && B1.res.failed], 'failedIdx [1], failed ["Sun"]');
+  t.check('B1 failedIdx is an empty array when nothing failed', Array.isArray(H1.res.failedIdx) && H1.res.failedIdx.length === 0, H1.res.failedIdx, []);
+  STUB.failDesc = {};
+  STUB.log = [];
+  const B1r = await PIPE.splitPicture(B1.picture, { w: 800, h: 600 }, { parts: twins, only: { parts: B1.res.failedIdx } });
+  t.check('B1 the retry by index asks for exactly one piece (the second Sun, no plate) and makes it', STUB.log.length === 1 && /pale ghost disc/.test(STUB.log[0].prompt) && B1r.layers.length === 1 && JSON.stringify(B1r.failedIdx) === '[]', [STUB.log.length, B1r.layers.length, B1r.failedIdx], '1 call, 1 layer');
 
   // I (the logic half of H1): only
   reset();

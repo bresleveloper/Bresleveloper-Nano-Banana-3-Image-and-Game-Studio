@@ -147,6 +147,8 @@ async function run(label, fn, { rethrow = false } = {}) {
 }
 
 const STOPPED_TOAST = 'Stopped. The call that was running may still be charged.';
+// A split (and its retry) throws away the parts already made when the user stops it (plan H), so the toast says so.
+const STOPPED_SPLIT_TOAST = 'Stopped. Parts already made were not kept, and the call that was running may still be charged.';
 const isStopped = (e) => !!e && e.message === 'Stopped.' && e.status === undefined;
 
 /** Runs a quick job without the busy chip; an error becomes a toast. */
@@ -480,11 +482,11 @@ Object.assign(actions, {
       };
       stage.playOpen({ stretch: openStretch(visibleCount()) }).catch(() => {});
       return {
-        layers: result.layers.length, cost: result.cost, failed: result.failed,
+        layers: result.layers.length, cost: result.cost, failed: result.failed, failedIdx: result.failedIdx,
         plateFailed: !!result.plateFailed, stopped: result.stopped || null,
       };
     } catch (e) {
-      if (isStopped(e)) actions.toast(STOPPED_TOAST);
+      if (isStopped(e)) actions.toast(STOPPED_SPLIT_TOAST);
       else if (!dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
       throw e;
     } finally {
@@ -556,9 +558,9 @@ Object.assign(actions, {
       ls.cutIds = cutIds;
       ls.plateId = plateId;
       ls.plateFailed = !!result.plateFailed;
-      return { layers: added, cost: result.cost, failed: result.failed, plateFailed: !!result.plateFailed, stopped: result.stopped || null };
+      return { layers: added, cost: result.cost, failed: result.failed, failedIdx: result.failedIdx, plateFailed: !!result.plateFailed, stopped: result.stopped || null };
     } catch (e) {
-      if (isStopped(e)) actions.toast(STOPPED_TOAST);
+      if (isStopped(e)) actions.toast(STOPPED_SPLIT_TOAST);
       else if (!dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
       throw e;
     } finally {

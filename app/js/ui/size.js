@@ -1,6 +1,6 @@
 // size.js — the one Nano Banana 3 picture size that Generate, Split and Rebuild share: 1K, 2K or 4K.
 // The choice is kept under localStorage `nb3.size`, so the next dialog and the next visit open on it.
-// The default is the cheapest size (1K, $0.045 a call). Anything else stored, or a storage that throws, means 1K.
+// The default is the cheapest size (1K, $0.05 a call). Anything else stored, or a storage that throws, means 1K.
 import { createSeg } from './widgets.js';
 
 const KEY = 'nb3.size';
