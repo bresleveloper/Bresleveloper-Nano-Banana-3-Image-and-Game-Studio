@@ -45,21 +45,21 @@ PASS 21.11b I: Ctrl+Shift+Z puts it back in the same place
 PASS 21.12 I: with nothing left to retry the action rejects "Nothing to try again." and sends nothing
      got:  Nothing to try again.
      want: Nothing to try again.
-FAIL 21.13 K: after the split and the retry baseIds holds the four layers; the duplicate made afterwards is not in it
+PASS 21.13 K: after the split and the retry baseIds holds the four layers and the id of the one-layer picture that was split (kept so Undo of the split keeps it a base layer); the duplicate made afterwards is not in it
      got:  {"base":5,"layers":5}
-     want: 4 base ids, 5 layers, 1 outside
+     want: 5 base ids (4 present), 5 layers, 1 outside
 PASS 21.14 K: the duplicate is the one layer listed as added in the Rebuild words (the split's own layers are not)
-     got:  [{"id":"Leovd3ize","name":"House copy","what":"added"}]
+     got:  [{"id":"Lrc1em5qx","name":"House copy","what":"added"}]
      want: one row, "added"
 PASS 21.15 K: the Rebuild dialog lists the added layer and the prompt has a "Parts added" line naming it
      got:  {"rows":[{"name":"House copy","what":"added"}],"prompt":"Edit this picture. It is a finished composition: keep every part exactly where it is now, at the same size and angle, in the same colours and style. Do not move, resize, turn, add or remove anything. | Some parts were placed by hand, so they can look cut out or pasted on, and the places they came fr"}
      want: one "added" row; "Parts added …: House copy."
 PASS 21.16 K: baseIds survive a reload (the saved session): the same ids, the duplicate still read as added
      got:  {"same":true,"sheet":["added"]}
-     want: same 4 ids, one added
+     want: same 5 ids, one added
 PASS 21.17 K: baseIds survive a project export and import
-     got:  {"base":["L09yltmm2","Luc2ebvrp","Lpqiui4a3","L2cisbb8d","La2d0z1s1"],"n":5}
-     want: same 4 ids, 5 layers
+     got:  {"base":["L6gkf8qh6","Lkr47f1wj","L7euklqxs","Lffmx49yx","Ltsh7wfs1"],"n":5}
+     want: same 5 ids, 5 layers
 PASS 21.18 I: the plate fails: three cut-outs and the original as Background; the dialog offers "Try the failed parts again"
      got:  {"acts":["close","retry-failed"],"layers":["Background","Tree","House","Sun"]}
      want: retry-failed, 4 layers, Background first
@@ -67,14 +67,14 @@ PASS 21.19 I: the retry sent exactly one call (the plate) and the Background pic
      got:  {"log":"[[\"plate\",null,200]]","before":"904238:178051585","after":"245746:-1835018678","order":["Background","Tree","House","Sun"]}
      want: 1 plate request, a new Background picture at index 0, 4 layers
 PASS 21.19b I: one Ctrl+Z puts the original Background back
-     got:  {"id":"Lkj7h1jdo","name":"Background","pic":"904238:178051585"}
+     got:  {"id":"Lc9ukbm2g","name":"Background","pic":"904238:178051585"}
      want: 904238:178051585
 PASS 21.20 I: a retry after the picture was replaced rejects "Nothing to try again." and sends nothing
      got:  {"gone":"Nothing to try again.","sent":0}
      want: Nothing to try again., 0 requests
      screenshot S5-44-generate-running-stop.png
 PASS 21.21 F: Generate dialog, Stop: while it ran the footer held only Stop; after Stop the form is back at once with the typed text kept, no error banner, the button ready
-     got:  {"runningActs":["stop"],"msStop":15,"prompt":"A small red house under a yellow sun, a green tree on the rightA lighthouse at dusk, with a small boat","errs":[],"acts":["cancel","submit"]}
+     got:  {"runningActs":["stop"],"msStop":12,"prompt":"A small red house under a yellow sun, a green tree on the rightA lighthouse at dusk, with a small boat","errs":[],"acts":["cancel","submit"]}
      want: Stop only; then Cancel + Generate, text kept, no banner, under 1.2 s
 PASS 21.22 F: Generate dialog, Stop: the toast is the plain Stopped sentence, the busy chip is gone, the document and the spend are unchanged
      got:  {"toasts":["Picture ready · $0.05","Stopped. The call that was running may still be charged."],"busy":null,"same":true,"spend":0}
@@ -83,7 +83,7 @@ PASS 21.23 F: after the held call ended the late answer is not opened
      got:  {"name":"A small red house"}
      want: same picture
 PASS 21.24 F: Rebuild dialog, Stop: Stop alone while it ran; then the form is back at once with "Anything else?" kept, no error banner
-     got:  {"runningR":["stop"],"msR":14,"extra":"make it evening","errs":[],"acts":["cancel","submit"]}
+     got:  {"runningR":["stop"],"msR":20,"extra":"make it evening","errs":[],"acts":["cancel","submit"]}
      want: Stop only; Cancel + Rebuild, text kept, no banner
 PASS 21.25 F: Rebuild dialog, Stop: the plain Stopped toast, busy chip gone, the document and the spend unchanged
      got:  {"toasts":["Picture ready · $0.05","Stopped. The call that was running may still be charged.","Stopped. The call that was running may still be charged."],"busy":null,"spend":0}
@@ -97,3 +97,5 @@ PASS no paid call reached the server (logs/calls.jsonl did not grow)
 PASS zero console errors across the whole run
      got:  []
      want: []
+
+RESULT: 31 passed, 0 failed

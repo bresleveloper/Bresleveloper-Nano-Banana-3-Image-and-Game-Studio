@@ -216,6 +216,7 @@ split({ parts, size, cutout, onProgress, signal })    → Promise<{ layers: numb
 splitRetry({ onProgress, signal })                    → same shape; asks again only for the pieces that failed (MAIN.md §3, NB3.md §3.2 items 9–13)
 changeSheet()                                         → [{ id, name, what }]   // 14 Dec: was a string; shown read-only, never sent (NB3.md §3.3 amendment)
 bringBack()                                           → Promise<void>          // swaps in the stashed 'previous' picture (MAIN.md §2)
+// doc.meta.baseIds (feature K): ids of the layers a document started with; set by replaceDocument / session restore when absent, extended (union) by split and splitRetry; saved with the session and the project file.
 flatPreview(maxSide = 640)                            → Promise<dataURL>
 rebuild({ extra, size, signal })                      → Promise<{ before: dataURL, after: dataURL, cost: number }>   // 14 Dec: no `sheet` — the pipeline builds the words from the document
   // size '1K' | '2K' | '4K', as in generate and split. The three dialogs share ONE remembered

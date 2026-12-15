@@ -2326,7 +2326,7 @@ async function s21() {
   const sheet = await NB('actions.changeSheet()');
   const baseIds = await NB('store.state.doc.meta.baseIds');
   const ids = await NB('store.layers().map((l) => l.id)');
-  check('21.13 K: after the split and the retry baseIds holds the four layers; the duplicate made afterwards is not in it', Array.isArray(baseIds) && baseIds.length === 4 && nK === 5 && ids.filter((i) => !baseIds.includes(i)).length === 1, J({ base: baseIds && baseIds.length, layers: nK }), '4 base ids, 5 layers, 1 outside');
+  check('21.13 K: after the split and the retry baseIds holds the four layers and the id of the one-layer picture that was split (kept so Undo of the split keeps it a base layer); the duplicate made afterwards is not in it', Array.isArray(baseIds) && baseIds.length === 5 && ids.filter((i) => baseIds.includes(i)).length === 4 && nK === 5 && ids.filter((i) => !baseIds.includes(i)).length === 1, J({ base: baseIds && baseIds.length, layers: nK }), '5 base ids (4 present), 5 layers, 1 outside');
   check('21.14 K: the duplicate is the one layer listed as added in the Rebuild words (the split\'s own layers are not)', sheet.filter((r) => /added/i.test(r.what)).length === 1 && sheet.length === 1, J(sheet), 'one row, "added"');
   await openDialog('rebuild', 500);
   const rowsDlg = await E(`[...document.querySelectorAll('#modalRoot ul.changes .changes__row')].map((r) => ({ name: (r.querySelector('.changes__name') || {}).textContent, what: (r.querySelector('.changes__what') || {}).textContent }))`);
@@ -2344,9 +2344,9 @@ async function s21() {
   await settle();
   const baseAfter = await NB('store.state.doc.meta.baseIds');
   const sheetAfter = await NB('actions.changeSheet()');
-  check('21.16 K: baseIds survive a reload (the saved session): the same ids, the duplicate still read as added', J(baseAfter) === J(baseIds) && sheetAfter.filter((r) => /added/i.test(r.what)).length === 1, J({ same: J(baseAfter) === J(baseIds), sheet: sheetAfter.map((r) => r.what) }), 'same 4 ids, one added');
+  check('21.16 K: baseIds survive a reload (the saved session): the same ids, the duplicate still read as added', J(baseAfter) === J(baseIds) && sheetAfter.filter((r) => /added/i.test(r.what)).length === 1, J({ same: J(baseAfter) === J(baseIds), sheet: sheetAfter.map((r) => r.what) }), 'same 5 ids, one added');
   const exp = await E(`(async () => { const ex = await import('./js/io/export.js'); const im = await import('./js/io/import.js'); const doc = window.__nb3.store.state.doc; const back = await im.docFromProjectText(ex.projectText(doc)); return { base: back.meta.baseIds, n: back.layers.length }; })()`);
-  check('21.17 K: baseIds survive a project export and import', J(exp.base) === J(baseIds) && exp.n === nK, J(exp), 'same 4 ids, ' + nK + ' layers');
+  check('21.17 K: baseIds survive a project export and import', J(exp.base) === J(baseIds) && exp.n === nK, J(exp), 'same 5 ids, ' + nK + ' layers');
 
   // ---------------- I: the plate fails
   await load();

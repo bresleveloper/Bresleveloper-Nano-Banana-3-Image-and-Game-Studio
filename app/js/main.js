@@ -994,7 +994,7 @@ async function boot() {
   } catch (e) {
     actions.toast(sentence(e), { kind: 'error' });
   }
-  await syncPrevious();
+  const previousSynced = syncPrevious(); // feature G; not awaited here, so a debug page's view starts moving as early as before
   installAutosave(); // in debug mode scheduleSave does nothing, so a check never overwrites the saved session
 
   if (debug) {
@@ -1008,6 +1008,7 @@ async function boot() {
     return;
   }
 
+  await previousSynced;
   const isDemo = Boolean(store.state.doc) && store.state.doc.meta && store.state.doc.meta.source === 'demo';
   if (!restored && isDemo && flag('nointro') !== true) {
     await Promise.race([playIntro().catch(() => {}), sleep(READY_LIMIT_MS)]);

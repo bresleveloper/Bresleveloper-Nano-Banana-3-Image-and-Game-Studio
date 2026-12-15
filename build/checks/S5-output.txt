@@ -2,8 +2,8 @@ S5-run: server http://127.0.0.1:4577, status {"ok":true,"version":2,"openrouter"
 
 == 1. Fresh start (?fresh=1) ==
 PASS 1.1 the page reached ready
-     got:  {"t":3241,"ready":true,"stretch":0.2701623164834718,"layers":13,"error":null,"pct":"27"}
-     want: ready: true (3241 ms)
+     got:  {"t":3267,"ready":true,"stretch":0.2701623164834718,"layers":13,"error":null,"pct":"27"}
+     want: ready: true (3267 ms)
 PASS 1.2 the demo is open
      got:  13 layers, "Paper theatre"
      want: 13 layers, "Paper theatre"
@@ -17,16 +17,16 @@ PASS 1.5 the picture first appears flat
      got:  first stretch with the document: 0
      want: < 0.05
 PASS 1.6 the open-up animation was seen on the real clock
-     got:  5 samples between 0.03 and 0.24 (0.00 0.00 0.00 0.05 0.26 0.27)
+     got:  5 samples between 0.03 and 0.24 (0.00 0.00 0.00 0.01 0.22 0.27)
      want: >= 3 samples
 PASS 1.7 the stretch only ever rises during the intro
      got:  rising
      want: rising
 PASS 1.7b the percent field read a whole number at every sample of the open-up (never 12.3 or 0.27)
-     got:  31 samples: ["0","1","3","5","9","14","19","22","24","26","27"]
+     got:  33 samples: ["0","1","3","5","9","14","19","22","24","26","27"]
      want: only whole numbers, at least three different
 PASS 1.8 ready within the 6 s limit plus load
-     got:  3241 ms
+     got:  3267 ms
      want: < 9000 ms
 PASS 1.9 no error flag on the page
      got:  
@@ -129,30 +129,30 @@ PASS 4.0c nothing floats over the stage except the tool rail and the dock
      got:  ["toolRail","dock"]
      want: ["dock","toolRail"]
 PASS 4.1 a real drag on the stage turns the deck
-     got:  -14,-38 -> -38.5,20.1
+     got:  -14,-38 -> -39.3,20.9
      want: both angles changed
 PASS 4.2 the X, Y, Z fields follow the drag
-     got:  {"fx":-38.5,"fy":20.1,"fz":27.9}
-     want: {"x":-38.5,"y":20.1,"z":27.9}
+     got:  {"fx":-39.3,"fy":20.9,"fz":28.7}
+     want: {"x":-39.3,"y":20.9,"z":28.7}
 PASS 4.2b after the drag (a framed view): no pane lies under any interface element over the stage (toolRail, dock)
      got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
      want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
      screenshot S5-05-orbited.png
 PASS 4.3 a click on the field opens it for typing with the text selected
-     got:  {"tag":"INPUT","value":"20.1","selected":true}
+     got:  {"tag":"INPUT","value":"20.9","selected":true}
      want: INPUT with its text selected
 PASS 4.4 typing 30 in the Y field turns the deck to 30
      got:  rot.y 30
      want: 30
 PASS 4.5 typing -25 in the X field turns the deck to -25 (Y stays 30)
-     got:  {"x":-25,"y":30,"z":27.9}
+     got:  {"x":-25,"y":30,"z":28.7}
      want: {"x":-25,"y":30,...}
 PASS 4.5b typing 120 in the Y field (past 90 degrees) leaves 120 on the field and X, Z as they were, and the deck is turned to that orientation
-     got:  {"fields":[-25,120,27.9],"stage":{"x":-25,"y":120,"z":27.9}}
-     want: X -25, Y 120, Z 27.9, deck at that orientation
+     got:  {"fields":[-25,120,28.7],"stage":{"x":-25,"y":120,"z":28.7}}
+     want: X -25, Y 120, Z 28.7, deck at that orientation
 PASS 4.5c a zoom of the stage afterwards leaves the typed numbers on the fields exactly as they were
-     got:  {"before":[-25,120,27.9],"after":[-25,120,27.9],"zoom":1.568312185490169}
-     want: [-25,120,27.9]
+     got:  {"before":[-25,120,28.7],"after":[-25,120,28.7],"zoom":1.568312185490169}
+     want: [-25,120,28.7]
 PASS 4.5d a view preset pressed after typing (key 5, Back) shows its own triple, 0, 180, 0
      got:  {"fields":[0,180,0],"storeViewRot":{"x":0,"y":180,"z":0}}
      want: [0,180,0]
@@ -163,10 +163,10 @@ PASS 4.7 the orientation cube: its +Y disc gives the Top view (-90,0,0)
      got:  {"x":-90,"y":0,"z":0}
      want: {"x":-90,"y":0,"z":0}
 PASS 4.8 dragging the orientation cube orbits too
-     got:  {"x":-90,"y":0,"z":0} -> {"x":-82.2,"y":-0.7,"z":-9.4}
+     got:  {"x":-90,"y":0,"z":0} -> {"x":-76.4,"y":-2.1,"z":-16.4}
      want: changed
 PASS 4.8b the X, Y, Z fields beside the cube follow a drag on the cube
-     got:  [-82.2,-0.7,-9.4] vs {"x":-82.2,"y":-0.7,"z":-9.4}
+     got:  [-76.4,-2.1,-16.4] vs {"x":-76.4,"y":-2.1,"z":-16.4}
      want: equal to the view angles (whole degrees)
      screenshot S5-31-view-panel-cube-dragged.png
 PASS 4.8c the View panel's "Straight on" button turns the deck to the Front view and the fields read 0, 0, 0
@@ -230,10 +230,10 @@ PASS 4.12b after Fit: no pane lies under any interface element over the stage (t
      got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
      want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
 PASS 4.13 Spin turns the deck on its own
-     got:  spin true, rot.y -38 -> -23.34
+     got:  spin true, rot.y -38 -> -23.98
      want: spin true and Y changed
 PASS 4.14 and Spin again stops it
-     got:  spin false, rot.y -18.33 -> -18.33
+     got:  spin false, rot.y -19.98 -> -19.98
      want: spin false, no more change
 PASS 4 no console error during this section
      got:  []
@@ -357,7 +357,7 @@ PASS 6.18 delete: undo puts it back where it was
      got:  Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
      want: Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
 PASS 6.19 clicking a row selects its layer
-     got:  Lzo01b5b7
+     got:  Lqb3w57aq
      want: Town
 PASS 6.20 the list keeps the arrow keys: ArrowDown selects the next layer down and nothing is nudged
      got:  selection Boat
@@ -416,7 +416,7 @@ PASS 7.3c pressing 4 and then 5 (Top, then Back) leaves the fields at 0, 180, 0
      got:  {"fields":[0,180,0],"storeViewRot":{"x":0,"y":180,"z":0}}
      want: [0,180,0]
 PASS 7.4 key T starts the spin and T again stops it
-     got:  rot.y -38 -> -23.67, after stop -23.33 -> -23.33
+     got:  rot.y -38 -> -24, after stop -23.67 -> -23.67
      want: spins, then still
 PASS 7.5 keys . and , move the stretch by 0.05 (a held key keeps going)
      got:  0.55, 0.45, 0.6
@@ -470,10 +470,10 @@ PASS 7.21 Ctrl+O opens the file picker (a multi-file input for pictures)
      got:  {"type":"file","multiple":true,"accept":".svg,.png,.jpg,.jpeg,.webp,.json,image/*"}
      want: a file input, multiple, accepting svg, png, json
 PASS 7.22 Ctrl+S downloads the project file
-     got:  paper-theatre-20261215-120659.nb3.json 96456 bytes
+     got:  paper-theatre-20261215-123833.nb3.json 96624 bytes
      want: paper-theatre-<stamp>.nb3.json
 PASS 7.23 Ctrl+E downloads the view as a PNG
-     got:  paper-theatre-20261215-120701.png {"w":2232,"h":1664,"bits":8,"colorType":6}
+     got:  paper-theatre-20261215-123835.png {"w":2232,"h":1664,"bits":8,"colorType":6}
      want: paper-theatre-<stamp>.png, a PNG
 PASS 7.24 ? opens the shortcuts dialog
      got:  {"modal":true,"title":"Shortcuts"}
@@ -535,7 +535,7 @@ PASS 8.9 setup: edits for the project file (hidden, locked, renamed, moved, rota
      got:  {"palms":{"x":40,"y":0,"z":0,"rx":0,"ry":0,"rz":12,"sx":1,"sy":1,"opacity":1},"town":{"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1.3,"sy":1.3,"opacity":1}}
      want: Palms x 40 rz 12, Town scaled
 PASS 8.10 Ctrl+S gives a real JSON project file
-     got:  paper-theatre-20261215-120723.nb3.json, 96466 bytes, keys ["app","version","name","frame","meta","layers"]
+     got:  paper-theatre-20261215-123855.nb3.json, 96634 bytes, keys ["app","version","name","frame","meta","layers"]
      want: valid JSON, application/json
 PASS 8.11 dropping the saved project brings back the same names, order, visibility, locks and transforms
      got:  13 layers, name "Paper theatre" (was "Paper theatre")
@@ -546,29 +546,29 @@ PASS 8 no console error during this section
 
 == 9. Exports ==
 PASS 9.1 View as PNG: a real PNG of the stage at twice its size, opaque background
-     got:  paper-theatre-20261215-120732.png {"w":2232,"h":1664,"tl":[255,255,255,255],"stage":{"w":1116,"h":832}}
+     got:  paper-theatre-20261215-123903.png {"w":2232,"h":1664,"tl":[255,255,255,255],"stage":{"w":1116,"h":832}}
      want: PNG ~2x {"w":1116,"h":832}, corner alpha 255
      screenshot S5-19-menu-after-export.png
 PASS 9.2 View as PNG, no background: transparent corners, picture in the middle
-     got:  paper-theatre-20261215-120733.png {"w":2232,"h":1664,"tl":[0,0,0,0],"br":[0,0,0,0],"mid":[39,143,128,255]}
+     got:  paper-theatre-20261215-123904.png {"w":2232,"h":1664,"tl":[0,0,0,0],"br":[0,0,0,0],"mid":[39,143,128,255]}
      want: PNG with corner alpha 0
 PASS 9.3 Flat picture as PNG: exactly the frame size
-     got:  paper-theatre-20261215-120734.png 1600x1000
+     got:  paper-theatre-20261215-123905.png 1600x1000
      want: 1600x1000
 PASS 9.4 Flat picture as PNG leaves hidden layers out (hiding Sky makes the corner transparent)
      got:  {"tl":[0,0,0,0],"mid":[229,143,160,255]}
      want: corner alpha 0
 PASS 9.5 Layered SVG: a real SVG that opens again with the same 13 layers in the same order
-     got:  paper-theatre-20261215-120736.svg, 57519 bytes, 13 layers on re-import
+     got:  paper-theatre-20261215-123907.svg, 57519 bytes, 13 layers on re-import
      want: 13 layers, same names and order
 PASS 9.6 Project file: valid JSON that opens again with the same layers
-     got:  paper-theatre-20261215-120737.nb3.json, keys ["app","version","name","frame","meta","layers"], 13 layers on re-import
+     got:  paper-theatre-20261215-123907.nb3.json, keys ["app","version","name","frame","meta","layers"], 13 layers on re-import
      want: 13 layers, same names
 PASS 9.7 a layer's own menu saves it as cat.png with transparent corners
      got:  cat.png 149x161 tl alpha 0
      want: cat.png, a PNG, transparent corner
 PASS 9.8 every save raises a "Saved <file>" toast
-     got:  ["Saved paper-theatre-20261215-120736.svg","Saved paper-theatre-20261215-120737.nb3.json","Saved cat.png"]
+     got:  ["Saved paper-theatre-20261215-123907.svg","Saved paper-theatre-20261215-123907.nb3.json","Saved cat.png"]
      want: a Saved toast
 PASS 9 no console error during this section
      got:  []
@@ -576,7 +576,7 @@ PASS 9 no console error during this section
 
 == 10. Generate, find the parts, split, rebuild, call log (fake paid routes) ==
 PASS 10.0 the paid buttons are enabled (the server reports an OpenRouter key)
-     got:  {"caps":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":true,"browserKey":false,"direct":false,"previous":null},"enabled":[true,true,true]}
+     got:  {"caps":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":true,"browserKey":false,"direct":false,"previous":"Paper theatre"},"enabled":[true,true,true]}
      want: openrouter true, three buttons enabled
      screenshot S5-10-dialog-generate.png
 PASS 10.0a Generate opens on the default size 1K (nothing stored yet) and its price line is the 1K price
@@ -744,7 +744,7 @@ PASS 12.5 More: the five views, Spin, Fit and the options (Sheets, Names) in one
      want: the five views, Spin and Fit, the Sheets and Names switches
      screenshot S5-23-more-popover.png
 PASS 12.6 More: a view chosen there turns the deck (Top is -90, 0, 0)
-     got:  fields {"x":-89.4,"y":-0.27,"z":-0.21}
+     got:  fields {"x":-89.43,"y":-0.25,"z":-0.2}
      want: -90,0,0 (or its equal under Euler wrap-around)
 PASS 12 no console error during this section
      got:  []
@@ -763,13 +763,13 @@ PASS 13.3 Stop returns to the form with no error and the busy chip gone
      got:  {"error":false,"busy":null}
      want: {"error":false,"busy":null}
 PASS 13.4 a full recording ends in a real MP4 the dialog can play
-     got:  {"src":"http://127.0.0.1:4577/exports/paper-theatre-20261215-120851.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-120851.mp4","status":200,"type":"video/mp4","length":2648406}
+     got:  {"src":"http://127.0.0.1:4577/exports/paper-theatre-20261215-124019.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-124019.mp4","status":200,"type":"video/mp4","length":2648406}
      want: status 200, video/mp4, > 5 KB
      screenshot S5-26-dialog-video-done.png
 PASS 13.5 the recording left no busy chip behind
      got:  null
      want: null
-     removed the recording /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-120851.mp4 (made by this check)
+     removed the recording /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-124019.mp4 (made by this check)
 PASS 13 no console error during this section
      got:  []
      want: []
@@ -1000,7 +1000,7 @@ PASS 16 no console error during this section
 
 == 17. The OpenRouter key: dialog, header, reload, forget, no-server mode (docs/KEY.md) ==
 PASS 17.0 a fresh start with no key anywhere: caps.openrouter false, Generate, Split and Rebuild off with the new tip, the Key button primary
-     got:  {"caps0":{"openrouter":false,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":false,"direct":false,"previous":null},"off0":[true,true,true],"tips0":["Add your OpenRouter key first: the Key button in the top bar.","Add your OpenRouter key first: the Key button in the top bar.","Add your OpenRouter key first: the Key button in the top bar."]}
+     got:  {"caps0":{"openrouter":false,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":false,"direct":false,"previous":"Paper theatre"},"off0":[true,true,true],"tips0":["Add your OpenRouter key first: the Key button in the top bar.","Add your OpenRouter key first: the Key button in the top bar.","Add your OpenRouter key first: the Key button in the top bar."]}
      want: all false, three buttons off, tip "Add your OpenRouter key first: the Key button in the top bar.", Key primary
      screenshot S5-40-key-fresh.png
 PASS 17.1 the Key button opens the dialog "OpenRouter key" with the focus in the password field
@@ -1011,16 +1011,16 @@ PASS 17.2 a malformed key is refused with the sentence, nothing is stored, the d
      got:  {"banner":"That OpenRouter key does not look right. Paste it again.","stored":null}
      want: the sentence, nothing stored
 PASS 17.3 a well-formed key through the dialog: stored in localStorage, caps.openrouter and browserKey true, the three buttons on, the Key button plain, a toast says so
-     got:  {"caps1":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":true,"direct":false,"previous":null},"off1":[false,false,false],"toasts":["Key saved in this browser."]}
+     got:  {"caps1":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":true,"direct":false,"previous":"Paper theatre"},"off1":[false,false,false],"toasts":["Key saved in this browser."]}
      want: stored, caps true, buttons on, Key plain, toast "Key saved in this browser."
 PASS 17.4 a Generate sends the header X-OpenRouter-Key with exactly the saved key
      got:  [{"route":"/api/image","keyHeader":"sk-or-v1-abcdef0123456789abcdef0123456789abcdef0123456789"}]
      want: one /api/image request carrying the key
 PASS 17.5 after a reload the key is still there: caps.openrouter true, Generate on, the Key button plain
-     got:  {"caps2":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":true,"direct":false,"previous":null},"off2":[false,false,false]}
+     got:  {"caps2":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":true,"direct":false,"previous":"Paper theatre"},"off2":[false,false,false]}
      want: key kept, caps true, Generate on
 PASS 17.6 Forget the key: the masked key was shown, then localStorage is empty, caps.openrouter false, Generate off again, the Key button primary
-     got:  {"savedLine":"Saved key: sk-or-v1-…6789","caps3":{"openrouter":false,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":false,"direct":false,"previous":null},"off3":[true,true,true],"toasts":["Key removed from this browser."]}
+     got:  {"savedLine":"Saved key: sk-or-v1-…6789","caps3":{"openrouter":false,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":false,"direct":false,"previous":"Paper theatre"},"off3":[true,true,true],"toasts":["Key removed from this browser."]}
      want: masked line, nothing stored, caps false, buttons off, Key primary, toast
 PASS 17.7 checkKey against the real server with no key rejects with the no-key sentence (no upstream call)
      got:  "No OpenRouter key. Add yours with the Key button in the top bar."
@@ -1060,7 +1060,7 @@ PASS 18 no console error during this section
 
 == 19. FIX-A2: a malformed stored key, a sample opened while a job runs ==
 PASS 19.1 a malformed value in localStorage["nb3.openrouterKey"] before boot: browserKey and openrouter false, Generate, Split and Rebuild stay off, the Key button primary
-     got:  {"capsBad":{"openrouter":false,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":false,"direct":false,"previous":null},"offBad":[true,true,true]}
+     got:  {"capsBad":{"openrouter":false,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":false,"direct":false,"previous":"Paper theatre"},"offBad":[true,true,true]}
      want: both false, three buttons off, Key primary
 PASS 19.2 openSample while a Generate runs changes nothing and toasts "Wait for the running job to finish." (info)
      got:  {"before":{"name":"Paper theatre","n":13},"during":{"name":"Paper theatre","n":13,"busy":"Generating the picture…"},"toasts":["Wait for the running job to finish.|info"]}
@@ -1077,7 +1077,7 @@ PASS 20.1 Generate with an already-aborted signal rejects "Stopped." (no status)
      got:  {"dead":{"ok":false,"message":"Stopped.","status":null},"sent":0}
      want: Stopped., status null, 0 requests
 PASS 20.2 Stop during a slow Generate: it rejects "Stopped." (no status) at once, not after the slow answer
-     got:  {"ok":false,"message":"Stopped.","status":null,"ms":201.30000000074506}
+     got:  {"ok":false,"message":"Stopped.","status":null,"ms":201.09999999962747}
      want: Stopped., status null, well under 1500 ms
 PASS 20.3 Stop during Generate: the busy chip is gone, the picture and its name are unchanged, nothing was added to the spend
      got:  {"busy":null,"same":true,"name":"A small red house","spend":0}
@@ -1089,7 +1089,7 @@ PASS 20.5 after the held call finished, the document is still the old picture (t
      got:  {"name":"A small red house"}
      want: same picture
 PASS 20.6 Stop during a slow Rebuild: it rejects "Stopped." (no status) at once; the busy chip is gone; the document and the spend are unchanged
-     got:  {"r":{"ok":false,"message":"Stopped.","status":null,"ms":307.5},"busy":null,"spend":0}
+     got:  {"r":{"ok":false,"message":"Stopped.","status":null,"ms":309.7999999988824},"busy":null,"spend":0}
      want: Stopped., busy null, same picture, spend unchanged
 PASS 20.7 Stop during Rebuild: the toast is the plain "Stopped." sentence
      got:  ["Stopped. The call that was running may still be charged.","Stopped. The call that was running may still be charged.","Stopped. The call that was running may still be charged."]
@@ -1100,6 +1100,98 @@ PASS 20.8 Rebuild without any change: the prompt is the two fixed lines and the 
 PASS 20 no console error during this section
      got:  []
      want: []
+
+== 21. L3: the way back (G), retry of failed parts (I), added layers (K), Stop through the dialogs (F) ==
+PASS 21.0 set-up: the split made four layers (Background, Tree, House, Sun)
+     got:  {"open":false,"n":4}
+     want: closed, 4 layers
+PASS 21.1 G: after Generate over the demo the saved picture is the demo (caps.previous is its name) and the way-back button is shown
+     got:  {"demoName":"Paper theatre","button":{"exists":true,"hidden":false}}
+     want: caps.previous a name, button shown
+PASS 21.2 G: Rebuild, Open the result, wait 6 s: the toast is gone, the way-back button is there and names the layered picture
+     got:  {"n":1,"noToast":true,"prevName":"A small red house","layeredName":"A small red house","button":{"exists":true,"hidden":false}}
+     want: one layer, no toast, caps.previous = "A small red house", button shown
+     screenshot S5-42-way-back-button.png
+PASS 21.3 G: a click brings the layered picture back with its four layers, their names and the move of House
+     got:  {"same":true,"name":"A small red house"}
+     want: same layers, moves and name as before the rebuild
+PASS 21.4 G: the button toggles: the rebuilt picture is now the saved one and the button is still there
+     got:  {"prev2":"A small red house rebuilt","rebuiltName":"A small red house rebuilt","button":{"exists":true,"hidden":false}}
+     want: caps.previous = "A small red house rebuilt", shown
+PASS 21.5 G: a second click brings the rebuilt one back (one layer, "... rebuilt")
+     got:  {"n":1,"name":"A small red house rebuilt","previous":"A small red house"}
+     want: one layer, "A small red house rebuilt"
+PASS 21.6 G: the button hides when caps.previous is null and shows again with a name
+     got:  {"none":{"exists":true,"hidden":true},"again":{"exists":true,"hidden":false}}
+     want: hidden, then shown
+PASS 21.7 I: 3 parts, the middle one (House) fails: the dialog stays with Close and "Try the failed parts again"; the deck is Background, Tree, Sun
+     got:  {"acts":["close","retry-failed"],"layers":["Background","Tree","Sun"]}
+     want: retry-failed offered, 3 layers without House
+PASS 21.8 I: the retry sent exactly one call (House, answered 200) and the dialog closed
+     got:  [["cutout","House",200]]
+     want: 1 request, House, 200
+PASS 21.9 I: the new House sits between the other two (back to front: Background, Tree, House, Sun), in the store and in the Layers panel
+     got:  {"store":["Background","Tree","House","Sun"],"panel":["Sun","House","Tree","Background"]}
+     want: store Background, Tree, House, Sun; panel Sun, House, Tree, Background
+PASS 21.10 I: exactly one "Added" toast, "Added 1 layer · $0.05" (the dialog raises it, the action does not), and the spend grew by one call
+     got:  {"toasts":["Split into 3 layers · $0.15 · 1 failed","Added 1 layer · $0.05"],"spent":0.04999999999999999}
+     want: "Added 1 layer · $0.05", +0.05
+     screenshot S5-43-retry-added-house.png
+PASS 21.11 I: one Ctrl+Z removes the added layer (and only it)
+     got:  ["Background","Tree","Sun"]
+     want: Background, Tree, Sun
+PASS 21.11b I: Ctrl+Shift+Z puts it back in the same place
+     got:  ["Background","Tree","House","Sun"]
+     want: Background, Tree, House, Sun
+PASS 21.12 I: with nothing left to retry the action rejects "Nothing to try again." and sends nothing
+     got:  Nothing to try again.
+     want: Nothing to try again.
+PASS 21.13 K: after the split and the retry baseIds holds the four layers and the id of the one-layer picture that was split (kept so Undo of the split keeps it a base layer); the duplicate made afterwards is not in it
+     got:  {"base":5,"layers":5}
+     want: 5 base ids (4 present), 5 layers, 1 outside
+PASS 21.14 K: the duplicate is the one layer listed as added in the Rebuild words (the split's own layers are not)
+     got:  [{"id":"Lneyabqwi","name":"House copy","what":"added"}]
+     want: one row, "added"
+PASS 21.15 K: the Rebuild dialog lists the added layer and the prompt has a "Parts added" line naming it
+     got:  {"rows":[{"name":"House copy","what":"added"}],"prompt":"Edit this picture. It is a finished composition: keep every part exactly where it is now, at the same size and angle, in the same colours and style. Do not move, resize, turn, add or remove anything. | Some parts were placed by hand, so they can look cut out or pasted on, and the places they came fr"}
+     want: one "added" row; "Parts added …: House copy."
+PASS 21.16 K: baseIds survive a reload (the saved session): the same ids, the duplicate still read as added
+     got:  {"same":true,"sheet":["added"]}
+     want: same 5 ids, one added
+PASS 21.17 K: baseIds survive a project export and import
+     got:  {"base":["Lpq0lq2sf","Lqplzw5ir","L5k85jpm9","La2zf47qp","L72jymaze"],"n":5}
+     want: same 5 ids, 5 layers
+PASS 21.18 I: the plate fails: three cut-outs and the original as Background; the dialog offers "Try the failed parts again"
+     got:  {"acts":["close","retry-failed"],"layers":["Background","Tree","House","Sun"]}
+     want: retry-failed, 4 layers, Background first
+PASS 21.19 I: the retry sent exactly one call (the plate) and the Background picture changed, still first
+     got:  {"log":"[[\"plate\",null,200]]","before":"904238:178051585","after":"245746:-1835018678","order":["Background","Tree","House","Sun"]}
+     want: 1 plate request, a new Background picture at index 0, 4 layers
+PASS 21.19b I: one Ctrl+Z puts the original Background back
+     got:  {"id":"Llg4qbnc2","name":"Background","pic":"904238:178051585"}
+     want: 904238:178051585
+PASS 21.20 I: a retry after the picture was replaced rejects "Nothing to try again." and sends nothing
+     got:  {"gone":"Nothing to try again.","sent":0}
+     want: Nothing to try again., 0 requests
+     screenshot S5-44-generate-running-stop.png
+PASS 21.21 F: Generate dialog, Stop: while it ran the footer held only Stop; after Stop the form is back at once with the typed text kept, no error banner, the button ready
+     got:  {"runningActs":["stop"],"msStop":22,"prompt":"A small red house under a yellow sun, a green tree on the rightA lighthouse at dusk, with a small boat","errs":[],"acts":["cancel","submit"]}
+     want: Stop only; then Cancel + Generate, text kept, no banner, under 1.2 s
+PASS 21.22 F: Generate dialog, Stop: the toast is the plain Stopped sentence, the busy chip is gone, the document and the spend are unchanged
+     got:  {"toasts":["Picture ready · $0.05","Stopped. The call that was running may still be charged."],"busy":null,"same":true,"spend":0}
+     want: Stopped. The call that was running may still be charged., busy null, same document, spend unchanged
+PASS 21.23 F: after the held call ended the late answer is not opened
+     got:  {"name":"A small red house"}
+     want: same picture
+PASS 21.24 F: Rebuild dialog, Stop: Stop alone while it ran; then the form is back at once with "Anything else?" kept, no error banner
+     got:  {"runningR":["stop"],"msR":19,"extra":"make it evening","errs":[],"acts":["cancel","submit"]}
+     want: Stop only; Cancel + Rebuild, text kept, no banner
+PASS 21.25 F: Rebuild dialog, Stop: the plain Stopped toast, busy chip gone, the document and the spend unchanged
+     got:  {"toasts":["Picture ready · $0.05","Stopped. The call that was running may still be charged.","Stopped. The call that was running may still be charged."],"busy":null,"spend":0}
+     want: Stopped. The call that was running may still be charged., busy null, same document
+PASS 21 no console error during this section
+     got:  []
+     want: []
 PASS no paid call reached the server (logs/calls.jsonl did not grow)
      got:  14 lines
      want: 14 lines
@@ -1107,4 +1199,4 @@ PASS zero console errors across the whole run
      got:  []
      want: []
 
-RESULT: 342 passed, 0 failed
+RESULT: 371 passed, 0 failed
