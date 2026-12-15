@@ -29,6 +29,7 @@ Earlier work already in the files (do not undo it): the lens is 16, `PRICE` is `
   `{ spent }` (the same events as feature H1 emits; `stopped` is the new state).
 
 ## Do
+0. (15 Dec) `S5-run.mjs` check 10.12 still reads the old `#modalRoot textarea` of the Rebuild dialog; U1 replaced it with the read-only list `<ul class="changes">` (rows `.changes__row` with `.changes__name` and `.changes__what`). Rewrite 10.12 and anything after it in section 10 for the list (that section stopped at 10.12 in L1's run, so the rest of it has not run since: expect more to fix there). L1 left `S5-run` at 319 passed, 1 failed (`build/reports/L1.md`).
 1. **C1 + C2** as the plan says. Keep `SCALE_TOLERANCE`, `pct`, `layerChanges`. `rebuildPicture({ doc, extra = '', size = '1K', signal })`.
 2. **F, logic half** as the plan says (api.js `requestImage` takes `signal`; `generateDoc`, `rebuildPicture`, and `splitPicture`'s `ask`
    pass it on; main.js toast and re-throw).
