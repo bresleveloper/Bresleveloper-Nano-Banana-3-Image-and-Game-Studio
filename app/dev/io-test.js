@@ -1517,6 +1517,32 @@ async function test18(t) {
   t.check('a project from a newer studio says so', newer === 'This project was saved by a newer NB3 Studio. Update the studio to open it.', newer, 'This project was saved by a newer NB3 Studio. Update the studio to open it.');
 }
 
+// ---- 20. C2 (QA-A 3): a project file with a hostile `t` is cleaned field by field from T0
+
+async function test20(t) {
+  const base = JSON.parse(projectText(await docFromImageDataURL(opaquePicture(40, 30).toDataURL('image/png'), 'Hostile')));
+  const open = (tt) => {
+    const o = JSON.parse(JSON.stringify(base));
+    o.layers.forEach((l) => { l.t = tt; });
+    return docFromProjectText(JSON.stringify(o));
+  };
+  // JSON.parse turns 1e999 into Infinity, so the hostile text is written by hand
+  const raw = JSON.stringify(base).replace(/"t":\{[^}]*\}/g, '"t":{"x":1e999,"y":"abc","z":1e300,"opacity":5,"sx":0,"sy":-1,"rz":"9","junk":1}');
+  t.check('the hostile text really reads as Infinity', JSON.parse(raw).layers[0].t.x === Infinity, JSON.parse(raw).layers[0].t.x, Infinity);
+  const doc = await docFromProjectText(raw);
+  const want = { x: 0, y: 0, z: 1e300, rx: 0, ry: 0, rz: 0, sx: 0.01, sy: 0.01, opacity: 1 };
+  const same = (a, b) => Object.keys(want).every((k) => a[k] === b[k]) && Object.keys(a).length === Object.keys(b).length;
+  t.check('x Infinity, y text, rz text, junk key, opacity 5, sx 0, sy -1, z 1e300', same(doc.layers[0].t, want), doc.layers[0].t, want);
+  t.check('every number in t is finite', Object.values(doc.layers[0].t).every(Number.isFinite), doc.layers[0].t, 'finite');
+  const good = { x: 41, y: -7.5, z: 12, rx: 10, ry: -20, rz: 12, sx: 1.2, sy: 2, opacity: 0.4 };
+  const okDoc = await open(good);
+  t.check('a clean t passes through unchanged', same(okDoc.layers[0].t, good), okDoc.layers[0].t, good);
+  const noT = await open(null);
+  t.check('a missing or non-object t is T0', same(noT.layers[0].t, T0), noT.layers[0].t, T0);
+  const top = await open({ sx: 1e9, sy: 11, opacity: -3 });
+  t.check('too large scales clamp to 10, negative opacity to 0', top.layers[0].t.sx === 10 && top.layers[0].t.sy === 10 && top.layers[0].t.opacity === 0, top.layers[0].t, { sx: 10, sy: 10, opacity: 0 });
+}
+
 // ------------------------------------------------------------------ main
 
 async function main() {
@@ -1555,6 +1581,7 @@ async function main() {
   await runTest(17, 'extra: download', test17);
   await runTest(18, 'extra: SVG and picture edge cases', test18);
   await runTest(19, 'feature F and H: Stopped., the probe, 402 keeps paid work, 429, plate failure, only', test19);
+  await runTest(20, 'C2: a hostile transform in a project file is cleaned from T0', test20);
   const ok = results.filter((r) => r.pass).length;
   const required = results.slice(0, 13).filter((r) => r.pass).length;
   summary.innerHTML = `<b class="${ok === results.length ? 'ok' : 'bad'}">${ok} of ${results.length} pass</b> (the 13 required tests: ${required} of 13) in ${Math.round(performance.now() - t0)} ms. Keying 2048x2048: ${S.keyMs ? S.keyMs.map(f1).join(' / ') + ' ms' : 'not measured'}.`;
