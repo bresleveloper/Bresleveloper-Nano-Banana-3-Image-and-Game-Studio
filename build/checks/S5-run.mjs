@@ -1265,7 +1265,7 @@ async function s10() {
   let calls = await E('window.__fake.calls');
   const spent1 = calls.reduce((a, c) => a + c.cost, 0);
   check('10.3 Generate: one call went out, the spend meter shows its cost', calls.length === 1 && calls[0].purpose === 'generate' && near(st.spend, spent1, 1e-9) && (await spendText()) === (await moneyOf(spent1)), J({ calls: calls.map((c) => c.purpose), spend: st.spend, meter: await spendText() }), 'one generate call, meter ' + (await moneyOf(spent1)));
-  check('10.3b Generate: the request carried size 1K (and so cost the 1K price)', calls[0].size === '1K' && near(calls[0].cost, 0.045, 1e-9), J({ size: calls[0].size, cost: calls[0].cost }), '1K, 0.045');
+  check('10.3b Generate: the request carried size 1K (and so cost the 1K price)', calls[0].size === '1K' && near(calls[0].cost, 0.05, 1e-9), J({ size: calls[0].size, cost: calls[0].cost }), '1K, 0.05');
   const tg = await toasts();
   check('10.4 Generate: the toast says "Picture ready" with the cost and offers the previous picture back', tg.some((t) => /^Picture ready · /.test(t)) && (await E(`Boolean(document.querySelector('#toasts .toast__action'))`)), J(tg), 'Picture ready · $…, with the bring-back action');
   await clearOfInterface('10.4b one-layer picture');
@@ -1279,7 +1279,7 @@ async function s10() {
   const rows = await E(`[...document.querySelectorAll('#modalRoot .part')].map((r) => r.querySelector('.part__name').value)`);
   check('10.5 Find the parts for me fills the list', J(rows) === J(['Sun', 'House', 'Tree']), J(rows), '["Sun","House","Tree"]');
   const sSize = { size: await dlgSize(), note: await dlgNote() };
-  check('10.5b Split opens on the same 1K and its price line is 4 calls at the 1K price', sSize.size === '1K' && sSize.note === '4 calls, about $0.18.', J(sSize), '1K, "4 calls, about $0.18."');
+  check('10.5b Split opens on the same 1K and its price line is 4 calls at the 1K price', sSize.size === '1K' && sSize.note === '4 calls, about $0.20.', J(sSize), '1K, "4 calls, about $0.20."');
   await shot('11-dialog-split-form');
   await E('window.__fake.opts.delay = 500');
   await clickSel('#modalRoot [data-act="submit"]');
@@ -1638,10 +1638,10 @@ async function s15() {
     prices[s] = await dlgNote();
   }
   const picked = { size: await dlgSize(), stored: await storedSize() };
-  check('15.1 Generate opens on 1K ("about $0.05", nothing stored); 4K reads "about $0.13", 2K "about $0.07"; the last pick, 2K, is stored under nb3.size',
+  check('15.1 Generate opens on 1K ("about $0.05", nothing stored); 4K reads "about $0.14", 2K "about $0.07"; the last pick, 2K, is stored under nb3.size',
     opened.size === '1K' && opened.note === 'One Nano Banana 3 call, about $0.05.' && opened.stored === null
-    && prices['4K'] === 'One Nano Banana 3 call, about $0.13.' && prices['2K'] === 'One Nano Banana 3 call, about $0.07.' && picked.size === '2K' && picked.stored === '2K',
-    J({ opened, prices, picked }), '1K / $0.05 / nothing stored; 4K $0.13; 2K $0.07; stored "2K"');
+    && prices['4K'] === 'One Nano Banana 3 call, about $0.14.' && prices['2K'] === 'One Nano Banana 3 call, about $0.07.' && picked.size === '2K' && picked.stored === '2K',
+    J({ opened, prices, picked }), '1K / $0.05 / nothing stored; 4K $0.14; 2K $0.07; stored "2K"');
   await b.key('Escape');
   await sleep(250);
 
@@ -1653,8 +1653,8 @@ async function s15() {
   await clickByText('#modalRoot [aria-label="Size"] .seg__item', '4K');
   await sleep(80);
   const s1 = { size: await dlgSize(), note: await dlgNote(), stored: await storedSize() };
-  check('15.2 Split opens on the 2K picked in the Generate dialog ("4 calls, about $0.26"); picking 4K reads "4 calls, about $0.52" and is stored',
-    s0.size === '2K' && s0.note === '4 calls, about $0.26.' && s1.size === '4K' && s1.note === '4 calls, about $0.52.' && s1.stored === '4K', J({ opened: s0, picked: s1 }), '2K / 4 calls $0.26; then 4K / 4 calls $0.52; stored "4K"');
+  check('15.2 Split opens on the 2K picked in the Generate dialog ("4 calls, about $0.28"); picking 4K reads "4 calls, about $0.54" and is stored',
+    s0.size === '2K' && s0.note === '4 calls, about $0.28.' && s1.size === '4K' && s1.note === '4 calls, about $0.54.' && s1.stored === '4K', J({ opened: s0, picked: s1 }), '2K / 4 calls $0.28; then 4K / 4 calls $0.54; stored "4K"');
   await b.key('Escape');
   await sleep(250);
 
@@ -1664,14 +1664,14 @@ async function s15() {
   await clickByText('#modalRoot [aria-label="Size"] .seg__item', '2K');
   await sleep(80);
   const r1 = { size: await dlgSize(), note: await dlgNote(), stored: await storedSize() };
-  check('15.3 Rebuild opens on the 4K picked in the Split dialog ("1 call, about $0.13"); picking 2K reads "about $0.07" and is stored',
-    r0.size === '4K' && r0.note === '1 call, about $0.13. The result opens as a new picture.' && r1.size === '2K' && r1.note === '1 call, about $0.07. The result opens as a new picture.' && r1.stored === '2K',
-    J({ opened: r0, picked: r1 }), '4K / $0.13; then 2K / $0.07; stored "2K"');
+  check('15.3 Rebuild opens on the 4K picked in the Split dialog ("1 call, about $0.14"); picking 2K reads "about $0.07" and is stored',
+    r0.size === '4K' && r0.note === '1 call, about $0.14. The result opens as a new picture.' && r1.size === '2K' && r1.note === '1 call, about $0.07. The result opens as a new picture.' && r1.stored === '2K',
+    J({ opened: r0, picked: r1 }), '4K / $0.14; then 2K / $0.07; stored "2K"');
   await shot('32-dialog-rebuild-size-2k');
   await clickSel('#modalRoot [data-act="submit"]');
   await b.waitFor(`document.querySelectorAll('#modalRoot .ba img').length === 2`, 15000);
   const reb = (await fakeCalls()).filter((c) => c.purpose === 'rebuild');
-  check('15.4 the Rebuild request my fake received says size 2K and was billed at the 2K price (the edit in main.js passes it on)', reb.length === 1 && reb[0].size === '2K' && near(reb[0].cost, 0.065, 1e-9), J(reb.map((c) => ({ size: c.size, cost: c.cost }))), 'one call, size 2K, 0.065');
+  check('15.4 the Rebuild request my fake received says size 2K and was billed at the 2K price (the edit in main.js passes it on)', reb.length === 1 && reb[0].size === '2K' && near(reb[0].cost, 0.07, 1e-9), J(reb.map((c) => ({ size: c.size, cost: c.cost }))), 'one call, size 2K, 0.07');
   await clickSel('#modalRoot [data-act="close"]');
   await sleep(250);
 
@@ -1685,7 +1685,7 @@ async function s15() {
   await sleep(300);
   await settle();
   const gen = (await fakeCalls()).filter((c) => c.purpose === 'generate');
-  check('15.5 Generate opens on 2K again and the request my fake received says size 2K', g0 === '2K' && gen.length === 1 && gen[0].size === '2K' && near(gen[0].cost, 0.065, 1e-9), J({ dialog: g0, requests: gen.map((c) => ({ size: c.size, cost: c.cost })) }), 'dialog 2K, one request, size 2K, 0.065');
+  check('15.5 Generate opens on 2K again and the request my fake received says size 2K', g0 === '2K' && gen.length === 1 && gen[0].size === '2K' && near(gen[0].cost, 0.07, 1e-9), J({ dialog: g0, requests: gen.map((c) => ({ size: c.size, cost: c.cost })) }), 'dialog 2K, one request, size 2K, 0.07');
 
   // ---- Split with 2K: every picture call says 2K
   await openDialog('split');
@@ -1699,7 +1699,7 @@ async function s15() {
   const calls = await fakeCalls();
   const picCalls = calls.filter((c) => c.purpose === 'cutout' || c.purpose === 'plate');
   const st = await state();
-  check('15.6 Split opens on 2K and its four picture calls (three cut-outs, the plate) all say size 2K', s2 === '2K' && picCalls.length === 4 && picCalls.every((c) => c.size === '2K' && near(c.cost, 0.065, 1e-9)), J({ dialog: s2, sizes: picCalls.map((c) => c.size) }), 'dialog 2K, four calls, all 2K');
+  check('15.6 Split opens on 2K and its four picture calls (three cut-outs, the plate) all say size 2K', s2 === '2K' && picCalls.length === 4 && picCalls.every((c) => c.size === '2K' && near(c.cost, 0.07, 1e-9)), J({ dialog: s2, sizes: picCalls.map((c) => c.size) }), 'dialog 2K, four calls, all 2K');
   const total = r6(calls.reduce((a, c) => a + c.cost, 0));
   check('15.6b the spend meter adds the 2K prices: rebuild, generate, the part finder and the four split calls', near(st.spend, total, 1e-6) && (await meterIs(total)), J({ spend: st.spend, billed: total, meter: await spendText() }), 'spend ' + total);
 
@@ -1790,7 +1790,7 @@ async function s16() {
     await clickSel('#modalRoot [data-act="retry"]');
     await sleep(250);
     const back = { names: await partNames(), note: await dlgNote(), acts: await footerActs() };
-    check(`${tag}f ${code}: Try again returns to the form with the five parts kept and the price line`, J(back.names) === J(names5) && back.note === '6 calls, about $0.27.' && J(back.acts) === J(['cancel', 'submit']), J(back), 'the five parts, "6 calls, about $0.27.", Cancel and Split');
+    check(`${tag}f ${code}: Try again returns to the form with the five parts kept and the price line`, J(back.names) === J(names5) && back.note === '6 calls, about $0.30.' && J(back.acts) === J(['cancel', 'submit']), J(back), 'the five parts, "6 calls, about $0.30.", Cancel and Split');
     await clickSel('#modalRoot [data-act="cancel"]');
     await sleep(250);
   }
@@ -1806,7 +1806,7 @@ async function s16() {
     const got = Object.fromEntries(r.rows.map((x) => [x.name, x.state]));
     check('16.2c 402: the rows that finished read Done, the one that was stopped reads Failed, the parts never asked for read Waiting, and no row has a sentence', J(got) === J(want) && r.rows.every((x) => x.err === ''), J(r.rows.map((x) => x.name + ': ' + x.word)), J(want));
     check('16.2d 402: Close and Try again are offered', J(r.acts) === J(['close', 'retry']), J(r.acts), '["close","retry"]');
-    check('16.2e 402: the three calls that went through are on the spend meter (that money is gone either way), the picture is untouched, no toast repeats the sentence', near(r.spent, 0.135, 1e-6) && (await meterIs(r6(r.before + 0.135))) && sig(await layers()) === one && r.st.busy === null && !r.toasts.some((t) => t.includes(sentence)), J({ spentByTheJob: r.spent, meter: await spendText(), layers: r.st.n, busy: r.st.busy }), 'job spent 0.135 (3 x 0.045), same layers');
+    check('16.2e 402: the three calls that went through are on the spend meter (that money is gone either way), the picture is untouched, no toast repeats the sentence', near(r.spent, 0.15, 1e-6) && (await meterIs(r6(r.before + 0.15))) && sig(await layers()) === one && r.st.busy === null && !r.toasts.some((t) => t.includes(sentence)), J({ spentByTheJob: r.spent, meter: await spendText(), layers: r.st.n, busy: r.st.busy }), 'job spent 0.15 (3 x 0.05), same layers');
     await shot('34-split-402-mid-job');
     await clickSel('#modalRoot [data-act="retry"]');
     await sleep(250);
@@ -1826,8 +1826,8 @@ async function s16() {
     check(`${tag}b ${code} on ${part}: its row reads Failed with the server's sentence; the other four parts and the Background read Done`, Boolean(row) && row.state === 'failed' && row.err === sentence && others.length === 5 && others.every((x) => x.state === 'done' && x.err === ''), J(r.rows), part + ' failed with ' + J(sentence));
     check(`${tag}c ${code} on ${part}: the split went through (no banner), the list stays with Close as its only button (CONTRACT 7.2: no Try again for a single part)`, r.open && r.errs.length === 0 && J(r.acts) === J(['close']), J({ errs: r.errs, acts: r.acts }), 'no banner, ["close"]');
     const layerNames = await E('window.__nb3.store.layers().map((l) => l.name)');
-    const billed = r6(5 * 0.045);
-    check(`${tag}d ${code} on ${part}: the deck is the background and the four other parts, the toast and the meter show what was billed`, layerNames.length === 5 && !layerNames.includes(part) && r.toasts.some((t) => /^Split into 5 layers · \$/.test(t)) && near(r.spent, billed, 1e-6) && (await meterIs(r6(r.before + billed))), J({ layers: layerNames, toasts: r.toasts, spentByTheJob: r.spent }), '5 layers without ' + part + ', job spent 0.225');
+    const billed = r6(5 * 0.05);
+    check(`${tag}d ${code} on ${part}: the deck is the background and the four other parts, the toast and the meter show what was billed`, layerNames.length === 5 && !layerNames.includes(part) && r.toasts.some((t) => /^Split into 5 layers · \$/.test(t)) && near(r.spent, billed, 1e-6) && (await meterIs(r6(r.before + billed))), J({ layers: layerNames, toasts: r.toasts, spentByTheJob: r.spent }), '5 layers without ' + part + ', job spent 0.25');
     await shot(shotName);
     await clickSel('#modalRoot [data-act="close"]');
     await sleep(250);
@@ -1847,14 +1847,14 @@ async function s16() {
     check('16.6a 502 on every part: the background once, each of the five parts twice (11 requests), all the cut-outs answered 502', r.log.length === 11 && r.log.filter((e) => e.status === 502).length === 10 && r.log.filter((e) => e.purpose === 'plate').length === 1, entries(r.log), '11 requests: plate 200, ten cut-outs 502');
     const parts = r.rows.filter((x) => x.name !== 'Background');
     check('16.6b 502 on every part: the dialog shows "could not cut the parts out" once as its banner; each part row reads Failed with the server\'s sentence; the Background reads Done', r.open && J(r.errs) === J([all]) && parts.length === 5 && parts.every((x) => x.state === 'failed' && x.err === sentence) && r.rows.find((x) => x.name === 'Background').state === 'done', J({ errs: r.errs, rows: r.rows.map((x) => x.name + ': ' + x.word + (x.err ? ' (' + x.err.slice(0, 30) + '...)' : '')) }), 'one banner, five failed rows with the sentence');
-    check('16.6c 502 on every part: Close and Try again are offered, the picture is untouched, the one billed call (the background) is on the meter', J(r.acts) === J(['close', 'retry']) && sig(await layers()) === one && near(r.spent, 0.045, 1e-6) && r.st.busy === null, J({ acts: r.acts, layers: r.st.n, spentByTheJob: r.spent }), '["close","retry"], same layers, job spent 0.045');
+    check('16.6c 502 on every part: Close and Try again are offered, the picture is untouched, the one billed call (the background) is on the meter', J(r.acts) === J(['close', 'retry']) && sig(await layers()) === one && near(r.spent, 0.05, 1e-6) && r.st.busy === null, J({ acts: r.acts, layers: r.st.n, spentByTheJob: r.spent }), '["close","retry"], same layers, job spent 0.05');
     await shot('37-split-502-every-part');
     await clickSel('#modalRoot [data-act="retry"]');
     await sleep(250);
     const back = { names: await partNames(), note: await dlgNote() };
-    check('16.6d 502 on every part: Try again returns to the form with the five parts kept', J(back.names) === J(names5) && back.note === '6 calls, about $0.27.', J(back), 'five parts, "6 calls, about $0.27."');
+    check('16.6d 502 on every part: Try again returns to the form with the five parts kept', J(back.names) === J(names5) && back.note === '6 calls, about $0.30.', J(back), 'five parts, "6 calls, about $0.30."');
     const ok = await splitRun([], 0);
-    check('16.6e and with the fault gone the same form splits: the dialog closes, six layers (background and five parts), the toast says so', !ok.open && ok.st.n === 6 && ok.toasts.some((t) => /^Split into 6 layers · \$/.test(t)), J({ open: ok.open, layers: ok.st.n, toasts: ok.toasts }), 'closed, 6 layers, "Split into 6 layers · $0.27"');
+    check('16.6e and with the fault gone the same form splits: the dialog closes, six layers (background and five parts), the toast says so', !ok.open && ok.st.n === 6 && ok.toasts.some((t) => /^Split into 6 layers · \$/.test(t)), J({ open: ok.open, layers: ok.st.n, toasts: ok.toasts }), 'closed, 6 layers, "Split into 6 layers · $0.30"');
     await b.key('z', { ctrl: true });
     await sleep(300);
     await settle();

@@ -298,7 +298,7 @@ function fakeSource(opts) {
   const log = [];
   const T0 = Date.now();
   window.__fake = { calls, log, rules: [], opts: o };
-  const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13 };
+  const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135 };
   const PARTS = [
     { name: 'Sun', description: 'the round sun in the sky at the top right' },
     { name: 'House', description: 'the red house on the left' },

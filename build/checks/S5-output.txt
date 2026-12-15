@@ -2,8 +2,8 @@ S5-run: server http://127.0.0.1:4577, status {"ok":true,"version":2,"openrouter"
 
 == 1. Fresh start (?fresh=1) ==
 PASS 1.1 the page reached ready
-     got:  {"t":3895,"ready":true,"stretch":0.2701623164834718,"layers":13,"error":null,"pct":"27"}
-     want: ready: true (3895 ms)
+     got:  {"t":3578,"ready":true,"stretch":0.2701623164834718,"layers":13,"error":null,"pct":"27"}
+     want: ready: true (3578 ms)
 PASS 1.2 the demo is open
      got:  13 layers, "Paper theatre"
      want: 13 layers, "Paper theatre"
@@ -17,16 +17,16 @@ PASS 1.5 the picture first appears flat
      got:  first stretch with the document: 0
      want: < 0.05
 PASS 1.6 the open-up animation was seen on the real clock
-     got:  5 samples between 0.03 and 0.24 (0.00 0.00 0.00 0.03 0.24 0.27)
+     got:  5 samples between 0.03 and 0.24 (0.00 0.00 0.00 0.05 0.26)
      want: >= 3 samples
 PASS 1.7 the stretch only ever rises during the intro
      got:  rising
      want: rising
 PASS 1.7b the percent field read a whole number at every sample of the open-up (never 12.3 or 0.27)
-     got:  31 samples: ["0","1","3","5","9","14","19","22","24","26","27"]
+     got:  30 samples: ["0","1","3","5","9","14","19","22","24","26","27"]
      want: only whole numbers, at least three different
 PASS 1.8 ready within the 6 s limit plus load
-     got:  3895 ms
+     got:  3578 ms
      want: < 9000 ms
 PASS 1.9 no error flag on the page
      got:  
@@ -56,7 +56,7 @@ PASS 2.2 same view: stretch, rotation, zoom, pan, lens, theme
      got:  {"stretch":0.2701623164834718,"rot":{"x":-14,"y":-38,"z":0},"zoom":1}
      want: {"stretch":0.2701623164834718,"rot":{"x":-14,"y":-38,"z":0},"zoom":1}
 PASS 2.3 no intro: the stretch never moves after the document appears
-     got:  spread 0.00e+0 over 3 samples
+     got:  spread 0.00e+0 over 4 samples
      want: < 1e-6
 PASS 2.4 sheets laid out in place (no glide to wait for)
      got:  stretch 0.2701623164834718
@@ -129,30 +129,30 @@ PASS 4.0c nothing floats over the stage except the tool rail and the dock
      got:  ["toolRail","dock"]
      want: ["dock","toolRail"]
 PASS 4.1 a real drag on the stage turns the deck
-     got:  -14,-38 -> -38.3,19.8
+     got:  -14,-38 -> -38.9,20.5
      want: both angles changed
 PASS 4.2 the X, Y, Z fields follow the drag
-     got:  {"fx":-38.3,"fy":19.8,"fz":27.7}
-     want: {"x":-38.3,"y":19.8,"z":27.7}
+     got:  {"fx":-38.9,"fy":20.5,"fz":28.3}
+     want: {"x":-38.9,"y":20.5,"z":28.3}
 PASS 4.2b after the drag (a framed view): no pane lies under any interface element over the stage (toolRail, dock)
      got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
      want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
      screenshot S5-05-orbited.png
 PASS 4.3 a click on the field opens it for typing with the text selected
-     got:  {"tag":"INPUT","value":"19.8","selected":true}
+     got:  {"tag":"INPUT","value":"20.5","selected":true}
      want: INPUT with its text selected
 PASS 4.4 typing 30 in the Y field turns the deck to 30
      got:  rot.y 30
      want: 30
 PASS 4.5 typing -25 in the X field turns the deck to -25 (Y stays 30)
-     got:  {"x":-25,"y":30,"z":27.7}
+     got:  {"x":-25,"y":30,"z":28.3}
      want: {"x":-25,"y":30,...}
 PASS 4.5b typing 120 in the Y field (past 90 degrees) leaves 120 on the field and X, Z as they were, and the deck is turned to that orientation
-     got:  {"fields":[-25,120,27.7],"stage":{"x":-25,"y":120,"z":27.7}}
-     want: X -25, Y 120, Z 27.7, deck at that orientation
+     got:  {"fields":[-25,120,28.3],"stage":{"x":-25,"y":120,"z":28.3}}
+     want: X -25, Y 120, Z 28.3, deck at that orientation
 PASS 4.5c a zoom of the stage afterwards leaves the typed numbers on the fields exactly as they were
-     got:  {"before":[-25,120,27.7],"after":[-25,120,27.7],"zoom":1.568312185490169}
-     want: [-25,120,27.7]
+     got:  {"before":[-25,120,28.3],"after":[-25,120,28.3],"zoom":1.568312185490169}
+     want: [-25,120,28.3]
 PASS 4.5d a view preset pressed after typing (key 5, Back) shows its own triple, 0, 180, 0
      got:  {"fields":[0,180,0],"storeViewRot":{"x":0,"y":180,"z":0}}
      want: [0,180,0]
@@ -163,10 +163,10 @@ PASS 4.7 the orientation cube: its +Y disc gives the Top view (-90,0,0)
      got:  {"x":-90,"y":0,"z":0}
      want: {"x":-90,"y":0,"z":0}
 PASS 4.8 dragging the orientation cube orbits too
-     got:  {"x":-90,"y":0,"z":0} -> {"x":-76.9,"y":-1.9,"z":-15.8}
+     got:  {"x":-90,"y":0,"z":0} -> {"x":-82.2,"y":-0.7,"z":-9.4}
      want: changed
 PASS 4.8b the X, Y, Z fields beside the cube follow a drag on the cube
-     got:  [-76.9,-1.9,-15.8] vs {"x":-76.9,"y":-1.9,"z":-15.8}
+     got:  [-82.2,-0.7,-9.4] vs {"x":-82.2,"y":-0.7,"z":-9.4}
      want: equal to the view angles (whole degrees)
      screenshot S5-31-view-panel-cube-dragged.png
 PASS 4.8c the View panel's "Straight on" button turns the deck to the Front view and the fields read 0, 0, 0
@@ -190,3 +190,626 @@ PASS 4.9a Views menu: Three-quarter - the X, Y, Z fields read exactly the preset
 PASS 4.9b Three-quarter view: no pane lies under any interface element over the stage (toolRail, dock)
      got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
      want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+PASS 4.9 Views menu: Side gives the 0,-90,0 orientation
+     got:  fields {"x":0,"y":-90,"z":0}
+     want: 0,-90,0 (or its equal under Euler wrap-around)
+PASS 4.9a Views menu: Side - the X, Y, Z fields read exactly the preset's own triple
+     got:  {"fields":[0,-90,0],"storeViewRot":{"x":0,"y":-90,"z":0}}
+     want: [0,-90,0]
+PASS 4.9b Side view: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+PASS 4.9 Views menu: Top gives the -90,0,0 orientation
+     got:  fields {"x":-90,"y":0,"z":0}
+     want: -90,0,0 (or its equal under Euler wrap-around)
+PASS 4.9a Views menu: Top - the X, Y, Z fields read exactly the preset's own triple
+     got:  {"fields":[-90,0,0],"storeViewRot":{"x":-90,"y":0,"z":0}}
+     want: [-90,0,0]
+PASS 4.9b Top view: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+PASS 4.9 Views menu: Back gives the 0,180,0 orientation
+     got:  fields {"x":0,"y":180,"z":0}
+     want: 0,180,0 (or its equal under Euler wrap-around)
+PASS 4.9a Views menu: Back - the X, Y, Z fields read exactly the preset's own triple
+     got:  {"fields":[0,180,0],"storeViewRot":{"x":0,"y":180,"z":0}}
+     want: [0,180,0]
+PASS 4.9b Back view: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+PASS 4.10 the wheel zooms in
+     got:  zoom 2.117
+     want: > 1.3
+PASS 4.11 right-drag pans
+     got:  {"x":0.03294972803947058,"y":-0.07103089190802361}
+     want: not 0,0
+PASS 4.12 Fit brings zoom to 1 and pan to 0
+     got:  zoom 1.000 pan {"x":0,"y":0}
+     want: zoom 1, pan 0,0
+PASS 4.12b after Fit: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+PASS 4.13 Spin turns the deck on its own
+     got:  spin true, rot.y -38 -> -23.18
+     want: spin true and Y changed
+PASS 4.14 and Spin again stops it
+     got:  spin false, rot.y -17.18 -> -17.18
+     want: spin false, no more change
+PASS 4 no console error during this section
+     got:  []
+     want: []
+
+== 5. Selecting and the move, rotate and scale tools ==
+PASS 5.1 a real hover over a part of Town makes Town the hovered layer
+     got:  {"x":716,"y":437}
+     want: a point where store.state.hover is Town
+PASS 5.2 a click on the part selects its layer in the store, the list and the inspector
+     got:  {"store":true,"list":true,"inspector":"Layer | Town | Position | X | 0 | px | Y | 0 | px | Depth | 0 | px | Rotation | X | 0 | ° | Y | 0 | ° | Z | 0 | "}
+     want: all three show Town
+PASS 5.3 a click on empty stage clears the selection
+     got:  null
+     want: null
+PASS 5.4 move tool: the rail shows Move and the selected layer carries the translate handles
+     got:  {"tool":"move","gizmo":{"visible":true,"mode":"translate"}}
+     want: move active, translate handles
+     screenshot S5-06-tool-move.png
+PASS 5.4b move tool: there is a point on the layer clear of the handles
+     got:  {"x":745,"y":457}
+     want: a point where hover is Town
+PASS 5.5 move tool: dragging the layer moves it and the grabbed point stays under the pointer
+     got:  t {"x":0,"y":0} -> {"x":685.1,"y":180.5}, the grabbed point ends 0.0 px from the pointer
+     want: moved in x and y, within 4 px of the pointer
+PASS 5.6 move tool: one Ctrl+Z puts it all the way back
+     got:  {"x":0,"y":0}
+     want: {"x":0,"y":0}
+PASS 5.7 move tool: Ctrl+Shift+Z puts it forward again
+     got:  {"x":685.1,"y":180.5}
+     want: {"x":685.1,"y":180.5}
+PASS 5.8 rotate tool: the gizmo shows its rings on the selected layer
+     got:  {"visible":true,"mode":"rotate"}
+     want: visible, rotate
+     screenshot S5-07-tool-rotate.png
+PASS 5.9 rotate tool: a ring is found under the pointer
+     got:  {"x":714.3187598097584,"y":428.5701789112582,"axis":"Y","cx":707.3905565794829,"cy":424.5701789112582}
+     want: a Y or X ring
+PASS 5.10 rotate tool: a real mouse move over it picks the ring
+     got:  Y
+     want: Y
+PASS 5.11 rotate tool: dragging the Y ring turns the layer and the inspector field shows it
+     got:  ry 0 -> 30.9, inspector 30.9
+     want: changed by more than 3 degrees and equal to the field
+PASS 5.12 rotate tool: one Ctrl+Z undoes the whole drag
+     got:  {"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}
+     want: {"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}
+PASS 5.13 rotate tool: Ctrl+Shift+Z brings it back
+     got:  {"x":0,"y":0,"z":0,"rx":0,"ry":30.9,"rz":0,"sx":1,"sy":1,"opacity":1}
+     want: {"x":0,"y":0,"z":0,"rx":0,"ry":30.9,"rz":0,"sx":1,"sy":1,"opacity":1}
+PASS 5.14 scale tool: the gizmo shows its handles on the selected layer
+     got:  {"visible":true,"mode":"scale"}
+     want: visible, scale
+     screenshot S5-08-tool-scale.png
+PASS 5.15 scale tool: a handle is found under the pointer
+     got:  {"x":715.3905565794829,"y":424.5701789112582,"axis":"X","cx":707.3905565794829,"cy":424.5701789112582}
+     want: an X, Y or XY handle
+PASS 5.16 scale tool: dragging the X handle outward scales the layer and the inspector shows it
+     got:  sx 1 -> 8.379, sy 1 -> 1, fields 837.9% x 100%
+     want: a scale changed, fields equal
+PASS 5.17 scale tool: one Ctrl+Z undoes the whole drag
+     got:  {"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}
+     want: {"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}
+PASS 5 no console error during this section
+     got:  []
+     want: []
+
+== 6. The layers list ==
+PASS 6.1 hide: the layer is hidden in the store, the row and the deck
+     got:  {"visible":false,"row":true,"sheet":false,"panes":12}
+     want: hidden everywhere, 12 panes
+PASS 6.2 hide: undo shows it again
+     got:  panes 13
+     want: the same layers as before, 13 panes
+PASS 6.3 lock: the layer is locked in the store and the row
+     got:  {"locked":true,"row":true}
+     want: locked, row marked
+PASS 6.4 lock: candidate points on the locked layer exist
+     got:  60
+     want: > 0
+PASS 6.5 lock: a locked layer cannot be hovered or picked on the stage
+     got:  hover null, selection null
+     want: neither is Palms
+PASS 6.6 lock: the layer menu cannot Delete a locked layer
+     got:  {"disabled":true}
+     want: {"disabled":true}
+PASS 6.7 lock: undo unlocks it
+     got:  locked false
+     want: false, document as before
+PASS 6.8 rename: a double click on the name opens the name field with the text
+     got:  {"cls":"lrow__rename","value":"Sea"}
+     want: lrow__rename with "Sea"
+PASS 6.9 rename: Enter keeps the new name in the store and the list
+     got:  ["Boat","Harbour sea","Far hills"]
+     want: Harbour sea in place of Sea
+PASS 6.10 rename: undo brings the old name back
+     got:  Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
+     want: Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
+PASS 6.11 rename: Escape leaves the name as it was
+     got:  Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
+     want: unchanged
+PASS 6.12 reorder: dragging Title down four rows puts it between Wall and Palms
+     got:  index 8, list Birds > Cat > Bougainvillea > Wall > Title > Palms > Town
+     want: index 8, Wall > Title > Palms
+PASS 6.13 reorder: the deck follows (Title is the ninth sheet from the back)
+     got:  sheet index 8
+     want: 8
+PASS 6.14 reorder: undo restores the order
+     got:  Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
+     want: Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
+PASS 6.15 duplicate: the menu adds one layer next to the original
+     got:  14 layers, ["Cat","Cat copy"]
+     want: 14 layers, Cat and its copy
+PASS 6.16 duplicate: undo removes it
+     got:  13 layers
+     want: 13, as before
+PASS 6.17 delete: the menu removes the layer from the list and the deck
+     got:  12 layers
+     want: 12 without Wall
+PASS 6.18 delete: undo puts it back where it was
+     got:  Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
+     want: Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
+PASS 6.19 clicking a row selects its layer
+     got:  Lgicwktpl
+     want: Town
+PASS 6.20 the list keeps the arrow keys: ArrowDown selects the next layer down and nothing is nudged
+     got:  selection Boat
+     want: Boat, no transform changed
+PASS 6 no console error during this section
+     got:  []
+     want: []
+
+== 7. Keyboard shortcuts ==
+PASS 7.1 key M picks the move tool
+     got:  {"tool":"move","rail":"move"}
+     want: move
+PASS 7.1 key R picks the rotate tool
+     got:  {"tool":"rotate","rail":"rotate"}
+     want: rotate
+PASS 7.1 key S picks the scale tool
+     got:  {"tool":"scale","rail":"scale"}
+     want: scale
+PASS 7.1 key O picks the orbit tool
+     got:  {"tool":"orbit","rail":"orbit"}
+     want: orbit
+PASS 7.2 key F frames the deck (zoom back to 1, pan to 0)
+     got:  zoom 2.12 -> 1.000
+     want: zoom 1, pan 0
+PASS 7.3 key 1 turns the deck to the front view
+     got:  fields {"x":0,"y":0,"z":0}
+     want: 0,0,0
+PASS 7.3b key 1: the X, Y, Z fields show exactly the front preset's own triple (not an equal turn written another way)
+     got:  {"fields":[0,0,0],"stage":{"x":0,"y":0,"z":0},"storeViewRot":{"x":0,"y":0,"z":0}}
+     want: [0,0,0]
+PASS 7.3 key 2 turns the deck to the threeQuarter view
+     got:  fields {"x":-14,"y":-38,"z":0}
+     want: -14,-38,0
+PASS 7.3b key 2: the X, Y, Z fields show exactly the threeQuarter preset's own triple (not an equal turn written another way)
+     got:  {"fields":[-14,-38,0],"stage":{"x":-14,"y":-38,"z":0},"storeViewRot":{"x":-14,"y":-38,"z":0}}
+     want: [-14,-38,0]
+PASS 7.3 key 3 turns the deck to the right view
+     got:  fields {"x":0,"y":-90,"z":0}
+     want: 0,-90,0
+PASS 7.3b key 3: the X, Y, Z fields show exactly the right preset's own triple (not an equal turn written another way)
+     got:  {"fields":[0,-90,0],"stage":{"x":0,"y":-90,"z":0},"storeViewRot":{"x":0,"y":-90,"z":0}}
+     want: [0,-90,0]
+PASS 7.3 key 4 turns the deck to the top view
+     got:  fields {"x":-90,"y":0,"z":0}
+     want: -90,0,0
+PASS 7.3b key 4: the X, Y, Z fields show exactly the top preset's own triple (not an equal turn written another way)
+     got:  {"fields":[-90,0,0],"stage":{"x":-90,"y":0,"z":0},"storeViewRot":{"x":-90,"y":0,"z":0}}
+     want: [-90,0,0]
+PASS 7.3 key 5 turns the deck to the back view
+     got:  fields {"x":0,"y":180,"z":0}
+     want: 0,180,0
+PASS 7.3b key 5: the X, Y, Z fields show exactly the back preset's own triple (not an equal turn written another way)
+     got:  {"fields":[0,180,0],"stage":{"x":0,"y":180,"z":0},"storeViewRot":{"x":0,"y":180,"z":0}}
+     want: [0,180,0]
+PASS 7.3c pressing 4 and then 5 (Top, then Back) leaves the fields at 0, 180, 0
+     got:  {"fields":[0,180,0],"storeViewRot":{"x":0,"y":180,"z":0}}
+     want: [0,180,0]
+PASS 7.4 key T starts the spin and T again stops it
+     got:  rot.y -38 -> -24, after stop -23.34 -> -23.34
+     want: spins, then still
+PASS 7.5 keys . and , move the stretch by 0.05 (a held key keeps going)
+     got:  0.55, 0.45, 0.6
+     want: 0.55, 0.45, 0.6
+PASS 7.6 setup: Cat is selected by a click on the stage
+     got:  true
+     want: true
+PASS 7.7 keys ] and [ bring the layer forward and send it back, one undo step each
+     got:  index 10 > 11 > 10 > 10
+     want: 10 > 11 > 10 > 10
+PASS 7.8 key H hides the selected layer and shows it again
+     got:  {"hidden":true,"panes":12,"shownAgain":true}
+     want: hidden with 12 panes, then visible
+PASS 7.9 key L locks the layer; while locked Delete and the arrows do nothing
+     got:  {"locked":true,"count":13,"x":0}
+     want: locked, 13 layers, x unchanged
+PASS 7.10 key L unlocks it again
+     got:  locked false
+     want: false
+PASS 7.11 key Delete removes the selected layer and Ctrl+Z puts it back
+     got:  12 layers after, 13 after undo
+     want: 12, then 13 as before
+PASS 7.12 key Backspace removes it too
+     got:  12
+     want: 12
+PASS 7.13 Ctrl+D duplicates the selected layer
+     got:  14 layers
+     want: 14
+PASS 7.14 arrows nudge the layer 1 px, Shift+arrow 10 px
+     got:  x 0 > 3, y 0 > 10
+     want: x +3, y +10
+PASS 7.15 each arrow press is one undo step
+     got:  after 1 undo {"x":3,"y":0}, after 2 {"x":2,"y":0}
+     want: y first, then one x step
+PASS 7.16 a held arrow moves on and is one undo step (plus the first press)
+     got:  x 0 > 5 > 1 > 0
+     want: x 0 > 5 > 1 > 0
+PASS 7.17 Ctrl+Z undoes, Ctrl+Y and Ctrl+Shift+Z both redo
+     got:  x -1 > 0 > -1 > -1
+     want: x -1 > 0 > -1 > -1
+PASS 7.18 every key the studio handles is preventDefault-ed
+     got:  60 keys seen, not prevented: []
+     want: none
+PASS 7.19 keys the studio does not use are left alone
+     got:  [{"key":"x","prevented":false},{"key":"q","prevented":false},{"key":"w","prevented":false}]
+     want: three keys, none prevented
+PASS 7.20 and they changed nothing
+     got:  orbit
+     want: orbit
+PASS 7.21 Ctrl+O opens the file picker (a multi-file input for pictures)
+     got:  {"type":"file","multiple":true,"accept":".svg,.png,.jpg,.jpeg,.webp,.json,image/*"}
+     want: a file input, multiple, accepting svg, png, json
+PASS 7.22 Ctrl+S downloads the project file
+     got:  paper-theatre-20261215-113718.nb3.json 96456 bytes
+     want: paper-theatre-<stamp>.nb3.json
+PASS 7.23 Ctrl+E downloads the view as a PNG
+     got:  paper-theatre-20261215-113720.png {"w":2232,"h":1664,"bits":8,"colorType":6}
+     want: paper-theatre-<stamp>.png, a PNG
+PASS 7.24 ? opens the shortcuts dialog
+     got:  {"modal":true,"title":"Shortcuts"}
+     want: a modal titled Shortcuts
+     screenshot S5-16-dialog-shortcuts.png
+PASS 7.25 with a dialog open the studio keys are ignored
+     got:  orbit
+     want: orbit
+PASS 7.26 Esc closes the dialog first and keeps the selection
+     got:  {"modal":false,"selection":true}
+     want: dialog closed, selection kept
+PASS 7.27 Esc closes an open menu first and keeps the selection
+     got:  {"pop":false,"selection":true}
+     want: menu closed, selection kept
+PASS 7.28 Esc with nothing open clears the selection
+     got:  null
+     want: null
+PASS 7.29 while a text field has the focus H, M and L change nothing
+     got:  {"focus":"docname__input","visible":true,"locked":false,"tool":"orbit"}
+     want: field focused, nothing changed
+PASS 7.30 on a Hebrew keyboard the R key still picks the rotate tool
+     got:  rotate
+     want: rotate
+PASS 7 no console error during this section
+     got:  []
+     want: []
+
+== 8. Opening: dropped file, picker, add layer, saved project, bring back ==
+PASS 8.0 setup: an edited demo (Birds hidden, Cat locked, Sea renamed, Town nudged 3 px)
+     got:  [["Harbour",true,false,0],["Town",true,false,3],["Cat",true,true,0],["Birds",false,false,0]]
+     want: all four edits in place
+PASS 8.1 dropping the demo SVG opens it as a new picture with its 13 layers, as a fresh open gives them
+     got:  {"toast":"Opened Paper theatre","layers":13,"name":"Paper theatre"}
+     want: 13 fresh layers (no Harbour, Birds shown, Cat unlocked), toast "Opened ..."
+PASS 8.2 the new picture opens up (stretch for 13 layers, three-quarter view)
+     got:  stretch 0.2702
+     want: 0.2702
+PASS 8.3 the toast offers "Bring back the last picture"
+     got:  "Bring back the last picture"
+     want: "Bring back the last picture"
+     screenshot S5-17-toast-bring-back.png
+PASS 8.4 "Bring back the last picture" restores the edited document exactly (names, order, visibility, locks, transforms)
+     got:  [["Harbour",true,false,0],["Town",true,false,3],["Cat",true,true,0],["Birds",false,false,0]]
+     want: the same as before the drop
+PASS 8.5 a PNG from the file picker opens as one layer, flat, at its own size
+     got:  {"name":"S5 photo","layers":1,"frame":{"w":480,"h":320},"stretch":0}
+     want: 1 layer, 480x320, stretch 0, front
+PASS 8.6 one layer: the stretch group is switched off with its hint
+     got:  is-off true
+     want: true
+     screenshot S5-18-one-layer-png.png
+PASS 8.7 the + button adds a PNG as a new layer on top, transparent where the PNG is
+     got:  {"layers":["S5 photo","S5 sticker"],"mask":{"w":139,"h":139,"corner":0,"middle":255}}
+     want: 2 layers, S5 sticker on top with a transparent corner and an opaque middle
+PASS 8.8 a PNG dropped on the stage opens it as its own picture
+     got:  {"n":1,"name":"S5 sticker"}
+     want: 1 layer named S5 sticker
+PASS 8.9 setup: edits for the project file (hidden, locked, renamed, moved, rotated, scaled)
+     got:  {"palms":{"x":40,"y":0,"z":0,"rx":0,"ry":0,"rz":12,"sx":1,"sy":1,"opacity":1},"town":{"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1.3,"sy":1.3,"opacity":1}}
+     want: Palms x 40 rz 12, Town scaled
+PASS 8.10 Ctrl+S gives a real JSON project file
+     got:  paper-theatre-20261215-113742.nb3.json, 96466 bytes, keys ["app","version","name","frame","meta","layers"]
+     want: valid JSON, application/json
+PASS 8.11 dropping the saved project brings back the same names, order, visibility, locks and transforms
+     got:  13 layers, name "Paper theatre" (was "Paper theatre")
+     want: same 13 layers as saved
+PASS 8 no console error during this section
+     got:  []
+     want: []
+
+== 9. Exports ==
+PASS 9.1 View as PNG: a real PNG of the stage at twice its size, opaque background
+     got:  paper-theatre-20261215-113751.png {"w":2232,"h":1664,"tl":[255,255,255,255],"stage":{"w":1116,"h":832}}
+     want: PNG ~2x {"w":1116,"h":832}, corner alpha 255
+     screenshot S5-19-menu-after-export.png
+PASS 9.2 View as PNG, no background: transparent corners, picture in the middle
+     got:  paper-theatre-20261215-113752.png {"w":2232,"h":1664,"tl":[0,0,0,0],"br":[0,0,0,0],"mid":[39,143,128,255]}
+     want: PNG with corner alpha 0
+PASS 9.3 Flat picture as PNG: exactly the frame size
+     got:  paper-theatre-20261215-113753.png 1600x1000
+     want: 1600x1000
+PASS 9.4 Flat picture as PNG leaves hidden layers out (hiding Sky makes the corner transparent)
+     got:  {"tl":[0,0,0,0],"mid":[229,143,160,255]}
+     want: corner alpha 0
+PASS 9.5 Layered SVG: a real SVG that opens again with the same 13 layers in the same order
+     got:  paper-theatre-20261215-113755.svg, 57519 bytes, 13 layers on re-import
+     want: 13 layers, same names and order
+PASS 9.6 Project file: valid JSON that opens again with the same layers
+     got:  paper-theatre-20261215-113756.nb3.json, keys ["app","version","name","frame","meta","layers"], 13 layers on re-import
+     want: 13 layers, same names
+PASS 9.7 a layer's own menu saves it as cat.png with transparent corners
+     got:  cat.png 149x161 tl alpha 0
+     want: cat.png, a PNG, transparent corner
+PASS 9.8 every save raises a "Saved <file>" toast
+     got:  ["Saved paper-theatre-20261215-113755.svg","Saved paper-theatre-20261215-113756.nb3.json","Saved cat.png"]
+     want: a Saved toast
+PASS 9 no console error during this section
+     got:  []
+     want: []
+
+== 10. Generate, find the parts, split, rebuild, call log (fake paid routes) ==
+PASS 10.0 the paid buttons are enabled (the server reports an OpenRouter key)
+     got:  {"caps":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":true,"browserKey":false,"direct":false,"previous":null},"enabled":[true,true,true]}
+     want: openrouter true, three buttons enabled
+     screenshot S5-10-dialog-generate.png
+PASS 10.0a Generate opens on the default size 1K (nothing stored yet) and its price line is the 1K price
+     got:  {"size":"1K","note":"One Nano Banana 3 call, about $0.05.","stored":null}
+     want: 1K, "One Nano Banana 3 call, about $0.05.", nothing stored
+PASS 10.1 Generate: the button waits for a prompt and then enables
+     got:  {"emptyDisabled":true,"enabledNow":true}
+     want: disabled when empty, enabled after typing
+PASS 10.2 Generate: the picture arrives as a one-layer document in the asked shape
+     got:  {"layers":1,"name":"A small red house","frame":{"w":960,"h":540}}
+     want: 1 layer, 16:9
+PASS 10.3 Generate: one call went out, the spend meter shows its cost
+     got:  {"calls":["generate"],"spend":0.05,"meter":"$0.05"}
+     want: one generate call, meter $0.05
+PASS 10.3b Generate: the request carried size 1K (and so cost the 1K price)
+     got:  {"size":"1K","cost":0.05}
+     want: 1K, 0.05
+PASS 10.4 Generate: the toast says "Picture ready" with the cost and offers the previous picture back
+     got:  ["Picture ready · $0.05"]
+     want: Picture ready · $…, with the bring-back action
+PASS 10.4b one-layer picture: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":1,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+PASS 10.5 Find the parts for me fills the list
+     got:  ["Sun","House","Tree"]
+     want: ["Sun","House","Tree"]
+PASS 10.5b Split opens on the same 1K and its price line is 4 calls at the 1K price
+     got:  {"size":"1K","note":"4 calls, about $0.20."}
+     want: 1K, "4 calls, about $0.20."
+     screenshot S5-11-dialog-split-form.png
+     screenshot S5-12-dialog-split-running.png
+PASS 10.6 Split: a progress list runs and the busy chip counts it
+     got:  {"shown":true,"text":"Cutting out… 0 of 4"}
+     want: busy chip "Cutting out…"
+PASS 10.7 Split: the picture became a plate and three cut-outs (four layers), the deck opens up
+     got:  {"layers":["Background","Tree","House","Sun"],"stretch":0.6}
+     want: 4 layers, stretch 0.600
+PASS 10.8 Split: the calls were one detect, three cut-outs and one plate
+     got:  ["generate","/api/detect","plate","cutout","cutout","cutout"]
+     want: detect, 3 cutout, plate
+PASS 10.8b Split: all four picture calls carried size 1K
+     got:  ["1K","1K","1K","1K"]
+     want: ["1K","1K","1K","1K"]
+PASS 10.9 Split: the toast and the spend meter show the cost
+     got:  {"toasts":["Split into 4 layers · $0.20"],"spend":0.252,"meter":"$0.25"}
+     want: Split into 4 layers · $…, meter $0.25
+     screenshot S5-13-after-split.png
+PASS 10.9b split deck (4 layers): no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":4,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+PASS 10.10 Split: Ctrl+Z brings the single picture back
+     got:  A small red house
+     want: one layer
+PASS 10.11 Split: Ctrl+Shift+Z splits it again
+     got:  4
+     want: 4
+FAIL 10 ran to the end
+     got:  threw: Error: cdp eval: TypeError: Cannot read properties of null (reading 'value') |     at <anonymous>:1:46 |     at Object.eval (file:///home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/tools/cdp.mjs:139:17)
+     want: no exception
+PASS 10 no console error during this section
+     got:  []
+     want: []
+
+== 11. Empty state and the demo button ==
+PASS 11.1 with no document the empty state shows its four ways in
+     got:  {"shown":true,"title":"Drop a picture or a layered SVG","doc":null,"buttons":["Open a file","Load the demo","Open a sample","Generate a picture","Add your OpenRouter key"],"visible":["Open a file","Load the demo","Open a sample","Generate a picture"]}
+     want: shown, no document, 4 visible buttons
+PASS 11.2 and an error toast says why
+     got:  ["The demo picture could not be loaded."]
+     want: The demo picture could not be loaded.
+     screenshot S5-20-empty-state.png
+PASS 11.3 Split and Rebuild are off with no picture
+     got:  [true,true]
+     want: [true,true]
+PASS 11.3b with no picture the View panel is dimmed and out of reach: inert, reset off, a click on the cube changes nothing
+     got:  {"cls":true,"inert":true,"opacity":0.45,"resetOff":true,"rotBefore":{"x":0,"y":0,"z":0},"rotAfter":{"x":0,"y":0,"z":0}}
+     want: is-empty, inert, dimmed, reset off, view unchanged
+PASS 11.4 keys that need a picture do nothing and raise no error
+     got:  no document, no error
+     want: no document, no error
+PASS 11.5 "Open a file" opens the file picker
+     got:  1
+     want: 1
+PASS 11.6 "Generate a picture" opens the Generate dialog
+     got:  true
+     want: true
+PASS 11.7 "Load the demo" opens the demo and plays the open-up
+     got:  {"layers":13,"stretch":0.2701623164834718}
+     want: 13 layers, stretch 0.270, seen rising
+PASS 11.8 and with the demo open the View panel is live again
+     got:  {"cls":false,"inert":false,"resetOff":false}
+     want: not empty, not inert, reset on
+PASS 11 no console error during this section
+     got:  []
+     want: []
+
+== 12. Options: dark stage, names, sheets, More ==
+     screenshot S5-22-options-popover.png
+PASS 12.1 Options: the Darkroom switch turns the stage dark
+     got:  dark
+     want: dark
+PASS 12.2 Options: the Names switch hides the sheet names
+     got:  {"showLabels":false,"tagsShownBefore":11,"tagsShownNow":0}
+     want: showLabels false, name tags shown before and none now
+PASS 12.2b and the Names switch brings them back
+     got:  11
+     want: 11
+     screenshot S5-09-dark-stage.png
+PASS 12.2c dark stage: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+PASS 12.3 Options: the Sheets switch removes the outlines
+     got:  false
+     want: false
+PASS 12.4 Options: the Light table switch brings the light stage back
+     got:  {"theme":"light","sheets":true}
+     want: light, sheets on
+PASS 12.5a at 1440 px the dock shows its tools themselves and not the More button
+     got:  none
+     want: none
+PASS 12.5b at 1100 px wide the dock folds its tools into a More button
+     got:  {"more":"flex","tools":"none"}
+     want: More shown, tools hidden
+PASS 12.5 More: the five views, Spin, Fit and the options (Sheets, Names) in one popover
+     got:  {"more":["Front","Three-quarter","Side","Top","Back","Spin","Fit to the stage"],"switches":["Sheets","Names"]}
+     want: the five views, Spin and Fit, the Sheets and Names switches
+     screenshot S5-23-more-popover.png
+PASS 12.6 More: a view chosen there turns the deck (Top is -90, 0, 0)
+     got:  fields {"x":-89.29,"y":-0.32,"z":-0.24}
+     want: -90,0,0 (or its equal under Euler wrap-around)
+PASS 12 no console error during this section
+     got:  []
+     want: []
+
+== 13. Video of a move (local ffmpeg) ==
+PASS 13.1 the Export menu offers "Video of a move…" and it is enabled (ffmpeg is there)
+     got:  [{"label":"View as PNGCtrl+E","disabled":false},{"label":"View as PNG, no background","disabled":false},{"label":"Flat picture as PNG","disabled":false},{"label":"Layered SVG","disabled":false},{"label":"Project fileCtrl+S","disabled":false},{"label":"Video of a move…","disabled":false}]
+     want: enabled
+     screenshot S5-24-dialog-video.png
+PASS 13.2 recording: the dialog counts frames, the busy chip shows "Recording…", Stop is there
+     got:  {"frames":"Frame 3 of 120","busy":"Recording… 3 of 120","has":true}
+     want: Frame n of 120, Recording…, a Stop button
+     screenshot S5-25-dialog-video-running.png
+PASS 13.3 Stop returns to the form with no error and the busy chip gone
+     got:  {"error":false,"busy":null}
+     want: {"error":false,"busy":null}
+PASS 13.4 a full recording ends in a real MP4 the dialog can play
+     got:  {"src":"http://127.0.0.1:4577/exports/paper-theatre-20261215-113909.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-113909.mp4","status":200,"type":"video/mp4","length":2648406}
+     want: status 200, video/mp4, > 5 KB
+     screenshot S5-26-dialog-video-done.png
+PASS 13.5 the recording left no busy chip behind
+     got:  null
+     want: null
+     removed the recording /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-113909.mp4 (made by this check)
+PASS 13 no console error during this section
+     got:  []
+     want: []
+
+== 14. Page switches: state parameters, demo=1, reduced motion, error hooks ==
+PASS 14.1 a state-parameter page sets the ready marker and the stage numbers (instant, no animation needed)
+     got:  {"ready":true,"instant":true,"n":12,"stretch":0.5,"rot":{"x":-20,"y":30,"z":10}}
+     want: ready, instant, 12 shown sheets (the saved session has Birds hidden)
+PASS 14.2 stretch, rot, zoom, lens, theme, sheets and names come from the address
+     got:  {"stretch":0.5,"rot":{"x":-20,"y":30,"z":10},"zoom":1.5,"fov":40,"theme":"dark","sheets":false,"labels":false}
+     want: stretch 0.5, rot -20,30,10, zoom 1.5, fov 40, dark, no sheets, no names
+PASS 14.3 select=3 picks the fourth layer from the back and tool=rotate the rotate tool
+     got:  {"selected":"Far hills","tool":"rotate"}
+     want: "Far hills", rotate
+PASS 14.4 t= sets the selected layer's transform
+     got:  {"x":10,"y":20,"z":0,"rx":0,"ry":15,"rz":0,"sx":1.2,"sy":1.2,"opacity":1}
+     want: {"x":10,"y":20,"z":0,"rx":0,"ry":15,"rz":0,"sx":1.2,"sy":1.2}
+PASS 14.5 the parameter page saved nothing: a plain reload shows the session from before it (Birds hidden, no transform, flat, light)
+     got:  {"stretch":0,"theme":"light","sameLayers":true}
+     want: the saved session, unchanged
+PASS 14.6 dialog=shortcuts opens the Shortcuts dialog
+     got:  Shortcuts
+     want: Shortcuts
+PASS 14.7 menu=export opens the Export menu
+     got:  ["View as PNG","View as PNG, no background","Flat picture as PNG","Layered SVG","Project file","Video of a move…"]
+     want: the export items
+PASS 14.8 select=2 with menu=layer opens that layer's row menu
+     got:  ["Rename","Duplicate","Reset position","Save as PNG","Delete"]
+     want: Rename, Duplicate, ... Delete
+PASS 14.9 spin=1 starts the spin
+     got:  true
+     want: true
+PASS 14.10 demo=1 opens the untouched demo (Birds shown again) in place of the saved session
+     got:  {"visible":true}
+     want: Birds visible, source demo
+PASS 14.11 with reduced motion the demo is opened up the moment the page is ready (no animation)
+     got:  {"stretch":0.2701623164834718,"rot":{"x":-14,"y":-38,"z":0},"n":13}
+     want: stretch 0.270, rot -14,-38
+PASS 14.12 an error event and an unhandled rejection both leave their text on body[data-error]
+     got:  S5 probe error | S5 probe rejection
+     want: both texts
+PASS 14 no console error during this section
+     got:  []
+     want: []
+
+== 15. One Nano Banana 3 size for Generate, Split and Rebuild (remembered, priced, sent) ==
+PASS 15.1 Generate opens on 1K ("about $0.05", nothing stored); 4K reads "about $0.14", 2K "about $0.07"; the last pick, 2K, is stored under nb3.size
+     got:  {"opened":{"size":"1K","note":"One Nano Banana 3 call, about $0.05.","stored":null},"prices":{"4K":"One Nano Banana 3 call, about $0.14.","2K":"One Nano Banana 3 call, about $0.07."},"picked":{"size":"2K","stored":"2K"}}
+     want: 1K / $0.05 / nothing stored; 4K $0.14; 2K $0.07; stored "2K"
+PASS 15.2 Split opens on the 2K picked in the Generate dialog ("4 calls, about $0.28"); picking 4K reads "4 calls, about $0.54" and is stored
+     got:  {"opened":{"size":"2K","note":"4 calls, about $0.28."},"picked":{"size":"4K","note":"4 calls, about $0.54.","stored":"4K"}}
+     want: 2K / 4 calls $0.28; then 4K / 4 calls $0.54; stored "4K"
+PASS 15.3 Rebuild opens on the 4K picked in the Split dialog ("1 call, about $0.14"); picking 2K reads "about $0.07" and is stored
+     got:  {"opened":{"size":"4K","note":"1 call, about $0.14. The result opens as a new picture."},"picked":{"size":"2K","note":"1 call, about $0.07. The result opens as a new picture.","stored":"2K"}}
+     want: 4K / $0.14; then 2K / $0.07; stored "2K"
+     screenshot S5-32-dialog-rebuild-size-2k.png
+PASS 15.4 the Rebuild request my fake received says size 2K and was billed at the 2K price (the edit in main.js passes it on)
+     got:  [{"size":"2K","cost":0.07}]
+     want: one call, size 2K, 0.07
+PASS 15.5 Generate opens on 2K again and the request my fake received says size 2K
+     got:  {"dialog":"2K","requests":[{"size":"2K","cost":0.07}]}
+     want: dialog 2K, one request, size 2K, 0.07
+PASS 15.6 Split opens on 2K and its four picture calls (three cut-outs, the plate) all say size 2K
+     got:  {"dialog":"2K","sizes":["2K","2K","2K","2K"]}
+     want: dialog 2K, four calls, all 2K
+PASS 15.6b the spend meter adds the 2K prices: rebuild, generate, the part finder and the four split calls
+     got:  {"spend":0.42400000000000004,"billed":0.424,"meter":"$0.42"}
+     want: spend 0.424
+PASS 15.7 after a reload with ?fresh=1 the Generate dialog still opens on 2K
+     got:  {"size":"2K","note":"One Nano Banana 3 call, about $0.07.","stored":"2K"}
+     want: 2K, stored "2K", $0.07
+PASS 15.8 a stored value that is not 1K, 2K or 4K opens the dialog on the default 1K
+     got:  {"size":"1K","note":"One Nano Banana 3 call, about $0.05."}
+     want: 1K, $0.05
+PASS 15.9 the profile is left as found (no stored size)
+     got:  null
+     want: null
+PASS 15 no console error during this section
+     got:  []
+     want: []
+
+== 16. Failures: the server's own statuses and sentences (401, 402, 403, 429, 502) through the fake ==
