@@ -1625,7 +1625,7 @@ try {
       for (let i = 1; i < sorted.length; i++) if (sorted[i].l < sorted[i - 1].r - 0.5 && !(sorted[i].n === 'open-menu' && sorted[i - 1].n === 'open')) overlap = sorted[i - 1].n + '/' + sorted[i].n;
       const clipped = kids.filter((e) => e.scrollWidth > e.clientWidth + 1 && !e.classList.contains('docname')).map((e) => e.dataset.act);
       const dn = document.querySelector('.docname');
-      return { count: kids.length, scrollW: bar.scrollWidth, clientW: bar.clientWidth, barRight: br.right, inside: rs.every((r) => r.l >= br.left - 0.5 && r.r <= br.right + 0.5 && r.t >= br.top - 0.5 && r.b <= br.bottom + 0.5), overlap, clipped, docW: Math.round(dn.getBoundingClientRect().width), docEllipsis: dn.scrollWidth > dn.clientWidth, docText: dn.textContent.length, barH: Math.round(br.height), rows: new Set(rs.map((r) => Math.round(r.t))).size };
+      return { count: kids.length, scrollW: bar.scrollWidth, clientW: bar.clientWidth, barRight: br.right, inside: rs.every((r) => r.l >= br.left - 0.5 && r.r <= br.right + 0.5 && r.t >= br.top - 0.5 && r.b <= br.bottom + 0.5), overlap, clipped, docW: Math.round(dn.getBoundingClientRect().width), docEllipsis: dn.scrollWidth > dn.clientWidth, docText: dn.textContent.length, barH: Math.round(br.height), centreSpread: Math.round((Math.max(...rs.map((r) => (r.t + r.b) / 2)) - Math.min(...rs.map((r) => (r.t + r.b) / 2))) * 10) / 10 };
     })()`);
     for (const [w, h2, query, name, label] of [
       [1440, 900, 'previous=Paper theatre before&haskey=1', null, '1440x900 with a key'],
@@ -1642,8 +1642,8 @@ try {
         await b.sleep(120);
       }
       const bs = await barState();
-      ok(bs.count === 15 && bs.scrollW <= bs.clientW && bs.inside && !bs.overlap && bs.clipped.length === 0 && bs.rows === 1 && (!name || bs.docEllipsis),
-        'M11 top bar at ' + label + ': all 15 controls present, nothing overflows, overlaps or wraps' + (name ? ', the name is cut with an ellipsis' : ''), JSON.stringify(bs));
+      ok(bs.count === 14 && bs.scrollW <= bs.clientW && bs.inside && !bs.overlap && bs.clipped.length === 0 && bs.centreSpread <= 4 && (!name || bs.docEllipsis),
+        'M11 top bar at ' + label + ': all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps' + (name ? ', the name is cut with an ellipsis' : ''), JSON.stringify(bs));
       const tag = w + (query.includes('nokey') ? '-nokey' : '') + (name ? '-long' : '') + (query.includes('123') ? '-spend' : '');
       await b.screenshot(join(here, 'U2-topbar-' + tag + '.png'));
     }
@@ -1679,7 +1679,8 @@ try {
     ok(pi.includes('Failed parts are missing from the layers until they are cut out.') && pi.includes('1 call, about $0.05.') && !pi.some((t) => /finished parts were kept/.test(t)),
       'M14 under the list: the note about failed parts and the price line for exactly 1 piece; no "finished parts" banner', JSON.stringify(pi));
     ok((await btns()).join() === 'Close,Try the failed parts again' && (await E("document.querySelector('.modal [data-act=\"retry-failed\"]').classList.contains('btn--primary')")), 'M15 buttons are Close and the primary "Try the failed parts again"', (await btns()).join());
-    ok(/Split into 6 layers/.test(await E("[...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent).join(' || ')")) === false && /Split into 5 layers · \$0\.25 · 1 failed/.test(await E("[...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent).join(' || ')")), 'M16 the toast of a partial result reads "Split into 5 layers · $0.25 · 1 failed"');
+    const ptoast = await E("[...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent).join(' || ')");
+    ok(/Split into 5 layers · \$0\.30 · 1 failed/.test(ptoast), 'M16 the toast of a partial result reads "Split into 5 layers · $0.30 · 1 failed" (6 calls were made and billed)', ptoast);
     await b.screenshot(join(here, 'U2-split-partial.png'));
     // retry: progress on that row, Stop, then the dialog closes
     await b.clickOn('.modal [data-act="retry-failed"]');

@@ -12,18 +12,18 @@ PASS M9 and it shows again when caps.previous is a name again
 PASS M9b an empty string hides it too
 PASS M10 in the empty state (no document) the button is shown too  [{"x":153.453125,"y":10,"w":28,"h":28,"cx":167.453125,"cy":24}]
 PASS M10b and in the empty state without caps.previous it is hidden
-FAIL M11 top bar at 1440x900 with a key: all 15 controls present, nothing overflows, overlaps or wraps  [{"count":14,"scrollW":1440,"clientW":1440,"barRight":1440,"inside":true,"overlap":null,"clipped":[],"docW":95,"docEllipsis":false,"docText":13,"barH":48,"rows":3}]
-FAIL M11 top bar at 1280x720 with a key: all 15 controls present, nothing overflows, overlaps or wraps  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":95,"docEllipsis":false,"docText":13,"barH":48,"rows":3}]
-FAIL M11 top bar at 1280x720 without a key: all 15 controls present, nothing overflows, overlaps or wraps  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":95,"docEllipsis":false,"docText":13,"barH":48,"rows":3}]
-FAIL M11 top bar at 1280x720 with a key and a long name: all 15 controls present, nothing overflows, overlaps or wraps, the name is cut with an ellipsis  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":280,"docEllipsis":true,"docText":112,"barH":48,"rows":3}]
-FAIL M11 top bar at 1280x720 without a key and a long name: all 15 controls present, nothing overflows, overlaps or wraps, the name is cut with an ellipsis  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":280,"docEllipsis":true,"docText":112,"barH":48,"rows":3}]
-FAIL M11 top bar at 1280x720 with a key, a long name and a large spend: all 15 controls present, nothing overflows, overlaps or wraps, the name is cut with an ellipsis  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":280,"docEllipsis":true,"docText":112,"barH":48,"rows":3}]
+PASS M11 top bar at 1440x900 with a key: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps  [{"count":14,"scrollW":1440,"clientW":1440,"barRight":1440,"inside":true,"overlap":null,"clipped":[],"docW":95,"docEllipsis":false,"docText":13,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 with a key: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":95,"docEllipsis":false,"docText":13,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 without a key: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":95,"docEllipsis":false,"docText":13,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 with a key and a long name: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps, the name is cut with an ellipsis  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":280,"docEllipsis":true,"docText":112,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 without a key and a long name: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps, the name is cut with an ellipsis  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":280,"docEllipsis":true,"docText":112,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 with a key, a long name and a large spend: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps, the name is cut with an ellipsis  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":280,"docEllipsis":true,"docText":112,"barH":48,"centreSpread":0}]
 PASS M12 renaming the long name at 1280x720 does not push the bar out  [{"scroll":1280,"client":1280,"input":true}]
 PASS M13 a part that failed reads Failed, the others Done, the list stays  [Done,Failed,Done,Done,Done,Done]
 PASS M13b the failed row carries its reason
 PASS M14 under the list: the note about failed parts and the price line for exactly 1 piece; no "finished parts" banner  [["Failed parts are missing from the layers until they are cut out.","1 call, about $0.05."]]
 PASS M15 buttons are Close and the primary "Try the failed parts again"  [Close,Try the failed parts again]
-FAIL M16 the toast of a partial result reads "Split into 5 layers · $0.25 · 1 failed"
+PASS M16 the toast of a partial result reads "Split into 5 layers · $0.30 · 1 failed" (6 calls were made and billed)  [Split into 5 layers · $0.30 · 1 failed]
 PASS M17 retry: only the failed row works, the others stay Done, the footer holds Stop, the status reads "Cutting out 0 of 1…"  [Done,Cutting out…,Done,Done,Done,Done | Cutting out 0 of 1…]
 PASS M18 when the retry made everything the dialog closes (splitRetry called once)  [calls 1]
 PASS M18b and a toast "Added 1 layer · $0.05" says what the retry did
@@ -37,4 +37,4 @@ PASS M24b buttons are Close and "Try the failed parts again"
 PASS M25 the Stopped state is grey, not the red of Failed  [["rgb(168, 173, 183)","rgb(168, 173, 183)","rgb(168, 173, 183)",true]]
 PASS M26 when split rejects the banner with Close and Try again stays as it was  [Close,Try again]
 PASS Z the browser logged no console errors during all of the above  [0 errors]
-7 of 39 checks FAILED
+all 39 checks passed

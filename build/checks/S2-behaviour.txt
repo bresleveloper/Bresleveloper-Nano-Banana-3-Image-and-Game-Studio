@@ -12,7 +12,7 @@ PASS A11 a click on the percent field opens it for typing
 PASS A12 typing 65 and Enter sets 65 %  [stretch 0.65]
 PASS A13 Esc while typing cancels  [stretch 0.65]
 PASS A14 the "Flat" button animates to 0 %  [actions.animateStretch calls: [0]]
-PASS A15 the "All the way" button animates to 100 %  [stretch 0.9999444028550429]
+PASS A15 the "All the way" button animates to 100 %  [stretch 0.9999311058696913]
 PASS A16 the dock has no Depth | Grid switch: its words are Flat, All the way, Views  [["Flat","All the way","Views"]]
 PASS A17 nothing in the whole group wrote view.arrangement  [0 events]
 PASS A18 of the eleven ticks ten are 5 px at 28 % white and one is 8 px at 55 % white  [[{"h":8,"bg":"rgba(255, 255, 255, 0.55)","cx":466.265625}]]
@@ -103,7 +103,7 @@ PASS E6 keys pressed with a dialog open never reach window handlers  [seen: []]
 PASS E7 Esc closes the dialog and clears has-modal
 PASS E8 and the focus goes back to the Generate button  [focus generate]
 PASS E9 control: the same keys DO reach window handlers once it is closed  [seen: ["1","f"]]
-PASS E10 Ctrl+Enter submits: actions.generate() called once  [[[{"prompt":"A lighthouse","aspect":"1:1","size":"1K"}]]]
+PASS E10 Ctrl+Enter submits: actions.generate() called once  [[[{"prompt":"A lighthouse","aspect":"1:1","size":"1K","signal":"[signal]"}]]]
 PASS E11 while it runs the close cross is hidden
 PASS E12 and Esc does not close a running call
 PASS E13 the dialog closes by itself when the call finishes
@@ -288,5 +288,43 @@ PASS L10 nine entries at 1280x720: the list is at most 168 px tall and scrolls, 
 PASS L11 a Hebrew layer name sits right to left, a Latin one left to right  [{"hebrew":"דקל על החוף","dir":"rtl","align":"start","latin":"ltr"}]
 PASS L12 an empty array shows "Nothing has moved yet. Rebuild will only redraw the picture." and no list  [{"rows":0,"listHidden":true,"empty":false,"quiet":true}]
 PASS L13 when actions.changeSheet() still answers the old string, the dialog shows the empty sentence and does not crash  [{"rows":0,"empty":false,"errors":0} (before 0)]
+PASS M1 Generate while running shows Stop in the footer (and no Cancel / Generate), the form is locked  [Stop]
+PASS M2 Stop in Generate returns to the form: the typed prompt is still there, no error banner, the buttons are back  [{"value":"A harbour at dusk with three boats","disabled":false,"msg":false,"status":false,"footer":"Cancel,Generate","aspect":1}]
+PASS M2b the stopped call was made once and nothing was added to the spend  [spend 0.42]
+PASS M2c pressing Generate again after a Stop works and the dialog closes when it is done
+PASS M3 Rebuild while running shows Stop in the footer  [Stop]
+PASS M4 Stop in Rebuild returns to the form: "Anything else?" still holds what was typed, no error banner  [{"extra":"make it evening","msg":false,"footer":"Cancel,Rebuild","disabled":false,"size":1}]
+PASS M5 with caps.previous set the way-back button is in the top bar
+PASS M6 it sits right after the document title (gap under 12 px, same line) and its tip is "Bring back the last picture"  [title right 261.3, button left 263.3, tip Bring back the last picture]
+PASS M7 a click calls actions.bringBack() once
+PASS M8 with caps.previous null the button is hidden
+PASS M9 and it shows again when caps.previous is a name again
+PASS M9b an empty string hides it too
+PASS M10 in the empty state (no document) the button is shown too  [{"x":153.453125,"y":10,"w":28,"h":28,"cx":167.453125,"cy":24}]
+PASS M10b and in the empty state without caps.previous it is hidden
+PASS M11 top bar at 1440x900 with a key: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps  [{"count":14,"scrollW":1440,"clientW":1440,"barRight":1440,"inside":true,"overlap":null,"clipped":[],"docW":95,"docEllipsis":false,"docText":13,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 with a key: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":95,"docEllipsis":false,"docText":13,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 without a key: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":95,"docEllipsis":false,"docText":13,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 with a key and a long name: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps, the name is cut with an ellipsis  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":280,"docEllipsis":true,"docText":112,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 without a key and a long name: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps, the name is cut with an ellipsis  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":280,"docEllipsis":true,"docText":112,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 with a key, a long name and a large spend: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps, the name is cut with an ellipsis  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":280,"docEllipsis":true,"docText":112,"barH":48,"centreSpread":0}]
+PASS M12 renaming the long name at 1280x720 does not push the bar out  [{"scroll":1280,"client":1280,"input":true}]
+PASS M13 a part that failed reads Failed, the others Done, the list stays  [Done,Failed,Done,Done,Done,Done]
+PASS M13b the failed row carries its reason
+PASS M14 under the list: the note about failed parts and the price line for exactly 1 piece; no "finished parts" banner  [["Failed parts are missing from the layers until they are cut out.","1 call, about $0.05."]]
+PASS M15 buttons are Close and the primary "Try the failed parts again"  [Close,Try the failed parts again]
+PASS M16 the toast of a partial result reads "Split into 5 layers · $0.30 · 1 failed" (6 calls were made and billed)  [Split into 5 layers · $0.30 · 1 failed]
+PASS M17 retry: only the failed row works, the others stay Done, the footer holds Stop, the status reads "Cutting out 0 of 1…"  [Done,Cutting out…,Done,Done,Done,Done | Cutting out 0 of 1…]
+PASS M18 when the retry made everything the dialog closes (splitRetry called once)  [calls 1]
+PASS M18b and a toast "Added 1 layer · $0.05" says what the retry did
+PASS M19 a retry that fails again returns to the partial state with the same button and price  [Done,Failed,Done,Done,Done,Done]
+PASS M20 pressed a second time it asks again and the dialog closes when nothing is left (2 calls)
+PASS M21 Stop during a retry returns to the partial state, rows as before, no error  [Done,Failed,Done,Done,Done,Done | Close,Try the failed parts again]
+PASS M22 "Nothing to try again." shows as a banner and only Close is left  [Nothing to try again. | Failed parts are missing from the layers until they are cut out. | Close]
+PASS M23 a run stopped by the service: finished parts Done, the rest Stopped  [Done,Done,Stopped,Stopped,Stopped,Stopped]
+PASS M24 the banner is the service sentence followed by "The finished parts were kept."; the price line counts the 4 pieces left  [["OpenRouter says the credits are used up. The finished parts were kept.","4 calls, about $0.20."]]
+PASS M24b buttons are Close and "Try the failed parts again"
+PASS M25 the Stopped state is grey, not the red of Failed  [["rgb(168, 173, 183)","rgb(168, 173, 183)","rgb(168, 173, 183)",true]]
+PASS M26 when split rejects the banner with Close and Try again stays as it was  [Close,Try again]
 PASS Z the browser logged no console errors during all of the above  [0 errors]
-all 289 checks passed
+all 327 checks passed
