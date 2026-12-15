@@ -1758,6 +1758,56 @@ try {
     await b.key('Escape');
   }
 
+  // ======================= N. FIX-C: huge typed numbers, a very long layer name =======================
+  if (wanted('N')) {
+    const HUGE = '9'.repeat(400);
+    const typeInto = async (sel, text) => {
+      await b.clickOn(sel);
+      await b.sleep(80);
+      await b.type(text);
+      await b.key('Enter');
+      await b.sleep(120);
+    };
+    // C1 (QA-A 1): the three View fields
+    for (const [i, axis] of [[1, 'x'], [2, 'y'], [3, 'z']]) {
+      await open('select=5');
+      const fBefore = (await fieldTexts('#viewPanel'))[i - 1];
+      const vBefore = await store('s.state.view.rot.' + axis);
+      await typeInto('#viewPanel .scrub:nth-child(' + i + ') .scrub__value', HUGE);
+      const fAfter = (await fieldTexts('#viewPanel'))[i - 1];
+      const vAfter = await store('s.state.view.rot.' + axis);
+      ok(fAfter === fBefore && vAfter === vBefore && Number.isFinite(vAfter) && !/NaN|Infinity/.test(fAfter),
+        'N1' + axis + ' View ' + axis.toUpperCase() + ': 9 x 400 and Enter is refused; the field and the store keep their number',
+        'field ' + fBefore + ' -> ' + fAfter + ', store ' + vBefore + ' -> ' + vAfter);
+    }
+    // C1 (QA-A 2): Inspector Position X, and nothing written, so the undo stack did not grow
+    await open('select=5');
+    const ix0 = await store('s.layer(s.state.selection).t.x');
+    const ifield0 = (await fieldTexts('#inspector'))[0];
+    const undo0 = await store('s.canUndo()');
+    await typeInto('#inspector .scrub .scrub__value', HUGE);
+    const ix1 = await store('s.layer(s.state.selection).t.x');
+    const ifield1 = (await fieldTexts('#inspector'))[0];
+    const undo1 = await store('s.canUndo()');
+    ok(ifield1 === ifield0 && ix1 === ix0 && Number.isFinite(ix1) && undo1 === undo0 && undo0 === false,
+      'N1p Inspector Position X: 9 x 400 and Enter is refused; field, store and undo stack unchanged',
+      'field ' + ifield0 + ' -> ' + ifield1 + ', t.x ' + ix0 + ' -> ' + ix1 + ', canUndo ' + undo0 + ' -> ' + undo1);
+
+    // C3 (QA-A 4): a 100000-character layer name leaves the stage tag one short line
+    await open('select=5');
+    const ids = await store('s.layers().map((l) => l.id)');
+    const tagBox = (id) => E(`(() => { const t = document.querySelector('#labels .sheet-tag[data-id="${id}"]'); if (!t) return null; const r = t.getBoundingClientRect(); return { w: r.width, h: r.height, title: t.title, len: t.textContent.length }; })()`);
+    const one = await tagBox(ids[0]);
+    const LONG = 'W'.repeat(100000);
+    await E(`(() => { const s = window.__ui.store; s.updateLayer(${JSON.stringify(ids[1])}, { name: ${JSON.stringify(LONG)} }); return 1; })()`);
+    await b.sleep(400);
+    const long = await tagBox(ids[1]);
+    ok(long && one && long.len === 100000 && long.w <= 240 && long.h <= one.h + 1 && long.title === LONG,
+      'N3 a 100000-character name: the stage tag is at most 240 px wide, one line high, and its title holds the full name',
+      long ? 'w ' + long.w + ', h ' + long.h + ' (one-word tag h ' + (one && one.h) + '), title length ' + long.title.length + ', text length ' + long.len : 'no tag');
+    ok((await store('s.layer(' + JSON.stringify(ids[1]) + ').name.length')) === 100000, 'N3b the stored name is not changed');
+  }
+
   const pageErrors = b.errors.length;
   ok(pageErrors === 0, 'Z the browser logged no console errors during all of the above', pageErrors ? JSON.stringify(b.errors.slice(0, 5)) : '0 errors');
 } finally {
