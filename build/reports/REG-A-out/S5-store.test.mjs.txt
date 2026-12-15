@@ -1,0 +1,7 @@
+ok   a committed updateLayer that changes nothing pushes no undo entry and emits no history
+ok   a live gesture that ends exactly at the snapshot pushes no undo entry and emits no history
+2 of 2 passed
+
+real	0m0.045s
+user	0m0.041s
+sys	0m0.004s

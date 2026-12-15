@@ -276,11 +276,11 @@ function installStub() {
   const orig = window.fetch.bind(window);
   window.fetch = async (input, init = {}) => {
     const url = new URL(typeof input === 'string' ? input : input.url, location.href);
-    if (!url.pathname.startsWith('/api/')) return orig(input, init);
+    if (!url.pathname.startsWith('/api/') && !url.pathname.endsWith('/api/status')) return orig(input, init);
     if (STUB.down) throw new TypeError('Failed to fetch');
     const body = init.body ? JSON.parse(init.body) : null;
     await sleep(STUB.delay);
-    if (url.pathname === '/api/status') return jsonResponse(200, { ok: true, version: 2, openrouter: true, gemini: false, ffmpeg: true, imageModel: 'google/gemini-nano-banana-3', detectModel: 'google/gemini-3.5-flash-lite' });
+    if (url.pathname.endsWith('/api/status')) return jsonResponse(200, { ok: true, version: 2, openrouter: true, gemini: false, ffmpeg: true, imageModel: 'google/gemini-nano-banana-3', detectModel: 'google/gemini-3.5-flash-lite' });
     if (url.pathname === '/api/image' && init.method === 'POST') return stubImage(body);
     if (url.pathname === '/api/detect' && init.method === 'POST') {
       if (!body || typeof body.image !== 'string') return stubError(400, 'Send a picture.');
