@@ -5,6 +5,7 @@
 //   node build/checks/S5-run.mjs            every section, transcript in S5-output.txt
 //   node build/checks/S5-run.mjs 3 7        only sections 3 and 7 (transcript in S5-output-partial.txt)
 import { launch } from '../tools/cdp.mjs';
+import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import * as L from './S5-lib.mjs';
@@ -1365,8 +1366,9 @@ async function s11() {
   await navigate(base + '/?fresh=1&nointro=1#nodemo');
   await b.waitFor('document.body.dataset.ready === "1"', 20000);
   await sleep(500);
-  const e = await E(`(() => { const el = document.getElementById('empty'); return { shown: !el.hidden && getComputedStyle(el).display !== 'none', title: (el.querySelector('.empty__title') || {}).textContent, doc: window.__nb3.store.state.doc, buttons: [...el.querySelectorAll('[data-act]')].map((b) => b.textContent) }; })()`);
-  check('11.1 with no document the empty state shows its three ways in', e.shown && e.doc === null && e.buttons.length === 3, J(e), 'shown, no document, 3 buttons');
+  const e = await E(`(() => { const el = document.getElementById('empty'); return { shown: !el.hidden && getComputedStyle(el).display !== 'none', title: (el.querySelector('.empty__title') || {}).textContent, doc: window.__nb3.store.state.doc, buttons: [...el.querySelectorAll('[data-act]')].map((b) => b.textContent), visible: [...el.querySelectorAll('[data-act]')].filter((b) => !b.hidden && b.offsetParent !== null).map((b) => b.textContent) }; })()`);
+  // 15 Dec (docs/SAMPLES.md): "Open a sample" is a fourth way in (was 3). The key button of docs/KEY.md is in the page but hidden while a key is usable.
+  check('11.1 with no document the empty state shows its four ways in', e.shown && e.doc === null && e.visible.length === 4, J(e), 'shown, no document, 4 visible buttons');
   check('11.2 and an error toast says why', (await toasts()).some((t) => /demo picture could not be loaded/.test(t)), J(await toasts()), 'The demo picture could not be loaded.');
   await shot('20-empty-state');
   const topDisabled = await E(`['split', 'rebuild'].map((a) => { const e = document.querySelector('#topbar [data-act="' + a + '"]'); return Boolean(e.disabled || e.getAttribute('aria-disabled') === 'true'); })`);
@@ -1932,6 +1934,176 @@ async function s16() {
   }
 }
 
+
+// ---------------------------------------------------------------- 17. the key (docs/KEY.md), 18. the samples (docs/SAMPLES.md)
+
+const KEY_GOOD = 'sk-or-v1-' + 'abcdef0123456789'.repeat(3);
+const storedKey = () => E(`localStorage.getItem('nb3.openrouterKey')`);
+const capsNow = () => NB('({ ...store.state.caps })');
+const keyBtnPrimary = () => E(`document.querySelector('#topbar [data-act="key"]').classList.contains('btn--primary')`);
+const paidOff = () => E(`['generate', 'split', 'rebuild'].map((a) => { const e = document.querySelector('#topbar [data-act="' + a + '"]'); return Boolean(e.disabled || e.getAttribute('aria-disabled') === 'true'); })`);
+const bannerNow = () => E(`(() => { const m = document.querySelector('#modalRoot .msg'); return m ? m.textContent.trim() : null; })()`);
+const SPORT = 4585; // the static test server of 17.8
+const KEY_TIP = 'Add your OpenRouter key first: the Key button in the top bar.';
+
+async function s17() {
+  // The server reports no key in .env for these pages (a fake status answer), whatever the machine's .env holds.
+  const hook = await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__fake.opts.statusKey = 'none';` });
+  try {
+    await load();
+    await E(`localStorage.removeItem('nb3.openrouterKey')`);
+    await load();
+    const caps0 = await capsNow();
+    const off0 = await paidOff();
+    const tips0 = await E(`['generate', 'split', 'rebuild'].map((a) => document.querySelector('#topbar [data-act="' + a + '"]').dataset.tip || null)`);
+    check('17.0 a fresh start with no key anywhere: caps.openrouter false, Generate, Split and Rebuild off with the new tip, the Key button primary',
+      caps0.openrouter === false && caps0.envKey === false && caps0.browserKey === false && caps0.direct === false && off0.every(Boolean) && tips0.every((t) => t === KEY_TIP) && (await keyBtnPrimary()),
+      J({ caps0, off0, tips0 }), 'all false, three buttons off, tip "' + KEY_TIP + '", Key primary');
+    await shot('40-key-fresh');
+
+    await clickSel('#topbar [data-act="key"]');
+    await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
+    await sleep(200);
+    const title = await E(`document.querySelector('#modalRoot .modal__title').textContent`);
+    const focusType = await E(`document.activeElement && document.activeElement.type`);
+    check('17.1 the Key button opens the dialog "OpenRouter key" with the focus in the password field', title === 'OpenRouter key' && focusType === 'password', J({ title, focusType }), 'OpenRouter key, password');
+    await shot('41-key-dialog');
+    await b.type('not a key');
+    await b.key('Enter');
+    await sleep(250);
+    check('17.2 a malformed key is refused with the sentence, nothing is stored, the dialog stays open',
+      (await bannerNow()) === 'That OpenRouter key does not look right. Paste it again.' && (await storedKey()) === null && (await modalOpen()) === true && (await capsNow()).openrouter === false,
+      J({ banner: await bannerNow(), stored: await storedKey() }), 'the sentence, nothing stored');
+    await b.key('a', { ctrl: true });
+    await b.type(KEY_GOOD);
+    await b.key('Enter');
+    await b.waitFor(`!document.body.classList.contains('has-modal')`, 4000);
+    await sleep(300);
+    const caps1 = await capsNow();
+    const off1 = await paidOff();
+    check('17.3 a well-formed key through the dialog: stored in localStorage, caps.openrouter and browserKey true, the three buttons on, the Key button plain, a toast says so',
+      (await storedKey()) === KEY_GOOD && caps1.openrouter === true && caps1.browserKey === true && caps1.envKey === false && off1.every((x) => !x) && !(await keyBtnPrimary()) && (await toasts()).includes('Key saved in this browser.'),
+      J({ caps1, off1, toasts: await toasts() }), 'stored, caps true, buttons on, Key plain, toast "Key saved in this browser."');
+
+    // the fake of /api/image sees the header on a Generate
+    const mark = await E('window.__fake.log.length');
+    await clickSel('#topbar [data-act="generate"]');
+    await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
+    await sleep(200);
+    await b.type('A small red house under a yellow sun');
+    await clickSel('#modalRoot [data-act="submit"]');
+    await b.waitFor(`!document.body.classList.contains('has-modal')`, 20000);
+    const seen = await E(`window.__fake.log.slice(${mark}).map((e) => ({ route: e.route, keyHeader: e.keyHeader }))`);
+    check('17.4 a Generate sends the header X-OpenRouter-Key with exactly the saved key', seen.length === 1 && seen[0].route === '/api/image' && seen[0].keyHeader === KEY_GOOD, J(seen), 'one /api/image request carrying the key');
+
+    await navigate(base + '/?fresh=1&nointro=1');
+    await b.waitFor('document.body.dataset.ready === "1"', 20000);
+    await sleep(500);
+    const caps2 = await capsNow();
+    const off2 = await paidOff();
+    check('17.5 after a reload the key is still there: caps.openrouter true, Generate on, the Key button plain', (await storedKey()) === KEY_GOOD && caps2.openrouter === true && caps2.browserKey === true && !off2[0] && !(await keyBtnPrimary()), J({ caps2, off2 }), 'key kept, caps true, Generate on');
+
+    await clickSel('#topbar [data-act="key"]');
+    await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
+    await sleep(200);
+    const savedLine = await E(`(document.querySelector('#modalRoot .keystored__text') || {}).textContent || null`);
+    await clickSel('#modalRoot [data-act="forget"]');
+    await sleep(300);
+    const caps3 = await capsNow();
+    const off3 = await paidOff();
+    check('17.6 Forget the key: the masked key was shown, then localStorage is empty, caps.openrouter false, Generate off again, the Key button primary',
+      savedLine === 'Saved key: sk-or-v1-…' + KEY_GOOD.slice(-4) && (await storedKey()) === null && caps3.openrouter === false && caps3.browserKey === false && off3.every(Boolean) && (await keyBtnPrimary()) && (await toasts()).includes('Key removed from this browser.'),
+      J({ savedLine, caps3, off3, toasts: await toasts() }), 'masked line, nothing stored, caps false, buttons off, Key primary, toast');
+    await b.key('Escape');
+    await sleep(200);
+
+    // checkKey against the real server with no key anywhere: no key means no call upstream, and the no-key sentence comes back
+    if (!server.status.openrouterEnv) {
+      const r = await NB(`actions.checkKey().then(() => 'resolved', (e) => e.message)`);
+      check('17.7 checkKey against the real server with no key rejects with the no-key sentence (no upstream call)', r === 'No OpenRouter key. Add yours with the Key button in the top bar.', J(r), 'No OpenRouter key. Add yours with the Key button in the top bar.');
+    } else {
+      say('NOT RUN 17.7 checkKey with no key: this machine\'s server has a key in .env, so the route would ask OpenRouter (free, but not a no-key case)');
+    }
+    await E(`localStorage.removeItem('nb3.openrouterKey')`);
+  } finally {
+    await b.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: hook.identifier });
+  }
+
+  // no-server mode: the same app from the static test server (no /api/*)
+  const st = spawn(process.execPath, ['build/tools/static.mjs', String(SPORT)], { cwd: ROOT, windowsHide: true, stdio: 'ignore' });
+  try {
+    let up = false;
+    for (let i = 0; i < 60 && !up; i++) {
+      try { up = (await fetch('http://127.0.0.1:' + SPORT + '/index.html')).ok; } catch { await sleep(100); }
+    }
+    check('17.8 the static test server started', up, String(up), 'true');
+    const hook2 = await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__fake.opts.statusKey = false;` });
+    try {
+      await navigate('http://127.0.0.1:' + SPORT + '/?fresh=1&nointro=1');
+      await b.waitFor('document.body.dataset.ready === "1"', 20000);
+      await sleep(600);
+      const capsD = await capsNow();
+      const errToasts = await E(`[...document.querySelectorAll('#toasts .toast--error')].map((t) => t.textContent)`);
+      check('17.9 opened from a static host the studio boots in no-server mode: caps.direct true, openrouter false, no error toast, the Key button primary',
+        capsD.direct === true && capsD.openrouter === false && capsD.envKey === false && errToasts.length === 0 && (await keyBtnPrimary()), J({ capsD, errToasts }), 'direct true, no error toast, Key primary');
+      await shot('42-no-server-mode');
+      await clickSel('#topbar [data-act="key"]');
+      await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
+      await sleep(200);
+      const intro = await E(`document.querySelector('#modalRoot .dlg-intro').textContent`);
+      check('17.10 and its key dialog says the key goes straight to openrouter.ai', intro === 'For testing. The key stays in this browser and goes straight to openrouter.ai.', J(intro), 'the no-server line');
+      await b.key('Escape');
+      await sleep(200);
+    } finally {
+      await b.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: hook2.identifier });
+    }
+  } finally {
+    try { st.kill(); } catch { /* gone */ }
+  }
+  // Two deliberate probes make the browser log a failed request (it is a network line, not a script error): checkKey with no key
+  // (the server's own 503 for /api/key) and the static host that has no /api/status (404: that is how no-server mode is found).
+  // Exactly those two lines are taken off the list; any other console error still fails the section and the whole run.
+  await sleep(300);
+  const probes = [/status of 503 .*\/api\/key$/, new RegExp('status of 404 .*:' + SPORT + '/api/status$')];
+  for (let i = b.errors.length - 1; i >= 0; i--) if (probes.some((re) => re.test(b.errors[i]))) b.errors.splice(i, 1);
+  await navigate(base + '/?fresh=1&nointro=1');
+}
+
+async function s18() {
+  await load();
+  // the top bar's Open menu, then the dialog, then the card of the demo
+  await clickSel('#topbar [data-act="open-menu"]');
+  await sleep(200);
+  const items = await E(`[...document.querySelectorAll('#popRoot .pop [role="menuitem"]')].map((e) => e.textContent.trim())`);
+  check('18.1 the chevron beside Open opens a menu with "Open a file…" and "Samples…"', items.length === 2 && items[0].startsWith('Open a file…') && items[1] === 'Samples…', J(items), 'two items');
+  await menuClick('Samples…');
+  await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
+  await sleep(300);
+  const title = await E(`document.querySelector('#modalRoot .modal__title').textContent`);
+  const ids = await NB('actions.listSamples().map((s) => s.id)');
+  const cards = await E(`[...document.querySelectorAll('#modalRoot [data-sample]')].map((c) => c.dataset.sample)`);
+  check('18.2 "Samples…" opens the Samples dialog with one card for every sample listed', title === 'Samples' && J(cards) === J(ids) && ids.length >= 4, J({ title, ids, cards }), 'Samples, a card per id, at least 4');
+  await shot('43-samples-dialog');
+  await NB(`store.setDoc(null)`);
+  await clickSel('#modalRoot [data-sample="paper-theatre"]');
+  await b.waitFor(`window.__nb3.store.state.doc !== null && !document.body.classList.contains('has-modal')`, 15000);
+  await sleep(500);
+  const n13 = await NB('store.layers().length');
+  check('18.3 the card "paper-theatre" puts a 13-layer document on the table and closes the dialog', n13 === 13, String(n13), '13');
+  // every sample, by the same action the cards call
+  const results = [];
+  for (const id of ids) {
+    await NB(`store.setDoc(null)`);
+    const r = await b.eval(`(async () => { const { store, actions } = window.__nb3; document.querySelectorAll('#toasts .toast').forEach((t) => t.remove());
+      await actions.openSample(${J(id)}); const errs = [...document.querySelectorAll('#toasts .toast--error')].map((t) => t.textContent);
+      return { id: ${J(id)}, layers: store.layers().length, name: store.state.doc ? store.state.doc.name : null, errs }; })()`);
+    results.push(r);
+    await sleep(150);
+  }
+  say('     samples opened: ' + results.map((r) => r.id + '=' + r.layers).join(', '));
+  check('18.4 every sample listed opens with at least one layer and no error toast', results.length === ids.length && results.every((r) => r.layers >= 1 && r.errs.length === 0), J(results), 'each id: layers >= 1, no error toast');
+}
+
 // ---------------------------------------------------------------- run
 
 const hooks = { statusKey: false };
@@ -1954,6 +2126,8 @@ const sections = [
   [14, 'Page switches: state parameters, demo=1, reduced motion, error hooks', s14],
   [15, 'One Nano Banana 3 size for Generate, Split and Rebuild (remembered, priced, sent)', s15],
   [16, 'Failures: the server\'s own statuses and sentences (401, 402, 403, 429, 502) through the fake', s16],
+  [17, 'The OpenRouter key: dialog, header, reload, forget, no-server mode (docs/KEY.md)', s17],
+  [18, 'Samples: the Open menu, the dialog, every sample opens (docs/SAMPLES.md)', s18],
 ];
 
 try {

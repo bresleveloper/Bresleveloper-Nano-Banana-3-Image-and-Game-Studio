@@ -54,12 +54,13 @@ export function mountShell(ctx) {
 
   /**
    * Opens one of the menus as if its button were pressed, for debug links and checks.
-   * @param {string} name 'export', 'views', 'options', 'more', 'log' (the spend button) or 'layer' (the selected row's menu).
+   * @param {string} name 'export', 'views', 'options', 'more', 'open' (the chevron beside Open), 'log' (the spend button) or 'layer' (the selected row's menu).
    * @returns {boolean} true when the menu is open afterwards; false when there is no such menu or its button is off.
    */
   function openMenu(name) {
     let button = null;
     if (name === 'log') button = document.getElementById('spendBtn');
+    else if (name === 'open') button = document.querySelector('[data-act="open-menu"]');
     else if (name === 'layer') {
       const row = document.querySelector('.lrow.is-selected') || document.querySelector('.lrow');
       button = row ? row.querySelector('.lrow__more') : null;

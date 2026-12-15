@@ -1,0 +1,25 @@
+PASS F1 a tooltip waits (not shown at 150 ms) and then reads "Fit to the stage (F)"  [at 850 ms: Fit to the stage (F)]
+PASS F2 the tooltip sits above the dock button and inside the window  [tip 919,799 115x26]
+PASS F3 it is gone when the pointer leaves
+PASS F4 a click hides the tooltip at once
+PASS F5 and the click ran actions.frame() (Fit)
+PASS F6 a click on the Move tool sets tool = move and lights it
+PASS F7 Down arrow on the rail moves to Rotate  [tool rotate]
+PASS F8 a click on the name opens an input, all selected
+PASS F9 Enter calls actions.renameDoc("Night market") and the bar shows it  [[["Night market"]]]
+PASS F10 Esc leaves the name alone (no second renameDoc call)
+PASS F11 the busy chip shows the label and "2 of 8"  [Cutting out…2 of 8]
+PASS F12 while busy a click on Generate does nothing
+PASS F13 the chip leaves when the call is over
+PASS F17 two toasts are on screen  [count 2]
+PASS F18 the ok toast leaves by itself after a few seconds  [about 4.1 s]
+PASS F19 the error toast is still there
+PASS F20 its close cross removes it
+PASS F14 the empty state shows its headline
+PASS F15 and the tool rail and the dock are hidden and take no clicks
+PASS F15b with no picture the View block (cube tile and the X, Y, Z fields) is dimmed to 45 % and inert: nothing in it can be hit, the reset icon is off  [{"flag":true,"inert":true,"opacity":0.45,"visible":"visible","hits":[false,false,false,false],"reset":"true","tabbable":[0,0,0]}]
+PASS F15c dragging the cube and clicking a field change nothing while the panel is inert (no turn, no edit box)  [{"x":0,"y":0,"z":0} -> {"x":0,"y":0,"z":0}]
+PASS F16 "Load the demo" calls actions.loadDemo() and the 8 layers arrive  [layers 8]
+PASS F16b and when the picture arrives the View block comes back to full strength and takes input again  [{"flag":false,"inert":false,"opacity":1,"reset":null}]
+PASS Z the browser logged no console errors during all of the above  [0 errors]
+all 24 checks passed

@@ -1,0 +1,102 @@
+S5-run: server http://127.0.0.1:4577, status {"ok":true,"version":2,"openrouter":false,"openrouterEnv":false,"keyHeader":"X-OpenRouter-Key","gemini":false,"ffmpeg":true,"imageModel":"google/gemini-nano-banana-3","detectModel":"google/gemini-3.5-flash-lite"}, calls.jsonl lines before: 14
+
+== 11. Empty state and the demo button ==
+PASS 11.1 with no document the empty state shows its four ways in
+     got:  {"shown":true,"title":"Drop a picture or a layered SVG","doc":null,"buttons":["Open a file","Load the demo","Open a sample","Generate a picture","Add your OpenRouter key"],"visible":["Open a file","Load the demo","Open a sample","Generate a picture"]}
+     want: shown, no document, 4 visible buttons
+PASS 11.2 and an error toast says why
+     got:  ["The demo picture could not be loaded."]
+     want: The demo picture could not be loaded.
+     screenshot S5-20-empty-state.png
+PASS 11.3 Split and Rebuild are off with no picture
+     got:  [true,true]
+     want: [true,true]
+PASS 11.3b with no picture the View panel is dimmed and out of reach: inert, reset off, a click on the cube changes nothing
+     got:  {"cls":true,"inert":true,"opacity":0.45,"resetOff":true,"rotBefore":{"x":0,"y":0,"z":0},"rotAfter":{"x":0,"y":0,"z":0}}
+     want: is-empty, inert, dimmed, reset off, view unchanged
+PASS 11.4 keys that need a picture do nothing and raise no error
+     got:  no document, no error
+     want: no document, no error
+PASS 11.5 "Open a file" opens the file picker
+     got:  1
+     want: 1
+PASS 11.6 "Generate a picture" opens the Generate dialog
+     got:  true
+     want: true
+PASS 11.7 "Load the demo" opens the demo and plays the open-up
+     got:  {"layers":13,"stretch":0.2701623164834718}
+     want: 13 layers, stretch 0.270, seen rising
+PASS 11.8 and with the demo open the View panel is live again
+     got:  {"cls":false,"inert":false,"resetOff":false}
+     want: not empty, not inert, reset on
+PASS 11 no console error during this section
+     got:  []
+     want: []
+
+== 17. The OpenRouter key: dialog, header, reload, forget, no-server mode (docs/KEY.md) ==
+PASS 17.0 a fresh start with no key anywhere: caps.openrouter false, Generate, Split and Rebuild off with the new tip, the Key button primary
+     got:  {"caps0":{"openrouter":false,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":false,"direct":false},"off0":[true,true,true],"tips0":["Add your OpenRouter key first: the Key button in the top bar.","Add your OpenRouter key first: the Key button in the top bar.","Add your OpenRouter key first: the Key button in the top bar."]}
+     want: all false, three buttons off, tip "Add your OpenRouter key first: the Key button in the top bar.", Key primary
+     screenshot S5-40-key-fresh.png
+PASS 17.1 the Key button opens the dialog "OpenRouter key" with the focus in the password field
+     got:  {"title":"OpenRouter key","focusType":"password"}
+     want: OpenRouter key, password
+     screenshot S5-41-key-dialog.png
+PASS 17.2 a malformed key is refused with the sentence, nothing is stored, the dialog stays open
+     got:  {"banner":"That OpenRouter key does not look right. Paste it again.","stored":null}
+     want: the sentence, nothing stored
+PASS 17.3 a well-formed key through the dialog: stored in localStorage, caps.openrouter and browserKey true, the three buttons on, the Key button plain, a toast says so
+     got:  {"caps1":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":true,"direct":false},"off1":[false,false,false],"toasts":["Key saved in this browser."]}
+     want: stored, caps true, buttons on, Key plain, toast "Key saved in this browser."
+PASS 17.4 a Generate sends the header X-OpenRouter-Key with exactly the saved key
+     got:  [{"route":"/api/image","keyHeader":"sk-or-v1-abcdef0123456789abcdef0123456789abcdef0123456789"}]
+     want: one /api/image request carrying the key
+PASS 17.5 after a reload the key is still there: caps.openrouter true, Generate on, the Key button plain
+     got:  {"caps2":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":true,"direct":false},"off2":[false,false,false]}
+     want: key kept, caps true, Generate on
+PASS 17.6 Forget the key: the masked key was shown, then localStorage is empty, caps.openrouter false, Generate off again, the Key button primary
+     got:  {"savedLine":"Saved key: sk-or-v1-…6789","caps3":{"openrouter":false,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":false,"direct":false},"off3":[true,true,true],"toasts":["Key removed from this browser."]}
+     want: masked line, nothing stored, caps false, buttons off, Key primary, toast
+PASS 17.7 checkKey against the real server with no key rejects with the no-key sentence (no upstream call)
+     got:  "No OpenRouter key. Add yours with the Key button in the top bar."
+     want: No OpenRouter key. Add yours with the Key button in the top bar.
+PASS 17.8 the static test server started
+     got:  true
+     want: true
+PASS 17.9 opened from a static host the studio boots in no-server mode: caps.direct true, openrouter false, no error toast, the Key button primary
+     got:  {"capsD":{"openrouter":false,"gemini":false,"ffmpeg":false,"envKey":false,"browserKey":false,"direct":true},"errToasts":[]}
+     want: direct true, no error toast, Key primary
+     screenshot S5-42-no-server-mode.png
+PASS 17.10 and its key dialog says the key goes straight to openrouter.ai
+     got:  "For testing. The key stays in this browser and goes straight to openrouter.ai."
+     want: the no-server line
+PASS 17 no console error during this section
+     got:  []
+     want: []
+
+== 18. Samples: the Open menu, the dialog, every sample opens (docs/SAMPLES.md) ==
+PASS 18.1 the chevron beside Open opens a menu with "Open a file…" and "Samples…"
+     got:  ["Open a file…Ctrl+O","Samples…"]
+     want: two items
+PASS 18.2 "Samples…" opens the Samples dialog with one card for every sample listed
+     got:  {"title":"Samples","ids":["paper-theatre","lighthouse-layers","lighthouse-flat","night-city","under-the-sea","desert-caravan"],"cards":["paper-theatre","lighthouse-layers","lighthouse-flat","night-city","under-the-sea","desert-caravan"]}
+     want: Samples, a card per id, at least 4
+     screenshot S5-43-samples-dialog.png
+PASS 18.3 the card "paper-theatre" puts a 13-layer document on the table and closes the dialog
+     got:  13
+     want: 13
+     samples opened: paper-theatre=13, lighthouse-layers=4, lighthouse-flat=1, night-city=11, under-the-sea=11, desert-caravan=11
+PASS 18.4 every sample listed opens with at least one layer and no error toast
+     got:  [{"id":"paper-theatre","layers":13,"name":"Paper theatre","errs":[]},{"id":"lighthouse-layers","layers":4,"name":"Lighthouse bay","errs":[]},{"id":"lighthouse-flat","layers":1,"name":"Lighthouse flat","errs":[]},{"id":"night-city","layers":11,"name":"Night city","errs":[]},{"id":"under-the-sea","layers":11,"name":"Under the sea","errs":[]},{"id":"desert-caravan","layers":11,"name":"Desert caravan","errs":[]}]
+     want: each id: layers >= 1, no error toast
+PASS 18 no console error during this section
+     got:  []
+     want: []
+PASS no paid call reached the server (logs/calls.jsonl did not grow)
+     got:  14 lines
+     want: 14 lines
+PASS zero console errors across the whole run
+     got:  []
+     want: []
+
+RESULT: 29 passed, 0 failed

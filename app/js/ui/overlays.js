@@ -25,7 +25,7 @@ export function mountEmpty({ root, ctx }) {
     h('div', { class: 'empty__mark', html: bigMark() }),
     h('h1', { class: 'empty__title' }, 'Drop a picture or a layered SVG'),
     h('p', { class: 'empty__sub' }, 'PNG, JPG, WebP, SVG or a saved project.'),
-    h('div', { class: 'empty__actions' }, open, sample, demo, gen, key)));
+    h('div', { class: 'empty__actions' }, open, demo, sample, gen, key)));
 
   function refresh() {
     root.hidden = Boolean(store.state.doc);

@@ -21,9 +21,9 @@ Then, in this order:
 
 1. `const P = new URLSearchParams(location.search)`; `debug` = any CONTRACT §9 key is present.
    `debug` → `stage.setInstant(true)`.
-2. Status, not awaited: `getStatus()` → `store.setCaps({ openrouter, gemini, ffmpeg })`; on a
-   throw → `actions.toast(error.message, { kind: 'error' })` (the studio still works for
-   everything local).
+2. Status, not awaited: `getStatus()` → `store.setCaps({ envKey: openrouterEnv, browserKey: !!getKey(), direct, openrouter: openrouterEnv || browserKey, gemini, ffmpeg })`
+   (docs/KEY.md §5); on a throw → `actions.toast(error.message, { kind: 'error' })` (the studio still works for
+   everything local). No-server mode (`direct`) is a mode, not a fault: no toast.
 3. The document:
    - `demo=1` → the demo. Else, unless `fresh=1`, `await loadSession()`; a session →
      `store.setDoc(doc)` then `store.setView(view, { source: 'restore' })`; no session → the demo.
@@ -98,6 +98,13 @@ away to a dropped file (`dragover` + `drop` `preventDefault` on `window`).
 | `loadDemo()` | the demo of §1.3 through `replaceDocument(doc, 'Opened Paper theatre')`, with the intro. |
 | `newFromDataURL(dataURL, name)` | `docFromImageDataURL` → `replaceDocument(doc, 'Opened {name}')`. |
 | `showGenerate/Split/Rebuild/Video/Shortcuts()` | `shell.dialogs.<name>.open()` |
+| `showKey()` | `shell.dialogs.key.open()` (docs/KEY.md §6) |
+| `keyInfo()` | sync `{ stored: maskKey(getKey()), envKey, direct }` |
+| `saveKey(key)` | `looksLikeKey` else rejects `That OpenRouter key does not look right. Paste it again.`; `setKey`; `syncKeyCaps()` (`browserKey`, `openrouter = envKey \|\| browserKey`); toast `Key saved in this browser.` (ok); resolves `{ stored: mask }` |
+| `forgetKey()` | `clearKey()`; `syncKeyCaps()`; toast `Key removed from this browser.` |
+| `checkKey(key?)` | `api.checkKey(key)`; stores nothing, no toast |
+| `showSamples()` / `listSamples()` | `shell.dialogs.samples.open()` / `SAMPLES` (docs/SAMPLES.md §2) |
+| `openSample(id)` | `run('Opening the sample…')`: `fetchSample(id)` → `docFromFiles([file])` → `showDocument(doc, 'Opened {name}')` (what `openFiles` does) |
 | `generate({ prompt, aspect, size, signal })` | `run('Generating the picture…')`: `generateDoc` → `store.addSpend(cost)` → `replaceDocument(doc, 'Picture ready · {cost}')`. Rethrows. `signal` (14 Dec): the dialog's `Stop`; a stopped call rejects with `Stopped.` and the action toasts `Stopped. The call that was running may still be charged.` The same holds for `rebuild` and for `split` / `splitRetry` when Stop is pressed. |
 | `bringBack()` | the `replaceDocument` swap with the `'previous'` slot (see §2); no slot → nothing. |
 | `detectParts()` | `run('Looking for the parts…')`: `pipeline.detectParts(pictureCanvas())` → `addSpend` → returns `parts`. Rethrows. |

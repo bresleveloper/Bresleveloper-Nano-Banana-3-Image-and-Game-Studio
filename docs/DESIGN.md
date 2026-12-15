@@ -340,7 +340,7 @@ tip `Keep proportions` · `Opacity` · `Reset` · `Centre` · `Locked. Unlock it
 none selected: `Picture` · `Size` · `{w} × {h} px` · `Layers` · `On the stage` · `Drag: turn the deck` ·
 `Shift + drag: roll it` · `Right-drag: slide the view` · `Scroll: zoom` · `Click a part: select its layer`.
 **Empty** — `Drop a picture or a layered SVG` · `PNG, JPG, WebP, SVG or a saved project.` ·
-`Open a file` · `Open a sample` · `Load the demo` · `Generate a picture` · `Add your OpenRouter key` (only while no key is usable) · veil: `Drop to open`.
+`Open a file` · `Load the demo` · `Open a sample` · `Generate a picture` · `Add your OpenRouter key` (only while no key is usable) · veil: `Drop to open`.
 **Generate** — `Generate a picture` · placeholder `Describe the picture. Separate things at different distances split best.` ·
 `Shape`: `Square` `Portrait` `Landscape` `Wide` `Tall` (1:1, 3:4, 4:3, 16:9, 9:16) · `Size`: `1K` `2K` `4K` ·
 `One Nano Banana 3 call, about {cost}.` · `Cancel` · `Generate` · busy `Generating the picture…`.
@@ -374,7 +374,7 @@ result: `Rebuilt` · `Before` · `After` · `Open the result` · `Save PNG` · `
 `The studio server also has a key in .env. The key saved here is used first.` · `Paste a key` · `Show` · `Hide` · `Check the key` ·
 `Free: it asks OpenRouter about the key, it makes no picture.` · `Checking the key…` · `Key works · {label} · {$0.00} left` (or `no limit`) ·
 `Save` · `Cancel` · `Get a key at openrouter.ai/keys`.
-**Samples** (docs/SAMPLES.md) — `Samples` · `Free: samples open on this computer, no call to Nano Banana 3.` · busy `Opening the sample…`.
+**Samples** (docs/SAMPLES.md) — `Samples` · `Free: samples open on this computer, no call to Nano Banana 3.` · busy label (main.js): Opening the sample…
 **Video** — `Record a move` · `Move` · `Turntable: one full turn as it stands` ·
 `Open up: from flat to the view you have now` · `Open up, then turn` · `Length`: `4 s` `6 s` `8 s` `12 s` ·
 `Size`: `1280 × 720` `1920 × 1080` `1080 × 1920` `1080 × 1080` ·

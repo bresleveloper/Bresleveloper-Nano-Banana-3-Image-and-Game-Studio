@@ -135,7 +135,8 @@ store.state = {
                      at 30 the back sheets of an opened fan shrink to a fraction of the front ones;
                      at 16 they stay close in size, as in the owner's reference picture. */, spin: false, showSheets: true, showLabels: true, stageTheme: 'light' /* |'dark' */ },
   busy: null /* | { label, done?, total? } */, spend: 0 /* $ this session */,
-  caps: { openrouter: false, gemini: false, ffmpeg: false }
+  caps: { openrouter: false, gemini: false, ffmpeg: false,
+          envKey: false, browserKey: false, direct: false /* 15 Dec, docs/KEY.md §5: openrouter = envKey || browserKey */ }
 }
 ```
 
@@ -207,6 +208,8 @@ export function mountShell(ctx)     // builds every panel into index.html's cont
 openFilePicker()                    openFiles(files)                 addLayerFiles(files)
 loadDemo()                          newFromDataURL(dataURL, name)
 showGenerate() showSplit() showRebuild() showVideo() showShortcuts()
+showKey()  keyInfo() → { stored, envKey, direct }  saveKey(key) → Promise<{ stored }>  forgetKey()  checkKey(key?) → Promise<{ ok, source, label, limit, limitRemaining, usage, isFreeTier }>   // docs/KEY.md §5
+showSamples()  listSamples() → [{ id, name, note, file, thumb }]  openSample(id) → Promise<void>   // docs/SAMPLES.md §2
 generate({ prompt, aspect, size, signal })            → Promise<void>          // opens the result as the document; `signal` (14 Dec) = the dialog's Stop, as in split
 detectParts()                                         → Promise<[{name, description}]>
 split({ parts, size, cutout, onProgress, signal })    → Promise<{ layers: number, cost: number, failed: string[], plateFailed: boolean, stopped: string | null }>
@@ -232,7 +235,7 @@ saveDataURL(dataURL, filename)                        // downloads a picture the
 `exportVideo`: `move` = `'turntable'|'open'|'openTurn'`, `seconds` = 4|6|8|12, `size` = `{ w, h }`,
 `onProgress({ frame, total })`. `url` plays in a `<video>`; `file` is the path on disk.
 
-Dialogs: `mountShell` returns `dialogs = { generate, split, rebuild, video, shortcuts, log }`,
+Dialogs: `mountShell` returns `dialogs = { generate, split, rebuild, video, shortcuts, log, key, samples }`,
 each `{ open(), close() }`. The top bar never opens a dialog itself: it calls
 `actions.showGenerate()` etc., and `main.js` implements those as `dialogs.generate.open()`.
 
