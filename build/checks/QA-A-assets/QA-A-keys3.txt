@@ -1,8 +1,8 @@
 == K7b: the selected layer is locked; each tool is dragged on its sheet at All the way
-  tool move: layers whose transform changed []; selection kept true; gizmo shown false; deck rot {"x":-27.6,"y":39.7,"z":10.5}
-  tool rotate: layers whose transform changed []; selection kept true; gizmo shown false; deck rot {"x":-26.8,"y":38.9,"z":10}
-  tool scale: layers whose transform changed []; selection kept true; gizmo shown false; deck rot {"x":-26.7,"y":38.8,"z":10}
-  tool orbit: layers whose transform changed []; selection kept true; gizmo shown false; deck rot {"x":-26.9,"y":39,"z":10.1}
+  tool move: layers whose transform changed []; selection kept true; gizmo shown false; deck rot {"x":-26.4,"y":38.4,"z":9.8}
+  tool rotate: layers whose transform changed []; selection kept true; gizmo shown false; deck rot {"x":-31.1,"y":42.7,"z":12.9}
+  tool scale: layers whose transform changed []; selection kept true; gizmo shown false; deck rot {"x":-32.7,"y":43.9,"z":14}
+  tool orbit: layers whose transform changed []; selection kept true; gizmo shown false; deck rot {"x":-30.5,"y":42.2,"z":12.4}
   inspector for a locked layer: {"noteHidden":false,"noteText":"Locked. Unlock it in the layers list to edit.","fieldsDisabled":["true","true","true","true","true","true","true","true","true"],"buttonsDisabled":["true","true"]}
   clicking the Position X field of a locked layer starts an edit: false
 

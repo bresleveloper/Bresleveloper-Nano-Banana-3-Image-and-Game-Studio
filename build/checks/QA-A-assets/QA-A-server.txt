@@ -1,0 +1,38 @@
+server pid 30752 on 4586 upstream 43491 log /tmp/qa-a-srv-P2akYg/calls.jsonl start line: NB3 Studio on http://localhost:4586
+   /..%2f.env -> 404; /%2e%2e/ -> 404; /%2e%2e%2f.env -> 404; /..%2fserver.js -> 404; /%2e%2e%2fserver.js -> 404; /../server.js -> 404; /app/../server.js -> 404; /.env -> 404; /%2eenv -> 404; //etc/passwd -> 404; /%2e%2e%2f%2e%2e%2fetc%2fpasswd -> 404; /js/..%5c..%5cserver.js -> 404; /js/..\..\server.js -> 404; /%00 -> 404; /index.html%00.png -> 404; /%c0%ae%c0%ae/server.js -> 404; /logs/calls.jsonl -> 404; /exports/..%2fserver.js -> 404; /exports/x.mp4/../../server.js -> 404; /api/../server.js -> 404; /api%2fstatus -> 404; /js/../../server.js -> 404; /%252e%252e/server.js -> 404; /..;/server.js -> 404; /package.json -> 200; /CLAUDE.md -> 404; /docs/PLAN.md -> 404; /build/jobs/QA.md -> 404; /node_modules -> 404; /.git/config -> 404; /aaaaaaaaaaaaaaaaaaaaaaa...(20001) -> 431
+PASS S1 path tricks: 31 paths; 0 answered 200 or leaked; server alive after: true
+   Host 127.0.0.1:4586 -> 200; Host localhost:4586 -> 200; Host LOCALHOST:4586 (upper case) -> 200; Host "evil.com" -> 403; Host "evil.com:4586" -> 403; Host "127.0.0.1:4586.evil.com" -> 403; Host "127.0.0.1:4586@evil.com" -> 403; Host "localhost" -> 403; Host "127.0.0.1" -> 403; Host "localhost:4577" -> 403; Host "[::1]:4586" -> 403; Host "" -> 403; Host "localhost:4586 " -> 200; Host "0.0.0.0:4586" -> 403; Host "localhost.:4586" -> 403; no Host header (HTTP/1.0) -> 403; Origin "http://evil.com" on GET /api/status -> 403; Origin "null" on GET /api/status -> 403; Origin "https://localhost:4586" on GET /api/status -> 403; Origin "http://localhost:4586.evil.com" on GET /api/status -> 403; Origin "http://localhost:4577" on GET /api/status -> 403; Origin "http://[::1]:4586" on GET /api/status -> 403; Origin "" on GET /api/status -> 403; Origin http://localhost:4586 (own page) -> 200; Origin http://127.0.0.1:4586 (own page) -> 200; POST /api/image with Origin http://evil.com -> 403; POST /api/image with Host evil.com -> 403; OPTIONS preflight from evil.com -> 403
+PASS S2 Host and Origin guard: 28 requests; every wrong one refused: true; CORS header present: false; upstream calls caused: 0
+   PUT /api/status -> 405; DELETE /api/status -> 405; PATCH /api/status -> 405; TRACE /api/status -> 405; CONNECT /api/status -> 0; PROPFIND /api/status -> 405; FOO /api/status -> 400; OPTIONS /api/status -> 405; HEAD /api/status -> 200; POST /api/status -> 405; GET /api/image -> 405; GET /api/detect -> 405; POST /api/key -> 405; GET /api/nope -> 404; GET /api/ -> 404; POST / (static) -> 405; POST /api/image no content type -> 415; POST /api/image text/plain -> 415; POST /api/image form-encoded -> 415; POST /api/video/frame as json -> 415; POST /api/image broken JSON -> 400; POST /api/image empty body -> 400; POST /api/image JSON null -> 400; POST /api/image JSON array -> 400; POST /api/image JSON string -> 400; POST /api/image number -> 400; POST /api/image prompt is an object -> 400; POST /api/image prompt is a number -> 400; POST /api/image prompt is blank -> 400; POST /api/image size 8K -> 400; POST /api/image aspect 7:3 -> 400; POST /api/image images is a string -> 400; POST /api/image images not data URLs -> 400; POST /api/image purpose unknown -> 400; POST /api/image proto pollution -> 200; POST /api/image BOM + JSON -> 400; POST /api/image deep nesting 5000 -> 400; POST /api/image huge number -> 400; POST /api/detect broken JSON -> 400; POST /api/detect empty object -> 400; POST /api/detect array -> 400; POST /api/svg-layers broken JSON -> 400; POST /api/svg-layers empty object -> 400; POST /api/svg-layers array -> 400; upstream calls caused: 1
+PASS S3 methods, content types, broken JSON: 45 requests; every one got its refusal: true; calls that reached the fake upstream: 1 (only the prototype-pollution body is a valid prompt); server alive after: true
+   66 MB body: {"status":413,"body":"{\"error\":\"That is too large to send. Try a smaller picture.\"}"} in 98 ms
+PASS S4 bodies over the limit: 66 MB JSON body -> 413 {"error":"That is too large to send. Try a smaller picture."}; upstream calls caused 0; a 1 KB "png" to /api/video/frame -> 400 (400-class expected: no video job); server alive after: true
+   too short (19 chars) -> 400; too long (301 chars) -> 400; contains a space in the middle -> 400; contains a tab in the middle -> 400; contains a double quote and a semicolon only chars below 0x21 -> 400; non-ASCII bytes (euro signs) inside the value -> 400; two key headers -> 400; "key, key" in one header -> 400; newline (bare LF) in the key -> 400; newline (CR LF then a second header) in the key -> 400; newline (bare CR) in the key -> 400; 200 KB header value -> 431; 400 padding headers (about 28 KB) -> 431; upstream calls caused by the bad headers: 0
+PASS S5 key header: malformed, huge, newline, doubled: 14 cases; all refused before any upstream call: true; calls that reached the upstream: 0; server alive after: true
+   no header, no .env key -> 503 4c
+{"error":"No OpenRouter key. Add yours with the Key button in the top bar."}
+   good fake key -> 200 6c
+{"ok":true,"source":"page","label":"qa key","limit":5,"limitRemaining":4.25,"usage":0.75,"isFreeTier":false}
+0
+
+
+   the fake upstream got 1 call(s): GET /key auth ok true
+   Origin evil -> 403; Host evil -> 403; no Origin -> 200; own Origin -> 200; upstream calls for the two refused: 0
+   key only in the query string -> 503 (503 expected: not a key source)
+   HEAD /api/key -> 200
+   upstream says 401 and repeats the key -> 401 28
+{"error":"OpenRouter refused this key."}
+0
+
+
+   /api/status with a key header: d4
+{"ok":true,"version":2,"openrouter":false,"openrouterEnv":false,"keyHeader":"X-OpenRouter-Key","gemini":false,"ffmpeg":true,"imageModel":"google/gemini-nano-banana-3","detectModel":"google/gemini-3.5-flash-lite"}
+0
+PASS S6 /api/key and its Origin/Host guard: see the lines above; key route needs the header, refuses wrong Origin and Host before any upstream call, ignores the query string
+   statuses: image ok=200; key ok=200; image 500 echoing the key=502; key label echoing the key=200; detect 500 echoing the key=502; image 401 echoing the key=401; bad request (no prompt)=400; image ok=200; key ok=200; image 500 echoing the key=502; key label echoing the key=200; detect 500 echoing the key=502; image 401 echoing the key=401; bad request (no prompt)=400
+   call log: 9 lines; answers scanned: 148; server output bytes: 36
+PASS S7 no answer, no log line and no output line holds a key: 148 answers, 9 log lines and 36 bytes of server output scanned for two fake keys (plain, JSON-escaped, URL-encoded, base64); 0 leaks
+   log sample (first line, request/response only): {"ts":"2026-12-15T13:15:13.492Z","route":"/api/image:generate","provider":"openrouter","model":"google/gemini-nano-banana-3","httpStatus":200,"ms":44,"usage":{"cost":0.04},"cost":0.04,"request":{"model":"google/gemini-nano-banana-3","prompt":"x","resolution":"1K","aspect_ratio":"1:1"},"response":{"d
+PASS S8 the repository call log is untouched: logs/calls.jsonl 14 -> 14 lines; server alive at the end: true
+
+RESULT: 8 passed, 0 failed

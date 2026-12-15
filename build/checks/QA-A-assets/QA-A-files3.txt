@@ -1,0 +1,5 @@
+untouched exportSvg: {"file":"paper-theatre-20261215-130802.svg","bytes":57519,"layers":13,"flat":{"meanAbs":0,"max":0,"bytesOver16":0,"of":1600000}}
+untouched exportProject: {"file":"paper-theatre-20261215-130808.nb3.json","bytes":96624,"layers":13,"flat":{"meanAbs":0.203,"max":24,"bytesOver16":34,"of":1600000}}
+edited layer exportSvg: {"file":"paper-theatre-20261215-130820.svg","bytes":57537,"layers":13,"flat":{"meanAbs":0.203,"max":43,"bytesOver16":888,"of":1600000}}
+edited layer exportProject: {"file":"paper-theatre-20261215-130826.nb3.json","bytes":96631,"layers":13,"flat":{"meanAbs":0.168,"max":24,"bytesOver16":34,"of":1600000}}
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

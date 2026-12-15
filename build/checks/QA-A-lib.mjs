@@ -271,7 +271,7 @@ export async function installOpenHelper(page) {
 }
 
 /** Frame sizes by shape name; the long side is 1200 px. */
-export const SHAPES = { '16:9': [1200, 675], '3:2': [1200, 800], '1:1': [1000, 1000], '9:16': [675, 1200], '21:9': [1260, 540] };
+export const SHAPES = { '16:9': [1200, 675], '3:2': [1200, 800], '1:1': [1000, 1000], '9:16': [675, 1200], '21:9': [1260, 540], '1:4': [300, 1200] };
 
 /** Resizes the window like a user would. */
 export async function resize(page, width, height) {
