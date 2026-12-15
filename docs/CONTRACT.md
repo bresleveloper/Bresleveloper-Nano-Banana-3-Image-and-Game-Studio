@@ -212,7 +212,7 @@ showKey()  keyInfo() → { stored, envKey, direct }  saveKey(key) → Promise<{ 
 showSamples()  listSamples() → [{ id, name, note, file, thumb }]  openSample(id) → Promise<void>   // docs/SAMPLES.md §2
 generate({ prompt, aspect, size, signal })            → Promise<void>          // opens the result as the document; `signal` (14 Dec) = the dialog's Stop, as in split
 detectParts()                                         → Promise<[{name, description}]>
-split({ parts, size, cutout, onProgress, signal })    → Promise<{ layers: number, cost: number, failed: string[], plateFailed: boolean, stopped: string | null }>
+split({ parts, size, cutout, onProgress, signal })    → Promise<{ layers: number, cost: number, failed: string[], failedIdx: number[], plateFailed: boolean, stopped: string | null }>
 splitRetry({ onProgress, signal })                    → same shape; asks again only for the pieces that failed (MAIN.md §3, NB3.md §3.2 items 9–13)
 changeSheet()                                         → [{ id, name, what }]   // 14 Dec: was a string; shown read-only, never sent (NB3.md §3.3 amendment)
 bringBack()                                           → Promise<void>          // swaps in the stashed 'previous' picture (MAIN.md §2)
@@ -241,7 +241,7 @@ each `{ open(), close() }`. The top bar never opens a dialog itself: it calls
 `actions.showGenerate()` etc., and `main.js` implements those as `dialogs.generate.open()`.
 
 Split results: the pipeline retries a failed part once by itself. `actions.split` resolves when
-at least one part was cut out (`{ layers, cost, failed: [names] }`) — the dialog then closes,
+at least one part was cut out (`{ layers, cost, failed: [names], failedIdx: [indexes into the named parts] }`; rows and retries go by `failedIdx`, FIX-B) — the dialog then closes,
 or, when `failed` is not empty, stays on its progress list with a `Close` button so the
 failures can be read. It rejects (an `Error` with a sentence) when nothing could be cut out or
 the run was stopped — the dialog shows the sentence and `Try again`, which returns to the
@@ -309,7 +309,7 @@ export function rebuildPrompt(doc, extra)
 export async function generateDoc({ prompt, aspect, size, signal })                 // → {doc, cost}
 export async function detectParts(pictureCanvas)                                    // → {parts, background, cost}
 export async function splitPicture(pictureCanvas, frame, { parts, size, cutout, onProgress, signal, only })
-                                                                                    // → {layers: Layer[], pieces: {plate, cuts}, cost, failed: [names], plateFailed, mode: 'alpha'|'key', stopped: sentence|null}
+                                                                                    // → {layers: Layer[], pieces: {plate, cuts}, cost, failed: [names], failedIdx: number[], plateFailed, mode: 'alpha'|'key', stopped: sentence|null}
 export async function rebuildPicture(flatCanvas, { doc, extra, size, signal })     // → {image: dataURL, cost}
 ```
 
