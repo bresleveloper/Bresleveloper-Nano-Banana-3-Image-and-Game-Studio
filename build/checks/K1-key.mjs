@@ -18,7 +18,7 @@ const STATIC_PORT = 4583;
 const KEY = 'sk-or-v1-K1KEY0123456789abcdef0123456789';
 const OTHER_KEY = 'sk-or-v1-OTHERKEY123456789abcdef0123456';
 const NO_KEY = 'No OpenRouter key. Add yours with the Key button in the top bar.';
-const UNREACHABLE = 'The browser could not reach OpenRouter. Run the studio with node server.js and open http://localhost:4577.';
+const UNREACHABLE = 'The browser could not reach openrouter.ai. Check your connection. If it keeps failing, OpenRouter may not accept calls from a web page: run the studio on your computer with node server.js.';
 const NO_SVG = 'Layered SVG straight from Google needs the studio server.';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CALL_LOG = path.join(ROOT, 'logs', 'calls.jsonl');

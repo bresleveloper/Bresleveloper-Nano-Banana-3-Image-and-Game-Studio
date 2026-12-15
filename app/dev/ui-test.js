@@ -278,7 +278,7 @@ async function main() {
       L.plate = stillPlate;
       return { layers: keys.length - stillIdx.length - (stillPlate ? 1 : 0), cost, failed: stillIdx.map((i) => L.parts[i].name), failedIdx: stillIdx.filter((i) => i !== 'background'), plateFailed: stillPlate, stopped: null };
     }),
-    bringBack: rec('bringBack', () => toast('Brought back ' + (store.state.caps.previous || 'the last picture'), { kind: 'ok' })),
+    bringBack: rec('bringBack', () => toast('Brought back "' + (store.state.caps.previous || 'the last picture') + '".', { kind: 'ok' })),
     changeSheet: rec('changeSheet', () => changeList()),
     flatPreview: rec('flatPreview', async () => {
       await wait(150);

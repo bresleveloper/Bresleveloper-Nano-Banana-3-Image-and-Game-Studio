@@ -82,8 +82,8 @@ away to a dropped file (`dragover` + `drop` `preventDefault` on `window`).
   interface could reach the stashed picture):** whenever a `'previous'` slot exists (also
   right after start, if one was saved in an earlier sitting) `store.setCaps({ previous:
   '<its name>' })`, else `previous: null`. The top bar shows a small icon button right after
-  the document title while `caps.previous` is set — tip `Bring back the last picture` — and
-  it calls `actions.bringBack()`, which does exactly what the toast's action does. Because
+  the document title while `caps.previous` is set — tip `Bring back "<previous name>"` (the name changes after each press) — and
+  it calls `actions.bringBack()`, which does what the toast's action does, but its own toast reads `Brought back "<name>".` with the action `Undo` (it presses the way back again). Because
   bringing back stashes the current picture in turn, the button swaps the two pictures.
 - `stamp()` → `yyyymmdd-hhmmss`; file names: `slug(doc.name) + '-' + stamp() + ext`.
 - Money text is the shell's job; actions return numbers.

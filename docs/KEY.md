@@ -64,7 +64,7 @@ For a copy of `app/` served by any static host (GitHub Pages, `build/tools/stati
   with a comment naming the server function each one mirrors) and posts them to `https://openrouter.ai/api/v1/images` and
   `/chat/completions` with `Authorization: Bearer <key>`, `Content-Type: application/json`, `X-Title: NB3 Studio`.
   It maps failures with the same sentences as the server's `upstreamFailure`. Its answers have the same shapes as the server's.
-- A fetch that throws (network or CORS) → `The browser could not reach OpenRouter. Run the studio with node server.js and open http://localhost:4577.`
+- A fetch that throws (network or CORS) → `The browser could not reach openrouter.ai. Check your connection. If it keeps failing, OpenRouter may not accept calls from a web page: run the studio on your computer with node server.js.`
 - No key → `No OpenRouter key. Add yours with the Key button in the top bar.` and NO network call.
 - `requestSvgLayers` in this mode rejects `Layered SVG straight from Google needs the studio server.`; video export is off
   (`ffmpeg: false`, as when ffmpeg is missing).

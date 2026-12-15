@@ -302,8 +302,9 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 .toast {
   display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 8px 14px; border-radius: 18px; pointer-events: auto;
   background: var(--float); backdrop-filter: blur(14px); border: 1px solid var(--float-line); box-shadow: var(--shadow-float);
-  line-height: 18px; animation: toast-in 160ms var(--ease);
+  line-height: 18px; animation: toast-in 160ms var(--ease); max-width: min(640px, calc(100vw - 32px));
 }
+.toast__msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toast.is-leaving { opacity: 0; transform: translateY(-4px); transition: opacity 120ms var(--ease), transform 120ms var(--ease); }
 .toast__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c-text-2); }
 .toast--ok .toast__dot { background: var(--c-ok); }

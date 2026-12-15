@@ -184,7 +184,7 @@ function flatView() {
  * @param {string} message the toast text.
  * @param {'info'|'ok'} [kind] the toast kind.
  */
-async function replaceDocument(doc, message, kind = 'info', { keepOld = false } = {}) {
+async function replaceDocument(doc, message, kind = 'info', { keepOld = false, actionLabel = 'Bring back the last picture' } = {}) {
   const old = store.state.doc;
   let stashed = false;
   if (old && (keepOld || worthKeeping(old))) {
@@ -200,7 +200,7 @@ async function replaceDocument(doc, message, kind = 'info', { keepOld = false } 
   markBase(doc);
   flatView(); // before the document: the new sheets then appear at once, flat, and do not glide in from the old stretch
   store.setDoc(doc);
-  if (message) actions.toast(message, stashed ? { kind, action: { label: 'Bring back the last picture', run: bringBack } } : { kind });
+  if (message) actions.toast(message, stashed ? { kind, action: { label: actionLabel, run: bringBack } } : { kind });
 }
 
 /** Puts the picture that was replaced back; the one in front is put aside in turn (always, so the button toggles). */
@@ -211,7 +211,8 @@ async function bringBack() {
     actions.toast('The last picture is no longer saved.', { kind: 'error' });
     return;
   }
-  await showDocument(previous.doc, 'Brought back ' + previous.doc.name, 'info', { keepOld: true });
+  // the toast names the picture and its action presses the way back again (the picture just left is the new 'previous')
+  await showDocument(previous.doc, 'Brought back "' + previous.doc.name + '".', 'info', { keepOld: true, actionLabel: 'Undo' });
 }
 
 /** Feature G: caps.previous = the saved picture's name while the 'previous' slot is filled, else null. */

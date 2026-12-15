@@ -1592,8 +1592,8 @@ try {
     const rn = await b.rect('#topbar [data-act="rename"]');
     const rb = await b.rect('#topbar [data-act="bring-back"]');
     const tipB = await E("document.querySelector('#topbar [data-act=\"bring-back\"]').dataset.tip");
-    ok(rb && rn && rb.x >= rn.x + rn.w - 0.5 && rb.x - (rn.x + rn.w) < 12 && Math.abs(rb.cy - rn.cy) < 2 && tipB === 'Bring back the last picture',
-      'M6 it sits right after the document title (gap under 12 px, same line) and its tip is "Bring back the last picture"', 'title right ' + (rn.x + rn.w).toFixed(1) + ', button left ' + rb.x.toFixed(1) + ', tip ' + tipB);
+    ok(rb && rn && rb.x >= rn.x + rn.w - 0.5 && rb.x - (rn.x + rn.w) < 12 && Math.abs(rb.cy - rn.cy) < 2 && tipB === 'Bring back "Paper theatre before"',
+      'M6 it sits right after the document title (gap under 12 px, same line) and its tip is Bring back "<the previous picture\'s name>"', 'title right ' + (rn.x + rn.w).toFixed(1) + ', button left ' + rb.x.toFixed(1) + ', tip ' + tipB);
     await b.clickOn('#topbar [data-act="bring-back"]');
     await b.sleep(120);
     ok((await calls('bringBack')).length === 1, 'M7 a click calls actions.bringBack() once');
@@ -1824,6 +1824,79 @@ try {
     ok(modalOn && zEarly === z0 && zLate === z0, 'N4 Generate opened by actions.showGenerate(): a wheel on the stage in the same frame and one 50 ms later leave the zoom alone',
       'zoom ' + z0 + ' -> ' + zEarly + ' -> ' + zLate + ', has-modal ' + modalOn);
     await b.key('Escape');
+  }
+
+  // FIX-D (15 Dec 2026): sentences by mode, the Move tool's tip, the toast's width, the stage tag's direction
+  if (wanted('O')) {
+    const tipOfVideo = async (query) => {
+      await open(query);
+      await b.clickOn('[data-act="export"]');
+      await b.sleep(150);
+      return E(`(() => { const it = [...document.querySelectorAll('#popRoot .pop [role="menuitem"]')].find((e) => e.textContent.trim().startsWith('Video of a move')); return it ? { tip: it.dataset.tip || null, dis: it.getAttribute('aria-disabled') } : null; })()`);
+    };
+    const VIDEO_WEB = 'Video needs the studio running on your computer (node server.js).';
+    const vWeb = await tipOfVideo('direct=1&noffmpeg=1');
+    ok(vWeb && vWeb.tip === VIDEO_WEB, 'O1 D2 no-server mode: the greyed video item says "' + VIDEO_WEB + '"', JSON.stringify(vWeb));
+    ok(vWeb && !/this PC|ffmpeg|Windows|\\/.test(vWeb.tip || ''), 'O1b D2 no-server mode: the video tip has no "this PC", "ffmpeg" or Windows path', JSON.stringify(vWeb));
+    const vSrv = await tipOfVideo('noffmpeg=1');
+    ok(vSrv && vSrv.tip === 'ffmpeg was not found on this PC, so video is off.', 'O2 D2 server mode: the video tip keeps its wording', JSON.stringify(vSrv));
+
+    const foot = async (query) => {
+      await open(query);
+      await E("document.getElementById('spendBtn').click()");
+      await b.sleep(500);
+      return E("(() => { const f = document.querySelector('#popRoot .pop--log .log__foot'); return f ? f.textContent : null; })()");
+    };
+    const fSrv = await foot('');
+    ok(fSrv === 'All time $1.14. Full records: logs/calls.jsonl in the studio folder.', 'O3 D3 server mode: the Spent footer reads "All time $1.14. Full records: logs/calls.jsonl in the studio folder."', JSON.stringify(fSrv));
+    const fWeb = await foot('direct=1');
+    ok(fWeb === 'All time $1.14. Calls made from this page are kept in this browser (the last 200).', 'O4 D3 no-server mode: the Spent footer says the calls are kept in this browser (the last 200)', JSON.stringify(fWeb));
+    ok(fWeb && !/\\|jsonl|studio folder/.test(fWeb), 'O4b D3 no-server mode: no Windows path, no jsonl file name', JSON.stringify(fWeb));
+
+    await open('');
+    const moveTip = await E(`(() => { const b = document.querySelector('#toolRail [data-tool="move"]'); return b ? { tip: b.dataset.tip, label: b.getAttribute('aria-label') } : null; })()`);
+    ok(moveTip && moveTip.tip === 'Move a layer (M). Drag a part or an arrow to move it. Drag empty space to turn the picture.' && moveTip.label === 'Move a layer',
+      'O5 D7 the Move tool tip says "Move a layer (M). Drag a part or an arrow to move it. Drag empty space to turn the picture."', JSON.stringify(moveTip));
+
+    // D7 behaviour behind the tip (ENGINE.md section 9): with the Move tool, a drag that starts on an opaque pixel of a layer moves that layer and does not turn the deck
+    await open('stage=real&tool=move&stretch=0.6&rot=-6,-32,0');
+    await b.sleep(1200);
+    const sr7 = await b.rect('#stageMount canvas');
+    const hit = await E(`(() => { const st = window.__ui.stage; const c = document.querySelector('#stageMount canvas').getBoundingClientRect(); for (let y = 40; y < c.height - 40; y += 12) for (let x = 40; x < c.width - 40; x += 12) { const id = st._pickAt(x, y); if (id) return { x, y, id }; } return null; })()`);
+    if (!hit) ok(false, 'O8 D7 a drag on an opaque pixel of a layer moves it (no pixel found to start on)');
+    else {
+      const rotA = await rot();
+      const tA = await store('({ ...s.layer(' + JSON.stringify(hit.id) + ').t })');
+      await b.drag(sr7.x + hit.x, sr7.y + hit.y, sr7.x + hit.x + 40, sr7.y + hit.y + 10);
+      await b.sleep(200);
+      const rotB = await rot();
+      const tB = await store('({ ...s.layer(' + JSON.stringify(hit.id) + ').t })');
+      ok(Math.abs(tB.x - tA.x) + Math.abs(tB.y - tA.y) > 1 && JSON.stringify(rotA) === JSON.stringify(rotB),
+        'O8 D7 Move tool: a drag that starts on an opaque pixel of a layer moves that layer and does not turn the deck', 'position ' + JSON.stringify(tA) + ' -> ' + JSON.stringify(tB) + ', rot ' + JSON.stringify(rotA) + ' -> ' + JSON.stringify(rotB));
+    }
+
+    // D6: a toast with a 100000-character message is no wider than 640 px and the window
+    await open('');
+    await E(`(() => { window.__ui.shell.toast('Opened ' + 'W'.repeat(100000), { kind: 'info' }); return 1; })()`);
+    await b.sleep(400);
+    const tw = await E(`(() => { const t = document.querySelector('#toasts .toast'); if (!t) return null; return { w: t.getBoundingClientRect().width, win: window.innerWidth, scroll: document.documentElement.scrollWidth }; })()`);
+    ok(tw && tw.w <= 640 && tw.w <= tw.win && tw.scroll <= tw.win, 'O6 D6 a toast with a 100000-character message is at most 640 px and at most the window wide', JSON.stringify(tw));
+
+    // D5: a 200-character Hebrew name keeps its start in the stage tag (dir="auto": the start side is the right, the cut falls at the left end)
+    await open('stage=real&select=5');
+    await b.sleep(800);
+    const hid = await store('s.layers()[1].id');
+    const HEB = ('סירה קטנה מאוד עם שם ארוך מאוד ').repeat(8).slice(0, 200);
+    await E(`(() => { window.__ui.store.updateLayer(${JSON.stringify(hid)}, { name: ${JSON.stringify(HEB)} }); return 1; })()`);
+    await b.sleep(400);
+    const hv = await E(`(() => {
+      const t = document.querySelector('#labels .sheet-tag[data-id="${hid}"]'); if (!t) return null;
+      const node = t.firstChild; const r = document.createRange(); r.setStart(node, 0); r.setEnd(node, 1);
+      const first = r.getBoundingClientRect(); const box = t.getBoundingClientRect(); const cs = getComputedStyle(t);
+      return { dir: t.getAttribute('dir'), firstLeft: first.left, firstRight: first.right, boxLeft: box.left, boxRight: box.right, padR: parseFloat(cs.paddingRight), textLen: t.textContent.length };
+    })()`);
+    ok(hv && hv.textLen === 200 && hv.dir === 'auto' && hv.firstRight > hv.boxRight - hv.padR - 4 && hv.firstRight <= hv.boxRight + 0.5,
+      'O7 D5 a 200-character Hebrew name: the tag has dir="auto" and its first letter sits at the right edge of the tag (the name\'s start is kept, the cut is at its end)', JSON.stringify(hv));
   }
 
   const pageErrors = b.errors.length;

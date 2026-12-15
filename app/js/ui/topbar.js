@@ -6,6 +6,7 @@ import { isIdentity } from '../model.js';
 
 const NO_KEY = 'Add your OpenRouter key first: the Key button in the top bar.';
 const NO_FFMPEG = 'ffmpeg was not found on this PC, so video is off.';
+const NO_VIDEO_WEB = 'Video needs the studio running on your computer (node server.js).'; // no-server mode: a web page cannot record video
 
 /**
  * Builds the top bar into its container and keeps it in step with the store.
@@ -166,7 +167,7 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
         { label: 'Layered SVG', onSelect: () => actions.exportSvg() },
         { label: 'Project file', shortcut: 'Ctrl+S', onSelect: () => actions.exportProject() },
         { separator: true },
-        { label: 'Video of a move…', disabled: !ffmpeg, tip: ffmpeg ? undefined : NO_FFMPEG, onSelect: () => actions.showVideo() },
+        { label: 'Video of a move…', disabled: !ffmpeg, tip: ffmpeg ? undefined : (store.state.caps.direct ? NO_VIDEO_WEB : NO_FFMPEG), onSelect: () => actions.showVideo() },
       ],
     });
   });
@@ -204,7 +205,13 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
     setDisabled(btnRedo, !store.canRedo());
     const cost = money(spend);
     if (btnSpend.textContent !== cost) btnSpend.textContent = cost;
-    btnBack.hidden = !(typeof caps.previous === 'string' && caps.previous.length > 0);
+    const hasBack = typeof caps.previous === 'string' && caps.previous.length > 0;
+    btnBack.hidden = !hasBack;
+    if (hasBack) { // the tip names the picture it brings back; the name changes after each press
+      const back = 'Bring back "' + caps.previous + '"';
+      btnBack.dataset.tip = back;
+      btnBack.setAttribute('aria-label', back);
+    }
     showName();
   }
 

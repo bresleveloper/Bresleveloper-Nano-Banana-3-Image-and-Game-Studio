@@ -171,7 +171,7 @@ back two stroked `#6F7582`, the front one filled `--c-accent`.
 
 **Top bar** (`ui/topbar.js`): logo + brand · document name (click → inline rename; it shrinks with an ellipsis when the bar is full) ·
 the way-back icon button (15 Dec: right after the name, 28 px, hidden unless `caps.previous` is a non-empty string, also shown in the empty state,
-tip `Bring back the last picture` → `actions.bringBack()`) · spacer · `Open` (split control with a chevron) · `Generate` · `Split into layers` ·
+tip `Bring back "{previous name}"` → `actions.bringBack()`) · spacer · `Open` (split control with a chevron) · `Generate` · `Split into layers` ·
 `Rebuild` · `Export ▾` · undo, redo · `Key` · spend (`$0.00`, ghost, opens the call log) · `?`.
 At 1280×720 nothing overflows with all of them present, with or without a key, with a long document name (check U2-bar in S2-behaviour).
 - Which is primary: exactly 1 layer → Split; ≥ 2 layers and any layer moved (`!isIdentity(t)`)
@@ -323,12 +323,12 @@ Archivo (not a fallback), yellow only where §1 allows.
 ## 8. Words (exact)
 
 **Top bar** — `NB3 Studio` · `Open` · `Generate` · `Split into layers` · `Rebuild` · `Export` · `Key` ·
-tips: `Bring back the last picture` · `OpenRouter key` · `Open a file or a sample` · `Undo (Ctrl+Z)` · `Redo (Ctrl+Shift+Z)` · `Spent on Nano Banana 3 this session. Click for the calls.` ·
+tips: `Bring back "{previous name}"` · `OpenRouter key` · `Open a file or a sample` · `Undo (Ctrl+Z)` · `Redo (Ctrl+Shift+Z)` · `Spent on Nano Banana 3 this session. Click for the calls.` ·
 `Shortcuts (?)` · `Add your OpenRouter key first: the Key button in the top bar.`
 **Open menu** (the chevron beside `Open`) — `Open a file…` (Ctrl+O) · `Samples…`.
 **Export menu** — `View as PNG` (Ctrl+E) · `View as PNG, no background` · `Flat picture as PNG` ·
-`Layered SVG` · `Project file` (Ctrl+S) · `Video of a move…` · tip without ffmpeg: `ffmpeg was not found on this PC, so video is off.`
-**Tools** — `Turn the view (O)` · `Move a layer (M)` · `Rotate a layer (R)` · `Scale a layer (S)`.
+`Layered SVG` · `Project file` (Ctrl+S) · `Video of a move…` · tip without ffmpeg: `ffmpeg was not found on this PC, so video is off.` (no-server mode: `Video needs the studio running on your computer (node server.js).`)
+**Tools** — `Turn the view (O)` · `Move a layer (M). Drag a part or an arrow to move it. Drag empty space to turn the picture.` · `Rotate a layer (R)` · `Scale a layer (S)`.
 **Orientation** — tip on the cube: `Drag to turn. Click an axis to look down it.`
 **View** — `View` · `X` `Y` `Z` · reset tip: `Straight on (1)`. (No `Angle` label.)
 The dock's percent always shows a whole number (`27%`, never `27.0%`).
@@ -367,7 +367,7 @@ result: `Rebuilt` · `Before` · `After` · `Open the result` · `Save PNG` · `
 **After the real test (14 Dec amendments)** —
 - Top bar: while `caps.previous` is set, a small icon button sits right after the document
   title (icon: a counter-clockwise arrow around a small picture frame, or the nearest in
-  `icons.js` style), tip `Bring back the last picture` → `actions.bringBack()`. It is the
+  `icons.js` style), tip `Bring back "{previous name}"` → `actions.bringBack()`. It is the
   permanent home of what used to live only in a 4-second toast.
 - Generate and Rebuild while running: the dialog shows `Stop` (as Split does) instead of
   being locked; `Stop` aborts the action's `signal` and returns to the form with the prompt
@@ -386,7 +386,7 @@ result: `Rebuilt` · `Before` · `After` · `Open the result` · `Save PNG` · `
 `30 frames a second, MP4. Saved in Nano Banana 3 Studio\exports.` · `Cancel` · `Record` · `Frame {i} of {n}` · `Stop` ·
 `Saved {file}` · `Copy path` · `Close`.
 **Log** — `Nano Banana 3 calls` · `When` `What` `Seconds` `Cost` · `No calls yet.` ·
-`All time {total}. Full records: Nano Banana 3 Studio\logs\calls.jsonl`.
+`All time {total}. Full records: logs/calls.jsonl in the studio folder.` (no-server mode: `Calls made from this page are kept in this browser (the last 200).`).
 **Shortcuts** — `Shortcuts` · O M R S tools · F fit · 1 front · 2 three-quarter · 3 side · 4 top ·
 5 back · T spin · `,` `.` stretch less / more · `[` `]` send back / bring forward · H hide or show ·
 L lock · Delete remove · Ctrl+D duplicate · arrows nudge 1 px (Shift 10) · Ctrl+Z undo ·

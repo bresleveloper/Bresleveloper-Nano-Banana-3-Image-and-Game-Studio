@@ -12,7 +12,7 @@ PASS A11 a click on the percent field opens it for typing
 PASS A12 typing 65 and Enter sets 65 %  [stretch 0.65]
 PASS A13 Esc while typing cancels  [stretch 0.65]
 PASS A14 the "Flat" button animates to 0 %  [actions.animateStretch calls: [0]]
-PASS A15 the "All the way" button animates to 100 %  [stretch 0.9999360001224997]
+PASS A15 the "All the way" button animates to 100 %  [stretch 0.999930235088505]
 PASS A16 the dock has no Depth | Grid switch: its words are Flat, All the way, Views  [["Flat","All the way","Views"]]
 PASS A17 nothing in the whole group wrote view.arrangement  [0 events]
 PASS A18 of the eleven ticks ten are 5 px at 28 % white and one is 8 px at 55 % white  [[{"h":8,"bg":"rgba(255, 255, 255, 0.55)","cx":466.265625}]]
@@ -133,7 +133,7 @@ PASS F11 the busy chip shows the label and "2 of 8"  [Cutting out…2 of 8]
 PASS F12 while busy a click on Generate does nothing
 PASS F13 the chip leaves when the call is over
 PASS F17 two toasts are on screen  [count 2]
-PASS F18 the ok toast leaves by itself after a few seconds  [about 4.1 s]
+PASS F18 the ok toast leaves by itself after a few seconds  [about 4.2 s]
 PASS F19 the error toast is still there
 PASS F20 its close cross removes it
 PASS F14 the empty state shows its headline
@@ -295,7 +295,7 @@ PASS M2c pressing Generate again after a Stop works and the dialog closes when i
 PASS M3 Rebuild while running shows Stop in the footer  [Stop]
 PASS M4 Stop in Rebuild returns to the form: "Anything else?" still holds what was typed, no error banner  [{"extra":"make it evening","msg":false,"footer":"Cancel,Rebuild","disabled":false,"size":1}]
 PASS M5 with caps.previous set the way-back button is in the top bar
-PASS M6 it sits right after the document title (gap under 12 px, same line) and its tip is "Bring back the last picture"  [title right 261.3, button left 263.3, tip Bring back the last picture]
+PASS M6 it sits right after the document title (gap under 12 px, same line) and its tip is Bring back "<the previous picture's name>"  [title right 261.3, button left 263.3, tip Bring back "Paper theatre before"]
 PASS M7 a click calls actions.bringBack() once
 PASS M8 with caps.previous null the button is hidden
 PASS M9 and it shows again when caps.previous is a name again
@@ -336,5 +336,15 @@ PASS N1p Inspector Position X: 9 x 400 and Enter is refused; field, store and un
 PASS N3 a 100000-character name: the stage tag is at most 240 px wide, one line high, and its title holds the full name  [w 160.00001525878906, h 22 (one-word tag h 22), title length 100000, text length 100000]
 PASS N3b the stored name is not changed
 PASS N4 Generate opened by actions.showGenerate(): a wheel on the stage in the same frame and one 50 ms later leave the zoom alone  [zoom 1 -> 1 -> 1, has-modal true]
+PASS O1 D2 no-server mode: the greyed video item says "Video needs the studio running on your computer (node server.js)."  [{"tip":"Video needs the studio running on your computer (node server.js).","dis":"true"}]
+PASS O1b D2 no-server mode: the video tip has no "this PC", "ffmpeg" or Windows path  [{"tip":"Video needs the studio running on your computer (node server.js).","dis":"true"}]
+PASS O2 D2 server mode: the video tip keeps its wording  [{"tip":"ffmpeg was not found on this PC, so video is off.","dis":"true"}]
+PASS O3 D3 server mode: the Spent footer reads "All time $1.14. Full records: logs/calls.jsonl in the studio folder."  ["All time $1.14. Full records: logs/calls.jsonl in the studio folder."]
+PASS O4 D3 no-server mode: the Spent footer says the calls are kept in this browser (the last 200)  ["All time $1.14. Calls made from this page are kept in this browser (the last 200)."]
+PASS O4b D3 no-server mode: no Windows path, no jsonl file name  ["All time $1.14. Calls made from this page are kept in this browser (the last 200)."]
+PASS O5 D7 the Move tool tip says "Move a layer (M). Drag a part or an arrow to move it. Drag empty space to turn the picture."  [{"tip":"Move a layer (M). Drag a part or an arrow to move it. Drag empty space to turn the picture.","label":"Move a layer"}]
+PASS O8 D7 Move tool: a drag that starts on an opaque pixel of a layer moves that layer and does not turn the deck  [position {"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1} -> {"x":167.3,"y":31.2,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}, rot {"x":-6,"y":-32,"z":0} -> {"x":-6,"y":-32,"z":0}]
+PASS O6 D6 a toast with a 100000-character message is at most 640 px and at most the window wide  [{"w":640,"win":1440,"scroll":1440}]
+PASS O7 D5 a 200-character Hebrew name: the tag has dir="auto" and its first letter sits at the right edge of the tag (the name's start is kept, the cut is at its end)  [{"dir":"auto","firstLeft":301.65313720703125,"firstRight":309.70001220703125,"boxLeft":157.6999969482422,"boxRight":317.70001220703125,"padR":7,"textLen":200}]
 PASS Z the browser logged no console errors during all of the above  [0 errors]
-all 337 checks passed
+all 347 checks passed

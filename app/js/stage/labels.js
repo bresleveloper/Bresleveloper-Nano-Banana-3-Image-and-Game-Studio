@@ -177,6 +177,7 @@ export class Labels {
     const tag = document.createElement('button');
     tag.type = 'button';
     tag.className = 'sheet-tag';
+    tag.dir = 'auto'; // a long Hebrew name keeps its start and is cut at its own end, like the layers row
     tag.dataset.id = id;
     tag.style.position = 'absolute';
     tag.style.left = '0';

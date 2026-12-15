@@ -177,7 +177,8 @@ function createLog({ ctx }) {
       : h('p', { class: 'log__empty' }, 'No calls yet.');
     host.replaceChildren(
       table,
-      h('p', { class: 'log__foot' }, 'All time ' + money(data ? data.total : 0) + '. Full records: Nano Banana 3 Studio\\logs\\calls.jsonl'),
+      h('p', { class: 'log__foot' }, 'All time ' + money(data ? data.total : 0) + (ctx.store.state.caps.direct
+        ? '. Calls made from this page are kept in this browser (the last 200).' : '. Full records: logs/calls.jsonl in the studio folder.')),
     );
   }
 

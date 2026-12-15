@@ -79,6 +79,44 @@ try {
     check(`sample ${id} opens with ${EXPECT[id]} layers under the sub-path`, got === EXPECT[id], got);
   }
 
+  // ---- FIX-D (15 Dec 2026): the sentences of no-server mode, and the way back, in the real page ----
+  const E = (x) => b.eval(x);
+  const VIDEO_WEB = 'Video needs the studio running on your computer (node server.js).';
+  await E(`(async () => { const { actions } = window.__nb3; await actions.openSample('paper-theatre'); await actions.openSample('night-city'); return 1; })()`);
+  await b.sleep(500);
+  await E(`document.querySelector('[data-act="export"]').click()`);
+  await b.sleep(200);
+  const vid = await E(`(() => { const it = [...document.querySelectorAll('#popRoot .pop [role="menuitem"]')].find((e) => e.textContent.trim().startsWith('Video of a move')); return it ? { tip: it.dataset.tip || null, dis: it.getAttribute('aria-disabled') } : null; })()`);
+  check('D2 no-server mode (real page): the greyed "Video of a move…" item says "' + VIDEO_WEB + '"', vid && vid.dis === 'true' && vid.tip === VIDEO_WEB, vid);
+  await E(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  await E(`document.getElementById('spendBtn').click()`);
+  await b.sleep(400);
+  const foot = await E(`(() => { const f = document.querySelector('#popRoot .pop--log .log__foot'); return f ? f.textContent : null; })()`);
+  check('D3 no-server mode (real page): the Spent footer says where the calls are kept (this browser, the last 200)', foot === 'All time $0.00. Calls made from this page are kept in this browser (the last 200).', foot);
+  await E(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  await b.sleep(150);
+
+  // D4: two samples open, press the way back: tip and toast name the picture, Undo brings the first one back
+  const nameNow = () => E('window.__nb3.store.state.doc.name');
+  const wayTip = () => E(`(() => { const x = document.querySelector('#topbar [data-act="bring-back"]'); return x && !x.hidden ? x.dataset.tip : null; })()`);
+  const toastText = () => E(`[...document.querySelectorAll('#toasts .toast')].map((t) => t.querySelector('.toast__msg').textContent + '|' + ((t.querySelector('.toast__action') || {}).textContent || '')).join(' // ')`);
+  const second = await nameNow();
+  const first = await E('window.__nb3.store.state.caps.previous');
+  check('D4 the way-back tip names the previous picture: Bring back "<name>"', first && (await wayTip()) === `Bring back "${first}"`, { first, tip: await wayTip() });
+  await E(`document.querySelector('#topbar [data-act="bring-back"]').click()`);
+  await b.waitFor(`window.__nb3.store.state.doc.name === ${JSON.stringify(first)}`, 6000).catch(() => {});
+  await b.sleep(300);
+  const afterPress = await nameNow();
+  const tipAfter = await wayTip();
+  const toast1 = await toastText();
+  check('D4 after the press the first picture is shown, the tip now names the picture just left, the toast reads Brought back "<name>". with the action Undo',
+    afterPress === first && tipAfter === `Bring back "${second}"` && toast1.includes(`Brought back "${first}".|Undo`), { first, second, afterPress, tipAfter, toast1 });
+  await E(`[...document.querySelectorAll('#toasts .toast__action')].find((x) => x.textContent === 'Undo').click()`);
+  await b.waitFor(`window.__nb3.store.state.doc.name === ${JSON.stringify(second)}`, 6000).catch(() => {});
+  await b.sleep(300);
+  const afterUndo = await nameNow();
+  check('D4 Undo presses the way back again: the picture that was in front before the first press is back', afterUndo === second, { second, afterUndo });
+
   // ---- phase 2: a decoy studio at the host root ----
   rootStatusAnswers = true;
   hits.length = 0;
