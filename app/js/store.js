@@ -34,7 +34,7 @@ export function createStore() {
       rot: { x: 0, y: 0, z: 0 },
       zoom: 1,
       pan: { x: 0, y: 0 },
-      fov: 30,
+      fov: 16,
       spin: false,
       showSheets: true,
       showLabels: true,
@@ -42,7 +42,7 @@ export function createStore() {
     },
     busy: null,
     spend: 0,
-    caps: { openrouter: false, gemini: false, ffmpeg: false, envKey: false, browserKey: false, direct: false },
+    caps: { openrouter: false, gemini: false, ffmpeg: false, envKey: false, browserKey: false, direct: false, previous: null },
   };
   const listeners = new Map();
   const undoStack = [];

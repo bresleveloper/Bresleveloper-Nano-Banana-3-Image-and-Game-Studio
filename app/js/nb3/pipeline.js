@@ -12,7 +12,7 @@ import { makeLayer } from '../model.js';
 export const ASPECTS = ['1:1', '1:4', '1:8', '2:3', '3:2', '3:4', '4:1', '4:3', '4:5', '5:4', '8:1', '9:16', '16:9', '21:9'];
 
 /** Dollars per call, for estimates only. */
-export const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13, detect: 0.002 };
+export const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135, detect: 0.002 };
 
 /** When true, a cut-out first asks for real transparency and falls back to a key colour by itself. */
 export const AUTO_TRIES_ALPHA = true;
@@ -31,6 +31,35 @@ function round2(n) {
 
 function tidy(s) {
   return String(s ?? '').replace(/\s+/g, ' ').trim();
+}
+
+const JOINING = new Set(['a', 'an', 'the', 'of', 'on', 'in', 'at', 'with', 'and', 'to', 'for', 'by', 'under', 'over', 'from']);
+
+export function nameFromPrompt(prompt) {
+  const text = tidy(prompt);
+  if (!text) return 'Picture';
+  let words = text.split(/[.:;,!?—\n]/)[0].trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2 || words.length > 6) words = text.replace(/[.:;,!?—]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 5);
+  while (words.length > 1 && JOINING.has(words[words.length - 1].toLowerCase())) words.pop();
+  let name = words.join(' ');
+  if (name.length > 40) { name = name.slice(0, 40); const cut = name.lastIndexOf(' '); if (cut > 0) name = name.slice(0, cut); }
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : 'Picture';
+}
+
+/** Tidy the part names the model gave: single spaces, capital first Latin letter, at most 40 characters cut at a word, unique in the list. */
+export function tidyPartNames(names) {
+  const used = new Set();
+  return names.map((raw) => {
+    let name = tidy(raw);
+    if (name.length > 40) { name = name.slice(0, 40); const cut = name.lastIndexOf(' '); if (cut > 0) name = name.slice(0, cut); }
+    if (/^[a-z]/.test(name)) name = name.charAt(0).toUpperCase() + name.slice(1);
+    if (!name) name = 'Part';
+    let out = name;
+    let k = 1;
+    while (used.has(out.toLowerCase())) { k += 1; out = `${name} ${k}`; }
+    used.add(out.toLowerCase());
+    return out;
+  });
 }
 
 /**
@@ -253,10 +282,6 @@ function isFatal(e) {
 
 // ---------------------------------------------------------------- generate and detect
 
-function firstWords(text, n) {
-  return tidy(text).split(' ').slice(0, n).join(' ').replace(/[,.;:!?]+$/, '');
-}
-
 /**
  * Makes a new picture from a prompt and opens it as a one-layer document.
  * @param {object} args
@@ -268,7 +293,7 @@ function firstWords(text, n) {
 export async function generateDoc({ prompt, aspect, size }) {
   if (!tidy(prompt)) throw new Error('Write a prompt first.');
   const res = await requestImage({ prompt, aspect, size, purpose: 'generate' });
-  const doc = await docFromImageDataURL(res.image, firstWords(prompt, 5) || 'Picture');
+  const doc = await docFromImageDataURL(res.image, nameFromPrompt(prompt));
   doc.meta.source = 'nb3';
   doc.meta.prompt = prompt;
   return { doc, cost: res.cost || 0 };
@@ -281,7 +306,9 @@ export async function generateDoc({ prompt, aspect, size }) {
  */
 export async function detectParts(pictureCanvas) {
   const res = await requestDetect({ image: toSendable(pictureCanvas, 1024, true) });
-  return { parts: res.parts, background: res.background, cost: res.cost || 0 };
+  const list = Array.isArray(res.parts) ? res.parts : [];
+  const names = tidyPartNames(list.map((p) => p && p.name));
+  return { parts: list.map((p, i) => ({ ...p, name: names[i] })), background: res.background, cost: res.cost || 0 };
 }
 
 // ---------------------------------------------------------------- split
