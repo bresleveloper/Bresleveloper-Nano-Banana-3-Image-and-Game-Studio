@@ -36,6 +36,19 @@ of L1/U1. It is NOT the word for Step 7 (a paid call): R4 stands.
 - R11. Git exists here: the orchestrator commits on branch `claude/vigilant-babbage-1kkqak` after each phase; `build/baseline-14dec/`
   stays the review base.
 
+15 Dec, Ariel: "push to git so i can see it … use github pages so i can test it, and put my key on the html for testing but also you
+have some initial images for me to play with"; earlier "Stop" (honoured: J01 stopped) and "Don't do multiple prs, just 1 when u done".
+- R12. The key is NOT written into any file: the repo and Pages are public, and a key in the HTML is readable by anyone. The page's
+  Key dialog (`docs/KEY.md`) keeps it in his browser. — Ariel asked for "my key on the html". — If wrong, he pastes it once per browser.
+- R13. Phase A first (what he needs to test): KEY-S, KEY-UI (joins U3 + L4, plus the samples wiring) and SAMPLES (`docs/SAMPLES.md`),
+  in parallel. Features A–K follow as phase B (L1+U1 → L2+U2 → L3), all files being free again. — He wants to test soon. — Rebuild
+  keeps its known fault (pushes a moved part again) until phase B's feature C lands; the delivery note must say so.
+- R14. GitHub Pages: the proxy refuses the Pages API, so Ariel switches it on (Settings → Pages → branch `gh-pages`, folder root).
+  The orchestrator pushes a `gh-pages` branch holding only `app/` + `.nojekyll`, updated only at green milestones, so Pages never shows
+  a half-built studio. The one PR stays `claude/vigilant-babbage-1kkqak` → `main`.
+- R15. J01 is not re-run before phase A: the untouched code is commit `cbe6e4a`. A later NO MATCH is run once on a worktree of
+  `cbe6e4a` to tell a Linux difference from a regression. The stale `build/.checklock` (from Windows) was deleted.
+
 | Package | Who | What | State |
 |---|---|---|---|
 | J00 | Haiku | snapshot, `syntax-check.mjs`, `lock.mjs`, baseline of PLAN §2 | done: 18 of 18 rows MATCH (`reports/J00-baseline.md`) |
@@ -43,16 +56,16 @@ of L1/U1. It is NOT the word for Step 7 (a paid call): R4 stands.
 | MV2-MV6 | Haiku | rename the folder whole, hash-compare every file, key probe at the new place | done (MV6, third try): IDENTICAL, 840 files, key found (`openrouter` true), syntax 49/0; MV2 failed on the wrapper's working folder, MV3/MV5 found why |
 | REG-MV | Haiku | full table of PLAN §2 at the new place (`REG.md`) | next: only the syntax check and the key probe have run since the move |
 | J01 | Haiku | Linux Chromium in cdp/shot, baseline on Linux | step 1 done (tools find Chromium); baseline STOPPED by Ariel with no result, probably waiting on the stale committed lock (HANDOFF §0): rerun first |
-| L1 | Haiku | A lens 16, D prices, E names, G0 store default | after J01 (pause lifted 15 Dec) |
-| U1 | Sonnet | B inspector numbers, C3 Rebuild list, D/A mock | after J01, with L1 |
-| KEY-S | Sonnet | server key header, /api/key, api.js (+F signal), key.js, direct.js, root index.html | after J01, with L1 and U1 |
+| KEY-S | Sonnet | phase A: server key header, /api/key, api.js (+F signal), key.js, direct.js, root index.html | running |
+| KEY-UI | Sonnet | phase A: U3 + L4 + samples wiring | running |
+| SAMPLES | Sonnet | phase A: real split + flat + 2-3 drawn scenes, samples.js, dialog-samples.js | running |
+| L1 | Haiku | A lens 16, D prices, E names, G0 store default | phase B |
+| U1 | Sonnet | B inspector numbers, C3 Rebuild list, D/A mock | phase B, with L1 |
 | DIFF P1 + R1 | Haiku + Sonnet | review of L1+U1 | — |
 | L2 | Sonnet | C1/C2 Rebuild words, F logic (Stop), H1/H2 split keeps paid work | — |
 | U2 | Sonnet | F/G/H3/I interface | — |
 | DIFF P2 + R2 | Haiku + Sonnet | review of L2+U2 | — |
 | L3 | Sonnet | G/I/K logic, S5-run proofs, whole regression | — |
-| U3 | Sonnet | Key button and key dialog | after U2, with L3 |
-| L4 | Sonnet | key actions and caps in main.js, S5 proofs | after L3 |
 | REG | Haiku | Step 3 full regression | — |
 | QA-A, QA-B1, QA-B2 | Sonnet x3 | Steps 4, 5, 6 | — |
 | R3 | Sonnet | final whole-diff review | — |
