@@ -18,7 +18,7 @@ const LOG_KEEP = 200;
 
 export const NO_KEY = 'No OpenRouter key. Add yours with the Key button in the top bar.'; // server.js NO_OPENROUTER_KEY
 export const BAD_KEY = 'That OpenRouter key does not look right. Paste it again.'; // server.js BAD_KEY_HEADER
-export const COULD_NOT_REACH = 'The browser could not reach OpenRouter. Run the studio with node server.js and open http://localhost:4577.';
+export const COULD_NOT_REACH = 'The browser could not reach openrouter.ai. Check your connection. If it keeps failing, OpenRouter may not accept calls from a web page: run the studio on your computer with node server.js.';
 export const NO_SVG = 'Layered SVG straight from Google needs the studio server.';
 const WHO_IMAGE = 'Nano Banana 3'; // server.js WHO_IMAGE
 const WHO_DETECT = 'The part finder'; // server.js WHO_DETECT

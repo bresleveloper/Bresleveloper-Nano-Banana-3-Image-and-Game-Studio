@@ -4,7 +4,7 @@ import { icon } from './icons.js';
 
 const TOOLS = [
   { id: 'orbit', icon: 'orbit', tip: 'Turn the view (O)', label: 'Turn the view' },
-  { id: 'move', icon: 'move', tip: 'Move a layer (M)', label: 'Move a layer' },
+  { id: 'move', icon: 'move', tip: 'Move a layer (M). Drag a part or an arrow to move it. Drag empty space to turn the picture.', label: 'Move a layer' },
   { id: 'rotate', icon: 'rotate', tip: 'Rotate a layer (R)', label: 'Rotate a layer' },
   { id: 'scale', icon: 'scale', tip: 'Scale a layer (S)', label: 'Scale a layer' },
 ];

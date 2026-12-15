@@ -1,5 +1,5 @@
 // dialog-split.js — "Split into layers": a parts list, then a progress list while Nano Banana 3 cuts each part out.
-// Contract (CONTRACT.md §7.2): split() resolves { layers, cost, failed } or rejects with a sentence.
+// Contract (CONTRACT.md §7.2): split() resolves { layers, cost, failed, failedIdx } or rejects with a sentence.
 import { h, money, sentence, setDisabled, uniq, replace } from './dom.js';
 import { icon } from './icons.js';
 import { showModal } from './modal.js';
@@ -14,7 +14,8 @@ const CUTOUTS = [
   { value: 'magenta', label: 'Magenta screen' },
   { value: 'blue', label: 'Blue screen' },
 ];
-const STATE_WORDS = { waiting: 'Waiting', working: 'Cutting out…', done: 'Done', failed: 'Failed' };
+const STATE_WORDS = { waiting: 'Waiting', working: 'Cutting out…', done: 'Done', failed: 'Failed', stopped: 'Stopped' };
+const NOTE_FAILED = 'Failed parts are missing from the layers until they are cut out.';
 
 /**
  * Creates the Split dialog.
@@ -41,7 +42,7 @@ export function createSplit({ ctx, toast }) {
     const st = {
       phase: 'form', rows: memo.rows.map((r) => ({ ...r })), size: getSize(), cutout: memo.cutout,
       detecting: false, detectError: '', progress: new Map(), submitted: [], error: '', controller: null, stopping: false,
-      footerPhase: null,
+      footerPhase: null, stoppedSentence: '', retryKeys: null, retryError: '', retryable: [], plateFailed: false,
     };
     let sortable = null;
     modal = showModal({
@@ -212,7 +213,9 @@ export function createSplit({ ctx, toast }) {
 
     function renderProgress() {
       const rows = progressRows();
-      const done = rows.filter((r) => (st.progress.get(r.key) || {}).state === 'done').length;
+      // While a retry runs the count is over the pieces being asked again, not over every row.
+      const counted = st.retryKeys ? rows.filter((r) => st.retryKeys.has(r.key)) : rows;
+      const done = counted.filter((r) => (st.progress.get(r.key) || {}).state === 'done').length;
       const list = h('ul', { class: 'progress' }, rows.map((r) => {
         const p = st.progress.get(r.key) || { state: 'waiting' };
         const ico = p.state === 'working' ? spinner()
@@ -225,9 +228,22 @@ export function createSplit({ ctx, toast }) {
             p.state === 'failed' && p.error ? h('span', { class: 'prow__err' }, p.error) : null),
           h('span', { class: 'prow__state' }, STATE_WORDS[p.state] || STATE_WORDS.waiting));
       }));
-      const foot = st.phase === 'running'
-        ? statusLine('Cutting out ' + done + ' of ' + rows.length + '…')
-        : st.phase === 'error' ? errorLine(st.error) : null;
+      let foot = null;
+      if (st.phase === 'running') foot = statusLine('Cutting out ' + done + ' of ' + counted.length + '…');
+      else if (st.phase === 'error') foot = errorLine(st.error);
+      else if (st.phase === 'done') {
+        const lines = [];
+        if (st.stoppedSentence) lines.push(errorLine(st.stoppedSentence + ' The finished parts were kept.'));
+        if (st.retryError) lines.push(errorLine(st.retryError));
+        if (rows.some((r) => r.key !== 'background' && (st.progress.get(r.key) || {}).state === 'failed')) {
+          lines.push(h('p', { class: 'note' }, NOTE_FAILED));
+        }
+        if (st.retryable.length) {
+          const n = st.retryable.length;
+          lines.push(h('p', { class: 'note' }, n + (n === 1 ? ' call' : ' calls') + ', about ' + money(actions.estimate('split', { size: st.size, parts: n - 1 })) + '.'));
+        }
+        foot = h('div', { class: 'dlg-info' }, lines);
+      }
       replace(modal.body, list, foot);
       // The footer is only rebuilt when the phase changes, so a click on Stop is never lost to a progress update.
       if (st.footerPhase !== st.phase) {
@@ -246,6 +262,11 @@ export function createSplit({ ctx, toast }) {
             button('Close', { act: 'close', onClick: () => modal.close() }),
             button('Try again', { kind: 'primary', act: 'retry', onClick: renderForm }),
           );
+        } else if (st.retryable.length) {
+          modal.footer.replaceChildren(
+            button('Close', { act: 'close', onClick: () => modal.close() }),
+            button('Try the failed parts again', { kind: 'primary', act: 'retry-failed', onClick: retryFailed }),
+          );
         } else {
           modal.footer.replaceChildren(button('Close', { kind: 'primary', act: 'close', onClick: () => modal.close() }));
         }
@@ -259,6 +280,78 @@ export function createSplit({ ctx, toast }) {
       renderProgress();
     }
 
+    /**
+     * Reads a split result into the rows. Returns true when something is still missing (the partial-result state).
+     * `only` is the Set of row keys that were asked this time (null = every row).
+     */
+    function settle(res, only) {
+      // Failed parts travel by index (two parts can share a name). An older result with names only falls back to the names.
+      const failedIdx = res && Array.isArray(res.failedIdx) ? new Set(res.failedIdx) : null;
+      const failedNames = res && Array.isArray(res.failed) ? res.failed : [];
+      st.stoppedSentence = res && typeof res.stopped === 'string' ? res.stopped : '';
+      st.plateFailed = Boolean(res && res.plateFailed);
+      st.retryError = '';
+      const keys = [...st.submitted.map((_, i) => i), 'background'];
+      for (const key of keys) {
+        if (only && !only.has(key)) continue;
+        const p = st.progress.get(key) || { state: 'waiting' };
+        const named = key === 'background' ? st.plateFailed : failedIdx ? failedIdx.has(key) : failedNames.includes(st.submitted[key].name);
+        // A row that is not done by now either failed or never ran (the run stopped before it).
+        if (p.state === 'done' && !named) continue;
+        if (named) st.progress.set(key, { state: p.state === 'stopped' ? 'stopped' : 'failed', error: p.error || '' });
+        else if (p.state === 'waiting' || p.state === 'working') st.progress.set(key, { state: 'stopped', error: '' });
+      }
+      // Exactly the pieces that would be asked again: every part not done, the background when it failed.
+      st.retryable = keys.filter((key) => {
+        const state = (st.progress.get(key) || {}).state;
+        return key === 'background' ? st.plateFailed && state !== 'done' : state !== 'done';
+      });
+      return st.retryable.length > 0 || Boolean(st.stoppedSentence);
+    }
+
+    async function retryFailed() {
+      if (st.phase !== 'done' || !st.retryable.length) return;
+      const keys = new Set(st.retryable);
+      const before = new Map(st.progress);
+      st.retryKeys = keys;
+      for (const key of keys) st.progress.set(key, { state: 'waiting' });
+      st.phase = 'running';
+      st.stopping = false;
+      st.retryError = '';
+      st.controller = new AbortController();
+      st.footerPhase = null;
+      renderProgress();
+      try {
+        const res = await actions.splitRetry({ onProgress, signal: st.controller.signal });
+        st.controller = null;
+        if (!modal) return;
+        const lost = res && Array.isArray(res.failed) ? res.failed.length + (res.plateFailed ? 1 : 0) : 0;
+        const more = settle(res, keys);
+        st.retryKeys = null;
+        toast('Added ' + (res ? res.layers : '') + (res && res.layers === 1 ? ' layer' : ' layers') + ' · ' + money(res ? res.cost : 0) + (lost ? ' · ' + lost + ' failed' : ''), { kind: 'ok' });
+        if (!more) {
+          modal.close();
+          return;
+        }
+        st.footerPhase = null;
+        st.phase = 'done';
+        renderProgress();
+      } catch (err) {
+        st.controller = null;
+        st.retryKeys = null;
+        if (!modal) return;
+        // Stop or a failure: the rows go back to what they were before, nothing finished is lost.
+        st.progress = before;
+        const stopped = st.stopping || (Boolean(err) && !err.status && /^Stopped\./.test(String(err.message || '')));
+        st.stopping = false;
+        st.retryError = stopped ? '' : sentence(err);
+        if (!stopped && /^Nothing to try again\./.test(st.retryError)) st.retryable = [];
+        st.footerPhase = null;
+        st.phase = 'done';
+        renderProgress();
+      }
+    }
+
     async function run() {
       const parts = valid().map((r) => ({ name: r.name.trim(), description: r.description.trim() }));
       if (!parts.length || st.phase !== 'form') return;
@@ -268,6 +361,10 @@ export function createSplit({ ctx, toast }) {
       st.phase = 'running';
       st.stopping = false;
       st.error = '';
+      st.stoppedSentence = '';
+      st.retryError = '';
+      st.retryable = [];
+      st.retryKeys = null;
       st.controller = new AbortController();
       if (sortable) sortable.destroy();
       sortable = null;
@@ -279,14 +376,13 @@ export function createSplit({ ctx, toast }) {
         st.controller = null;
         if (!modal) return;
         const failed = res && Array.isArray(res.failed) ? res.failed : [];
-        toast('Split into ' + (res ? res.layers : '') + ' layers · ' + money(res ? res.cost : 0), { kind: 'ok' });
-        if (failed.length === 0) {
+        const lost = failed.length + (res && res.plateFailed ? 1 : 0);
+        toast('Split into ' + (res ? res.layers : '') + ' layers · ' + money(res ? res.cost : 0) + (lost ? ' · ' + lost + ' failed' : ''), { kind: 'ok' });
+        if (!settle(res, null)) {
           modal.close();
           return;
         }
-        parts.forEach((p, i) => {
-          if (failed.includes(p.name)) st.progress.set(i, { state: 'failed', error: (st.progress.get(i) || {}).error || '' });
-        });
+        st.footerPhase = null;
         st.phase = 'done';
         renderProgress();
       } catch (err) {

@@ -116,7 +116,7 @@ async function runTest(num, title, fn) {
 
 // ------------------------------------------------------------------ the stub server
 
-const STUB = { mode: 'alpha', log: [], charged: 0, delay: 25, failTimes: {}, down: false, scene: { w: 800, h: 600, ox: 0, oy: 0 } };
+const STUB = { mode: 'alpha', log: [], charged: 0, delay: 25, failTimes: {}, failStatus: 502, alwaysFail: {}, allFail: null, plateFail: 0, failDesc: {}, down: false, scene: { w: 800, h: 600, ox: 0, oy: 0 } };
 
 const PARTS = [   // nearest first
   { name: 'Star', description: 'yellow star, bottom right' },
@@ -206,6 +206,8 @@ async function stubImage(body) {
   if (background && !['auto', 'transparent', 'opaque'].includes(background)) return stubError(400, 'Unknown background.');
   const rec = { t: performance.now(), prompt, purpose: purpose || 'generate', background: background || null, aspect, size, part: null, key: null, sentW: 0, sentH: 0, status: 200 };
   STUB.log.push(rec);
+  if (STUB.allFail) { rec.status = STUB.allFail[0]; return stubError(STUB.allFail[0], STUB.allFail[1]); }
+  if (rec.purpose === 'plate' && STUB.plateFail > 0) { STUB.plateFail--; rec.status = 502; return stubError(502, 'Nano Banana 3 did not answer (500). stub plate failure'); }
   const sc = STUB.scene;
   let canvas = null;
   let type = 'image/png';
@@ -242,11 +244,12 @@ async function stubImage(body) {
       const m = /Keep only one thing: ([^(\n]+?)(?: \(.*\))?\.(?:\n|$)/.exec(prompt);
       const name = m ? m[1].trim() : 'Sun';
       rec.part = name;
-      const fail = STUB.failTimes[name];
+      if (STUB.alwaysFail[name]) { rec.status = STUB.alwaysFail[name][0]; return stubError(STUB.alwaysFail[name][0], STUB.alwaysFail[name][1]); }
+      const fail = STUB.failTimes[name] || Object.entries(STUB.failDesc).map(([d, f]) => (prompt.includes(d) ? f : null)).find(Boolean);
       if (fail && fail.left > 0) {
         fail.left--;
-        rec.status = 502;
-        return stubError(502, 'Nano Banana 3 did not answer (500). stub failure');
+        rec.status = STUB.failStatus;
+        return stubError(STUB.failStatus, 'Nano Banana 3 did not answer (500). stub failure');
       }
       if (background === 'transparent') {
         if (STUB.mode === '422') { rec.status = 422; return stubError(422, 'Nano Banana 3 did not answer (400). background is not supported by this model.'); }
@@ -279,12 +282,17 @@ function installStub() {
     if (!url.pathname.startsWith('/api/') && !url.pathname.endsWith('/api/status')) return orig(input, init);
     if (STUB.down) throw new TypeError('Failed to fetch');
     const body = init.body ? JSON.parse(init.body) : null;
-    await sleep(STUB.delay);
+    const sig = init.signal;
+    if (sig && sig.aborted) throw new DOMException('Aborted', 'AbortError');
+    await new Promise((res, rej) => {
+      const to = setTimeout(res, STUB.delay);
+      if (sig) sig.addEventListener('abort', () => { clearTimeout(to); rej(new DOMException('Aborted', 'AbortError')); }, { once: true });
+    });
     if (url.pathname.endsWith('/api/status')) return jsonResponse(200, { ok: true, version: 2, openrouter: true, gemini: false, ffmpeg: true, imageModel: 'google/gemini-nano-banana-3', detectModel: 'google/gemini-3.5-flash-lite' });
     if (url.pathname === '/api/image' && init.method === 'POST') return stubImage(body);
     if (url.pathname === '/api/detect' && init.method === 'POST') {
       if (!body || typeof body.image !== 'string') return stubError(400, 'Send a picture.');
-      return jsonResponse(200, { parts: PARTS, background: 'blue sky over a green field', cost: 0.0021, usage: {}, ms: 3 });
+      return jsonResponse(200, { parts: STUB.detectParts || PARTS, background: 'blue sky over a green field', cost: 0.0021, usage: {}, ms: 3 });
     }
     if (url.pathname === '/api/log') return jsonResponse(200, { entries: [{ ts: '2026-12-14T10:00:00Z', what: 'Picture', model: 'stub', ms: 10, cost: 0.045, ok: true }], total: 0.045 });
     if (url.pathname === '/api/svg-layers') return jsonResponse(200, { svg: '<svg xmlns="http://www.w3.org/2000/svg"/>', preview: 'data:image/png;base64,AAAA', previewType: 'image/png', cost: 0.05, usage: {}, ms: 1 });
@@ -843,7 +851,7 @@ async function test10(t) {
   t.check('2560x1080 -> 21:9', PIPE.closestAspect(2560, 1080) === '21:9', PIPE.closestAspect(2560, 1080), '21:9');
   t.check('14 aspects', PIPE.ASPECTS.length === 14, PIPE.ASPECTS.length, 14);
   t.info('1600x1000 is 1.600. In log-ratio: 3:2 (1.500) is 0.065 away, 16:9 (1.778) is 0.105 away, 4:3 (1.333) is 0.182 away. With the full 14-value list the nearest is 3:2, so the studio pads such a picture with white to 3:2 (it is 6.7% off) and crops the same margins off the answer.');
-  t.check('estimates', PIPE.estimate('generate', { size: '1K' }) === 0.045 && PIPE.estimate('split', { size: '1K', parts: 5 }) === 0.27 && PIPE.estimate('detect') === 0.002 && PIPE.estimate('rebuild', { size: '4K' }) === 0.13 && PIPE.estimate('split', { size: '2K', parts: 3 }) === 0.26, [PIPE.estimate('split', { size: '1K', parts: 5 }), PIPE.estimate('split', { size: '2K', parts: 3 })], [0.27, 0.26]);
+  t.check('estimates', PIPE.estimate('generate', { size: '1K' }) === 0.05 && PIPE.estimate('split', { size: '1K', parts: 5 }) === 0.30 && PIPE.estimate('detect') === 0.002 && PIPE.estimate('rebuild', { size: '4K' }) === 0.135 && PIPE.estimate('split', { size: '2K', parts: 3 }) === 0.28, [PIPE.estimate('split', { size: '1K', parts: 5 }), PIPE.estimate('split', { size: '2K', parts: 3 })], [0.30, 0.28]);
 }
 
 async function test11(t) {
@@ -858,15 +866,14 @@ async function test11(t) {
       L('D', {}),
     ],
   });
+  const [lA, lB, lC] = doc.layers;
   const want = [
-    'The picture shows the new layout. Changes made by hand:',
-    '- A: moved 10% of the picture width to the right and 5% of its height up.',
-    '- B: hidden (remove it and fill in what was behind).',
-    '- C: tilted in 3D (20° around the horizontal axis, -15° around the vertical axis).',
-    'Unchanged parts stay exactly as they are.',
-  ].join('\n');
+    { id: lC.id, name: 'C', what: 'tilted in 3D (20° around the horizontal axis, -15° around the vertical axis)' },
+    { id: lB.id, name: 'B', what: 'hidden' },
+    { id: lA.id, name: 'A', what: 'moved 10% of the picture width to the right and 5% of its height up' },
+  ];
   const got = PIPE.changeSheet(doc);
-  t.check('moved, hidden, tilted, untouched: the exact lines', got === want, got, want);
+  t.check('changeSheet is an array, front layer first: tilted, hidden, moved, untouched left out', JSON.stringify(got) === JSON.stringify(want), got, want);
   const doc2 = makeDoc({
     name: 'sheet2', frame,
     layers: [
@@ -875,23 +882,77 @@ async function test11(t) {
       L('G', { y: 12 }),
     ],
   });
+  const got2 = PIPE.changeSheet(doc2).map((e) => [e.name, e.what]);
   const want2 = [
-    'The picture shows the new layout. Changes made by hand:',
-    '- E: rotated 30° clockwise; scaled to 150%; faded to 60%.',
-    '- F: moved 6% of the picture width to the left; rotated 10° anticlockwise; scaled to 80% wide and 120% tall.',
-    '- G: moved 2% of the picture height down.',
-    'Unchanged parts stay exactly as they are.',
-  ].join('\n');
-  const got2 = PIPE.changeSheet(doc2);
-  t.check('rotate, scale, fade, uneven scale, vertical move', got2 === want2, got2, want2);
+    ['G', 'moved 2% of the picture height down'],
+    ['F', 'moved 6% of the picture width to the left; rotated 10° anticlockwise; scaled to 80% wide and 120% tall'],
+    ['E', 'rotated 30° clockwise; scaled to 150%; faded to 60%'],
+  ];
+  t.check('rotate, scale, fade, uneven scale, vertical move (the user-facing words are unchanged)', JSON.stringify(got2) === JSON.stringify(want2), got2, want2);
   const doc3 = makeDoc({ name: 's3', frame, layers: [L('H', { x: 3.9, y: -2.9, rz: 0.9, sx: 1.01, sy: 0.99, opacity: 0.98, z: 50 })] });
-  t.check('below every threshold: Nothing was moved.', PIPE.changeSheet(doc3) === 'Nothing was moved.', PIPE.changeSheet(doc3), 'Nothing was moved.');
-  t.check('rebuild prompt carries the sheet and the extra line', PIPE.rebuildPrompt('SHEET', ' make it warmer ').endsWith('\nSHEET\nmake it warmer') && !PIPE.rebuildPrompt('SHEET', '').endsWith('\n'), PIPE.rebuildPrompt('SHEET', ''), 'sheet then extra');
+  t.check('below every threshold: an empty array', Array.isArray(PIPE.changeSheet(doc3)) && PIPE.changeSheet(doc3).length === 0, PIPE.changeSheet(doc3), []);
+
+  // feature C: the words the model gets hold names only
+  const docC = makeDoc({
+    name: 'rebuild', frame,
+    layers: [
+      L('Hill', {}),
+      L('Boat', { x: 120, y: 0 }),
+      L('Gull', { rz: 20 }),
+      L('Anchor', {}, { visible: false }),
+      L('Cloud', { opacity: 0.5 }),
+    ],
+  });
+  const rp = PIPE.rebuildPrompt(docC, '');
+  const lines = rp.split('\n');
+  t.check('C rebuildPrompt starts with Edit this picture. and never says Redraw', rp.startsWith('Edit this picture.') && !/Redraw/.test(rp), rp.slice(0, 40), 'Edit this picture.');
+  t.check('C rebuildPrompt holds no percent figure and no direction word', !/\d\s*%/.test(rp) && !/\b(moved|rotated|scaled|right|left|up|down)\b/.test(rp), (rp.match(/\d\s*%|\b(moved|rotated|scaled|right|left|up|down)\b/g) || []), 'none');
+  const placedLine = lines.find((l) => l.startsWith('Parts placed by hand'));
+  const goneLine = lines.find((l) => l.startsWith('Parts taken out'));
+  const fadedLine = lines.find((l) => l.startsWith('Parts made partly see-through'));
+  t.check('C rebuildPrompt names each changed layer in its own line (front layer first)', !!placedLine && placedLine.endsWith(': "Gull", "Boat".') && !!goneLine && goneLine.endsWith(': "Anchor".') && !!fadedLine && fadedLine.endsWith(': "Cloud".'), [placedLine, goneLine, fadedLine], 'placed "Gull", "Boat"; gone "Anchor"; faded "Cloud"');
+  t.check('C rebuildPrompt never names the unchanged layer, has 5 lines', !/Hill/.test(rp) && lines.length === 5, [lines.length], 5);
+  t.check('C promptSheet carries the same three lines, not the two fixed ones', PIPE.promptSheet(docC).split('\n').length === 3 && PIPE.promptSheet(docC) === [placedLine, goneLine, fadedLine].join('\n'), PIPE.promptSheet(docC), 'three lines');
+  const docU = makeDoc({ name: 'plain', frame, layers: [L('Hill', {}), L('Sky', { x: 2 })] });
+  const ru = PIPE.rebuildPrompt(docU, '');
+  t.check('C rebuildPrompt of an unchanged document has exactly two lines; no doc also two', ru.split('\n').length === 2 && PIPE.rebuildPrompt(null, '').split('\n').length === 2 && PIPE.rebuildPrompt(undefined).split('\n').length === 2, ru.split('\n').length, 2);
+  t.check('C the extra wish goes last as "Also: ..." with spaces tidied', PIPE.rebuildPrompt(docC, '  make it   warmer ').endsWith('\nAlso: make it warmer') && PIPE.rebuildPrompt(docC, '  make it   warmer ').split('\n').length === 6, PIPE.rebuildPrompt(docC, ' x ').slice(-30), 'ends with Also: make it warmer');
+  const docK = makeDoc({ name: 'added', frame, layers: [L('Old', {}), L('Fresh', { x: 300 }), L('Pale', { opacity: 0.4 })] });
+  docK.meta.baseIds = [docK.layers[0].id];
+  const rk = PIPE.promptSheet(docK);
+  t.check('K added layers: "Parts added by hand" line; a faded added layer is also in the see-through line', /^Parts added by hand[^\n]*: "Pale", "Fresh"\.$/m.test(rk) && /^Parts made partly see-through[^\n]*: "Pale"\.$/m.test(rk) && !/Old/.test(rk), rk, 'added "Pale", "Fresh"; faded "Pale"');
+
+  // B3: names are printed in double quotes and cannot leak a figure, a direction or a line break into the prompt
+  const docN = makeDoc({
+    name: 'names', frame,
+    layers: [
+      L('Hill', {}),
+      L('Moved 15%', { x: 120 }),
+      L('Boat, 10% right', {}, { visible: false }),
+      L('Two\nlines\tand tab', { x: 80 }),
+      L('Say "hi"  ', { y: 60 }),
+      L('  \n ', { x: 90 }),
+      L('', {}, { visible: false }),
+      L('x'.repeat(80), { x: 100 }),
+    ],
+  });
+  const pn = PIPE.promptSheet(docN);
+  const pnLines = pn.split('\n');
+  const pPlaced = pnLines.find((l) => l.startsWith('Parts placed by hand')) || '';
+  const pGone = pnLines.find((l) => l.startsWith('Parts taken out')) || '';
+  t.check('B3 the moved "Moved 15%" and the hidden "Boat, 10% right" are printed in double quotes, each in its own line', pPlaced.includes('"Moved 15%"') && pGone.endsWith(': "Boat, 10% right".') && !pPlaced.includes('Boat') && !pGone.includes('Moved'), [pPlaced, pGone], 'quoted names in their lines');
+  t.check('B3 no line break or tab inside a name, inner double quotes become single, long names cut to 60', pnLines.length === 2 && pPlaced.includes('"Two lines and tab"') && pPlaced.includes('"Say \'hi\'"') && pPlaced.includes('"' + 'x'.repeat(60) + '"') && !pPlaced.includes('x'.repeat(61)) && !/\t/.test(pn), pnLines, 'two lines, cleaned names');
+  t.check('B3 the empty-named changed layers leave no empty quotes and no ": ."', !/""/.test(pn) && !/: \./.test(pn) && !/:\s*"\s*"/.test(pn) && (pn.match(/"/g) || []).length === 2 * (pPlaced.split('", "').length + pGone.split('", "').length), pn, 'no empty entry');
+  const rpn = PIPE.rebuildPrompt(docN, '');
+  const bare = rpn.replace(/"[^"\n]*"/g, '');
+  t.check('B3 with every quoted name removed the prompt holds no percent figure and no direction word', !/\d\s*%/.test(bare) && !/\b(moved|rotated|scaled|right|left|up|down)\b/.test(bare) && rpn.split('\n').length === 4, bare.match(/\d\s*%|\b(moved|rotated|scaled|right|left|up|down)\b/g), 'none');
+  const docE = makeDoc({ name: 'empty', frame, layers: [L('Hill', {}), L('   ', { x: 120 }), L('', {}, { visible: false })] });
+  t.check('B3 a document whose only changed layers have empty names writes no line at all', PIPE.promptSheet(docE) === '' && PIPE.rebuildPrompt(docE, '').split('\n').length === 2, PIPE.promptSheet(docE), '');
+  t.info(rp);
   const p = PIPE.isolatePrompt({ name: 'Sun', description: 'orange disc' }, KEYS.magenta);
   t.check('isolate prompt text', p.includes('Keep only one thing: Sun (orange disc).') && p.includes('one flat, even pure magenta colour (#FF00FF): no shadows'), p, 'per NB3.md §3.2');
   t.check('alpha prompt text', PIPE.alphaPrompt({ name: 'Sun', description: 'orange disc' }).includes('stands isolated on a fully transparent background'), 'missing', 'transparent background line');
   t.check('plate prompt text', PIPE.platePrompt(PARTS).includes('Remove these things completely: Star (yellow star, bottom right); House (brick house with a dark roof, left); Sun (orange sun disc, top right).'), PIPE.platePrompt(PARTS), 'semicolon list');
-  t.info(got + '\n---\n' + got2);
 }
 
 // ---- 12. split with the stub
@@ -968,7 +1029,7 @@ async function test12(t) {
   t.check('B 422: layers in order', JSON.stringify(rb.layers.map((l) => l.name)) === JSON.stringify(['Background', 'Sun', 'House', 'Star']), rb.layers.map((l) => l.name), 'Background Sun House Star');
   const bDiffs = ['Sun', 'House', 'Star'].map((n) => boxOk(rb.layers.find((l) => l.name === n), n, B.sc));
   t.check('B 422: boxes within 3 px', bDiffs.every((d) => d <= 3), bDiffs.map(f1), '<= 3');
-  t.check('B 422: a few wasted calls, once (3 refused, 3 key, 1 plate)', B.log.filter((r) => r.status === 422).length === 3 && B.log.filter((r) => r.background === null && r.purpose === 'cutout').length === 3 && B.log.length === 7, B.log.map((r) => [r.purpose, r.background, r.status]), '3x422, 3 key cut-outs, 1 plate');
+  t.check('B 422: one wasted call, once (the probe: 1 refused, 3 key, 1 plate)', B.log.filter((r) => r.status === 422).length === 1 && B.log.filter((r) => r.background === null && r.purpose === 'cutout').length === 3 && B.log.length === 5, B.log.map((r) => [r.purpose, r.background, r.status]), '1x422, 3 key cut-outs, 1 plate');
   t.check('B 422: refused calls cost nothing, cost = charged calls', near(rb.cost, B.charged * 0.045, 1e-9) && B.charged === 4, [rb.cost, B.charged], [0.18, 4]);
   t.check('B 422: the key was chosen from the picture (magenta: the scene has blue sky and green ground)', B.log.filter((r) => r.key).every((r) => r.key === '#FF00FF'), B.log.filter((r) => r.key).map((r) => r.key), '#FF00FF');
   t.check('B 422: key-mode cut-outs got despilled and cleaned (no magenta rim)', rb.layers.slice(1).every((l) => rimScore(l.bitmap, KEYS.magenta) > 60), rb.layers.slice(1).map((l) => f1(rimScore(l.bitmap, KEYS.magenta))), 'edge chroma distance > 60');
@@ -978,7 +1039,7 @@ async function test12(t) {
   const C = await runSplit('opaque');
   const rc = C.res;
   t.check('C ignores transparency: falls back to key, 4 layers', !C.error && rc.mode === 'key' && rc.layers.length === 4, C.error && C.error.message, 'mode key, 4 layers');
-  t.check('C: 3 wasted alpha calls charged, then 3 key calls and the plate (7 charged)', C.charged === 7 && near(rc.cost, 7 * 0.045, 1e-9), [C.charged, rc.cost], [7, 0.315]);
+  t.check('C: 1 wasted alpha call charged (the probe), then 3 key calls and the plate (5 charged, was 7)', C.charged === 5 && C.log.length === 5 && near(rc.cost, 5 * 0.045, 1e-9), [C.charged, C.log.length, rc.cost], [5, 5, 0.225]);
   const cDiffs = ['Sun', 'House', 'Star'].map((n) => boxOk(rc.layers.find((l) => l.name === n), n, C.sc));
   t.check('C: boxes within 3 px', cDiffs.every((d) => d <= 3), cDiffs.map(f1), '<= 3');
   t.info(`C (model ignores transparency): ${describeRun(C)}, cost ${f3(rc.cost)}, box errors ${cDiffs.map(f1).join('/')}`);
@@ -1193,6 +1254,105 @@ async function test15(t) {
   t.info(`alpha mask + thumb of a 2048 canvas: ${f1(performance.now() - t2)} ms`);
 }
 
+// ---- 19. feature F (Stopped.) and feature H (a split keeps paid work), counting what the stub receives
+
+async function test19(t) {
+  const sc = { w: 800, h: 600, ox: 0, oy: 0 };
+  const reset = () => { STUB.mode = 'alpha'; STUB.scene = sc; STUB.log = []; STUB.charged = 0; STUB.failTimes = {}; STUB.failStatus = 502; STUB.alwaysFail = {}; STUB.allFail = null; STUB.plateFail = 0; STUB.failDesc = {}; STUB.delay = 25; STUB.down = false; };
+  const lastState = (events, part) => events.filter((e) => e.part === part && e.state).map((e) => e.state).pop();
+
+  // H: the probe
+  reset();
+  const H1 = await runSplit('opaque');
+  t.check('H1 transparency ignored, 3 parts: 5 calls (was 7)', !H1.error && H1.log.length === 5 && H1.res.mode === 'key', [H1.error && H1.error.message, H1.log.length], 5);
+  t.check('H1 result shape: failed [], plateFailed false, stopped null, pieces', H1.res.failed.length === 0 && H1.res.plateFailed === false && H1.res.stopped === null && !!H1.res.pieces.plate && H1.res.pieces.cuts.filter(Boolean).length === 3, [H1.res.failed, H1.res.plateFailed, H1.res.stopped], 'shape');
+
+  // H: a 402 after two finished cut-outs
+  reset();
+  STUB.alwaysFail = { Sun: [402, 'Not enough credit on OpenRouter. Add credit, then try again.'] };
+  const H2 = await runSplit('alpha');
+  t.check('H2 a 402 on the last part: resolves, background + 2 cut-outs, stopped holds the sentence', !H2.error && H2.res.layers.length === 3 && H2.res.layers[0].name === 'Background' && H2.res.stopped === 'Not enough credit on OpenRouter. Add credit, then try again.' && JSON.stringify(H2.res.failed) === JSON.stringify(['Sun']), [H2.error && H2.error.message, H2.res && H2.res.layers.map((l) => l.name), H2.res && H2.res.stopped], '3 layers, stopped sentence');
+  t.check('H2 the unfinished part\'s last event is stopped; the spend is the 3 finished calls', lastState(H2.events, 2) === 'stopped' && near(H2.res.cost, 3 * 0.045, 1e-9), [lastState(H2.events, 2), H2.res.cost], ['stopped', 0.135]);
+
+  // H: a 402 on the very first call rejects
+  reset();
+  STUB.allFail = [402, 'Not enough credit on OpenRouter. Add credit, then try again.'];
+  const H3 = await runSplit('alpha');
+  t.check('H3 a 402 on the very first call: rejects with the sentence', H3.error && H3.error.status === 402 && /Not enough credit/.test(H3.error.message), H3.error && [H3.error.status, H3.error.message], 'rejects 402');
+
+  // H: a 429 on one part twice
+  reset();
+  STUB.failStatus = 429;
+  const H4 = await runSplit('alpha', { fail: { House: 2 } });
+  t.check('H4 a 429 twice on one part: that part failed, the others made', !H4.error && JSON.stringify(H4.res.failed) === JSON.stringify(['House']) && H4.res.layers.length === 3 && H4.res.stopped === null, [H4.error && H4.error.message, H4.res && H4.res.failed, H4.res && H4.res.layers.length], 'failed [House], 3 layers');
+  STUB.failStatus = 502;
+
+  // H: the plate fails twice
+  reset();
+  STUB.plateFail = 2;
+  const H5 = await runSplit('alpha');
+  const bg = H5.res && H5.res.layers[0];
+  t.check('H5 the plate fails twice: plateFailed, the background is the original picture', !H5.error && H5.res.plateFailed === true && H5.res.pieces.plate === null && H5.res.layers.length === 4 && bg.name === 'Background' && bg.kind === 'background' && bg.bitmap.width === 800 && bg.bitmap.height === 600 && lastState(H5.events, 'background') === 'failed', [H5.error && H5.error.message, H5.res && H5.res.plateFailed, lastState(H5.events, 'background')], 'plateFailed + original');
+
+  // H: every part fails, and the user's Stop
+  reset();
+  const H6 = await runSplit('alpha', { fail: { Star: 2, House: 2, Sun: 2 } });
+  t.check('H6 every part fails: rejects with the old sentence', H6.error && H6.error.message === 'Nano Banana 3 could not cut the parts out. Try again, or describe them differently.', H6.error && H6.error.message, 'old sentence');
+  reset();
+  const H7 = await runSplit('alpha', { signalAt: 'done' });
+  t.check('H7 the user\'s own Stop: rejects Stopped., no status', H7.error && H7.error.message === 'Stopped.' && H7.error.status === undefined, H7.error && [H7.error.message, H7.error.status], 'Stopped.');
+
+  // B1: two parts typed with the same name, one fails -> failedIdx names the right one; a retry asks for exactly that one
+  reset();
+  const twins = [{ name: 'Sun', description: 'orange sun disc, top right' }, { name: 'Sun', description: 'pale ghost disc, low left' }];
+  STUB.failDesc = { 'pale ghost disc': { left: 2 } };
+  const B1 = await runSplit('alpha', { parts: twins });
+  t.check('B1 two parts named alike, the second fails twice: failedIdx is [1], failed holds the name once, one cut-out made', !B1.error && JSON.stringify(B1.res.failedIdx) === '[1]' && JSON.stringify(B1.res.failed) === '["Sun"]' && B1.res.pieces.cuts[0] && !B1.res.pieces.cuts[1], [B1.error && B1.error.message, B1.res && B1.res.failedIdx, B1.res && B1.res.failed], 'failedIdx [1], failed ["Sun"]');
+  t.check('B1 failedIdx is an empty array when nothing failed', Array.isArray(H1.res.failedIdx) && H1.res.failedIdx.length === 0, H1.res.failedIdx, []);
+  STUB.failDesc = {};
+  STUB.log = [];
+  const B1r = await PIPE.splitPicture(B1.picture, { w: 800, h: 600 }, { parts: twins, only: { parts: B1.res.failedIdx } });
+  t.check('B1 the retry by index asks for exactly one piece (the second Sun, no plate) and makes it', STUB.log.length === 1 && /pale ghost disc/.test(STUB.log[0].prompt) && B1r.layers.length === 1 && JSON.stringify(B1r.failedIdx) === '[]', [STUB.log.length, B1r.layers.length, B1r.failedIdx], '1 call, 1 layer');
+
+  // I (the logic half of H1): only
+  reset();
+  const picture = sceneCanvas(sc);
+  const frame = { w: 800, h: 600 };
+  const O1 = await PIPE.splitPicture(picture, frame, { parts: PARTS, only: { parts: [1, 1, 9, -1, 'x'] } });
+  t.check('only {parts:[1]}: one call, only House, no plate', STUB.log.length === 1 && O1.layers.length === 1 && O1.layers[0].name === 'House' && O1.plateFailed === false && O1.pieces.cuts[1] && !O1.pieces.cuts[0], [STUB.log.length, O1.layers.map((l) => l.name)], '1 call, House');
+  STUB.log = [];
+  const O2 = await PIPE.splitPicture(picture, frame, { parts: PARTS, only: { plate: true } });
+  t.check('only {plate:true}: one plate call, no layers, pieces.plate set', STUB.log.length === 1 && STUB.log[0].purpose === 'plate' && O2.layers.length === 0 && !!O2.pieces.plate, [STUB.log.length, O2.layers.length], 'plate only');
+  let eNone = null;
+  try { await PIPE.splitPicture(picture, frame, { parts: PARTS, only: { parts: [7] } }); } catch (e) { eNone = e; }
+  t.check('only with nothing valid: Nothing to try again.', eNone && eNone.message === 'Nothing to try again.', eNone && eNone.message, 'Nothing to try again.');
+
+  // F: Stopped.
+  reset();
+  const dead = new AbortController(); dead.abort();
+  const before = STUB.log.length;
+  let g1 = null; let r1 = null;
+  try { await PIPE.generateDoc({ prompt: 'a lighthouse', aspect: '1:1', size: '1K', signal: dead.signal }); } catch (e) { g1 = e; }
+  try { await PIPE.rebuildPicture(sceneCanvas(sc), { doc: S.svgDoc, signal: dead.signal }); } catch (e) { r1 = e; }
+  t.check('F already-aborted signal: generateDoc and rebuildPicture reject Stopped. (no status) and send nothing', g1 && g1.message === 'Stopped.' && g1.status === undefined && r1 && r1.message === 'Stopped.' && r1.status === undefined && STUB.log.length === before, [g1 && g1.message, r1 && r1.message, STUB.log.length - before], 'Stopped. x2, 0 calls');
+  STUB.delay = 400;
+  const c1 = new AbortController();
+  const t1 = performance.now();
+  setTimeout(() => c1.abort(), 60);
+  let g2 = null;
+  try { await PIPE.generateDoc({ prompt: 'a lighthouse', aspect: '1:1', size: '1K', signal: c1.signal }); } catch (e) { g2 = e; }
+  const dt1 = performance.now() - t1;
+  const c2 = new AbortController();
+  const t2 = performance.now();
+  setTimeout(() => c2.abort(), 60);
+  let r2 = null;
+  try { await PIPE.rebuildPicture(sceneCanvas(sc), { doc: S.svgDoc, signal: c2.signal }); } catch (e) { r2 = e; }
+  const dt2 = performance.now() - t2;
+  STUB.delay = 25;
+  t.check('F abort during a slow answer: both reject Stopped. (no status) before the answer would come', g2 && g2.message === 'Stopped.' && g2.status === undefined && r2 && r2.message === 'Stopped.' && r2.status === undefined && dt1 < 380 && dt2 < 380, [g2 && g2.message, r2 && r2.message, f1(dt1), f1(dt2)], 'Stopped. in about 60-200 ms');
+  t.info(`H calls: probe ${H1.log.length}, 402-last ${H2.log.length}, 402-first ${H3.log.length}, 429 ${H4.log.length}, plate-fail ${H5.log.length}`);
+}
+
 async function test16(t) {
   const sc = { w: 800, h: 600, ox: 0, oy: 0 };
   STUB.scene = sc; STUB.mode = 'alpha'; STUB.log = []; STUB.failTimes = {};
@@ -1205,15 +1365,25 @@ async function test16(t) {
   const det = await PIPE.detectParts(sceneCanvas(sc));
   t.check('detectParts: parts, background, cost', det.parts.length === 3 && det.parts[0].name === 'Star' && typeof det.background === 'string' && near(det.cost, 0.0021, 1e-9), det, '3 parts, cost 0.0021');
   const gen = await PIPE.generateDoc({ prompt: 'A small harbour town at dusk, cut paper style, warm light', aspect: '3:2', size: '1K' });
-  t.check('generateDoc: one layer, source nb3, prompt kept, name = first 5 words', gen.doc.layers.length === 1 && gen.doc.meta.source === 'nb3' && gen.doc.meta.prompt.startsWith('A small harbour') && gen.doc.name === 'A small harbour town at' && near(gen.cost, 0.045, 1e-9), [gen.doc.layers.length, gen.doc.meta, gen.doc.name, gen.cost], 'doc with nb3 meta');
+  t.check('generateDoc: one layer, source nb3, prompt kept, name = first 5 words', gen.doc.layers.length === 1 && gen.doc.meta.source === 'nb3' && gen.doc.meta.prompt.startsWith('A small harbour') && gen.doc.name === 'A small harbour town at dusk' && near(gen.cost, 0.045, 1e-9), [gen.doc.layers.length, gen.doc.meta, gen.doc.name, gen.cost], 'doc with nb3 meta');
+  // feature E: tidy names
+  const NAMES = [['A flat paper-cut illustration: a lighthouse', 'A flat paper-cut illustration'], ['red boat', 'Red boat'], ['A cat, sitting on the', 'A cat'], ['Sun.', 'Sun'], ['', 'Picture'], ['סירה אדומה בים', 'סירה אדומה בים']];
+  const gotNames = NAMES.map(([p]) => PIPE.nameFromPrompt(p));
+  t.check('E nameFromPrompt: the table of six prompts', NAMES.every(([, want], i) => gotNames[i] === want), gotNames, NAMES.map((n) => n[1]));
+  STUB.detectParts = [{ name: 'red sailboat', description: 'a red boat on the water' }, { name: 'cloud', description: 'a white cloud, top left' }, { name: 'cloud', description: 'a small cloud, right' }];
+  const det2 = await PIPE.detectParts(sceneCanvas(sc));
+  STUB.detectParts = null;
+  t.check('E detectParts: names tidied to Red sailboat, Cloud, Cloud 2; descriptions kept', det2.parts.map((p) => p.name).join('|') === 'Red sailboat|Cloud|Cloud 2' && det2.parts.map((p) => p.description).join('|') === 'a red boat on the water|a white cloud, top left|a small cloud, right', det2.parts, 'Red sailboat|Cloud|Cloud 2');
+  const gen2 = await PIPE.generateDoc({ prompt: 'A flat paper-cut illustration: a lighthouse', aspect: '3:2', size: '1K' });
+  t.check('E generateDoc names the document with the same rule', gen2.doc.name === 'A flat paper-cut illustration', gen2.doc.name, 'A flat paper-cut illustration');
   t.check('generateDoc: the picture came back at 1024 wide, frame follows', gen.doc.frame.w === 1024 && gen.doc.frame.h === 683, gen.doc.frame, { w: 1024, h: 683 });
   const flat = sceneCanvas({ w: 1000, h: 640, ox: 100, oy: 20 });
   STUB.scene = { w: 1000, h: 640, ox: 100, oy: 20 };
-  const rb = await PIPE.rebuildPicture(flat, { sheet: PIPE.changeSheet(S.svgDoc), extra: 'keep it bright' });
+  const rb = await PIPE.rebuildPicture(flat, { doc: S.svgDoc, extra: 'keep it bright' });
   const rbc = await R.canvasFromDataURL(rb.image);
   t.check('rebuildPicture: the answer comes back cropped to the picture ratio', near(rbc.width / rbc.height, 1000 / 640, 0.01) && near(rb.cost, 0.045, 1e-9), [rbc.width, rbc.height, rb.cost], 'ratio 1.5625');
   const rq = STUB.log[STUB.log.length - 1];
-  t.check('rebuildPicture: sent purpose rebuild with the sheet and the extra line', rq.purpose === 'rebuild' && rq.prompt.includes('Changes made by hand:') && rq.prompt.endsWith('keep it bright'), rq.prompt.slice(-60), 'ends with the extra line');
+  t.check('rebuildPicture: sent purpose rebuild with the new words and the extra line', rq.purpose === 'rebuild' && rq.prompt.startsWith('Edit this picture.') && !rq.prompt.includes('Changes made by hand') && rq.prompt.endsWith('\nAlso: keep it bright'), rq.prompt.slice(-60), 'starts Edit this picture., ends Also: keep it bright');
   // errors
   STUB.scene = sc;
   let e422 = null;
@@ -1347,6 +1517,32 @@ async function test18(t) {
   t.check('a project from a newer studio says so', newer === 'This project was saved by a newer NB3 Studio. Update the studio to open it.', newer, 'This project was saved by a newer NB3 Studio. Update the studio to open it.');
 }
 
+// ---- 20. C2 (QA-A 3): a project file with a hostile `t` is cleaned field by field from T0
+
+async function test20(t) {
+  const base = JSON.parse(projectText(await docFromImageDataURL(opaquePicture(40, 30).toDataURL('image/png'), 'Hostile')));
+  const open = (tt) => {
+    const o = JSON.parse(JSON.stringify(base));
+    o.layers.forEach((l) => { l.t = tt; });
+    return docFromProjectText(JSON.stringify(o));
+  };
+  // JSON.parse turns 1e999 into Infinity, so the hostile text is written by hand
+  const raw = JSON.stringify(base).replace(/"t":\{[^}]*\}/g, '"t":{"x":1e999,"y":"abc","z":1e300,"opacity":5,"sx":0,"sy":-1,"rz":"9","junk":1}');
+  t.check('the hostile text really reads as Infinity', JSON.parse(raw).layers[0].t.x === Infinity, JSON.parse(raw).layers[0].t.x, Infinity);
+  const doc = await docFromProjectText(raw);
+  const want = { x: 0, y: 0, z: 1e300, rx: 0, ry: 0, rz: 0, sx: 0.01, sy: 0.01, opacity: 1 };
+  const same = (a, b) => Object.keys(want).every((k) => a[k] === b[k]) && Object.keys(a).length === Object.keys(b).length;
+  t.check('x Infinity, y text, rz text, junk key, opacity 5, sx 0, sy -1, z 1e300', same(doc.layers[0].t, want), doc.layers[0].t, want);
+  t.check('every number in t is finite', Object.values(doc.layers[0].t).every(Number.isFinite), doc.layers[0].t, 'finite');
+  const good = { x: 41, y: -7.5, z: 12, rx: 10, ry: -20, rz: 12, sx: 1.2, sy: 2, opacity: 0.4 };
+  const okDoc = await open(good);
+  t.check('a clean t passes through unchanged', same(okDoc.layers[0].t, good), okDoc.layers[0].t, good);
+  const noT = await open(null);
+  t.check('a missing or non-object t is T0', same(noT.layers[0].t, T0), noT.layers[0].t, T0);
+  const top = await open({ sx: 1e9, sy: 11, opacity: -3 });
+  t.check('too large scales clamp to 10, negative opacity to 0', top.layers[0].t.sx === 10 && top.layers[0].t.sy === 10 && top.layers[0].t.opacity === 0, top.layers[0].t, { sx: 10, sy: 10, opacity: 0 });
+}
+
 // ------------------------------------------------------------------ main
 
 async function main() {
@@ -1384,6 +1580,8 @@ async function main() {
   await runTest(16, 'extra: API client, detect, generate, rebuild, raster helpers', test16);
   await runTest(17, 'extra: download', test17);
   await runTest(18, 'extra: SVG and picture edge cases', test18);
+  await runTest(19, 'feature F and H: Stopped., the probe, 402 keeps paid work, 429, plate failure, only', test19);
+  await runTest(20, 'C2: a hostile transform in a project file is cleaned from T0', test20);
   const ok = results.filter((r) => r.pass).length;
   const required = results.slice(0, 13).filter((r) => r.pass).length;
   summary.innerHTML = `<b class="${ok === results.length ? 'ok' : 'bad'}">${ok} of ${results.length} pass</b> (the 13 required tests: ${required} of 13) in ${Math.round(performance.now() - t0)} ms. Keying 2048x2048: ${S.keyMs ? S.keyMs.map(f1).join(' / ') + ' ms' : 'not measured'}.`;
