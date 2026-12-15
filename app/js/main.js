@@ -137,13 +137,17 @@ async function run(label, fn, { rethrow = false } = {}) {
   try {
     return await fn();
   } catch (e) {
-    if (!rethrow || !dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
+    if (isStopped(e)) actions.toast(STOPPED_TOAST);
+    else if (!rethrow || !dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
     if (rethrow) throw e;
     return undefined;
   } finally {
     job.end();
   }
 }
+
+const STOPPED_TOAST = 'Stopped. The call that was running may still be charged.';
+const isStopped = (e) => !!e && e.message === 'Stopped.' && e.status === undefined;
 
 /** Runs a quick job without the busy chip; an error becomes a toast. */
 async function attempt(fn) {
@@ -393,9 +397,9 @@ Object.assign(actions, {
     shell.dialogs.shortcuts.open();
   },
 
-  async generate({ prompt, aspect, size } = {}) {
+  async generate({ prompt, aspect, size, signal } = {}) {
     await run('Generating the picture…', async () => {
-      const { doc, cost } = await pipeline.generateDoc({ prompt, aspect, size });
+      const { doc, cost } = await pipeline.generateDoc({ prompt, aspect, size, signal });
       store.addSpend(cost);
       await replaceDocument(doc, 'Picture ready · ' + money(cost), 'ok');
     }, { rethrow: true });
@@ -438,9 +442,13 @@ Object.assign(actions, {
       if (store.state.doc !== doc) throw new Error('The picture was replaced while it was being split, so the layers were not used.');
       store.replaceLayers(result.layers, { label: 'Split into layers' });
       stage.playOpen({ stretch: openStretch(visibleCount()) }).catch(() => {});
-      return { layers: result.layers.length, cost: result.cost, failed: result.failed };
+      return {
+        layers: result.layers.length, cost: result.cost, failed: result.failed,
+        plateFailed: !!result.plateFailed, stopped: result.stopped || null,
+      };
     } catch (e) {
-      if (!dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
+      if (isStopped(e)) actions.toast(STOPPED_TOAST);
+      else if (!dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
       throw e;
     } finally {
       job.end();
@@ -448,7 +456,7 @@ Object.assign(actions, {
   },
 
   changeSheet() {
-    return store.state.doc ? pipeline.changeSheet(store.state.doc) : '';
+    return store.state.doc ? pipeline.changeSheet(store.state.doc) : [];
   },
 
   async flatPreview(maxSide = 640) {
@@ -456,11 +464,11 @@ Object.assign(actions, {
     return stage.captureFlat({ maxSide, background: '#FFFFFF' }).toDataURL('image/jpeg', 0.9);
   },
 
-  async rebuild({ sheet, extra, size } = {}) {
+  async rebuild({ extra, size, signal } = {}) {
     needDoc();
     return run('Rebuilding the picture…', async () => {
       const flat = pictureCanvas();
-      const { image, cost } = await pipeline.rebuildPicture(flat, { sheet, extra, size });
+      const { image, cost } = await pipeline.rebuildPicture(flat, { doc: store.state.doc, extra, size, signal });
       store.addSpend(cost);
       return { before: flat.toDataURL('image/jpeg', 0.9), after: image, cost };
     }, { rethrow: true });

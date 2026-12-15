@@ -23,6 +23,11 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
   const nameInput = h('input', {
     class: 'docname__input', type: 'text', 'aria-label': 'Picture name', spellcheck: 'false', autocomplete: 'off', dir: 'auto',
   });
+  const btnBack = h('button', {
+    class: 'iconbtn iconbtn--back', type: 'button', 'data-act': 'bring-back', 'aria-label': 'Bring back the last picture',
+    tip: 'Bring back the last picture', html: icon('bringBack'),
+  });
+  btnBack.hidden = true;
   const btnOpen = h('button', { class: 'btn btn--ghost', type: 'button', 'data-act': 'open' }, 'Open');
   const btnOpenMenu = h('button', {
     class: 'btn btn--ghost btn--chev', type: 'button', 'data-act': 'open-menu', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
@@ -56,7 +61,7 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
   root.replaceChildren(
     h('div', { class: 'brand' }, h('span', { class: 'brand__mark', html: logoMark(22) }), h('span', { class: 'brand__name' }, 'NB3 Studio')),
     nameDivider,
-    h('div', { class: 'docname-wrap' }, docName),
+    h('div', { class: 'docname-wrap' }, docName, btnBack),
     h('span', { class: 'tb-spacer' }),
     h('div', { class: 'tb-group' }, h('div', { class: 'split-btn' }, btnOpen, btnOpenMenu), btnGenerate, btnSplit, btnRebuild, btnExport),
     h('span', { class: 'tb-vr', 'aria-hidden': 'true' }),
@@ -131,6 +136,7 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
       ],
     });
   });
+  onPress(btnBack, () => actions.bringBack());
   onPress(btnKey, () => actions.showKey());
   onPress(btnGenerate, () => actions.showGenerate());
   onPress(btnSplit, () => actions.showSplit());
@@ -198,6 +204,7 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
     setDisabled(btnRedo, !store.canRedo());
     const cost = money(spend);
     if (btnSpend.textContent !== cost) btnSpend.textContent = cost;
+    btnBack.hidden = !(typeof caps.previous === 'string' && caps.previous.length > 0);
     showName();
   }
 

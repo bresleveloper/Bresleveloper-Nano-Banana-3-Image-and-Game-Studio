@@ -1540,6 +1540,207 @@ try {
     ok(rOld.rows === 0 && rOld.empty === false && rOld.errors === 0, 'L13 when actions.changeSheet() still answers the old string, the dialog shows the empty sentence and does not crash', JSON.stringify(rOld) + ' (before ' + errs0 + ')');
   }
 
+
+  // ======================= M. U2: Stop in Generate and Rebuild, the way back, the Split dialog when something fails =======================
+  if (wanted('M')) {
+    const viewport = (w, h2) => b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h2, deviceScaleFactor: 1, mobile: false });
+    const modalText = (sel) => E(`(() => { const e = document.querySelector('.modal ${sel}'); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : null; })()`);
+    const has = (sel) => E(`!!document.querySelector(${JSON.stringify(sel)})`);
+    const rows = () => E("[...document.querySelectorAll('.modal .prow')].map((r) => r.textContent.replace(/\\s+/g, ' ').trim())");
+    const btns = () => E("[...document.querySelectorAll('.modal__footer .btn')].map((x) => x.textContent.trim())");
+    const infoText = () => E("[...document.querySelectorAll('.modal__body .note, .modal__body .msg')].map((x) => x.textContent.replace(/\\s+/g, ' ').trim())");
+    await viewport(1440, 900);
+
+    // ---- F: Generate, Stop ----
+    await open();
+    await b.clickOn('#topbar [data-act="generate"]');
+    await b.waitFor("!!document.querySelector('.modal textarea')", 4000);
+    const PROMPT = 'A harbour at dusk with three boats';
+    await E(`(() => { const t = document.querySelector('.modal textarea'); t.value = ${JSON.stringify(PROMPT)}; t.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"stop\"]')", 3000);
+    ok((await btns()).join() === 'Stop' && (await E("document.querySelector('.modal textarea').disabled")), 'M1 Generate while running shows Stop in the footer (and no Cancel / Generate), the form is locked', (await btns()).join());
+    await b.screenshot(join(here, 'U2-generate-running.png'));
+    await b.clickOn('.modal [data-act="stop"]');
+    await b.sleep(250);
+    const gs = await E(`(() => ({ value: document.querySelector('.modal textarea').value, disabled: document.querySelector('.modal textarea').disabled, msg: !!document.querySelector('.modal .msg'), status: !!document.querySelector('.modal .status'), footer: [...document.querySelectorAll('.modal__footer .btn')].map((x) => x.textContent.trim()).join(), aspect: document.querySelector('.modal [aria-label="Shape"] [aria-checked="true"], .modal [aria-label="Shape"] .is-on') ? 1 : 0 }))()`);
+    ok(gs.value === PROMPT && !gs.disabled && !gs.msg && !gs.status && gs.footer === 'Cancel,Generate', 'M2 Stop in Generate returns to the form: the typed prompt is still there, no error banner, the buttons are back', JSON.stringify(gs));
+    ok((await E("window.__ui.calls.filter((c) => c.name === 'generate').length")) === 1 && (await E("window.__ui.store.state.spend")) === 0.42, 'M2b the stopped call was made once and nothing was added to the spend', 'spend ' + (await E('window.__ui.store.state.spend')));
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("!document.querySelector('.modal__sheet')", 4000);
+    ok(true, 'M2c pressing Generate again after a Stop works and the dialog closes when it is done');
+    await b.sleep(300);
+
+    // ---- F: Rebuild, Stop ----
+    await open();
+    await b.clickOn('#topbar [data-act="rebuild"]');
+    await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
+    await b.type('make it evening');
+    await b.sleep(80);
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"stop\"]')", 3000);
+    ok((await btns()).join() === 'Stop', 'M3 Rebuild while running shows Stop in the footer', (await btns()).join());
+    await b.clickOn('.modal [data-act="stop"]');
+    await b.sleep(250);
+    const rs = await E(`(() => ({ extra: document.querySelector('.modal .input').value, msg: !!document.querySelector('.modal .msg'), footer: [...document.querySelectorAll('.modal__footer .btn')].map((x) => x.textContent.trim()).join(), disabled: document.querySelector('.modal .input').disabled, size: document.querySelector('.modal .seg [aria-checked="true"], .modal .seg .is-on') ? 1 : 0 }))()`);
+    ok(rs.extra === 'make it evening' && !rs.msg && !rs.disabled && rs.footer === 'Cancel,Rebuild', 'M4 Stop in Rebuild returns to the form: "Anything else?" still holds what was typed, no error banner', JSON.stringify(rs));
+    await b.key('Escape');
+
+    // ---- G: the way back ----
+    await open('previous=Paper theatre before');
+    ok(await has('#topbar [data-act="bring-back"]') && !(await E("document.querySelector('#topbar [data-act=\"bring-back\"]').hidden")), 'M5 with caps.previous set the way-back button is in the top bar');
+    const rn = await b.rect('#topbar [data-act="rename"]');
+    const rb = await b.rect('#topbar [data-act="bring-back"]');
+    const tipB = await E("document.querySelector('#topbar [data-act=\"bring-back\"]').dataset.tip");
+    ok(rb && rn && rb.x >= rn.x + rn.w - 0.5 && rb.x - (rn.x + rn.w) < 12 && Math.abs(rb.cy - rn.cy) < 2 && tipB === 'Bring back the last picture',
+      'M6 it sits right after the document title (gap under 12 px, same line) and its tip is "Bring back the last picture"', 'title right ' + (rn.x + rn.w).toFixed(1) + ', button left ' + rb.x.toFixed(1) + ', tip ' + tipB);
+    await b.clickOn('#topbar [data-act="bring-back"]');
+    await b.sleep(120);
+    ok((await calls('bringBack')).length === 1, 'M7 a click calls actions.bringBack() once');
+    await E("(() => { window.__ui.store.setCaps({ previous: null }); return 1; })()");
+    await b.sleep(80);
+    ok(await E("document.querySelector('#topbar [data-act=\"bring-back\"]').hidden"), 'M8 with caps.previous null the button is hidden');
+    await E("(() => { window.__ui.store.setCaps({ previous: 'Another picture' }); return 1; })()");
+    await b.sleep(80);
+    ok(!(await E("document.querySelector('#topbar [data-act=\"bring-back\"]').hidden")), 'M9 and it shows again when caps.previous is a name again');
+    await E("(() => { window.__ui.store.setCaps({ previous: '' }); return 1; })()");
+    await b.sleep(80);
+    ok(await E("document.querySelector('#topbar [data-act=\"bring-back\"]').hidden"), 'M9b an empty string hides it too');
+    await open('state=empty&previous=Last one');
+    const eb = await b.rect('#topbar [data-act="bring-back"]');
+    ok(eb && eb.w > 0 && await E("!!document.querySelector('#empty') && !document.querySelector('#empty').hidden"), 'M10 in the empty state (no document) the button is shown too', JSON.stringify(eb));
+    await b.screenshot(join(here, 'U2-topbar-empty-1440.png'));
+    await open('state=empty');
+    ok(await E("document.querySelector('#topbar [data-act=\"bring-back\"]').hidden"), 'M10b and in the empty state without caps.previous it is hidden');
+
+    // ---- the top bar: nothing overflows with every control present ----
+    const LONG = 'A very long document name that goes on and on about a harbour town at dusk with boats and lanterns and birds.nb3';
+    const barState = () => E(`(() => {
+      const bar = document.getElementById('topbar');
+      const br = bar.getBoundingClientRect();
+      const kids = [...bar.querySelectorAll('.brand, .docname, .docname__input, [data-act="bring-back"], [data-act="open"], [data-act="open-menu"], [data-act="generate"], [data-act="split"], [data-act="rebuild"], [data-act="export"], [data-act="undo"], [data-act="redo"], [data-act="key"], [data-act="spend"], [data-act="help"]')].filter((e) => !e.hidden && e.getClientRects().length);
+      const rs = kids.map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.act || e.className, l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+      const sorted = rs.slice().sort((a, c) => a.l - c.l);
+      let overlap = null;
+      for (let i = 1; i < sorted.length; i++) if (sorted[i].l < sorted[i - 1].r - 0.5 && !(sorted[i].n === 'open-menu' && sorted[i - 1].n === 'open')) overlap = sorted[i - 1].n + '/' + sorted[i].n;
+      const clipped = kids.filter((e) => e.scrollWidth > e.clientWidth + 1 && !e.classList.contains('docname')).map((e) => e.dataset.act);
+      const dn = document.querySelector('.docname');
+      return { count: kids.length, scrollW: bar.scrollWidth, clientW: bar.clientWidth, barRight: br.right, inside: rs.every((r) => r.l >= br.left - 0.5 && r.r <= br.right + 0.5 && r.t >= br.top - 0.5 && r.b <= br.bottom + 0.5), overlap, clipped, docW: Math.round(dn.getBoundingClientRect().width), docEllipsis: dn.scrollWidth > dn.clientWidth, docText: dn.textContent.length, barH: Math.round(br.height), rows: new Set(rs.map((r) => Math.round(r.t))).size };
+    })()`);
+    for (const [w, h2, query, name, label] of [
+      [1440, 900, 'previous=Paper theatre before&haskey=1', null, '1440x900 with a key'],
+      [1280, 720, 'previous=Paper theatre before&haskey=1', null, '1280x720 with a key'],
+      [1280, 720, 'previous=Paper theatre before&nokey=1', null, '1280x720 without a key'],
+      [1280, 720, 'previous=Paper theatre before&haskey=1', LONG, '1280x720 with a key and a long name'],
+      [1280, 720, 'previous=Paper theatre before&nokey=1', LONG, '1280x720 without a key and a long name'],
+      [1280, 720, 'previous=Paper theatre before&haskey=1&spend=123.45', LONG, '1280x720 with a key, a long name and a large spend'],
+    ]) {
+      await viewport(w, h2);
+      await open(query);
+      if (name) {
+        await E(`(() => { window.__ui.store.state.doc.name = ${JSON.stringify(name)}; window.__ui.store.setCaps({}); return 1; })()`);
+        await b.sleep(120);
+      }
+      const bs = await barState();
+      ok(bs.count === 15 && bs.scrollW <= bs.clientW && bs.inside && !bs.overlap && bs.clipped.length === 0 && bs.rows === 1 && (!name || bs.docEllipsis),
+        'M11 top bar at ' + label + ': all 15 controls present, nothing overflows, overlaps or wraps' + (name ? ', the name is cut with an ellipsis' : ''), JSON.stringify(bs));
+      const tag = w + (query.includes('nokey') ? '-nokey' : '') + (name ? '-long' : '') + (query.includes('123') ? '-spend' : '');
+      await b.screenshot(join(here, 'U2-topbar-' + tag + '.png'));
+    }
+    // renaming with the long name: the input replaces the name without pushing the bar out
+    await viewport(1280, 720);
+    await open('previous=x&haskey=1');
+    await E(`(() => { window.__ui.store.state.doc.name = ${JSON.stringify(LONG)}; window.__ui.store.setCaps({}); return 1; })()`);
+    await b.clickOn('#topbar [data-act="rename"]');
+    await b.sleep(100);
+    const rbar = await E("(() => { const bar = document.getElementById('topbar'); return { scroll: bar.scrollWidth, client: bar.clientWidth, input: !!document.querySelector('.docname__input') }; })()");
+    ok(rbar.input && rbar.scroll <= rbar.client, 'M12 renaming the long name at 1280x720 does not push the bar out', JSON.stringify(rbar));
+    await b.key('Escape');
+    await viewport(1440, 900);
+
+    // ---- I + H3: the Split dialog when something fails ----
+    const openSplit = async (query) => {
+      await open(query);
+      await b.clickOn('#topbar [data-act="split"]');
+      await b.sleep(200);
+      await b.clickOn('.modal [data-act="detect"]');
+      await b.waitFor("document.querySelectorAll('.modal .part').length === 5", 6000);
+      await b.clickOn('.modal [data-act="submit"]');
+    };
+    const rowState = (i) => E(`(() => { const r = document.querySelectorAll('.modal .prow')[${i}]; return r ? r.querySelector('.prow__state').textContent : null; })()`);
+    const states = () => E("[...document.querySelectorAll('.modal .prow')].map((r) => r.querySelector('.prow__state').textContent)");
+
+    // partial: the second part fails
+    await openSplit('phase=partial');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);
+    ok((await states()).join() === 'Done,Failed,Done,Done,Done,Done', 'M13 a part that failed reads Failed, the others Done, the list stays', (await states()).join());
+    ok((await rows())[1].includes('The picture came back without a cut-out.'), 'M13b the failed row carries its reason');
+    const pi = await infoText();
+    ok(pi.includes('Failed parts are missing from the layers until they are cut out.') && pi.includes('1 call, about $0.05.') && !pi.some((t) => /finished parts were kept/.test(t)),
+      'M14 under the list: the note about failed parts and the price line for exactly 1 piece; no "finished parts" banner', JSON.stringify(pi));
+    ok((await btns()).join() === 'Close,Try the failed parts again' && (await E("document.querySelector('.modal [data-act=\"retry-failed\"]').classList.contains('btn--primary')")), 'M15 buttons are Close and the primary "Try the failed parts again"', (await btns()).join());
+    ok(/Split into 6 layers/.test(await E("[...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent).join(' || ')")) === false && /Split into 5 layers · \$0\.25 · 1 failed/.test(await E("[...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent).join(' || ')")), 'M16 the toast of a partial result reads "Split into 5 layers · $0.25 · 1 failed"');
+    await b.screenshot(join(here, 'U2-split-partial.png'));
+    // retry: progress on that row, Stop, then the dialog closes
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.sleep(150);
+    const rr = await states();
+    ok(rr[1] === 'Cutting out…' && rr[0] === 'Done' && (await btns()).join() === 'Stop' && (await modalText('.status')) === 'Cutting out 0 of 1…', 'M17 retry: only the failed row works, the others stay Done, the footer holds Stop, the status reads "Cutting out 0 of 1…"', rr.join() + ' | ' + (await modalText('.status')));
+    await b.screenshot(join(here, 'U2-split-retry-running.png'));
+    await b.waitFor("!document.querySelector('.modal__sheet')", 5000);
+    const rcalls = await calls('splitRetry');
+    ok(rcalls.length === 1, 'M18 when the retry made everything the dialog closes (splitRetry called once)', 'calls ' + rcalls.length);
+    ok(/Added 1 layer · \$0\.05/.test(await E("[...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent).join(' || ')")), 'M18b and a toast "Added 1 layer · $0.05" says what the retry did');
+
+    // retry that fails again: partial state again, can be pressed again
+    await openSplit('phase=partial&retry=again');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.sleep(1200);
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 5000);
+    ok((await states()).join() === 'Done,Failed,Done,Done,Done,Done' && (await infoText()).includes('1 call, about $0.05.'), 'M19 a retry that fails again returns to the partial state with the same button and price', (await states()).join());
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.waitFor("!document.querySelector('.modal__sheet')", 5000);
+    ok((await calls('splitRetry')).length === 2, 'M20 pressed a second time it asks again and the dialog closes when nothing is left (2 calls)');
+
+    // Stop during a retry
+    await openSplit('phase=partial&retry=slow');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"stop\"]')", 3000);
+    await b.sleep(150);
+    await b.clickOn('.modal [data-act="stop"]');
+    await b.sleep(300);
+    ok((await states()).join() === 'Done,Failed,Done,Done,Done,Done' && (await btns()).join() === 'Close,Try the failed parts again' && !(await has('.modal .msg')), 'M21 Stop during a retry returns to the partial state, rows as before, no error', (await states()).join() + ' | ' + (await btns()).join());
+    await b.key('Escape');
+
+    // nothing to try again
+    await openSplit('phase=partial&retry=nothing');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.sleep(300);
+    ok((await infoText()).includes('Nothing to try again.') && (await btns()).join() === 'Close', 'M22 "Nothing to try again." shows as a banner and only Close is left', (await infoText()).join(' | ') + ' | ' + (await btns()).join());
+    await b.key('Escape');
+
+    // stopped by a fatal error
+    await openSplit('phase=stopfatal');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);
+    ok((await states()).join() === 'Done,Done,Stopped,Stopped,Stopped,Stopped', 'M23 a run stopped by the service: finished parts Done, the rest Stopped', (await states()).join());
+    const sp = await infoText();
+    ok(sp.includes('OpenRouter says the credits are used up. The finished parts were kept.') && sp.includes('4 calls, about $0.20.'), 'M24 the banner is the service sentence followed by "The finished parts were kept."; the price line counts the 4 pieces left', JSON.stringify(sp));
+    ok((await btns()).join() === 'Close,Try the failed parts again', 'M24b buttons are Close and "Try the failed parts again"');
+    const col = await E(`(() => { const r = document.querySelectorAll('.modal .prow'); return [getComputedStyle(r[2].querySelector('.prow__state')).color, getComputedStyle(r[0].querySelector('.prow__state')).color, getComputedStyle(r[2].querySelector('.prow__name')).color, r[2].classList.contains('is-stopped')]; })()`);
+    ok(col[3] === true && col[0] !== 'rgb(224, 82, 82)', 'M25 the Stopped state is grey, not the red of Failed', JSON.stringify(col));
+    await b.screenshot(join(here, 'U2-split-stopped.png'));
+    await b.key('Escape');
+
+    // nothing made at all: the old banner with Close and Try again
+    await openSplit('phase=error');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry\"]')", 6000);
+    ok((await btns()).join() === 'Close,Try again' && (await has('.modal .msg')), 'M26 when split rejects the banner with Close and Try again stays as it was', (await btns()).join());
+    await b.key('Escape');
+  }
+
   const pageErrors = b.errors.length;
   ok(pageErrors === 0, 'Z the browser logged no console errors during all of the above', pageErrors ? JSON.stringify(b.errors.slice(0, 5)) : '0 errors');
 } finally {

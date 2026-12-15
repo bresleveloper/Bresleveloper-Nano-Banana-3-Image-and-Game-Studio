@@ -180,12 +180,14 @@ export const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13, detect: 0.002 };   
 export const AUTO_TRIES_ALPHA = true;                                // 'auto' cut-out asks for real transparency first
 export function closestAspect(w, h)             // nearest ASPECTS entry in log-ratio
 export function estimate(kind, { size = '1K', parts = 0 } = {})   // generate|rebuild: PRICE[size]; split: (parts+1)·PRICE[size]; detect: PRICE.detect
-export function changeSheet(doc)                // §3.3
-export async function generateDoc({ prompt, aspect, size })               // → { doc, cost }
+export function changeSheet(doc)                // §3.3 amendment: [{ id, name, what }], for the user's eyes only
+export function promptSheet(doc)                // §3.3 amendment: names only, for the model
+export function rebuildPrompt(doc, extra)       // §3.3 amendment
+export async function generateDoc({ prompt, aspect, size, signal })       // → { doc, cost }
 export async function detectParts(pictureCanvas)                           // → { parts, background, cost }
-export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', cutout = 'auto', onProgress, signal })
-                                                                           // → { layers, cost, failed }
-export async function rebuildPicture(flatCanvas, { sheet, extra = '', size = '1K' })   // → { image, cost }
+export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', cutout = 'auto', onProgress, signal, only })
+                                                                           // → { layers, pieces, cost, failed, plateFailed, mode, stopped }  (§3.2 items 9–13)
+export async function rebuildPicture(flatCanvas, { doc, extra = '', size = '1K', signal })   // → { image, cost }
 ```
 
 (These signatures replace the looser ones in CONTRACT §7.3: the pipeline works on canvases
@@ -282,6 +284,8 @@ Change nothing else: same framing, same style, same colours, same light. Add not
 ```
 
 ### 3.3 Rebuild
+
+(The first half of this section, up to "Amendment, 14 Dec, after the real test", is the OLD wording and is replaced by that amendment: `changeSheet` returns an array, `rebuildPrompt(doc, extra)` sends names only.)
 
 `changeSheet(doc)` — one line per changed layer, in plain words, thresholds: move under
 0.5% of the frame, turn under 1°, scale within ±1%, opacity ≥ 0.98 are "unchanged".
@@ -476,7 +480,8 @@ a screenshot is readable:
 9. `hasRealAlpha`: opaque → false; with a transparent hole → true.
 10. `closestAspect`: 1600×1000 → `16:9` or `4:3` per §3 (state which and why), 864×1152 → `3:4`, 1080×1920 → `9:16`.
 11. `changeSheet`: a doc with one moved, one hidden, one tilted, one untouched layer → the
-    exact §3.3 lines.
+    exact §3.3 array entries; `rebuildPrompt(doc, '')` starts with `Edit this picture.`, holds
+    no `%` and no direction word, names each changed layer in its line and no unchanged one.
 12. `splitPicture` with `requestImage` stubbed (`?stub=1` swaps `fetch` for a local fake that
     answers each prompt with a canvas-drawn cut-out on the asked key colour, and the plate
     with a clean background): 3 parts → 4 layers in the right order, boxes right ±3 px,

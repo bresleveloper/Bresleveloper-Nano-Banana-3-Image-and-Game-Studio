@@ -170,10 +170,10 @@ PASS 1280x720: split deck, opened: no pane lies under any interface element over
      (info) overlap among panes is not judged here (stretch 0.60, a fan or a flat stack): max 44061.32 px2
      (info) panes: 4; stretch 0.600; rot {"x":-14,"y":-38,"z":0}; elements over the stage: toolRail, dock
 PASS 1280x720: the Rebuild (form) dialog fits the window in 1280x720 (its buttons are in view)
-     got:  {"sheet":[280,177,1000,543],"window":[1280,720],"bodyScrolls":false}
+     got:  {"sheet":[280,137,1000,584],"window":[1280,720],"bodyScrolls":false}
      want: inside the window, buttons visible
 PASS 1280x720: the Rebuild (form) dialog has its Size control (1K, 2K, 4K) whole and inside the dialog in 1280x720
-     got:  {"items":["1K","2K","4K"],"seg":[627,417,742,447],"sheet":[280,177,1000,543]}
+     got:  {"items":["1K","2K","4K"],"seg":[627,458,742,488],"sheet":[280,137,1000,584]}
      want: three items, inside the dialog
 PASS 1280x720: the Rebuild (Before and After) dialog fits the window in 1280x720 (its buttons are in view)
      got:  {"sheet":[280,195,1000,526],"window":[1280,720],"bodyScrolls":false}
@@ -353,10 +353,10 @@ PASS 1440x900: split deck, opened: no pane lies under any interface element over
      (info) overlap among panes is not judged here (stretch 0.60, a fan or a flat stack): max 61355.86 px2
      (info) panes: 4; stretch 0.600; rot {"x":-14,"y":-38,"z":0}; elements over the stage: toolRail, dock
 PASS 1440x900: the Rebuild (form) dialog fits the window in 1440x900 (its buttons are in view)
-     got:  {"sheet":[360,267,1080,633],"window":[1440,900],"bodyScrolls":false}
+     got:  {"sheet":[360,227,1080,674],"window":[1440,900],"bodyScrolls":false}
      want: inside the window, buttons visible
 PASS 1440x900: the Rebuild (form) dialog has its Size control (1K, 2K, 4K) whole and inside the dialog in 1440x900
-     got:  {"items":["1K","2K","4K"],"seg":[707,507,822,537],"sheet":[360,267,1080,633]}
+     got:  {"items":["1K","2K","4K"],"seg":[707,548,822,578],"sheet":[360,227,1080,674]}
      want: three items, inside the dialog
 PASS 1440x900: the Rebuild (Before and After) dialog fits the window in 1440x900 (its buttons are in view)
      got:  {"sheet":[360,285,1080,616],"window":[1440,900],"bodyScrolls":false}

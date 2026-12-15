@@ -404,7 +404,7 @@ function fakeSource(opts) {
       }
     }
     const cost = PRICE[body.size] ?? PRICE['1K'];
-    calls.push({ route: '/api/image', purpose, prompt: prompt.slice(0, 80), background: body.background || null, images: (body.images || []).length, size: body.size || null, cost });
+    calls.push({ route: '/api/image', purpose, prompt: prompt.slice(0, 80), promptFull: prompt, background: body.background || null, images: (body.images || []).length, size: body.size || null, cost });
     return json({ image: canvas.toDataURL('image/png'), mediaType: 'image/png', cost, usage: {}, ms: 5 });
   }
   // A request arrives: it is logged, and a rule that matches it answers with the server's error body (null: no rule, answer normally).
@@ -430,8 +430,15 @@ function fakeSource(opts) {
       const body = JSON.parse(init.body);
       const purpose = body.purpose || 'generate';
       const keyHeader = (init.headers && init.headers['X-OpenRouter-Key']) || null; // docs/KEY.md section 3: what the page sends
-      const failed = await arrive({ route: '/api/image', keyHeader, purpose, part: purpose === 'cutout' ? partOf(String(body.prompt || '')) : null, size: body.size || null, background: body.background || null });
-      return failed || answerImage(body);
+      // an aborted fetch rejects at once (like the real one); the fake still finishes the call, as a real server would bill it
+      const run = (async () => {
+        const failed = await arrive({ route: '/api/image', keyHeader, purpose, part: purpose === 'cutout' ? partOf(String(body.prompt || '')) : null, size: body.size || null, background: body.background || null });
+        return failed || answerImage(body);
+      })();
+      const sig = init.signal;
+      if (!sig) return run;
+      if (sig.aborted) { run.catch(() => {}); throw new DOMException('Aborted', 'AbortError'); }
+      return Promise.race([run, new Promise((_, rej) => sig.addEventListener('abort', () => { run.catch(() => {}); rej(new DOMException('Aborted', 'AbortError')); }, { once: true }))]);
     }
     if (method === 'POST' && url.pathname === '/api/detect') {
       const failed = await arrive({ route: '/api/detect', keyHeader: (init.headers && init.headers['X-OpenRouter-Key']) || null, purpose: 'detect', part: null, size: null, background: null });

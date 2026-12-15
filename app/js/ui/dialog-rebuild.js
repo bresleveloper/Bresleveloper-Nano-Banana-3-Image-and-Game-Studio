@@ -29,7 +29,7 @@ export function createRebuild({ ctx }) {
     const doc = store.state.doc;
     const docName = doc ? doc.name : 'Picture';
     const st = {
-      phase: 'form', changes: readChanges(), extra: '', size: getSize(), error: '', running: false, abort: null,
+      phase: 'form', changes: readChanges(), extra: '', size: getSize(), error: '', running: false, abort: null, stopping: false,
     };
     modal = showModal({
       title: 'Rebuild with Nano Banana 3', width: 720, canClose: () => !st.running,
@@ -63,12 +63,22 @@ export function createRebuild({ ctx }) {
       const info = h('div', { class: 'dlg-info' });
       const cancel = button('Cancel', { act: 'cancel', onClick: () => modal.close() });
       const go = button('Rebuild', { kind: 'primary', act: 'submit', onClick: run });
+      // While the call runs the footer holds Stop instead of Cancel and Rebuild; Stop aborts the call's signal.
+      const stop = button('Stop', { act: 'stop', onClick: () => {
+        if (st.abort && !st.stopping) {
+          st.stopping = true;
+          setDisabled(stop, true);
+          st.abort.abort();
+        }
+      } });
 
       function sync() {
         extra.disabled = st.running;
         size.setDisabled(st.running);
         setDisabled(go, st.running);
         setDisabled(cancel, st.running);
+        const want = st.running ? stop : cancel;
+        if (modal.footer.firstElementChild !== want) modal.footer.replaceChildren(...(st.running ? [stop] : [cancel, go]));
         // The price and the call below read the same st.size, so the price shown is the price of the size sent.
         replace(info, st.running
           ? statusLine('Rebuilding the picture…')
@@ -81,16 +91,27 @@ export function createRebuild({ ctx }) {
         if (st.running) return;
         st.running = true;
         st.error = '';
+        st.stopping = false;
         st.abort = new AbortController();
+        setDisabled(stop, false);
         sync();
+        stop.focus();
         try {
           const res = await actions.rebuild({ extra: st.extra.trim(), size: st.size, signal: st.abort.signal });
           st.running = false;
+          st.abort = null;
           if (modal) renderResult(res);
         } catch (err) {
           st.running = false;
-          st.error = sentence(err);
-          if (modal) sync();
+          // Stop is the user's own choice: back to the form with everything typed, no error banner.
+          const stopped = st.stopping || (Boolean(err) && !err.status && /^Stopped\./.test(String(err.message || '')));
+          st.error = stopped ? '' : sentence(err);
+          st.stopping = false;
+          st.abort = null;
+          if (modal) {
+            sync();
+            extra.focus();
+          }
         }
       }
 

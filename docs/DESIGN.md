@@ -168,9 +168,11 @@ back two stroked `#6F7582`, the front one filled `--c-accent`.
 
 ## 5. Panels
 
-**Top bar** (`ui/topbar.js`): logo + brand · document name (click → inline rename) · spacer ·
-`Open` (ghost) · `Generate` · `Split into layers` · `Rebuild` · `Export ▾` · undo, redo ·
-spend (`$0.00`, ghost, opens the call log) · `?`.
+**Top bar** (`ui/topbar.js`): logo + brand · document name (click → inline rename; it shrinks with an ellipsis when the bar is full) ·
+the way-back icon button (15 Dec: right after the name, 28 px, hidden unless `caps.previous` is a non-empty string, also shown in the empty state,
+tip `Bring back the last picture` → `actions.bringBack()`) · spacer · `Open` (split control with a chevron) · `Generate` · `Split into layers` ·
+`Rebuild` · `Export ▾` · undo, redo · `Key` · spend (`$0.00`, ghost, opens the call log) · `?`.
+At 1280×720 nothing overflows with all of them present, with or without a key, with a long document name (check U2-bar in S2-behaviour).
 - Which is primary: exactly 1 layer → Split; ≥ 2 layers and any layer moved (`!isIdentity(t)`)
   or hidden → Rebuild; otherwise none.
 - Generate / Split / Rebuild are disabled while `state.busy`, and when `!caps.openrouter`
@@ -320,7 +322,7 @@ Archivo (not a fallback), yellow only where §1 allows.
 ## 8. Words (exact)
 
 **Top bar** — `NB3 Studio` · `Open` · `Generate` · `Split into layers` · `Rebuild` · `Export` · `Key` ·
-tips: `OpenRouter key` · `Open a file or a sample` · `Undo (Ctrl+Z)` · `Redo (Ctrl+Shift+Z)` · `Spent on Nano Banana 3 this session. Click for the calls.` ·
+tips: `Bring back the last picture` · `OpenRouter key` · `Open a file or a sample` · `Undo (Ctrl+Z)` · `Redo (Ctrl+Shift+Z)` · `Spent on Nano Banana 3 this session. Click for the calls.` ·
 `Shortcuts (?)` · `Add your OpenRouter key first: the Key button in the top bar.`
 **Open menu** (the chevron beside `Open`) — `Open a file…` (Ctrl+O) · `Samples…`.
 **Export menu** — `View as PNG` (Ctrl+E) · `View as PNG, no background` · `Flat picture as PNG` ·
@@ -349,7 +351,7 @@ none selected: `Picture` · `Size` · `{w} × {h} px` · `Layers` · `On the sta
 `Parts, nearest first` · placeholders `Name` / `What it looks like and where it is` ·
 `Find the parts for me` · `Add a part` · `Size` · `Cut-out`: `Automatic` `Green screen` `Magenta screen` `Blue screen` ·
 `{n} calls, about {cost}.` · `Cancel` · `Split into {n} layers` · states `Waiting` `Cutting out…` `Done` `Failed` ·
-`Try again` · `Stopped` · `Try the failed parts again` · `The finished parts were kept.` ·
+`Try again` · `Stopped` · `Try the failed parts again` · toast after a retry `Added {n} layers · {cost}` (plus ` · {k} failed`) · · `The finished parts were kept.` ·
 `Failed parts are missing from the layers until they are cut out.` ·
 toast after a partial result `Split into {n} layers · {cost} · {k} failed` ·
 `Background` · `Stop` · `Add at least one part.` · busy `Looking for the parts…` /

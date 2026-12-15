@@ -2,9 +2,10 @@
 // Params (CONTRACT section 9 names where they apply):
 //   state=empty|doc  w1=1  select=<index from the back>  tool=orbit|move|rotate|scale  theme=light|dark
 //   stretch=0..1  rot=x,y,z  zoom=n  fov=n  sheets=0|1  labels=0|1  spend=<dollars>
-//   busy=1  toast=1|ok|error|info  nokey=1  noffmpeg=1  haskey=1 (a key saved in the browser)  envkey=1 (the server's .env has one)
+//   previous=<name> (a saved picture to bring back: caps.previous)  busy=1  toast=1|ok|error|info  nokey=1  noffmpeg=1  haskey=1 (a key saved in the browser)  envkey=1 (the server's .env has one)
 //   direct=1 (no-server mode)  keycheck=fail|nolimit (what Check the key answers)  menu=export|views|options|more|log|layer
-//   dialog=generate|split|rebuild|video|shortcuts|key|samples  phase=progress|result|done|partial|error  empty=1  fail=1
+//   dialog=generate|split|rebuild|video|shortcuts|key|samples  phase=progress|result|done|partial|stopfatal|error
+//   retry=again|slow|nothing (what Split's "Try the failed parts again" does: fail the first piece once more | never answer | reject)  empty=1  fail=1
 //   stage=real  mounts S1's real Stage (WebGL) in place of the mock deck, to prove the shell against it
 // With any param present the page sets <html data-motion="off"> (see the inline script) and applies the state at once.
 import { createStore } from '../js/store.js';
@@ -22,7 +23,7 @@ const num = (k, d) => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const phase = str('phase');
 const REAL = str('stage') === 'real';
-const STOPPED = 'Stopped. Nothing was changed.';
+const STOPPED = 'Stopped.';
 // The real per-call prices (app/js/nb3/pipeline.js PRICE): 1K $0.05, 2K $0.07, 4K $0.135.
 const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135 };
 const FILE_DIR = 'C:\\Users\\Ariel\\source\\GENERAL\\Nano Banana 3 Studio\\';
@@ -112,6 +113,7 @@ async function main() {
   const ctx = { store, actions: null, stage: null };
   let shell = null;
   let stage = null;
+  let lastSplit = null;
   const toast = (m, o) => shell.toast(m, o);
   const dialogs = () => shell.dialogs;
   // Like pipeline.estimate: the price of the size asked for (1K when none), rounded to four decimals.
@@ -198,9 +200,9 @@ async function main() {
     showRebuild: rec('showRebuild', () => dialogs().rebuild.open()),
     showVideo: rec('showVideo', () => dialogs().video.open()),
     showShortcuts: rec('showShortcuts', () => dialogs().shortcuts.open()),
-    generate: rec('generate', async ({ size } = {}) => {
-      if (phase === 'progress') await never();
-      await wait(700);
+    generate: rec('generate', async ({ size, signal } = {}) => {
+      if (phase === 'progress') await never(signal);
+      await wait(700, signal);
       failing();
       store.addSpend(est('generate', { size }));
       toast('Opened Generated picture', { kind: 'ok' });
@@ -217,21 +219,66 @@ async function main() {
     }),
     split: rec('split', async ({ parts, size, onProgress, signal }) => {
       const order = [...parts.map((p, i) => i), 'background'];
+      const failedIdx = [];
+      let plate = false;
+      let stopped = null;
+      let calls = 0;
       for (let k = 0; k < order.length; k++) {
+        // phase=stopfatal: the service stops answering at the third piece; every piece after it never runs
+        if (phase === 'stopfatal' && k === 2) {
+          stopped = 'OpenRouter says the credits are used up.';
+          for (let j = k; j < order.length; j++) {
+            onProgress({ part: order[j], state: 'stopped' });
+            if (order[j] === 'background') plate = true;
+            else failedIdx.push(order[j]);
+          }
+          break;
+        }
         onProgress({ part: order[k], state: 'working' });
         if (phase === 'progress' && k === 2) await never(signal);
         await wait(420, signal);
         if (phase === 'error' && k === 0) throw new Error('Nothing could be cut out. Try a larger size or a different cut-out colour.');
+        calls += 1;
         const failedHere = phase === 'partial' && k === 1;
+        if (failedHere) failedIdx.push(order[k]);
         onProgress(failedHere
           ? { part: order[k], state: 'failed', error: 'The picture came back without a cut-out.' }
           : { part: order[k], state: 'done' });
       }
-      const failed = phase === 'partial' ? [parts[1].name] : [];
-      const cost = est('split', { size, parts: parts.length });
+      const failed = failedIdx.map((i) => parts[i].name);
+      const cost = Math.round(calls * PRICE[size] * 10000) / 10000;
       store.addSpend(cost);
-      return { layers: parts.length + 1 - failed.length, cost, failed };
+      lastSplit = { parts, size, failedIdx, plate, round: 0 };
+      return { layers: parts.length + 1 - failed.length - (plate ? 1 : 0), cost, failed, plateFailed: plate, stopped };
     }),
+    splitRetry: rec('splitRetry', async ({ onProgress, signal }) => {
+      if (!lastSplit || str('retry') === 'nothing') throw new Error('Nothing to try again.');
+      const L = lastSplit;
+      const keys = [...L.failedIdx, ...(L.plate ? ['background'] : [])];
+      const stillIdx = [];
+      let stillPlate = false;
+      let calls = 0;
+      for (let k = 0; k < keys.length; k++) {
+        onProgress({ part: keys[k], state: 'working' });
+        if (str('retry') === 'slow') await never(signal);
+        await wait(420, signal);
+        calls += 1;
+        const again = str('retry') === 'again' && L.round === 0 && k === 0;
+        if (again) {
+          if (keys[k] === 'background') stillPlate = true; else stillIdx.push(keys[k]);
+          onProgress({ part: keys[k], state: 'failed', error: 'The picture came back without a cut-out.' });
+        } else {
+          onProgress({ part: keys[k], state: 'done' });
+        }
+      }
+      const cost = Math.round(calls * PRICE[L.size] * 10000) / 10000;
+      store.addSpend(cost);
+      L.round += 1;
+      L.failedIdx = stillIdx;
+      L.plate = stillPlate;
+      return { layers: keys.length - stillIdx.length - (stillPlate ? 1 : 0), cost, failed: stillIdx.map((i) => L.parts[i].name), plateFailed: stillPlate, stopped: null };
+    }),
+    bringBack: rec('bringBack', () => toast('Brought back ' + (store.state.caps.previous || 'the last picture'), { kind: 'ok' })),
     changeSheet: rec('changeSheet', () => changeList()),
     flatPreview: rec('flatPreview', async () => {
       await wait(150);
@@ -289,7 +336,7 @@ async function main() {
   // state before the shell mounts, so the first render is the real first render
   store.setCaps({
     openrouter: !has('nokey') || has('haskey') || has('envkey'), gemini: false, ffmpeg: !has('noffmpeg'),
-    envKey: has('envkey'), browserKey: has('haskey'), direct: has('direct'),
+    envKey: has('envkey'), browserKey: has('haskey'), direct: has('direct'), previous: str('previous'),
   });
   const empty = str('state') === 'empty';
   const single = has('w1');

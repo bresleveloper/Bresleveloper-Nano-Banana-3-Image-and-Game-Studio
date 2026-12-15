@@ -1323,8 +1323,11 @@ async function s10() {
   await clickSel('#topbar [data-act="rebuild"]');
   await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
   await sleep(500);
-  const sheet = await E(`document.querySelector('#modalRoot textarea').value`);
-  check('10.12 Rebuild: "What changed" names the moved layer and the hidden one', /House/.test(sheet) && /Tree/.test(sheet) && /hidden/i.test(sheet) && /mov/i.test(sheet), sheet.replace(/\n/g, ' | '), 'a line for House (moved) and one for Tree (hidden)');
+  const sheetRows = await E(`[...document.querySelectorAll('#modalRoot ul.changes .changes__row')].map((r) => ({ name: (r.querySelector('.changes__name') || {}).textContent, what: (r.querySelector('.changes__what') || {}).textContent }))`);
+  const houseRow = sheetRows.find((r) => r.name === 'House');
+  const treeRow = sheetRows.find((r) => r.name === 'Tree');
+  check('10.12 Rebuild: "What changed" is a list with a row for the moved layer (House) and one for the hidden one (Tree)', sheetRows.length === 2 && !!houseRow && /mov/i.test(houseRow.what) && !!treeRow && treeRow.what === 'hidden', J(sheetRows), 'House: moved…, Tree: hidden');
+  check('10.12b Rebuild: the list is read-only text (no textarea in the dialog, no field inside the list)', await E(`document.querySelectorAll('#modalRoot textarea').length === 0 && document.querySelectorAll('#modalRoot ul.changes input, #modalRoot ul.changes textarea, #modalRoot ul.changes [contenteditable]').length === 0`), 'a textarea or a field inside the list', 'no textarea, no field in the list');
   const prevOk = await E(`(() => { const i = document.querySelector('#modalRoot .rebuild__preview img'); return Boolean(i) && i.naturalWidth > 0; })()`);
   check('10.13 Rebuild: the flat picture it will see is shown', prevOk === true, String(prevOk), 'an image');
   const rSize = { size: await dlgSize(), note: await dlgNote() };
@@ -1346,6 +1349,10 @@ async function s10() {
   check('10.16 Rebuild: the rebuild call went out once and the spend grew by its cost', calls.filter((c) => c.purpose === 'rebuild').length === 1 && near(st.spend, calls.reduce((a, c) => a + c.cost, 0), 1e-9), 'spend ' + st.spend, String(calls.reduce((a, c) => a + c.cost, 0)));
   const rc = calls.find((c) => c.purpose === 'rebuild');
   check('10.16b Rebuild: the request carried size 1K (the edit in main.js passes it on)', Boolean(rc) && rc.size === '1K', J(rc && { size: rc.size, cost: rc.cost }), '1K');
+  // feature C: the words are names only, never a direction or an amount, so the model cannot move a moved part again
+  const rp = (rc && rc.promptFull) || '';
+  check('10.16c Rebuild: the prompt starts with "Edit this picture." and holds no percent, no direction word, no "Redraw"', rp.startsWith('Edit this picture.') && !/Redraw/.test(rp) && !/\d\s*%/.test(rp) && !/\b(moved|rotated|scaled|right|left|up|down)\b/.test(rp), rp.replace(/\n/g, ' | ').slice(0, 400), 'Edit this picture. … no % and no direction word');
+  check('10.16d Rebuild: the prompt names the moved House and the hidden Tree each in its own line, and not the Sun', /^Parts placed by hand[^\n]*: House\.$/m.test(rp) && /^Parts taken out[^\n]*: Tree\.$/m.test(rp) && !/Sun/.test(rp), rp.replace(/\n/g, ' | ').slice(-300), 'placed … House; taken out … Tree');
 
   // ---- the call log
   await clickSel('#spendBtn');
@@ -1781,7 +1788,7 @@ async function s16() {
     if (code !== 401) await openSplitFive();
     const sentence = SENTENCES[code];
     const r = await splitRun([{ route: '/api/image', status: code, error: sentence, delay: 100 }], 0);
-    check(`${tag}a ${code}: four calls went out (the background and the first three parts), all answered ${code}; no second try, nothing for Cloud or Fence`, r.log.length === 4 && r.log.every((e) => e.status === code) && asked(r.log, 'Cloud', 'Fence') === 0, entries(r.log), `4 requests, all ${code}, none for Cloud or Fence`);
+    check(`${tag}a ${code}: two calls went out (the background and the first part alone, the probe of feature H), both answered ${code}; no second try, nothing for House, Tree, Cloud or Fence`, r.log.length === 2 && r.log.every((e) => e.status === code) && asked(r.log, 'House', 'Tree', 'Cloud', 'Fence') === 0, entries(r.log), `2 requests, both ${code}, none for the other four parts`);
     check(`${tag}b ${code}: the dialog stays open and shows the server's sentence once, as its banner`, r.open && J(r.errs) === J([sentence]) && countOf(r.text, sentence) === 1, J({ errs: r.errs, times: countOf(r.text, sentence) }), J([sentence]) + ' once');
     check(`${tag}c ${code}: no part row carries a sentence of its own, and none is left spinning`, r.rows.every((x) => x.err === '') && r.rows.every((x) => x.state !== 'working'), J(r.rows.map((x) => x.name + ': ' + x.word)), 'no .prow__err, no working row');
     check(`${tag}d ${code}: Close and Try again are offered`, J(r.acts) === J(['close', 'retry']), J(r.acts), '["close","retry"]');
@@ -1800,18 +1807,21 @@ async function s16() {
     await openSplitFive();
     const sentence = SENTENCES[402];
     const r = await splitRun([{ route: '/api/image', purpose: 'cutout', part: 'House', status: 402, error: sentence, delay: 150 }], 700);
-    check('16.2a 402: the background, Sun and Tree went through, House got the 402, and nothing was asked after it (no Cloud, no Fence, no second try)', r.log.length === 4 && r.log.filter((e) => e.status === 200).length === 3 && r.log.filter((e) => e.status === 402).length === 1 && asked(r.log, 'Cloud', 'Fence') === 0 && asked(r.log, 'House') === 1, entries(r.log), '4 requests: 3 answered, House 402, none after it');
-    check('16.2b 402: the dialog stays open and shows the server\'s sentence once, as its banner', r.open && J(r.errs) === J([sentence]) && countOf(r.text, sentence) === 1, J({ errs: r.errs, times: countOf(r.text, sentence) }), J([sentence]) + ' once');
-    const want = { Sun: 'done', House: 'failed', Tree: 'done', Cloud: 'waiting', Fence: 'waiting', Background: 'done' };
+    check('16.2a 402: the background and Sun (the probe) went through, then House got the 402 while Tree and Cloud were already asked; nothing was asked after it (no Fence, no second try)', r.log.length === 5 && r.log.filter((e) => e.status === 200).length === 4 && r.log.filter((e) => e.status === 402).length === 1 && asked(r.log, 'Fence') === 0 && asked(r.log, 'House') === 1, entries(r.log), '5 requests: 4 answered, House 402, none after it');
+    check('16.2b 402: the dialog stays open with the server\'s sentence and "The finished parts were kept." in its banner, once', r.open && r.errs.length === 1 && r.errs[0].startsWith(sentence) && /The finished parts were kept\.$/.test(r.errs[0]) && countOf(r.text, sentence) === 1, J({ errs: r.errs, times: countOf(r.text, sentence) }), J(sentence + ' The finished parts were kept.') + ' once');
+    const want = { Sun: 'done', House: 'stopped', Tree: 'done', Cloud: 'done', Fence: 'stopped', Background: 'done' };
     const got = Object.fromEntries(r.rows.map((x) => [x.name, x.state]));
-    check('16.2c 402: the rows that finished read Done, the one that was stopped reads Failed, the parts never asked for read Waiting, and no row has a sentence', J(got) === J(want) && r.rows.every((x) => x.err === ''), J(r.rows.map((x) => x.name + ': ' + x.word)), J(want));
-    check('16.2d 402: Close and Try again are offered', J(r.acts) === J(['close', 'retry']), J(r.acts), '["close","retry"]');
-    check('16.2e 402: the three calls that went through are on the spend meter (that money is gone either way), the picture is untouched, no toast repeats the sentence', near(r.spent, 0.15, 1e-6) && (await meterIs(r6(r.before + 0.15))) && sig(await layers()) === one && r.st.busy === null && !r.toasts.some((t) => t.includes(sentence)), J({ spentByTheJob: r.spent, meter: await spendText(), layers: r.st.n, busy: r.st.busy }), 'job spent 0.15 (3 x 0.05), same layers');
+    check('16.2c 402: the rows that finished read Done, House (which got the 402) and Fence (never asked) read Stopped, and no row has a sentence', J(got) === J(want) && r.rows.every((x) => x.err === ''), J(r.rows.map((x) => x.name + ': ' + x.word)), J(want));
+    check('16.2d 402: the list stays with Close and "Try the failed parts again" (feature I, U2\'s dialog)', J(r.acts) === J(['close', 'retry-failed']), J(r.acts), '["close","retry-failed"]');
+    const layerNames402 = await E('window.__nb3.store.layers().map((l) => l.name)');
+    check('16.2e 402: the paid work is kept: the background and the three cut-outs that finished are in the document (it was thrown away before), the four billed calls are on the spend meter, the busy chip is gone, no toast repeats the sentence', J([...layerNames402].sort()) === J(['Background', 'Cloud', 'Sun', 'Tree']) && near(r.spent, 0.2, 1e-6) && (await meterIs(r6(r.before + 0.2))) && r.st.busy === null && !r.toasts.some((t) => t.includes(sentence)), J({ layers: layerNames402, spentByTheJob: r.spent, meter: await spendText(), busy: r.st.busy, toasts: r.toasts }), 'Background, Cloud, Sun, Tree in the document; job spent 0.20 (4 x 0.05)');
     await shot('34-split-402-mid-job');
-    await clickSel('#modalRoot [data-act="retry"]');
+    await clickSel('#modalRoot [data-act="close"]');
     await sleep(250);
-    await clickSel('#modalRoot [data-act="cancel"]');
-    await sleep(250);
+    await b.key('z', { ctrl: true });
+    await sleep(300);
+    await settle();
+    check('16.2f 402: Ctrl+Z brings the single picture back', sig(await layers()) === one, String((await layers()).length) + ' layers', 'the one layer, as before');
     spendBase = (await state()).spend;
   }
 
@@ -1824,7 +1834,7 @@ async function s16() {
     const row = r.rows.find((x) => x.name === part);
     const others = r.rows.filter((x) => x.name !== part);
     check(`${tag}b ${code} on ${part}: its row reads Failed with the server's sentence; the other four parts and the Background read Done`, Boolean(row) && row.state === 'failed' && row.err === sentence && others.length === 5 && others.every((x) => x.state === 'done' && x.err === ''), J(r.rows), part + ' failed with ' + J(sentence));
-    check(`${tag}c ${code} on ${part}: the split went through (no banner), the list stays with Close as its only button (CONTRACT 7.2: no Try again for a single part)`, r.open && r.errs.length === 0 && J(r.acts) === J(['close']), J({ errs: r.errs, acts: r.acts }), 'no banner, ["close"]');
+    check(`${tag}c ${code} on ${part}: the split went through (no banner), the list stays with Close and "Try the failed parts again" (feature I replaced CONTRACT 7.2's Close only)`, r.open && r.errs.length === 0 && J(r.acts) === J(['close', 'retry-failed']), J({ errs: r.errs, acts: r.acts }), 'no banner, ["close","retry-failed"]');
     const layerNames = await E('window.__nb3.store.layers().map((l) => l.name)');
     const billed = r6(5 * 0.05);
     check(`${tag}d ${code} on ${part}: the deck is the background and the four other parts, the toast and the meter show what was billed`, layerNames.length === 5 && !layerNames.includes(part) && r.toasts.some((t) => /^Split into 5 layers · \$/.test(t)) && near(r.spent, billed, 1e-6) && (await meterIs(r6(r.before + billed))), J({ layers: layerNames, toasts: r.toasts, spentByTheJob: r.spent }), '5 layers without ' + part + ', job spent 0.25');
@@ -2154,6 +2164,63 @@ async function s19() {
   }
 }
 
+// ---------------------------------------------------------------- 20. L2: Stop (feature F) and the Rebuild words (feature C)
+
+/** Calls an action with an AbortController that aborts after `after` ms; returns what came back and how long it took. */
+const stoppable = (call, after) => E(`(async () => {
+  const { actions } = window.__nb3;
+  const ctl = new AbortController();
+  const t0 = performance.now();
+  setTimeout(() => ctl.abort(), ${after});
+  try { await ${call}; return { ok: true, ms: performance.now() - t0 }; }
+  catch (e) { return { ok: false, message: e.message, status: e.status === undefined ? null : e.status, ms: performance.now() - t0 }; }
+})()`);
+
+async function s20() {
+  await load();
+  await generatePicture();
+  await settle();
+  const STOP_TOAST = 'Stopped. The call that was running may still be charged.';
+  const one = sig(await layers());
+  const nameBefore = (await state()).name;
+  const countBefore = (await fakeLog()).length;
+
+  // an already-aborted signal: nothing is sent
+  const dead = await E(`(async () => { const { actions } = window.__nb3; const ctl = new AbortController(); ctl.abort(); try { await actions.generate({ prompt: 'a lighthouse', aspect: '1:1', size: '1K', signal: ctl.signal }); return { ok: true }; } catch (e) { return { ok: false, message: e.message, status: e.status === undefined ? null : e.status }; } })()`);
+  check('20.1 Generate with an already-aborted signal rejects "Stopped." (no status) and sends nothing', dead.ok === false && dead.message === 'Stopped.' && dead.status === null && (await fakeLog()).length === countBefore, J({ dead, sent: (await fakeLog()).length - countBefore }), 'Stopped., status null, 0 requests');
+
+  // Stop during a slow Generate
+  await E('window.__fake.opts.delay = 1500');
+  const spend0 = (await state()).spend;
+  const g = await stoppable(`actions.generate({ prompt: 'a lighthouse at dusk', aspect: '1:1', size: '1K', signal: ctl.signal })`, 200);
+  const stG = await state();
+  const tG = await toasts();
+  check('20.2 Stop during a slow Generate: it rejects "Stopped." (no status) at once, not after the slow answer', g.ok === false && g.message === 'Stopped.' && g.status === null && g.ms < 1200, J(g), 'Stopped., status null, well under 1500 ms');
+  check('20.3 Stop during Generate: the busy chip is gone, the picture and its name are unchanged, nothing was added to the spend', stG.busy === null && sig(await layers()) === one && stG.name === nameBefore && stG.spend === spend0, J({ busy: stG.busy, same: sig(await layers()) === one, name: stG.name, spend: stG.spend - spend0 }), 'busy null, same picture, spend unchanged');
+  check('20.4 Stop during Generate: the toast is the plain "Stopped." sentence, not a red error', tG.includes(STOP_TOAST) && (await E(`[...document.querySelectorAll('#toasts .toast')].every((t) => !t.classList.contains('toast--error') || !t.textContent.includes('Stopped'))`)), J(tG), J(STOP_TOAST));
+  await E('window.__fake.opts.delay = 0');
+  await sleep(1600); // let the fake finish the call it was holding, as a real server would
+  check('20.5 after the held call finished, the document is still the old picture (the late answer is not opened)', sig(await layers()) === one && (await state()).name === nameBefore, J({ name: (await state()).name }), 'same picture');
+
+  // Stop during a slow Rebuild
+  await E('window.__fake.opts.delay = 1500');
+  const spend1 = (await state()).spend;
+  const r = await stoppable(`actions.rebuild({ extra: '', size: '1K', signal: ctl.signal })`, 200);
+  const stR = await state();
+  const tR = await toasts();
+  check('20.6 Stop during a slow Rebuild: it rejects "Stopped." (no status) at once; the busy chip is gone; the document and the spend are unchanged', r.ok === false && r.message === 'Stopped.' && r.status === null && r.ms < 1200 && stR.busy === null && sig(await layers()) === one && stR.spend === spend1, J({ r, busy: stR.busy, spend: stR.spend - spend1 }), 'Stopped., busy null, same picture, spend unchanged');
+  check('20.7 Stop during Rebuild: the toast is the plain "Stopped." sentence', tR.includes(STOP_TOAST), J(tR), J(STOP_TOAST));
+  await E('window.__fake.opts.delay = 0');
+  await sleep(1600);
+
+  // feature C through the real action: the body posted by Rebuild
+  const mark = (await E('window.__fake.calls.length'));
+  await E(`window.__nb3.actions.rebuild({ extra: 'make it evening', size: '1K' })`);
+  const rcall = (await E('window.__fake.calls')).slice(mark).find((c) => c.purpose === 'rebuild');
+  const pr = (rcall && rcall.promptFull) || '';
+  check('20.8 Rebuild without any change: the prompt is the two fixed lines and the wish ("Edit this picture." first, "Also: make it evening" last, no sheet lines)', pr.startsWith('Edit this picture.') && pr.endsWith('\nAlso: make it evening') && pr.split('\n').length === 3 && !/Parts (placed|added|taken|made)/.test(pr), pr.replace(/\n/g, ' | ').slice(0, 300), '3 lines');
+}
+
 // ---------------------------------------------------------------- run
 
 const hooks = { statusKey: false };
@@ -2179,6 +2246,7 @@ const sections = [
   [17, 'The OpenRouter key: dialog, header, reload, forget, no-server mode (docs/KEY.md)', s17],
   [18, 'Samples: the Open menu, the dialog, every sample opens (docs/SAMPLES.md)', s18],
   [19, 'FIX-A2: a malformed stored key, a sample opened while a job runs', s19],
+  [20, 'Stop in Generate and Rebuild (feature F), the Rebuild words reach the server (feature C)', s20],
 ];
 
 try {

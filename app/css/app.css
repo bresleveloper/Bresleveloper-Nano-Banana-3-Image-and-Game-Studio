@@ -202,7 +202,9 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 .split-btn .btn--chev { width: 22px; padding: 0; margin-left: -2px; border-radius: 0 var(--r-ctl) var(--r-ctl) 0; color: var(--c-text-2); }
 .split-btn .btn--chev svg { width: 14px; height: 14px; }
 .split-btn .btn[data-act="open"] { border-radius: var(--r-ctl) 0 0 var(--r-ctl); }
-.docname-wrap { display: flex; align-items: center; min-width: 0; flex: 0 1 auto; }
+.docname-wrap { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 0 1 auto; }
+.docname-wrap .docname { flex: 0 1 auto; min-width: 0; }
+.iconbtn--back { width: 28px; height: 28px; }
 .docname {
   max-width: 280px; height: 28px; padding: 0 8px; border-radius: 6px; overflow: hidden;
   color: var(--c-text-2); font-weight: 520; white-space: nowrap; text-overflow: ellipsis;
@@ -471,6 +473,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 .prow__dot { width: 6px; height: 6px; margin: auto; border-radius: 50%; background: var(--c-line-strong); }
 .prow.is-waiting .prow__name, .prow.is-waiting .prow__state { color: var(--c-text-3); }
 .prow.is-done .prow__ico { color: var(--c-ok); }
+.prow.is-stopped .prow__name, .prow.is-stopped .prow__state { color: var(--c-text-2); }
 .prow.is-failed .prow__ico, .prow.is-failed .prow__state { color: var(--c-danger); }
 
 .rebuild { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }

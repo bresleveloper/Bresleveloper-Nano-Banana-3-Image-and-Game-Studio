@@ -1,57 +1,283 @@
 S5-run: server http://127.0.0.1:4577, status {"ok":true,"version":2,"openrouter":false,"openrouterEnv":false,"keyHeader":"X-OpenRouter-Key","gemini":false,"ffmpeg":true,"imageModel":"google/gemini-nano-banana-3","detectModel":"google/gemini-3.5-flash-lite"}, calls.jsonl lines before: 14
 
-== 17. The OpenRouter key: dialog, header, reload, forget, no-server mode (docs/KEY.md) ==
-PASS 17.0 a fresh start with no key anywhere: caps.openrouter false, Generate, Split and Rebuild off with the new tip, the Key button primary
-     got:  {"caps0":{"openrouter":false,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":false,"direct":false},"off0":[true,true,true],"tips0":["Add your OpenRouter key first: the Key button in the top bar.","Add your OpenRouter key first: the Key button in the top bar.","Add your OpenRouter key first: the Key button in the top bar."]}
-     want: all false, three buttons off, tip "Add your OpenRouter key first: the Key button in the top bar.", Key primary
-     screenshot S5-40-key-fresh.png
-PASS 17.1 the Key button opens the dialog "OpenRouter key" with the focus in the password field
-     got:  {"title":"OpenRouter key","focusType":"password"}
-     want: OpenRouter key, password
-     screenshot S5-41-key-dialog.png
-PASS 17.2 a malformed key is refused with the sentence, nothing is stored, the dialog stays open
-     got:  {"banner":"That OpenRouter key does not look right. Paste it again.","stored":null}
-     want: the sentence, nothing stored
-PASS 17.3 a well-formed key through the dialog: stored in localStorage, caps.openrouter and browserKey true, the three buttons on, the Key button plain, a toast says so
-     got:  {"caps1":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":true,"direct":false},"off1":[false,false,false],"toasts":["Key saved in this browser."]}
-     want: stored, caps true, buttons on, Key plain, toast "Key saved in this browser."
-PASS 17.4 a Generate sends the header X-OpenRouter-Key with exactly the saved key
-     got:  [{"route":"/api/image","keyHeader":"sk-or-v1-abcdef0123456789abcdef0123456789abcdef0123456789"}]
-     want: one /api/image request carrying the key
-PASS 17.5 after a reload the key is still there: caps.openrouter true, Generate on, the Key button plain
-     got:  {"caps2":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":true,"direct":false},"off2":[false,false,false]}
-     want: key kept, caps true, Generate on
-PASS 17.6 Forget the key: the masked key was shown, then localStorage is empty, caps.openrouter false, Generate off again, the Key button primary
-     got:  {"savedLine":"Saved key: sk-or-v1-…6789","caps3":{"openrouter":false,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":false,"direct":false},"off3":[true,true,true],"toasts":["Key removed from this browser."]}
-     want: masked line, nothing stored, caps false, buttons off, Key primary, toast
-PASS 17.7 checkKey against the real server with no key rejects with the no-key sentence (no upstream call)
-     got:  "No OpenRouter key. Add yours with the Key button in the top bar."
-     want: No OpenRouter key. Add yours with the Key button in the top bar.
-PASS 17.8 the static test server started
+== 10. Generate, find the parts, split, rebuild, call log (fake paid routes) ==
+PASS 10.0 the paid buttons are enabled (the server reports an OpenRouter key)
+     got:  {"caps":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":true,"browserKey":false,"direct":false,"previous":null},"enabled":[true,true,true]}
+     want: openrouter true, three buttons enabled
+     screenshot S5-10-dialog-generate.png
+PASS 10.0a Generate opens on the default size 1K (nothing stored yet) and its price line is the 1K price
+     got:  {"size":"1K","note":"One Nano Banana 3 call, about $0.05.","stored":null}
+     want: 1K, "One Nano Banana 3 call, about $0.05.", nothing stored
+PASS 10.1 Generate: the button waits for a prompt and then enables
+     got:  {"emptyDisabled":true,"enabledNow":true}
+     want: disabled when empty, enabled after typing
+PASS 10.2 Generate: the picture arrives as a one-layer document in the asked shape
+     got:  {"layers":1,"name":"A small red house","frame":{"w":960,"h":540}}
+     want: 1 layer, 16:9
+PASS 10.3 Generate: one call went out, the spend meter shows its cost
+     got:  {"calls":["generate"],"spend":0.05,"meter":"$0.05"}
+     want: one generate call, meter $0.05
+PASS 10.3b Generate: the request carried size 1K (and so cost the 1K price)
+     got:  {"size":"1K","cost":0.05}
+     want: 1K, 0.05
+PASS 10.4 Generate: the toast says "Picture ready" with the cost and offers the previous picture back
+     got:  ["Picture ready · $0.05"]
+     want: Picture ready · $…, with the bring-back action
+PASS 10.4b one-layer picture: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":1,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+PASS 10.5 Find the parts for me fills the list
+     got:  ["Sun","House","Tree"]
+     want: ["Sun","House","Tree"]
+PASS 10.5b Split opens on the same 1K and its price line is 4 calls at the 1K price
+     got:  {"size":"1K","note":"4 calls, about $0.20."}
+     want: 1K, "4 calls, about $0.20."
+     screenshot S5-11-dialog-split-form.png
+     screenshot S5-12-dialog-split-running.png
+PASS 10.6 Split: a progress list runs and the busy chip counts it
+     got:  {"shown":true,"text":"Cutting out… 0 of 4"}
+     want: busy chip "Cutting out…"
+PASS 10.7 Split: the picture became a plate and three cut-outs (four layers), the deck opens up
+     got:  {"layers":["Background","Tree","House","Sun"],"stretch":0.6}
+     want: 4 layers, stretch 0.600
+PASS 10.8 Split: the calls were one detect, three cut-outs and one plate
+     got:  ["generate","/api/detect","plate","cutout","cutout","cutout"]
+     want: detect, 3 cutout, plate
+PASS 10.8b Split: all four picture calls carried size 1K
+     got:  ["1K","1K","1K","1K"]
+     want: ["1K","1K","1K","1K"]
+PASS 10.9 Split: the toast and the spend meter show the cost
+     got:  {"toasts":["Split into 4 layers · $0.20"],"spend":0.252,"meter":"$0.25"}
+     want: Split into 4 layers · $…, meter $0.25
+     screenshot S5-13-after-split.png
+PASS 10.9b split deck (4 layers): no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":4,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+PASS 10.10 Split: Ctrl+Z brings the single picture back
+     got:  A small red house
+     want: one layer
+PASS 10.11 Split: Ctrl+Shift+Z splits it again
+     got:  4
+     want: 4
+PASS 10.12 Rebuild: "What changed" is a list with a row for the moved layer (House) and one for the hidden one (Tree)
+     got:  [{"name":"House","what":"moved 3% of the picture width to the right"},{"name":"Tree","what":"hidden"}]
+     want: House: moved…, Tree: hidden
+PASS 10.12b Rebuild: the list is read-only text (no textarea in the dialog, no field inside the list)
+     got:  a textarea or a field inside the list
+     want: no textarea, no field in the list
+PASS 10.13 Rebuild: the flat picture it will see is shown
      got:  true
-     want: true
-PASS 17.9 opened from a static host the studio boots in no-server mode: caps.direct true, openrouter false, no error toast, the Key button primary
-     got:  {"capsD":{"openrouter":false,"gemini":false,"ffmpeg":false,"envKey":false,"browserKey":false,"direct":true},"errToasts":[]}
-     want: direct true, no error toast, Key primary
-     screenshot S5-42-no-server-mode.png
-FAIL 17.10 and its key dialog says the key goes straight to openrouter.ai
-     got:  "For testing. The key stays in this browser and goes straight to openrouter.ai."
-     want: the no-server line
-PASS 17 no console error during this section
+     want: an image
+PASS 10.13b Rebuild has the Size control, on 1K, and its own price line
+     got:  {"size":"1K","note":"1 call, about $0.05. The result opens as a new picture."}
+     want: 1K, "1 call, about $0.05. The result opens as a new picture."
+     screenshot S5-14-dialog-rebuild-form.png
+PASS 10.14 Rebuild: Before and After are shown
+     got:  ["Before","After"]
+     want: ["Before","After"]
+     screenshot S5-15-dialog-rebuild-result.png
+PASS 10.15 Rebuild: "Open the result" opens it as a new one-layer picture named "... rebuilt"
+     got:  {"layers":1,"name":"A small red house rebuilt"}
+     want: 1 layer, "A small red house rebuilt"
+PASS 10.16 Rebuild: the rebuild call went out once and the spend grew by its cost
+     got:  spend 0.302
+     want: 0.302
+PASS 10.16b Rebuild: the request carried size 1K (the edit in main.js passes it on)
+     got:  {"size":"1K","cost":0.05}
+     want: 1K
+PASS 10.16c Rebuild: the prompt starts with "Edit this picture." and holds no percent, no direction word, no "Redraw"
+     got:  Edit this picture. It is a finished composition: keep every part exactly where it is now, at the same size and angle, in the same colours and style. Do not move, resize, turn, add or remove anything. | Some parts were placed by hand, so they can look cut out or pasted on, and the places they came from can look patched. Fix only that: blend their edges into the scene, give them the shadows and ligh
+     want: Edit this picture. … no % and no direction word
+PASS 10.16d Rebuild: the prompt names the moved House and the hidden Tree each in its own line, and not the Sun
+     got:  ws and light of the scene, and repaint patched areas so the background continues naturally. | Parts placed by hand — they are already at their final place, size and angle; leave them exactly there and only blend them in: House. | Parts taken out — they are already gone; do not bring them back: Tree.
+     want: placed … House; taken out … Tree
+PASS 10.17 the spend meter opens the call log with the server's records
+     got:  {"title":"Nano Banana 3 calls","rows":14,"foot":"All time $0.59. Full records: Nano Banana 3 Studio\\logs\\calls.jsonl"}
+     want: a popover "Nano Banana 3 calls" with an "All time" footer
+     screenshot S5-21-call-log.png
+PASS 10.18 Esc closes the call log
+     got:  closed
+     want: closed
+PASS 10.19 the server saw none of it (logs/calls.jsonl unchanged)
+     got:  14 lines
+     want: 14 lines
+PASS 10 no console error during this section
      got:  []
      want: []
 
-== 19. FIX-A2: a malformed stored key, a sample opened while a job runs ==
-FAIL 19.1 a malformed value in localStorage["nb3.openrouterKey"] before boot: browserKey and openrouter false, Generate, Split and Rebuild stay off, the Key button primary
-     got:  {"capsBad":{"openrouter":true,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":true,"direct":false},"offBad":[false,false,false]}
-     want: both false, three buttons off, Key primary
-FAIL 19.2 openSample while a Generate runs changes nothing and toasts "Wait for the running job to finish." (info)
-     got:  {"before":{"name":"Paper theatre","n":13},"during":{"name":"Lighthouse bay","n":4,"busy":null},"toasts":["Opened Lighthouse bayBring back the last picture|info"]}
-     want: same document, the busy chip still Generating, one info toast
-FAIL 19.3 while the job runs every Samples card is disabled and a click on one opens nothing
-     got:  {"cardsOff":[null,null,null,null,null,null],"after":{"name":"Lighthouse bay","n":4}}
-     want: all cards aria-disabled, document unchanged
-PASS 19 no console error during this section
+== 16. Failures: the server's own statuses and sentences (401, 402, 403, 429, 502) through the fake ==
+PASS 16.0 set-up: the Split dialog holds five parts (three found, two typed in)
+     got:  ["Sun","House","Tree","Cloud","Fence"]
+     want: ["Sun","House","Tree","Cloud","Fence"]
+PASS 16.1a 401: two calls went out (the background and the first part alone, the probe of feature H), both answered 401; no second try, nothing for House, Tree, Cloud or Fence
+     got:  [["plate",null,401],["cutout","Sun",401]]
+     want: 2 requests, both 401, none for the other four parts
+PASS 16.1b 401: the dialog stays open and shows the server's sentence once, as its banner
+     got:  {"errs":["OpenRouter refused the key (401). Check it with the Key button."],"times":1}
+     want: ["OpenRouter refused the key (401). Check it with the Key button."] once
+PASS 16.1c 401: no part row carries a sentence of its own, and none is left spinning
+     got:  ["Sun: Stopped","House: Stopped","Tree: Stopped","Cloud: Stopped","Fence: Stopped","Background: Stopped"]
+     want: no .prow__err, no working row
+PASS 16.1d 401: Close and Try again are offered
+     got:  ["close","retry"]
+     want: ["close","retry"]
+PASS 16.1e 401: the picture is untouched, nothing was spent by this job, the busy chip is gone and no toast repeats the sentence
+     got:  {"layers":1,"spentByTheJob":0,"busy":null,"toasts":["Picture ready · $0.05"]}
+     want: same layers, job spent 0, busy null, no toast with the sentence
+     screenshot S5-33-split-401-every-call.png
+PASS 16.1f 401: Try again returns to the form with the five parts kept and the price line
+     got:  {"names":["Sun","House","Tree","Cloud","Fence"],"note":"6 calls, about $0.30.","acts":["cancel","submit"]}
+     want: the five parts, "6 calls, about $0.30.", Cancel and Split
+PASS 16.3a 403: two calls went out (the background and the first part alone, the probe of feature H), both answered 403; no second try, nothing for House, Tree, Cloud or Fence
+     got:  [["plate",null,403],["cutout","Sun",403]]
+     want: 2 requests, both 403, none for the other four parts
+PASS 16.3b 403: the dialog stays open and shows the server's sentence once, as its banner
+     got:  {"errs":["Nano Banana 3 refused this request (403). This model is not available for the account."],"times":1}
+     want: ["Nano Banana 3 refused this request (403). This model is not available for the account."] once
+PASS 16.3c 403: no part row carries a sentence of its own, and none is left spinning
+     got:  ["Sun: Stopped","House: Stopped","Tree: Stopped","Cloud: Stopped","Fence: Stopped","Background: Stopped"]
+     want: no .prow__err, no working row
+PASS 16.3d 403: Close and Try again are offered
+     got:  ["close","retry"]
+     want: ["close","retry"]
+PASS 16.3e 403: the picture is untouched, nothing was spent by this job, the busy chip is gone and no toast repeats the sentence
+     got:  {"layers":1,"spentByTheJob":0,"busy":null,"toasts":[]}
+     want: same layers, job spent 0, busy null, no toast with the sentence
+PASS 16.3f 403: Try again returns to the form with the five parts kept and the price line
+     got:  {"names":["Sun","House","Tree","Cloud","Fence"],"note":"6 calls, about $0.30.","acts":["cancel","submit"]}
+     want: the five parts, "6 calls, about $0.30.", Cancel and Split
+PASS 16.2a 402: the background and Sun (the probe) went through, then House got the 402 while Tree and Cloud were already asked; nothing was asked after it (no Fence, no second try)
+     got:  [["plate",null,200],["cutout","Sun",200],["cutout","House",402],["cutout","Tree",200],["cutout","Cloud",200]]
+     want: 5 requests: 4 answered, House 402, none after it
+PASS 16.2b 402: the dialog stays open with the server's sentence and "The finished parts were kept." in its banner, once
+     got:  {"errs":["OpenRouter says the balance is too low for this call (402). The finished parts were kept."],"times":1}
+     want: "OpenRouter says the balance is too low for this call (402). The finished parts were kept." once
+PASS 16.2c 402: the rows that finished read Done, House (which got the 402) and Fence (never asked) read Stopped, and no row has a sentence
+     got:  ["Sun: Done","House: Stopped","Tree: Done","Cloud: Done","Fence: Stopped","Background: Done"]
+     want: {"Sun":"done","House":"stopped","Tree":"done","Cloud":"done","Fence":"stopped","Background":"done"}
+FAIL 16.2d 402: the list stays with Close as its only button
+     got:  ["close","retry-failed"]
+     want: ["close"]
+PASS 16.2e 402: the paid work is kept: the background and the three cut-outs that finished are in the document (it was thrown away before), the four billed calls are on the spend meter, the busy chip is gone, no toast repeats the sentence
+     got:  {"layers":["Background","Cloud","Tree","Sun"],"spentByTheJob":0.2,"meter":"$0.25","busy":null,"toasts":["Split into 4 layers · $0.20 · 2 failed"]}
+     want: Background, Cloud, Sun, Tree in the document; job spent 0.20 (4 x 0.05)
+     screenshot S5-34-split-402-mid-job.png
+PASS 16.2f 402: Ctrl+Z brings the single picture back
+     got:  1 layers
+     want: the one layer, as before
+PASS 16.4a 429 on House: House was asked twice (both 429), the other four parts and the background once each
+     got:  [["plate",null,200],["cutout","Sun",200],["cutout","House",429],["cutout","Tree",200],["cutout","Cloud",200],["cutout","House",429],["cutout","Fence",200]]
+     want: 7 requests, two for House
+PASS 16.4b 429 on House: its row reads Failed with the server's sentence; the other four parts and the Background read Done
+     got:  [{"name":"Sun","state":"done","word":"Done","err":""},{"name":"House","state":"failed","word":"Failed","err":"Nano Banana 3 is busy (429). Wait a moment and try again."},{"name":"Tree","state":"done","word":"Done","err":""},{"name":"Cloud","state":"done","word":"Done","err":""},{"name":"Fence","state":"done","word":"Done","err":""},{"name":"Background","state":"done","word":"Done","err":""}]
+     want: House failed with "Nano Banana 3 is busy (429). Wait a moment and try again."
+FAIL 16.4c 429 on House: the split went through (no banner), the list stays with Close as its only button (CONTRACT 7.2: no Try again for a single part)
+     got:  {"errs":[],"acts":["close","retry-failed"]}
+     want: no banner, ["close"]
+PASS 16.4d 429 on House: the deck is the background and the four other parts, the toast and the meter show what was billed
+     got:  {"layers":["Background","Fence","Cloud","Tree","Sun"],"toasts":["Split into 5 layers · $0.25 · 1 failed"],"spentByTheJob":0.25}
+     want: 5 layers without House, job spent 0.25
+     screenshot S5-35-split-429-one-part.png
+PASS 16.4e 429 on House: Ctrl+Z brings the single picture back
+     got:  1 layers
+     want: the one layer, as before
+PASS 16.5a 502 on Tree: Tree was asked twice (both 502), the other four parts and the background once each
+     got:  [["plate",null,200],["cutout","Sun",200],["cutout","House",200],["cutout","Tree",502],["cutout","Cloud",200],["cutout","Tree",502],["cutout","Fence",200]]
+     want: 7 requests, two for Tree
+PASS 16.5b 502 on Tree: its row reads Failed with the server's sentence; the other four parts and the Background read Done
+     got:  [{"name":"Sun","state":"done","word":"Done","err":""},{"name":"House","state":"done","word":"Done","err":""},{"name":"Tree","state":"failed","word":"Failed","err":"Nano Banana 3 did not answer (500). Provider returned error"},{"name":"Cloud","state":"done","word":"Done","err":""},{"name":"Fence","state":"done","word":"Done","err":""},{"name":"Background","state":"done","word":"Done","err":""}]
+     want: Tree failed with "Nano Banana 3 did not answer (500). Provider returned error"
+FAIL 16.5c 502 on Tree: the split went through (no banner), the list stays with Close as its only button (CONTRACT 7.2: no Try again for a single part)
+     got:  {"errs":[],"acts":["close","retry-failed"]}
+     want: no banner, ["close"]
+PASS 16.5d 502 on Tree: the deck is the background and the four other parts, the toast and the meter show what was billed
+     got:  {"layers":["Background","Fence","Cloud","House","Sun"],"toasts":["Split into 5 layers · $0.25 · 1 failed"],"spentByTheJob":0.25}
+     want: 5 layers without Tree, job spent 0.25
+     screenshot S5-36-split-502-one-part.png
+PASS 16.5e 502 on Tree: Ctrl+Z brings the single picture back
+     got:  1 layers
+     want: the one layer, as before
+PASS 16.6a 502 on every part: the background once, each of the five parts twice (11 requests), all the cut-outs answered 502
+     got:  [["plate",null,200],["cutout","Sun",502],["cutout","Sun",502],["cutout","House",502],["cutout","Tree",502],["cutout","Cloud",502],["cutout","House",502],["cutout","Tree",502],["cutout","Cloud",502],["cutout","Fence",502],["cutout","Fence",502]]
+     want: 11 requests: plate 200, ten cut-outs 502
+PASS 16.6b 502 on every part: the dialog shows "could not cut the parts out" once as its banner; each part row reads Failed with the server's sentence; the Background reads Done
+     got:  {"errs":["Nano Banana 3 could not cut the parts out. Try again, or describe them differently."],"rows":["Sun: Failed (Nano Banana 3 did not answer (...)","House: Failed (Nano Banana 3 did not answer (...)","Tree: Failed (Nano Banana 3 did not answer (...)","Cloud: Failed (Nano Banana 3 did not answer (...)","Fence: Failed (Nano Banana 3 did not answer (...)","Background: Done"]}
+     want: one banner, five failed rows with the sentence
+PASS 16.6c 502 on every part: Close and Try again are offered, the picture is untouched, the one billed call (the background) is on the meter
+     got:  {"acts":["close","retry"],"layers":1,"spentByTheJob":0.05}
+     want: ["close","retry"], same layers, job spent 0.05
+     screenshot S5-37-split-502-every-part.png
+PASS 16.6d 502 on every part: Try again returns to the form with the five parts kept
+     got:  {"names":["Sun","House","Tree","Cloud","Fence"],"note":"6 calls, about $0.30."}
+     want: five parts, "6 calls, about $0.30."
+PASS 16.6e and with the fault gone the same form splits: the dialog closes, six layers (background and five parts), the toast says so
+     got:  {"open":false,"layers":6,"toasts":["Split into 6 layers · $0.30"]}
+     want: closed, 6 layers, "Split into 6 layers · $0.30"
+PASS 16.7 "Find the parts for me" answered 502: its sentence shows once in the dialog, the five parts are kept, the button works again
+     got:  {"errs":["The part finder did not answer (500). Provider returned error"],"names":["Sun","House","Tree","Cloud","Fence"],"findOn":true}
+     want: ["The part finder did not answer (500). Provider returned error"], five parts, button on
+PASS 16.8a Generate answered 402: the dialog stays open with the sentence once in its banner, the prompt is kept and the button is ready again
+     got:  {"errs":["OpenRouter says the balance is too low for this call (402)."],"prompt":"A small red house under a yell","goOff":false,"note":"One Nano Banana 3 call, about $0.05."}
+     want: open, one banner "OpenRouter says the balance is too low for this call (402).", prompt kept, button on
+PASS 16.8b Generate answered 402: the picture is untouched, the busy chip is gone, nothing was spent, no toast repeats the sentence
+     got:  {"same":true,"busy":null,"spent":0,"toasts":["Split into 6 layers · $0.30"]}
+     want: same picture, busy null, spent 0, no toast
+     screenshot S5-38-generate-402.png
+PASS 16.8c Generate answered 401: the banner now holds that sentence, replacing the last one (never two at once)
+     got:  ["OpenRouter refused the key (401). Check it with the Key button."]
+     want: ["OpenRouter refused the key (401). Check it with the Key button."]
+PASS 16.8c Generate answered 429: the banner now holds that sentence, replacing the last one (never two at once)
+     got:  ["Nano Banana 3 is busy (429). Wait a moment and try again."]
+     want: ["Nano Banana 3 is busy (429). Wait a moment and try again."]
+PASS 16.8c Generate answered 502: the banner now holds that sentence, replacing the last one (never two at once)
+     got:  ["Nano Banana 3 did not answer (500). Provider returned error"]
+     want: ["Nano Banana 3 did not answer (500). Provider returned error"]
+PASS 16.8d with the fault gone the same dialog generates: it closes and a new one-layer picture is open
+     got:  {"layers":1}
+     want: closed, one layer
+PASS 16.9a Rebuild answered 429: the dialog stays open on its form with the sentence once in its banner, the size and price line are still there, the button is ready again
+     got:  {"errs":["Nano Banana 3 is busy (429). Wait a moment and try again."],"form":true,"size":"1K","note":"1 call, about $0.05. The result opens as a new picture.","goOff":false}
+     want: open, form, one banner "Nano Banana 3 is busy (429). Wait a moment and try again.", 1K, $0.05, button on
+PASS 16.9b Rebuild answered 429: the picture is untouched, the busy chip is gone, nothing was spent, no toast repeats the sentence
+     got:  {"busy":null,"spent":0,"toasts":["Picture ready · $0.05"]}
+     want: same picture, busy null, spent 0, no toast
+     screenshot S5-39-rebuild-429.png
+PASS 16.9c Rebuild answered 502: the banner holds that sentence, replacing the last one (never two at once)
+     got:  ["Nano Banana 3 did not answer (500). Provider returned error"]
+     want: ["Nano Banana 3 did not answer (500). Provider returned error"]
+PASS 16.9d with the fault gone the same dialog rebuilds: Before and After are shown
+     got:  ["Before","After"]
+     want: ["Before","After"]
+PASS 16 no console error during this section
+     got:  []
+     want: []
+
+== 20. Stop in Generate and Rebuild (feature F), the Rebuild words reach the server (feature C) ==
+PASS 20.1 Generate with an already-aborted signal rejects "Stopped." (no status) and sends nothing
+     got:  {"dead":{"ok":false,"message":"Stopped.","status":null},"sent":0}
+     want: Stopped., status null, 0 requests
+PASS 20.2 Stop during a slow Generate: it rejects "Stopped." (no status) at once, not after the slow answer
+     got:  {"ok":false,"message":"Stopped.","status":null,"ms":201.2000000011176}
+     want: Stopped., status null, well under 1500 ms
+PASS 20.3 Stop during Generate: the busy chip is gone, the picture and its name are unchanged, nothing was added to the spend
+     got:  {"busy":null,"same":true,"name":"A small red house","spend":0}
+     want: busy null, same picture, spend unchanged
+PASS 20.4 Stop during Generate: the toast is the plain "Stopped." sentence, not a red error
+     got:  ["Picture ready · $0.05","Stopped. The call that was running may still be charged.","Stopped. The call that was running may still be charged."]
+     want: "Stopped. The call that was running may still be charged."
+PASS 20.5 after the held call finished, the document is still the old picture (the late answer is not opened)
+     got:  {"name":"A small red house"}
+     want: same picture
+PASS 20.6 Stop during a slow Rebuild: it rejects "Stopped." (no status) at once; the busy chip is gone; the document and the spend are unchanged
+     got:  {"r":{"ok":false,"message":"Stopped.","status":null,"ms":335.3999999985099},"busy":null,"spend":0}
+     want: Stopped., busy null, same picture, spend unchanged
+PASS 20.7 Stop during Rebuild: the toast is the plain "Stopped." sentence
+     got:  ["Stopped. The call that was running may still be charged.","Stopped. The call that was running may still be charged.","Stopped. The call that was running may still be charged."]
+     want: "Stopped. The call that was running may still be charged."
+PASS 20.8 Rebuild without any change: the prompt is the two fixed lines and the wish ("Edit this picture." first, "Also: make it evening" last, no sheet lines)
+     got:  Edit this picture. It is a finished composition: keep every part exactly where it is now, at the same size and angle, in the same colours and style. Do not move, resize, turn, add or remove anything. | Some parts were placed by hand, so they can look cut out or pasted on, and the places they came fr
+     want: 3 lines
+PASS 20 no console error during this section
      got:  []
      want: []
 PASS no paid call reached the server (logs/calls.jsonl did not grow)
@@ -61,4 +287,4 @@ PASS zero console errors across the whole run
      got:  []
      want: []
 
-RESULT: 14 passed, 4 failed
+RESULT: 86 passed, 3 failed

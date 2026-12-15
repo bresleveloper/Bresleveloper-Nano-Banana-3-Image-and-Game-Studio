@@ -2,8 +2,8 @@ S5-run: server http://127.0.0.1:4577, status {"ok":true,"version":2,"openrouter"
 
 == 1. Fresh start (?fresh=1) ==
 PASS 1.1 the page reached ready
-     got:  {"t":3435,"ready":true,"stretch":0.2701623164834718,"layers":13,"error":null,"pct":"27"}
-     want: ready: true (3435 ms)
+     got:  {"t":3241,"ready":true,"stretch":0.2701623164834718,"layers":13,"error":null,"pct":"27"}
+     want: ready: true (3241 ms)
 PASS 1.2 the demo is open
      got:  13 layers, "Paper theatre"
      want: 13 layers, "Paper theatre"
@@ -17,16 +17,16 @@ PASS 1.5 the picture first appears flat
      got:  first stretch with the document: 0
      want: < 0.05
 PASS 1.6 the open-up animation was seen on the real clock
-     got:  5 samples between 0.03 and 0.24 (0.00 0.00 0.00 0.03 0.24 0.27)
+     got:  5 samples between 0.03 and 0.24 (0.00 0.00 0.00 0.05 0.26 0.27)
      want: >= 3 samples
 PASS 1.7 the stretch only ever rises during the intro
      got:  rising
      want: rising
 PASS 1.7b the percent field read a whole number at every sample of the open-up (never 12.3 or 0.27)
-     got:  32 samples: ["0","1","3","5","9","14","19","22","24","25","26","27"]
+     got:  31 samples: ["0","1","3","5","9","14","19","22","24","26","27"]
      want: only whole numbers, at least three different
 PASS 1.8 ready within the 6 s limit plus load
-     got:  3435 ms
+     got:  3241 ms
      want: < 9000 ms
 PASS 1.9 no error flag on the page
      got:  
@@ -129,30 +129,30 @@ PASS 4.0c nothing floats over the stage except the tool rail and the dock
      got:  ["toolRail","dock"]
      want: ["dock","toolRail"]
 PASS 4.1 a real drag on the stage turns the deck
-     got:  -14,-38 -> -37.4,18.6
+     got:  -14,-38 -> -38.5,20.1
      want: both angles changed
 PASS 4.2 the X, Y, Z fields follow the drag
-     got:  {"fx":-37.4,"fy":18.6,"fz":26.7}
-     want: {"x":-37.4,"y":18.6,"z":26.7}
+     got:  {"fx":-38.5,"fy":20.1,"fz":27.9}
+     want: {"x":-38.5,"y":20.1,"z":27.9}
 PASS 4.2b after the drag (a framed view): no pane lies under any interface element over the stage (toolRail, dock)
      got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
      want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
      screenshot S5-05-orbited.png
 PASS 4.3 a click on the field opens it for typing with the text selected
-     got:  {"tag":"INPUT","value":"18.6","selected":true}
+     got:  {"tag":"INPUT","value":"20.1","selected":true}
      want: INPUT with its text selected
 PASS 4.4 typing 30 in the Y field turns the deck to 30
      got:  rot.y 30
      want: 30
 PASS 4.5 typing -25 in the X field turns the deck to -25 (Y stays 30)
-     got:  {"x":-25,"y":30,"z":26.7}
+     got:  {"x":-25,"y":30,"z":27.9}
      want: {"x":-25,"y":30,...}
 PASS 4.5b typing 120 in the Y field (past 90 degrees) leaves 120 on the field and X, Z as they were, and the deck is turned to that orientation
-     got:  {"fields":[-25,120,26.7],"stage":{"x":-25,"y":120,"z":26.7}}
-     want: X -25, Y 120, Z 26.7, deck at that orientation
+     got:  {"fields":[-25,120,27.9],"stage":{"x":-25,"y":120,"z":27.9}}
+     want: X -25, Y 120, Z 27.9, deck at that orientation
 PASS 4.5c a zoom of the stage afterwards leaves the typed numbers on the fields exactly as they were
-     got:  {"before":[-25,120,26.7],"after":[-25,120,26.7],"zoom":1.568312185490169}
-     want: [-25,120,26.7]
+     got:  {"before":[-25,120,27.9],"after":[-25,120,27.9],"zoom":1.568312185490169}
+     want: [-25,120,27.9]
 PASS 4.5d a view preset pressed after typing (key 5, Back) shows its own triple, 0, 180, 0
      got:  {"fields":[0,180,0],"storeViewRot":{"x":0,"y":180,"z":0}}
      want: [0,180,0]
@@ -230,10 +230,10 @@ PASS 4.12b after Fit: no pane lies under any interface element over the stage (t
      got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
      want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
 PASS 4.13 Spin turns the deck on its own
-     got:  spin true, rot.y -38 -> -23.48
+     got:  spin true, rot.y -38 -> -23.34
      want: spin true and Y changed
 PASS 4.14 and Spin again stops it
-     got:  spin false, rot.y -18.48 -> -18.48
+     got:  spin false, rot.y -18.33 -> -18.33
      want: spin false, no more change
 PASS 4 no console error during this section
      got:  []
@@ -357,7 +357,7 @@ PASS 6.18 delete: undo puts it back where it was
      got:  Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
      want: Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
 PASS 6.19 clicking a row selects its layer
-     got:  Lsbcs07jz
+     got:  Lzo01b5b7
      want: Town
 PASS 6.20 the list keeps the arrow keys: ArrowDown selects the next layer down and nothing is nudged
      got:  selection Boat
@@ -416,7 +416,7 @@ PASS 7.3c pressing 4 and then 5 (Top, then Back) leaves the fields at 0, 180, 0
      got:  {"fields":[0,180,0],"storeViewRot":{"x":0,"y":180,"z":0}}
      want: [0,180,0]
 PASS 7.4 key T starts the spin and T again stops it
-     got:  rot.y -38 -> -23.67, after stop -23 -> -23
+     got:  rot.y -38 -> -23.67, after stop -23.33 -> -23.33
      want: spins, then still
 PASS 7.5 keys . and , move the stretch by 0.05 (a held key keeps going)
      got:  0.55, 0.45, 0.6
@@ -470,10 +470,10 @@ PASS 7.21 Ctrl+O opens the file picker (a multi-file input for pictures)
      got:  {"type":"file","multiple":true,"accept":".svg,.png,.jpg,.jpeg,.webp,.json,image/*"}
      want: a file input, multiple, accepting svg, png, json
 PASS 7.22 Ctrl+S downloads the project file
-     got:  paper-theatre-20261215-114305.nb3.json 96456 bytes
+     got:  paper-theatre-20261215-120659.nb3.json 96456 bytes
      want: paper-theatre-<stamp>.nb3.json
 PASS 7.23 Ctrl+E downloads the view as a PNG
-     got:  paper-theatre-20261215-114307.png {"w":2232,"h":1664,"bits":8,"colorType":6}
+     got:  paper-theatre-20261215-120701.png {"w":2232,"h":1664,"bits":8,"colorType":6}
      want: paper-theatre-<stamp>.png, a PNG
 PASS 7.24 ? opens the shortcuts dialog
      got:  {"modal":true,"title":"Shortcuts"}
@@ -535,7 +535,7 @@ PASS 8.9 setup: edits for the project file (hidden, locked, renamed, moved, rota
      got:  {"palms":{"x":40,"y":0,"z":0,"rx":0,"ry":0,"rz":12,"sx":1,"sy":1,"opacity":1},"town":{"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1.3,"sy":1.3,"opacity":1}}
      want: Palms x 40 rz 12, Town scaled
 PASS 8.10 Ctrl+S gives a real JSON project file
-     got:  paper-theatre-20261215-114329.nb3.json, 96466 bytes, keys ["app","version","name","frame","meta","layers"]
+     got:  paper-theatre-20261215-120723.nb3.json, 96466 bytes, keys ["app","version","name","frame","meta","layers"]
      want: valid JSON, application/json
 PASS 8.11 dropping the saved project brings back the same names, order, visibility, locks and transforms
      got:  13 layers, name "Paper theatre" (was "Paper theatre")
@@ -546,29 +546,29 @@ PASS 8 no console error during this section
 
 == 9. Exports ==
 PASS 9.1 View as PNG: a real PNG of the stage at twice its size, opaque background
-     got:  paper-theatre-20261215-114337.png {"w":2232,"h":1664,"tl":[255,255,255,255],"stage":{"w":1116,"h":832}}
+     got:  paper-theatre-20261215-120732.png {"w":2232,"h":1664,"tl":[255,255,255,255],"stage":{"w":1116,"h":832}}
      want: PNG ~2x {"w":1116,"h":832}, corner alpha 255
      screenshot S5-19-menu-after-export.png
 PASS 9.2 View as PNG, no background: transparent corners, picture in the middle
-     got:  paper-theatre-20261215-114338.png {"w":2232,"h":1664,"tl":[0,0,0,0],"br":[0,0,0,0],"mid":[39,143,128,255]}
+     got:  paper-theatre-20261215-120733.png {"w":2232,"h":1664,"tl":[0,0,0,0],"br":[0,0,0,0],"mid":[39,143,128,255]}
      want: PNG with corner alpha 0
 PASS 9.3 Flat picture as PNG: exactly the frame size
-     got:  paper-theatre-20261215-114339.png 1600x1000
+     got:  paper-theatre-20261215-120734.png 1600x1000
      want: 1600x1000
 PASS 9.4 Flat picture as PNG leaves hidden layers out (hiding Sky makes the corner transparent)
      got:  {"tl":[0,0,0,0],"mid":[229,143,160,255]}
      want: corner alpha 0
 PASS 9.5 Layered SVG: a real SVG that opens again with the same 13 layers in the same order
-     got:  paper-theatre-20261215-114341.svg, 57519 bytes, 13 layers on re-import
+     got:  paper-theatre-20261215-120736.svg, 57519 bytes, 13 layers on re-import
      want: 13 layers, same names and order
 PASS 9.6 Project file: valid JSON that opens again with the same layers
-     got:  paper-theatre-20261215-114342.nb3.json, keys ["app","version","name","frame","meta","layers"], 13 layers on re-import
+     got:  paper-theatre-20261215-120737.nb3.json, keys ["app","version","name","frame","meta","layers"], 13 layers on re-import
      want: 13 layers, same names
 PASS 9.7 a layer's own menu saves it as cat.png with transparent corners
      got:  cat.png 149x161 tl alpha 0
      want: cat.png, a PNG, transparent corner
 PASS 9.8 every save raises a "Saved <file>" toast
-     got:  ["Saved paper-theatre-20261215-114341.svg","Saved paper-theatre-20261215-114342.nb3.json","Saved cat.png"]
+     got:  ["Saved paper-theatre-20261215-120736.svg","Saved paper-theatre-20261215-120737.nb3.json","Saved cat.png"]
      want: a Saved toast
 PASS 9 no console error during this section
      got:  []
@@ -633,9 +633,48 @@ PASS 10.10 Split: Ctrl+Z brings the single picture back
 PASS 10.11 Split: Ctrl+Shift+Z splits it again
      got:  4
      want: 4
-FAIL 10 ran to the end
-     got:  threw: Error: cdp eval: TypeError: Cannot read properties of null (reading 'value') |     at <anonymous>:1:46 |     at Object.eval (file:///home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/tools/cdp.mjs:139:17)
-     want: no exception
+PASS 10.12 Rebuild: "What changed" is a list with a row for the moved layer (House) and one for the hidden one (Tree)
+     got:  [{"name":"House","what":"moved 3% of the picture width to the right"},{"name":"Tree","what":"hidden"}]
+     want: House: moved…, Tree: hidden
+PASS 10.12b Rebuild: the list is read-only text (no textarea in the dialog, no field inside the list)
+     got:  a textarea or a field inside the list
+     want: no textarea, no field in the list
+PASS 10.13 Rebuild: the flat picture it will see is shown
+     got:  true
+     want: an image
+PASS 10.13b Rebuild has the Size control, on 1K, and its own price line
+     got:  {"size":"1K","note":"1 call, about $0.05. The result opens as a new picture."}
+     want: 1K, "1 call, about $0.05. The result opens as a new picture."
+     screenshot S5-14-dialog-rebuild-form.png
+PASS 10.14 Rebuild: Before and After are shown
+     got:  ["Before","After"]
+     want: ["Before","After"]
+     screenshot S5-15-dialog-rebuild-result.png
+PASS 10.15 Rebuild: "Open the result" opens it as a new one-layer picture named "... rebuilt"
+     got:  {"layers":1,"name":"A small red house rebuilt"}
+     want: 1 layer, "A small red house rebuilt"
+PASS 10.16 Rebuild: the rebuild call went out once and the spend grew by its cost
+     got:  spend 0.302
+     want: 0.302
+PASS 10.16b Rebuild: the request carried size 1K (the edit in main.js passes it on)
+     got:  {"size":"1K","cost":0.05}
+     want: 1K
+PASS 10.16c Rebuild: the prompt starts with "Edit this picture." and holds no percent, no direction word, no "Redraw"
+     got:  Edit this picture. It is a finished composition: keep every part exactly where it is now, at the same size and angle, in the same colours and style. Do not move, resize, turn, add or remove anything. | Some parts were placed by hand, so they can look cut out or pasted on, and the places they came from can look patched. Fix only that: blend their edges into the scene, give them the shadows and ligh
+     want: Edit this picture. … no % and no direction word
+PASS 10.16d Rebuild: the prompt names the moved House and the hidden Tree each in its own line, and not the Sun
+     got:  ws and light of the scene, and repaint patched areas so the background continues naturally. | Parts placed by hand — they are already at their final place, size and angle; leave them exactly there and only blend them in: House. | Parts taken out — they are already gone; do not bring them back: Tree.
+     want: placed … House; taken out … Tree
+PASS 10.17 the spend meter opens the call log with the server's records
+     got:  {"title":"Nano Banana 3 calls","rows":14,"foot":"All time $0.59. Full records: Nano Banana 3 Studio\\logs\\calls.jsonl"}
+     want: a popover "Nano Banana 3 calls" with an "All time" footer
+     screenshot S5-21-call-log.png
+PASS 10.18 Esc closes the call log
+     got:  closed
+     want: closed
+PASS 10.19 the server saw none of it (logs/calls.jsonl unchanged)
+     got:  14 lines
+     want: 14 lines
 PASS 10 no console error during this section
      got:  []
      want: []
@@ -705,7 +744,7 @@ PASS 12.5 More: the five views, Spin, Fit and the options (Sheets, Names) in one
      want: the five views, Spin and Fit, the Sheets and Names switches
      screenshot S5-23-more-popover.png
 PASS 12.6 More: a view chosen there turns the deck (Top is -90, 0, 0)
-     got:  fields {"x":-89.36,"y":-0.28,"z":-0.22}
+     got:  fields {"x":-89.4,"y":-0.27,"z":-0.21}
      want: -90,0,0 (or its equal under Euler wrap-around)
 PASS 12 no console error during this section
      got:  []
@@ -724,13 +763,13 @@ PASS 13.3 Stop returns to the form with no error and the busy chip gone
      got:  {"error":false,"busy":null}
      want: {"error":false,"busy":null}
 PASS 13.4 a full recording ends in a real MP4 the dialog can play
-     got:  {"src":"http://127.0.0.1:4577/exports/paper-theatre-20261215-114455.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-114455.mp4","status":200,"type":"video/mp4","length":2648406}
+     got:  {"src":"http://127.0.0.1:4577/exports/paper-theatre-20261215-120851.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-120851.mp4","status":200,"type":"video/mp4","length":2648406}
      want: status 200, video/mp4, > 5 KB
      screenshot S5-26-dialog-video-done.png
 PASS 13.5 the recording left no busy chip behind
      got:  null
      want: null
-     removed the recording /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-114455.mp4 (made by this check)
+     removed the recording /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-120851.mp4 (made by this check)
 PASS 13 no console error during this section
      got:  []
      want: []
@@ -816,14 +855,14 @@ PASS 15 no console error during this section
 PASS 16.0 set-up: the Split dialog holds five parts (three found, two typed in)
      got:  ["Sun","House","Tree","Cloud","Fence"]
      want: ["Sun","House","Tree","Cloud","Fence"]
-PASS 16.1a 401: four calls went out (the background and the first three parts), all answered 401; no second try, nothing for Cloud or Fence
-     got:  [["plate",null,401],["cutout","Sun",401],["cutout","House",401],["cutout","Tree",401]]
-     want: 4 requests, all 401, none for Cloud or Fence
+PASS 16.1a 401: two calls went out (the background and the first part alone, the probe of feature H), both answered 401; no second try, nothing for House, Tree, Cloud or Fence
+     got:  [["plate",null,401],["cutout","Sun",401]]
+     want: 2 requests, both 401, none for the other four parts
 PASS 16.1b 401: the dialog stays open and shows the server's sentence once, as its banner
      got:  {"errs":["OpenRouter refused the key (401). Check it with the Key button."],"times":1}
      want: ["OpenRouter refused the key (401). Check it with the Key button."] once
 PASS 16.1c 401: no part row carries a sentence of its own, and none is left spinning
-     got:  ["Sun: Failed","House: Failed","Tree: Failed","Cloud: Waiting","Fence: Waiting","Background: Failed"]
+     got:  ["Sun: Stopped","House: Stopped","Tree: Stopped","Cloud: Stopped","Fence: Stopped","Background: Stopped"]
      want: no .prow__err, no working row
 PASS 16.1d 401: Close and Try again are offered
      got:  ["close","retry"]
@@ -835,14 +874,14 @@ PASS 16.1e 401: the picture is untouched, nothing was spent by this job, the bus
 PASS 16.1f 401: Try again returns to the form with the five parts kept and the price line
      got:  {"names":["Sun","House","Tree","Cloud","Fence"],"note":"6 calls, about $0.30.","acts":["cancel","submit"]}
      want: the five parts, "6 calls, about $0.30.", Cancel and Split
-PASS 16.3a 403: four calls went out (the background and the first three parts), all answered 403; no second try, nothing for Cloud or Fence
-     got:  [["plate",null,403],["cutout","Sun",403],["cutout","House",403],["cutout","Tree",403]]
-     want: 4 requests, all 403, none for Cloud or Fence
+PASS 16.3a 403: two calls went out (the background and the first part alone, the probe of feature H), both answered 403; no second try, nothing for House, Tree, Cloud or Fence
+     got:  [["plate",null,403],["cutout","Sun",403]]
+     want: 2 requests, both 403, none for the other four parts
 PASS 16.3b 403: the dialog stays open and shows the server's sentence once, as its banner
      got:  {"errs":["Nano Banana 3 refused this request (403). This model is not available for the account."],"times":1}
      want: ["Nano Banana 3 refused this request (403). This model is not available for the account."] once
 PASS 16.3c 403: no part row carries a sentence of its own, and none is left spinning
-     got:  ["Sun: Failed","House: Failed","Tree: Failed","Cloud: Waiting","Fence: Waiting","Background: Failed"]
+     got:  ["Sun: Stopped","House: Stopped","Tree: Stopped","Cloud: Stopped","Fence: Stopped","Background: Stopped"]
      want: no .prow__err, no working row
 PASS 16.3d 403: Close and Try again are offered
      got:  ["close","retry"]
@@ -853,56 +892,59 @@ PASS 16.3e 403: the picture is untouched, nothing was spent by this job, the bus
 PASS 16.3f 403: Try again returns to the form with the five parts kept and the price line
      got:  {"names":["Sun","House","Tree","Cloud","Fence"],"note":"6 calls, about $0.30.","acts":["cancel","submit"]}
      want: the five parts, "6 calls, about $0.30.", Cancel and Split
-PASS 16.2a 402: the background, Sun and Tree went through, House got the 402, and nothing was asked after it (no Cloud, no Fence, no second try)
-     got:  [["plate",null,200],["cutout","Sun",200],["cutout","House",402],["cutout","Tree",200]]
-     want: 4 requests: 3 answered, House 402, none after it
-PASS 16.2b 402: the dialog stays open and shows the server's sentence once, as its banner
-     got:  {"errs":["OpenRouter says the balance is too low for this call (402)."],"times":1}
-     want: ["OpenRouter says the balance is too low for this call (402)."] once
-PASS 16.2c 402: the rows that finished read Done, the one that was stopped reads Failed, the parts never asked for read Waiting, and no row has a sentence
-     got:  ["Sun: Done","House: Failed","Tree: Done","Cloud: Waiting","Fence: Waiting","Background: Done"]
-     want: {"Sun":"done","House":"failed","Tree":"done","Cloud":"waiting","Fence":"waiting","Background":"done"}
-PASS 16.2d 402: Close and Try again are offered
-     got:  ["close","retry"]
-     want: ["close","retry"]
-PASS 16.2e 402: the three calls that went through are on the spend meter (that money is gone either way), the picture is untouched, no toast repeats the sentence
-     got:  {"spentByTheJob":0.15,"meter":"$0.20","layers":1,"busy":null}
-     want: job spent 0.15 (3 x 0.05), same layers
+PASS 16.2a 402: the background and Sun (the probe) went through, then House got the 402 while Tree and Cloud were already asked; nothing was asked after it (no Fence, no second try)
+     got:  [["plate",null,200],["cutout","Sun",200],["cutout","House",402],["cutout","Tree",200],["cutout","Cloud",200]]
+     want: 5 requests: 4 answered, House 402, none after it
+PASS 16.2b 402: the dialog stays open with the server's sentence and "The finished parts were kept." in its banner, once
+     got:  {"errs":["OpenRouter says the balance is too low for this call (402). The finished parts were kept."],"times":1}
+     want: "OpenRouter says the balance is too low for this call (402). The finished parts were kept." once
+PASS 16.2c 402: the rows that finished read Done, House (which got the 402) and Fence (never asked) read Stopped, and no row has a sentence
+     got:  ["Sun: Done","House: Stopped","Tree: Done","Cloud: Done","Fence: Stopped","Background: Done"]
+     want: {"Sun":"done","House":"stopped","Tree":"done","Cloud":"done","Fence":"stopped","Background":"done"}
+PASS 16.2d 402: the list stays with Close and "Try the failed parts again" (feature I, U2's dialog)
+     got:  ["close","retry-failed"]
+     want: ["close","retry-failed"]
+PASS 16.2e 402: the paid work is kept: the background and the three cut-outs that finished are in the document (it was thrown away before), the four billed calls are on the spend meter, the busy chip is gone, no toast repeats the sentence
+     got:  {"layers":["Background","Cloud","Tree","Sun"],"spentByTheJob":0.2,"meter":"$0.25","busy":null,"toasts":["Split into 4 layers · $0.20 · 2 failed"]}
+     want: Background, Cloud, Sun, Tree in the document; job spent 0.20 (4 x 0.05)
      screenshot S5-34-split-402-mid-job.png
+PASS 16.2f 402: Ctrl+Z brings the single picture back
+     got:  1 layers
+     want: the one layer, as before
 PASS 16.4a 429 on House: House was asked twice (both 429), the other four parts and the background once each
-     got:  [["plate",null,200],["cutout","Sun",200],["cutout","House",429],["cutout","Tree",200],["cutout","House",429],["cutout","Cloud",200],["cutout","Fence",200]]
+     got:  [["plate",null,200],["cutout","Sun",200],["cutout","House",429],["cutout","Tree",200],["cutout","Cloud",200],["cutout","House",429],["cutout","Fence",200]]
      want: 7 requests, two for House
 PASS 16.4b 429 on House: its row reads Failed with the server's sentence; the other four parts and the Background read Done
      got:  [{"name":"Sun","state":"done","word":"Done","err":""},{"name":"House","state":"failed","word":"Failed","err":"Nano Banana 3 is busy (429). Wait a moment and try again."},{"name":"Tree","state":"done","word":"Done","err":""},{"name":"Cloud","state":"done","word":"Done","err":""},{"name":"Fence","state":"done","word":"Done","err":""},{"name":"Background","state":"done","word":"Done","err":""}]
      want: House failed with "Nano Banana 3 is busy (429). Wait a moment and try again."
-PASS 16.4c 429 on House: the split went through (no banner), the list stays with Close as its only button (CONTRACT 7.2: no Try again for a single part)
-     got:  {"errs":[],"acts":["close"]}
-     want: no banner, ["close"]
+PASS 16.4c 429 on House: the split went through (no banner), the list stays with Close and "Try the failed parts again" (feature I replaced CONTRACT 7.2's Close only)
+     got:  {"errs":[],"acts":["close","retry-failed"]}
+     want: no banner, ["close","retry-failed"]
 PASS 16.4d 429 on House: the deck is the background and the four other parts, the toast and the meter show what was billed
-     got:  {"layers":["Background","Fence","Cloud","Tree","Sun"],"toasts":["Split into 5 layers · $0.25"],"spentByTheJob":0.25}
+     got:  {"layers":["Background","Fence","Cloud","Tree","Sun"],"toasts":["Split into 5 layers · $0.25 · 1 failed"],"spentByTheJob":0.25}
      want: 5 layers without House, job spent 0.25
      screenshot S5-35-split-429-one-part.png
 PASS 16.4e 429 on House: Ctrl+Z brings the single picture back
      got:  1 layers
      want: the one layer, as before
 PASS 16.5a 502 on Tree: Tree was asked twice (both 502), the other four parts and the background once each
-     got:  [["plate",null,200],["cutout","Sun",200],["cutout","House",200],["cutout","Tree",502],["cutout","Tree",502],["cutout","Cloud",200],["cutout","Fence",200]]
+     got:  [["plate",null,200],["cutout","Sun",200],["cutout","House",200],["cutout","Tree",502],["cutout","Cloud",200],["cutout","Tree",502],["cutout","Fence",200]]
      want: 7 requests, two for Tree
 PASS 16.5b 502 on Tree: its row reads Failed with the server's sentence; the other four parts and the Background read Done
      got:  [{"name":"Sun","state":"done","word":"Done","err":""},{"name":"House","state":"done","word":"Done","err":""},{"name":"Tree","state":"failed","word":"Failed","err":"Nano Banana 3 did not answer (500). Provider returned error"},{"name":"Cloud","state":"done","word":"Done","err":""},{"name":"Fence","state":"done","word":"Done","err":""},{"name":"Background","state":"done","word":"Done","err":""}]
      want: Tree failed with "Nano Banana 3 did not answer (500). Provider returned error"
-PASS 16.5c 502 on Tree: the split went through (no banner), the list stays with Close as its only button (CONTRACT 7.2: no Try again for a single part)
-     got:  {"errs":[],"acts":["close"]}
-     want: no banner, ["close"]
+PASS 16.5c 502 on Tree: the split went through (no banner), the list stays with Close and "Try the failed parts again" (feature I replaced CONTRACT 7.2's Close only)
+     got:  {"errs":[],"acts":["close","retry-failed"]}
+     want: no banner, ["close","retry-failed"]
 PASS 16.5d 502 on Tree: the deck is the background and the four other parts, the toast and the meter show what was billed
-     got:  {"layers":["Background","Fence","Cloud","House","Sun"],"toasts":["Split into 5 layers · $0.25"],"spentByTheJob":0.25}
+     got:  {"layers":["Background","Fence","Cloud","House","Sun"],"toasts":["Split into 5 layers · $0.25 · 1 failed"],"spentByTheJob":0.25}
      want: 5 layers without Tree, job spent 0.25
      screenshot S5-36-split-502-one-part.png
 PASS 16.5e 502 on Tree: Ctrl+Z brings the single picture back
      got:  1 layers
      want: the one layer, as before
 PASS 16.6a 502 on every part: the background once, each of the five parts twice (11 requests), all the cut-outs answered 502
-     got:  [["plate",null,200],["cutout","Sun",502],["cutout","House",502],["cutout","Tree",502],["cutout","Sun",502],["cutout","House",502],["cutout","Tree",502],["cutout","Cloud",502],["cutout","Fence",502],["cutout","Cloud",502],["cutout","Fence",502]]
+     got:  [["plate",null,200],["cutout","Sun",502],["cutout","Sun",502],["cutout","House",502],["cutout","Tree",502],["cutout","Cloud",502],["cutout","House",502],["cutout","Tree",502],["cutout","Cloud",502],["cutout","Fence",502],["cutout","Fence",502]]
      want: 11 requests: plate 200, ten cut-outs 502
 PASS 16.6b 502 on every part: the dialog shows "could not cut the parts out" once as its banner; each part row reads Failed with the server's sentence; the Background reads Done
      got:  {"errs":["Nano Banana 3 could not cut the parts out. Try again, or describe them differently."],"rows":["Sun: Failed (Nano Banana 3 did not answer (...)","House: Failed (Nano Banana 3 did not answer (...)","Tree: Failed (Nano Banana 3 did not answer (...)","Cloud: Failed (Nano Banana 3 did not answer (...)","Fence: Failed (Nano Banana 3 did not answer (...)","Background: Done"]}
@@ -1029,6 +1071,35 @@ PASS 19.3 while the job runs every Samples card is disabled and a click on one o
 PASS 19 no console error during this section
      got:  []
      want: []
+
+== 20. Stop in Generate and Rebuild (feature F), the Rebuild words reach the server (feature C) ==
+PASS 20.1 Generate with an already-aborted signal rejects "Stopped." (no status) and sends nothing
+     got:  {"dead":{"ok":false,"message":"Stopped.","status":null},"sent":0}
+     want: Stopped., status null, 0 requests
+PASS 20.2 Stop during a slow Generate: it rejects "Stopped." (no status) at once, not after the slow answer
+     got:  {"ok":false,"message":"Stopped.","status":null,"ms":201.30000000074506}
+     want: Stopped., status null, well under 1500 ms
+PASS 20.3 Stop during Generate: the busy chip is gone, the picture and its name are unchanged, nothing was added to the spend
+     got:  {"busy":null,"same":true,"name":"A small red house","spend":0}
+     want: busy null, same picture, spend unchanged
+PASS 20.4 Stop during Generate: the toast is the plain "Stopped." sentence, not a red error
+     got:  ["Picture ready · $0.05","Stopped. The call that was running may still be charged.","Stopped. The call that was running may still be charged."]
+     want: "Stopped. The call that was running may still be charged."
+PASS 20.5 after the held call finished, the document is still the old picture (the late answer is not opened)
+     got:  {"name":"A small red house"}
+     want: same picture
+PASS 20.6 Stop during a slow Rebuild: it rejects "Stopped." (no status) at once; the busy chip is gone; the document and the spend are unchanged
+     got:  {"r":{"ok":false,"message":"Stopped.","status":null,"ms":307.5},"busy":null,"spend":0}
+     want: Stopped., busy null, same picture, spend unchanged
+PASS 20.7 Stop during Rebuild: the toast is the plain "Stopped." sentence
+     got:  ["Stopped. The call that was running may still be charged.","Stopped. The call that was running may still be charged.","Stopped. The call that was running may still be charged."]
+     want: "Stopped. The call that was running may still be charged."
+PASS 20.8 Rebuild without any change: the prompt is the two fixed lines and the wish ("Edit this picture." first, "Also: make it evening" last, no sheet lines)
+     got:  Edit this picture. It is a finished composition: keep every part exactly where it is now, at the same size and angle, in the same colours and style. Do not move, resize, turn, add or remove anything. | Some parts were placed by hand, so they can look cut out or pasted on, and the places they came fr
+     want: 3 lines
+PASS 20 no console error during this section
+     got:  []
+     want: []
 PASS no paid call reached the server (logs/calls.jsonl did not grow)
      got:  14 lines
      want: 14 lines
@@ -1036,4 +1107,4 @@ PASS zero console errors across the whole run
      got:  []
      want: []
 
-RESULT: 319 passed, 1 failed
+RESULT: 342 passed, 0 failed

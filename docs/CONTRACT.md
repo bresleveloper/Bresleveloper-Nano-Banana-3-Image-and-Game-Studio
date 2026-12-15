@@ -302,12 +302,14 @@ export function keyOut(canvas, key, opts)                // → RGBA canvas
 export const ASPECTS, PRICE
 export function closestAspect(w, h)
 export function estimate(kind, { size, parts })                                     // $ for 'generate'|'detect'|'split'|'rebuild'
-export function changeSheet(doc)
-export async function generateDoc({ prompt, aspect, size })                         // → {doc, cost}
+export function changeSheet(doc)                                                    // → [{ id, name, what }] (user's eyes only)
+export function promptSheet(doc)                                                    // → names-only lines for the model
+export function rebuildPrompt(doc, extra)
+export async function generateDoc({ prompt, aspect, size, signal })                 // → {doc, cost}
 export async function detectParts(pictureCanvas)                                    // → {parts, background, cost}
-export async function splitPicture(pictureCanvas, frame, { parts, size, cutout, onProgress, signal })
-                                                                                    // → {layers: Layer[], cost, failed: [names], mode: 'alpha'|'key'}
-export async function rebuildPicture(flatCanvas, { sheet, extra, size })            // → {image: dataURL, cost}
+export async function splitPicture(pictureCanvas, frame, { parts, size, cutout, onProgress, signal, only })
+                                                                                    // → {layers: Layer[], pieces: {plate, cuts}, cost, failed: [names], plateFailed, mode: 'alpha'|'key', stopped: sentence|null}
+export async function rebuildPicture(flatCanvas, { doc, extra, size, signal })     // → {image: dataURL, cost}
 ```
 
 ### 7.4 `js/main.js` (S5)
