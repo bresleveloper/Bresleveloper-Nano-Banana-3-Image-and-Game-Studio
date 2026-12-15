@@ -182,35 +182,64 @@ function flatView() {
  * @param {string} message the toast text.
  * @param {'info'|'ok'} [kind] the toast kind.
  */
-async function replaceDocument(doc, message, kind = 'info') {
+async function replaceDocument(doc, message, kind = 'info', { keepOld = false } = {}) {
   const old = store.state.doc;
   let stashed = false;
-  if (old && worthKeeping(old)) {
+  if (old && (keepOld || worthKeeping(old))) {
     try {
       await saveSession(old, store.state.view, 'previous');
       stashed = true;
+      store.setCaps({ previous: old.name || 'Untitled' }); // the way-back button (feature G)
     } catch {
       stashed = false;
     }
   }
+  lastSplit = null; // feature I: a new document takes the table
+  markBase(doc);
   flatView(); // before the document: the new sheets then appear at once, flat, and do not glide in from the old stretch
   store.setDoc(doc);
   if (message) actions.toast(message, stashed ? { kind, action: { label: 'Bring back the last picture', run: bringBack } } : { kind });
 }
 
-/** Puts the picture that was replaced back (the current one is put aside in turn). */
+/** Puts the picture that was replaced back; the one in front is put aside in turn (always, so the button toggles). */
 async function bringBack() {
   const previous = await loadSession('previous');
   if (!previous) {
+    store.setCaps({ previous: null });
     actions.toast('The last picture is no longer saved.', { kind: 'error' });
     return;
   }
-  await showDocument(previous.doc, 'Brought back ' + previous.doc.name);
+  await showDocument(previous.doc, 'Brought back ' + previous.doc.name, 'info', { keepOld: true });
 }
 
+/** Feature G: caps.previous = the saved picture's name while the 'previous' slot is filled, else null. */
+async function syncPrevious() {
+  try {
+    const previous = await loadSession('previous');
+    store.setCaps({ previous: previous && previous.doc && previous.doc.name ? previous.doc.name : null });
+  } catch {
+    store.setCaps({ previous: null });
+  }
+}
+
+/** Feature K: the layers a document starts with. A document that already carries them (project, session) keeps them. */
+function markBase(doc) {
+  if (doc && doc.meta && !Array.isArray(doc.meta.baseIds)) doc.meta.baseIds = doc.layers.map((l) => l.id);
+}
+
+/** Feature K: layers made by a split are not "added" by hand. Kept as a union so Undo of a split leaves the originals marked. */
+function addBase(doc, ids) {
+  if (!doc.meta) doc.meta = {};
+  const base = Array.isArray(doc.meta.baseIds) ? doc.meta.baseIds : [];
+  doc.meta.baseIds = [...new Set([...base, ...ids])];
+}
+
+/** What a retry needs from the last split (feature I). Dropped when a new document takes the table or a new split starts. */
+let lastSplit = null;
+
 /** replaceDocument, then the deck opens up when there is more than one layer to see. */
-async function showDocument(doc, message, kind) {
-  await replaceDocument(doc, message, kind);
+async function showDocument(doc, message, kind, opts) {
+  await replaceDocument(doc, message, kind, opts);
   const n = visibleCount();
   if (n >= 2) stage.playOpen({ stretch: openStretch(n) }).catch(() => {});
 }
@@ -417,6 +446,7 @@ Object.assign(actions, {
   /** Cuts the picture into layers. The dialog raises the "Split into n layers" toast itself, so this does not. */
   async split({ parts, size, cutout, onProgress, signal } = {}) {
     const doc = needDoc();
+    lastSplit = null; // a new split starts
     const total = (parts || []).length + 1;
     const job = beginBusy('Cutting out…', 0, total);
     let finished = 0;
@@ -441,6 +471,13 @@ Object.assign(actions, {
       store.addSpend(result.cost);
       if (store.state.doc !== doc) throw new Error('The picture was replaced while it was being split, so the layers were not used.');
       store.replaceLayers(result.layers, { label: 'Split into layers' });
+      addBase(doc, result.layers.map((l) => l.id));
+      lastSplit = {
+        picture, frame: doc.frame, size, cutout,
+        parts: (parts || []).filter((p) => p && String(p.name ?? '').replace(/\s+/g, ' ').trim()),
+        cutIds: result.pieces.cuts.map((l) => (l ? l.id : null)),
+        plateId: result.layers[0].id, plateFailed: !!result.plateFailed,
+      };
       stage.playOpen({ stretch: openStretch(visibleCount()) }).catch(() => {});
       return {
         layers: result.layers.length, cost: result.cost, failed: result.failed,
@@ -453,6 +490,84 @@ Object.assign(actions, {
     } finally {
       job.end();
     }
+  },
+
+  /**
+   * Feature I: asks again only for the parts (and the background) that failed or never ran, and puts the new layers where they
+   * belong in ONE undo step. Resolves like `split`; `layers` is the number of layers added.
+   */
+  async splitRetry({ onProgress, signal } = {}) {
+    const doc = store.state.doc;
+    const ls = lastSplit;
+    const inDoc = doc ? new Set(doc.layers.map((l) => l.id)) : new Set();
+    const missing = ls ? ls.cutIds.map((id, i) => (id == null ? i : -1)).filter((i) => i >= 0) : [];
+    if (!doc || !ls || (!missing.length && !ls.plateFailed) || !(ls.cutIds.some((id) => id && inDoc.has(id)) || inDoc.has(ls.plateId))) {
+      throw new Error('Nothing to try again.');
+    }
+    const total = missing.length + (ls.plateFailed ? 1 : 0);
+    const job = beginBusy('Cutting out…', 0, total);
+    let finished = 0;
+    let spent = 0;
+    const progress = (e) => {
+      if (e && Number.isFinite(e.spent)) { spent = e.spent; return; }
+      if (e && (e.state === 'done' || e.state === 'failed')) job.update(Math.min(total, ++finished), total);
+      if (typeof onProgress === 'function') onProgress(e);
+    };
+    try {
+      let result;
+      try {
+        result = await pipeline.splitPicture(ls.picture, ls.frame, {
+          parts: ls.parts, size: ls.size, cutout: ls.cutout, only: { parts: missing, plate: ls.plateFailed }, onProgress: progress, signal,
+        });
+      } catch (e) {
+        if (spent > 0) store.addSpend(spent);
+        throw e;
+      }
+      store.addSpend(result.cost);
+      if (store.state.doc !== doc || lastSplit !== ls) throw new Error('The picture was replaced while it was being split, so the layers were not used.');
+      const arr = doc.layers.slice();
+      const cutIds = ls.cutIds.slice();
+      let plateId = ls.plateId;
+      let added = 0;
+      const newIds = [];
+      if (result.pieces.plate) {
+        const at = arr.findIndex((l) => l.id === plateId);
+        if (at >= 0) arr[at] = result.pieces.plate; else arr.unshift(result.pieces.plate);
+        plateId = result.pieces.plate.id;
+        newIds.push(plateId);
+        added++;
+      }
+      for (let i = ls.cutIds.length - 1; i >= 0; i--) {
+        const layer = result.pieces.cuts[i];
+        if (!layer || cutIds[i] != null) continue;
+        let after = -1;
+        for (let j = i + 1; j < cutIds.length && after < 0; j++) if (cutIds[j]) after = arr.findIndex((l) => l.id === cutIds[j]);
+        if (after < 0) after = arr.findIndex((l) => l.id === plateId);
+        arr.splice(after + 1, 0, layer); // after = -1 gives index 0
+        cutIds[i] = layer.id;
+        newIds.push(layer.id);
+        added++;
+      }
+      if (added) {
+        store.replaceLayers(arr, { label: 'Add the missing parts' });
+        addBase(doc, newIds);
+        stage.playOpen({ stretch: openStretch(visibleCount()) }).catch(() => {});
+      }
+      ls.cutIds = cutIds;
+      ls.plateId = plateId;
+      ls.plateFailed = !!result.plateFailed;
+      return { layers: added, cost: result.cost, failed: result.failed, plateFailed: !!result.plateFailed, stopped: result.stopped || null };
+    } catch (e) {
+      if (isStopped(e)) actions.toast(STOPPED_TOAST);
+      else if (!dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
+      throw e;
+    } finally {
+      job.end();
+    }
+  },
+
+  bringBack() {
+    return bringBack();
   },
 
   changeSheet() {
@@ -775,12 +890,15 @@ async function openFirstDocument() {
     if (session) {
       // View first: the stage lays the sheets out when the document arrives, so they appear in place and do not glide in.
       store.setView(cleanView(session.view), { source: 'restore' });
+      markBase(session.doc);
       store.setDoc(session.doc);
       return true;
     }
   }
   try {
-    store.setDoc(await fetchDemo());
+    const demo = await fetchDemo();
+    markBase(demo);
+    store.setDoc(demo);
   } catch (e) {
     actions.toast(sentence(e), { kind: 'error' });
   }
@@ -876,6 +994,7 @@ async function boot() {
   } catch (e) {
     actions.toast(sentence(e), { kind: 'error' });
   }
+  await syncPrevious();
   installAutosave(); // in debug mode scheduleSave does nothing, so a check never overwrites the saved session
 
   if (debug) {

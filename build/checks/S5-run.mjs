@@ -2221,6 +2221,217 @@ async function s20() {
   check('20.8 Rebuild without any change: the prompt is the two fixed lines and the wish ("Edit this picture." first, "Also: make it evening" last, no sheet lines)', pr.startsWith('Edit this picture.') && pr.endsWith('\nAlso: make it evening') && pr.split('\n').length === 3 && !/Parts (placed|added|taken|made)/.test(pr), pr.replace(/\n/g, ' | ').slice(0, 300), '3 lines');
 }
 
+// ---------------------------------------------------------------- 21. L3: the way back (G), retry of failed parts (I), "added" layers (K), Stop through the dialogs (F)
+
+const layerPics = () => NB(`store.layers().map((l) => { const t = (l.src && l.src.dataURL) || ''; let h = 0; for (let i = 0; i < t.length; i += 7) h = (h * 31 + t.charCodeAt(i)) | 0; return { id: l.id, name: l.name, pic: t.length + ':' + h }; })`);
+const panelNames = () => E(`[...document.querySelectorAll('#layersPanel .lrow')].map((r) => (r.querySelector('.lrow__name') || r.querySelector('.lrow__rename') || {}).textContent)`);
+const backState = () => E(`(() => { const e = document.querySelector('#topbar [data-act="bring-back"]'); if (!e) return { exists: false }; const r = e.getBoundingClientRect(); return { exists: true, hidden: e.hidden || getComputedStyle(e).display === 'none' || r.width === 0 }; })()`);
+
+/** Opens Split, finds Sun, House and Tree, runs it with these rules; returns what splitRun returns. */
+async function splitThree(rules, delay = 0) {
+  await openDialog('split');
+  await clickSel('#modalRoot [data-act="detect"]');
+  await b.waitFor(`document.querySelectorAll('#modalRoot .part').length === 3`, 8000);
+  return splitRun(rules, delay);
+}
+
+async function s21() {
+  const STOP_TOAST = 'Stopped. The call that was running may still be charged.';
+  // ---------------- G: the way back
+  await load();
+  await generatePicture();
+  const demoName = await NB('store.state.caps.previous');
+  const r0 = await splitThree([], 0);
+  await sleep(200);
+  check('21.0 set-up: the split made four layers (Background, Tree, House, Sun)', !r0.open && r0.st.n === 4, J({ open: r0.open, n: r0.st.n }), 'closed, 4 layers');
+  await clickRow('House', '.lrow__name');
+  for (let i = 0; i < 3; i++) { await b.key('ArrowRight', { shift: true }); await sleep(40); }
+  await sleep(150);
+  const layered = sig(await layers());
+  const layeredName = (await state()).name;
+  const gBefore = await backState();
+  check('21.1 G: after Generate over the demo the saved picture is the demo (caps.previous is its name) and the way-back button is shown', typeof demoName === 'string' && demoName.length > 0 && gBefore.exists && !gBefore.hidden, J({ demoName, button: gBefore }), 'caps.previous a name, button shown');
+  await openDialog('rebuild', 500);
+  await clickSel('#modalRoot [data-act="submit"]');
+  await b.waitFor(`document.querySelectorAll('#modalRoot .ba img').length === 2`, 15000);
+  await clickSel('#modalRoot [data-act="open-result"]');
+  await sleep(500);
+  await settle();
+  const rebuiltName = (await state()).name;
+  await sleep(6000); // the toast with the bring-back action is gone by now
+  const noToast = !(await E(`Boolean(document.querySelector('#toasts .toast__action'))`));
+  const prevName = await NB('store.state.caps.previous');
+  const b1 = await backState();
+  check('21.2 G: Rebuild, Open the result, wait 6 s: the toast is gone, the way-back button is there and names the layered picture', (await state()).n === 1 && noToast && prevName === layeredName && b1.exists && !b1.hidden, J({ n: (await state()).n, noToast, prevName, layeredName, button: b1 }), 'one layer, no toast, caps.previous = "' + layeredName + '", button shown');
+  await shot('42-way-back-button');
+  await clickSel('#topbar [data-act="bring-back"]');
+  await b.waitFor(`window.__nb3.store.layers().length === 4`, 6000);
+  await sleep(400);
+  await settle();
+  const back1 = sig(await layers());
+  const prev2 = await NB('store.state.caps.previous');
+  check('21.3 G: a click brings the layered picture back with its four layers, their names and the move of House', back1 === layered && (await state()).name === layeredName, J({ same: back1 === layered, name: (await state()).name }), 'same layers, moves and name as before the rebuild');
+  check('21.4 G: the button toggles: the rebuilt picture is now the saved one and the button is still there', prev2 === rebuiltName && !(await backState()).hidden, J({ prev2, rebuiltName, button: await backState() }), 'caps.previous = "' + rebuiltName + '", shown');
+  await clickSel('#topbar [data-act="bring-back"]');
+  await b.waitFor(`window.__nb3.store.layers().length === 1`, 6000);
+  await sleep(400);
+  await settle();
+  check('21.5 G: a second click brings the rebuilt one back (one layer, "... rebuilt")', (await state()).n === 1 && (await state()).name === rebuiltName && (await NB('store.state.caps.previous')) === layeredName, J({ n: (await state()).n, name: (await state()).name, previous: await NB('store.state.caps.previous') }), 'one layer, "' + rebuiltName + '"');
+  await NB(`store.setCaps({ previous: null })`);
+  await sleep(150);
+  const bNone = await backState();
+  await NB(`store.setCaps({ previous: ${J(layeredName)} })`);
+  await sleep(150);
+  const bBack = await backState();
+  check('21.6 G: the button hides when caps.previous is null and shows again with a name', bNone.hidden === true && bBack.hidden === false, J({ none: bNone, again: bBack }), 'hidden, then shown');
+
+  // ---------------- I: one part fails, retry sends exactly one call
+  await load();
+  await generatePicture();
+  const failHouse = [{ route: '/api/image', purpose: 'cutout', part: 'House', status: 502, error: SENTENCES[502], delay: 50 }];
+  const r1 = await splitThree(failHouse, 0);
+  const namesA = await names();
+  check('21.7 I: 3 parts, the middle one (House) fails: the dialog stays with Close and "Try the failed parts again"; the deck is Background, Tree, Sun', r1.open && J(r1.acts) === J(['close', 'retry-failed']) && J([...namesA].sort()) === J(['Background', 'Sun', 'Tree']), J({ acts: r1.acts, layers: namesA }), 'retry-failed offered, 3 layers without House');
+  await setRules([]);
+  const markI = await E('window.__fake.log.length');
+  const spendI = (await state()).spend;
+  await clickSel('#modalRoot [data-act="retry-failed"]');
+  await b.waitFor(`!document.body.classList.contains('has-modal')`, 15000);
+  await sleep(500);
+  await settle();
+  const logI = (await fakeLog()).slice(markI);
+  const namesB = await names();
+  const toastsI = await toasts();
+  check('21.8 I: the retry sent exactly one call (House, answered 200) and the dialog closed', logI.length === 1 && logI[0].part === 'House' && logI[0].status === 200, entries(logI), '1 request, House, 200');
+  check('21.9 I: the new House sits between the other two (back to front: Background, Tree, House, Sun), in the store and in the Layers panel', J(namesB) === J(['Background', 'Tree', 'House', 'Sun']) && J(await panelNames()) === J(['Sun', 'House', 'Tree', 'Background']), J({ store: namesB, panel: await panelNames() }), 'store Background, Tree, House, Sun; panel Sun, House, Tree, Background');
+  const added1 = toastsI.filter((t) => /^Added /.test(t));
+  check('21.10 I: exactly one "Added" toast, "Added 1 layer · $0.05" (the dialog raises it, the action does not), and the spend grew by one call', added1.length === 1 && added1[0] === 'Added 1 layer · $0.05' && near((await state()).spend - spendI, 0.05, 1e-6) && (await state()).busy === null, J({ toasts: toastsI, spent: (await state()).spend - spendI }), '"Added 1 layer · $0.05", +0.05');
+  await shot('43-retry-added-house');
+  await b.key('z', { ctrl: true });
+  await sleep(300);
+  await settle();
+  check('21.11 I: one Ctrl+Z removes the added layer (and only it)', J(await names()) === J(['Background', 'Tree', 'Sun']), J(await names()), 'Background, Tree, Sun');
+  await b.key('z', { ctrl: true, shift: true });
+  await sleep(300);
+  check('21.11b I: Ctrl+Shift+Z puts it back in the same place', J(await names()) === J(['Background', 'Tree', 'House', 'Sun']), J(await names()), 'Background, Tree, House, Sun');
+  const nothingLeft = await E(`(async () => { try { await window.__nb3.actions.splitRetry({}); return 'resolved'; } catch (e) { return e.message; } })()`);
+  check('21.12 I: with nothing left to retry the action rejects "Nothing to try again." and sends nothing', nothingLeft === 'Nothing to try again.' && (await fakeLog()).length === markI + 1, nothingLeft, 'Nothing to try again.');
+
+  // ---------------- K: added layers, baseIds
+  await clickRow('House', '.lrow__name');
+  await b.key('d', { ctrl: true });
+  await sleep(400);
+  await settle();
+  const nK = (await layers()).length;
+  const sheet = await NB('actions.changeSheet()');
+  const baseIds = await NB('store.state.doc.meta.baseIds');
+  const ids = await NB('store.layers().map((l) => l.id)');
+  check('21.13 K: after the split and the retry baseIds holds the four layers; the duplicate made afterwards is not in it', Array.isArray(baseIds) && baseIds.length === 4 && nK === 5 && ids.filter((i) => !baseIds.includes(i)).length === 1, J({ base: baseIds && baseIds.length, layers: nK }), '4 base ids, 5 layers, 1 outside');
+  check('21.14 K: the duplicate is the one layer listed as added in the Rebuild words (the split\'s own layers are not)', sheet.filter((r) => /added/i.test(r.what)).length === 1 && sheet.length === 1, J(sheet), 'one row, "added"');
+  await openDialog('rebuild', 500);
+  const rowsDlg = await E(`[...document.querySelectorAll('#modalRoot ul.changes .changes__row')].map((r) => ({ name: (r.querySelector('.changes__name') || {}).textContent, what: (r.querySelector('.changes__what') || {}).textContent }))`);
+  const markK = await E('window.__fake.calls.length');
+  await clickSel('#modalRoot [data-act="submit"]');
+  await b.waitFor(`document.querySelectorAll('#modalRoot .ba img').length === 2`, 15000);
+  const rcall = (await E('window.__fake.calls')).slice(markK).find((c) => c.purpose === 'rebuild');
+  const prK = (rcall && rcall.promptFull) || '';
+  const addedName = sheet.length ? sheet[0].name : '?';
+  check('21.15 K: the Rebuild dialog lists the added layer and the prompt has a "Parts added" line naming it', rowsDlg.length === 1 && /added/i.test(rowsDlg[0].what) && new RegExp('^Parts added[^\\n]*: ' + addedName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\.$', 'm').test(prK), J({ rows: rowsDlg, prompt: prK.replace(/\n/g, ' | ').slice(0, 300) }), 'one "added" row; "Parts added …: ' + addedName + '."');
+  await clickSel('#modalRoot [data-act="close"]');
+  await sleep(1500); // the autosave
+  await navigate(base + '/?nointro=1');
+  await b.waitFor('document.body.dataset.ready === "1"', 20000);
+  await settle();
+  const baseAfter = await NB('store.state.doc.meta.baseIds');
+  const sheetAfter = await NB('actions.changeSheet()');
+  check('21.16 K: baseIds survive a reload (the saved session): the same ids, the duplicate still read as added', J(baseAfter) === J(baseIds) && sheetAfter.filter((r) => /added/i.test(r.what)).length === 1, J({ same: J(baseAfter) === J(baseIds), sheet: sheetAfter.map((r) => r.what) }), 'same 4 ids, one added');
+  const exp = await E(`(async () => { const ex = await import('./js/io/export.js'); const im = await import('./js/io/import.js'); const doc = window.__nb3.store.state.doc; const back = await im.docFromProjectText(ex.projectText(doc)); return { base: back.meta.baseIds, n: back.layers.length }; })()`);
+  check('21.17 K: baseIds survive a project export and import', J(exp.base) === J(baseIds) && exp.n === nK, J(exp), 'same 4 ids, ' + nK + ' layers');
+
+  // ---------------- I: the plate fails
+  await load();
+  await generatePicture();
+  const failPlate = [{ route: '/api/image', purpose: 'plate', status: 502, error: SENTENCES[502], delay: 50 }];
+  const r2 = await splitThree(failPlate, 0);
+  const picsBefore = await layerPics();
+  const bgBefore = picsBefore[0];
+  check('21.18 I: the plate fails: three cut-outs and the original as Background; the dialog offers "Try the failed parts again"', r2.open && J(r2.acts) === J(['close', 'retry-failed']) && picsBefore.length === 4 && bgBefore.name === 'Background', J({ acts: r2.acts, layers: picsBefore.map((l) => l.name) }), 'retry-failed, 4 layers, Background first');
+  await setRules([]);
+  const markP = await E('window.__fake.log.length');
+  await clickSel('#modalRoot [data-act="retry-failed"]');
+  await b.waitFor(`!document.body.classList.contains('has-modal')`, 15000);
+  await sleep(500);
+  await settle();
+  const logP = (await fakeLog()).slice(markP);
+  const picsAfter = await layerPics();
+  check('21.19 I: the retry sent exactly one call (the plate) and the Background picture changed, still first', logP.length === 1 && logP[0].purpose === 'plate' && logP[0].status === 200 && picsAfter.length === 4 && picsAfter[0].name === 'Background' && picsAfter[0].pic !== bgBefore.pic && picsAfter[0].id !== bgBefore.id, J({ log: entries(logP), before: bgBefore.pic, after: picsAfter[0].pic, order: picsAfter.map((l) => l.name) }), '1 plate request, a new Background picture at index 0, 4 layers');
+  await b.key('z', { ctrl: true });
+  await sleep(300);
+  await settle();
+  check('21.19b I: one Ctrl+Z puts the original Background back', (await layerPics())[0].pic === bgBefore.pic, J((await layerPics())[0]), bgBefore.pic);
+
+  // ---------------- I: the document was replaced
+  await load();
+  await generatePicture();
+  const r3 = await splitThree(failHouse, 0);
+  await clickSel('#modalRoot [data-act="close"]');
+  await sleep(250);
+  await setRules([]);
+  await E(`window.__nb3.actions.generate({ prompt: 'a lighthouse', aspect: '1:1', size: '1K' })`);
+  await sleep(500);
+  const markR = await E('window.__fake.log.length');
+  const gone = await E(`(async () => { try { await window.__nb3.actions.splitRetry({}); return 'resolved'; } catch (e) { return e.message; } })()`);
+  check('21.20 I: a retry after the picture was replaced rejects "Nothing to try again." and sends nothing', r3.open && gone === 'Nothing to try again.' && (await fakeLog()).length === markR, J({ gone, sent: (await fakeLog()).length - markR }), 'Nothing to try again., 0 requests');
+
+  // ---------------- F: Stop through the dialogs' own Stop buttons
+  await load();
+  await generatePicture();
+  const oneP = sig(await layers());
+  const nameP = (await state()).name;
+  const spendP = (await state()).spend;
+  await E('window.__fake.opts.delay = 1500');
+  await openDialog('generate');
+  await b.type('A lighthouse at dusk, with a small boat');
+  await sleep(100);
+  const typedG = await E(`document.querySelector('#modalRoot textarea').value`);
+  await clickSel('#modalRoot [data-act="submit"]');
+  await b.waitFor(`document.querySelector('#modalRoot [data-act="stop"]')`, 3000);
+  const runningActs = await footerActs();
+  await shot('44-generate-running-stop');
+  const t0 = Date.now();
+  await clickSel('#modalRoot [data-act="stop"]');
+  await b.waitFor(`document.querySelector('#modalRoot [data-act="submit"]') && !document.querySelector('#modalRoot [data-act="stop"]')`, 1200);
+  const msStop = Date.now() - t0;
+  const afterG = { open: await modalOpen(), prompt: await E(`document.querySelector('#modalRoot textarea').value`), errs: await bannerTexts(), acts: await footerActs(), st: await state(), toasts: await toasts() };
+  check('21.21 F: Generate dialog, Stop: while it ran the footer held only Stop; after Stop the form is back at once with the typed text kept, no error banner, the button ready', J(runningActs) === J(['stop']) && afterG.open && afterG.prompt === typedG && typedG.length > 10 && afterG.errs.length === 0 && J(afterG.acts) === J(['cancel', 'submit']) && msStop < 1200, J({ runningActs, msStop, prompt: afterG.prompt, errs: afterG.errs, acts: afterG.acts }), 'Stop only; then Cancel + Generate, text kept, no banner, under 1.2 s');
+  check('21.22 F: Generate dialog, Stop: the toast is the plain Stopped sentence, the busy chip is gone, the document and the spend are unchanged', afterG.toasts.includes(STOP_TOAST) && afterG.st.busy === null && sig(await layers()) === oneP && afterG.st.name === nameP && afterG.st.spend === spendP, J({ toasts: afterG.toasts, busy: afterG.st.busy, same: sig(await layers()) === oneP, spend: afterG.st.spend - spendP }), STOP_TOAST + ', busy null, same document, spend unchanged');
+  await clickSel('#modalRoot [data-act="cancel"]');
+  await sleep(1700);
+  await E('window.__fake.opts.delay = 0');
+  check('21.23 F: after the held call ended the late answer is not opened', sig(await layers()) === oneP && (await state()).name === nameP, J({ name: (await state()).name }), 'same picture');
+  // Rebuild
+  await E('window.__fake.opts.delay = 1500');
+  await openDialog('rebuild', 500);
+  await clickSel('#modalRoot input.input');
+  await b.type('make it evening');
+  await sleep(100);
+  const typedR = await E(`document.querySelector('#modalRoot input.input').value`);
+  const spendR = (await state()).spend;
+  await clickSel('#modalRoot [data-act="submit"]');
+  await b.waitFor(`document.querySelector('#modalRoot [data-act="stop"]')`, 3000);
+  const runningR = await footerActs();
+  const t1 = Date.now();
+  await clickSel('#modalRoot [data-act="stop"]');
+  await b.waitFor(`document.querySelector('#modalRoot [data-act="submit"]') && !document.querySelector('#modalRoot [data-act="stop"]')`, 1200);
+  const msR = Date.now() - t1;
+  const afterR = { open: await modalOpen(), extra: await E(`document.querySelector('#modalRoot input.input').value`), errs: await bannerTexts(), acts: await footerActs(), st: await state(), toasts: await toasts() };
+  check('21.24 F: Rebuild dialog, Stop: Stop alone while it ran; then the form is back at once with "Anything else?" kept, no error banner', J(runningR) === J(['stop']) && afterR.open && afterR.extra === typedR && typedR === 'make it evening' && afterR.errs.length === 0 && J(afterR.acts) === J(['cancel', 'submit']) && msR < 1200, J({ runningR, msR, extra: afterR.extra, errs: afterR.errs, acts: afterR.acts }), 'Stop only; Cancel + Rebuild, text kept, no banner');
+  check('21.25 F: Rebuild dialog, Stop: the plain Stopped toast, busy chip gone, the document and the spend unchanged', afterR.toasts.includes(STOP_TOAST) && afterR.st.busy === null && sig(await layers()) === oneP && afterR.st.spend === spendR, J({ toasts: afterR.toasts, busy: afterR.st.busy, spend: afterR.st.spend - spendR }), STOP_TOAST + ', busy null, same document');
+  await clickSel('#modalRoot [data-act="cancel"]');
+  await sleep(1700);
+  await E('window.__fake.opts.delay = 0');
+}
+
 // ---------------------------------------------------------------- run
 
 const hooks = { statusKey: false };
@@ -2247,6 +2458,7 @@ const sections = [
   [18, 'Samples: the Open menu, the dialog, every sample opens (docs/SAMPLES.md)', s18],
   [19, 'FIX-A2: a malformed stored key, a sample opened while a job runs', s19],
   [20, 'Stop in Generate and Rebuild (feature F), the Rebuild words reach the server (feature C)', s20],
+  [21, 'L3: the way back (G), retry of failed parts (I), added layers (K), Stop through the dialogs (F)', s21],
 ];
 
 try {
