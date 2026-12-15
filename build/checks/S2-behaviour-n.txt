@@ -1,8 +1,9 @@
-FAIL N1x View X: 9 x 400 and Enter is refused; the field and the store keep their number  [field -10 -> NaN, store -10 -> undefined]
-FAIL N1y View Y: 9 x 400 and Enter is refused; the field and the store keep their number  [field 28 -> NaN, store 28 -> undefined]
-FAIL N1z View Z: 9 x 400 and Enter is refused; the field and the store keep their number  [field 0 -> NaN, store 0 -> undefined]
-FAIL N1p Inspector Position X: 9 x 400 and Enter is refused; field, store and undo stack unchanged  [field 36 -> Infinity, t.x 36 -> undefined, canUndo false -> true]
-FAIL N3 a 100000-character name: the stage tag is at most 240 px wide, one line high, and its title holds the full name  [no tag]
+PASS N1x View X: 9 x 400 and Enter is refused; the field and the store keep their number  [field -10 -> -10, store -10 -> -10]
+PASS N1y View Y: 9 x 400 and Enter is refused; the field and the store keep their number  [field 28 -> 28, store 28 -> 28]
+PASS N1z View Z: 9 x 400 and Enter is refused; the field and the store keep their number  [field 0 -> 0, store 0 -> 0]
+PASS N1p Inspector Position X: 9 x 400 and Enter is refused; field, store and undo stack unchanged  [field 36 -> 36, t.x 36 -> 36, canUndo false -> false]
+PASS N3 a 100000-character name: the stage tag is at most 240 px wide, one line high, and its title holds the full name  [w 160.00001525878906, h 22 (one-word tag h 22), title length 100000, text length 100000]
 PASS N3b the stored name is not changed
+PASS N4 Generate opened by actions.showGenerate(): a wheel on the stage in the same frame and one 50 ms later leave the zoom alone  [zoom 1 -> 1 -> 1, has-modal true]
 PASS Z the browser logged no console errors during all of the above  [0 errors]
-5 of 7 checks FAILED
+all 8 checks passed

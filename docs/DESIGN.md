@@ -129,7 +129,8 @@ inline SVG favicon (the logo mark).
   label on the left (`--c-text-3`, or the axis colour for X/Y/Z), the value right-aligned
   with tabular numbers, the unit in `--c-text-3`. Drag anywhere on it sideways to scrub
   (`ew-resize`, 4 px threshold, then 1 step per px; Shift ×10, Alt ×0.1); click to type;
-  Enter commits, Esc cancels; ↑ ↓ step; double-click the label resets to its default.
+  Enter commits, Esc cancels; ↑ ↓ step; double-click the label resets to its default. Typed text that has no
+  number, or whose number is not finite (400 digits read as Infinity), is refused like Esc: the field keeps its value.
   API: `createScrub({ label, unit, value, min, max, step, decimals, wrap, color, reset, onInput, onChange })`
   → `{ el, set(value), setDisabled(bool) }`. `onInput` fires live, `onChange` once at the end.
 - **Stretch slider** `.stretch` (`role="slider"`, `aria-valuemin 0`, `max 100`, keyboard ← →
@@ -152,7 +153,7 @@ inline SVG favicon (the logo mark).
   padding `4px 8px`; below by default, `data-tip-side="right"` on the tool rail.
 - **Sheet tag** `.sheet-tag` (the stage's layer names; S1 creates the elements, you style):
   11.5 px, weight 600, width 92%, padding `2px 7px`, radius 5, nowrap, max 160 px with
-  ellipsis. Light stage: `rgba(255,255,255,.85)`, text `#3A3E47`, border `#D5D7DD`. Dark:
+  ellipsis; its `title` holds the full name. Light stage: `rgba(255,255,255,.85)`, text `#3A3E47`, border `#D5D7DD`. Dark:
   `rgba(22,23,26,.85)`, `#C9CDD6`, `#3A3E46`. `.is-hover`: border one step stronger.
   `.is-selected`: `--c-accent` / `--c-on-accent`, no border.
 - **Focus**: `:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }`.

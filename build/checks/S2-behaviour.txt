@@ -12,7 +12,7 @@ PASS A11 a click on the percent field opens it for typing
 PASS A12 typing 65 and Enter sets 65 %  [stretch 0.65]
 PASS A13 Esc while typing cancels  [stretch 0.65]
 PASS A14 the "Flat" button animates to 0 %  [actions.animateStretch calls: [0]]
-PASS A15 the "All the way" button animates to 100 %  [stretch 0.9996901741978702]
+PASS A15 the "All the way" button animates to 100 %  [stretch 0.9999360001224997]
 PASS A16 the dock has no Depth | Grid switch: its words are Flat, All the way, Views  [["Flat","All the way","Views"]]
 PASS A17 nothing in the whole group wrote view.arrangement  [0 events]
 PASS A18 of the eleven ticks ten are 5 px at 28 % white and one is 8 px at 55 % white  [[{"h":8,"bg":"rgba(255, 255, 255, 0.55)","cx":466.265625}]]
@@ -329,5 +329,12 @@ PASS M24 the banner is the service sentence followed by "The finished parts were
 PASS M24b buttons are Close and "Try the failed parts again"
 PASS M25 the Stopped state is grey, not the red of Failed  [["rgb(168, 173, 183)","rgb(168, 173, 183)","rgb(168, 173, 183)",true]]
 PASS M26 when split rejects the banner with Close and Try again stays as it was  [Close,Try again]
+PASS N1x View X: 9 x 400 and Enter is refused; the field and the store keep their number  [field -10 -> -10, store -10 -> -10]
+PASS N1y View Y: 9 x 400 and Enter is refused; the field and the store keep their number  [field 28 -> 28, store 28 -> 28]
+PASS N1z View Z: 9 x 400 and Enter is refused; the field and the store keep their number  [field 0 -> 0, store 0 -> 0]
+PASS N1p Inspector Position X: 9 x 400 and Enter is refused; field, store and undo stack unchanged  [field 36 -> 36, t.x 36 -> 36, canUndo false -> false]
+PASS N3 a 100000-character name: the stage tag is at most 240 px wide, one line high, and its title holds the full name  [w 160.00001525878906, h 22 (one-word tag h 22), title length 100000, text length 100000]
+PASS N3b the stored name is not changed
+PASS N4 Generate opened by actions.showGenerate(): a wheel on the stage in the same frame and one 50 ms later leave the zoom alone  [zoom 1 -> 1 -> 1, has-modal true]
 PASS Z the browser logged no console errors during all of the above  [0 errors]
-all 330 checks passed
+all 337 checks passed

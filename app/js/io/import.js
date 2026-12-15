@@ -1,6 +1,6 @@
 // import.js — files and text become documents (NB3.md §5). Every function throws an Error whose
 // message is a sentence a person can read.
-import { makeDoc, makeLayer, uid } from '../model.js';
+import { T0, makeDoc, makeLayer, uid } from '../model.js';
 import {
   alphaBox, context2d, cropCanvas, decodeImage, drawSvgText, encodeBitmapURL, hydrateDoc,
   isOpaque, rasterizeSvg, svgLayerText, textureScale,
@@ -469,6 +469,27 @@ export async function layersFromFiles(files, frame) {
 
 // ---------------------------------------------------------------- projects
 
+/** Scale limits: the inspector's Scale fields allow 1 to 1000 % (inspector.js scaleDef), that is 0.01 to 10. */
+const SCALE_MIN = 0.01;
+const SCALE_MAX = 10;
+
+/**
+ * Cleans a layer transform read from a file, field by field from T0: a field that is not a finite number takes T0's
+ * value, unknown keys are dropped, opacity is clamped to 0..1 and sx, sy to the inspector's 0.01..10. x, y, z and the
+ * rotations are kept when finite: neither the inspector nor the store has a range for them.
+ * @param {*} t the `t` of a saved layer, of any type.
+ * @returns {object} a transform with exactly the keys of T0, all finite.
+ */
+function cleanTransform(t) {
+  const src = t && typeof t === 'object' ? t : {};
+  const out = {};
+  for (const k of Object.keys(T0)) out[k] = typeof src[k] === 'number' && Number.isFinite(src[k]) ? src[k] : T0[k];
+  out.opacity = Math.min(1, Math.max(0, out.opacity));
+  out.sx = Math.min(SCALE_MAX, Math.max(SCALE_MIN, out.sx));
+  out.sy = Math.min(SCALE_MAX, Math.max(SCALE_MIN, out.sy));
+  return out;
+}
+
 /**
  * Builds a document from a parsed project (a saved file or a saved session).
  * @param {object} obj the plain data made by serializeDoc.
@@ -500,7 +521,7 @@ export async function docFromProjectObject(obj, { keepMeta = false } = {}) {
       locked: l.locked === true,
       box: { x: b.x, y: b.y, w: b.w, h: b.h },
       src: s,
-      t: l.t && typeof l.t === 'object' ? l.t : {},
+      t: cleanTransform(l.t),
     });
   });
   const meta = obj.meta && typeof obj.meta === 'object' ? { ...obj.meta } : {};

@@ -1794,7 +1794,8 @@ try {
       'field ' + ifield0 + ' -> ' + ifield1 + ', t.x ' + ix0 + ' -> ' + ix1 + ', canUndo ' + undo0 + ' -> ' + undo1);
 
     // C3 (QA-A 4): a 100000-character layer name leaves the stage tag one short line
-    await open('select=5');
+    await open('stage=real&select=5');
+    await b.sleep(800);
     const ids = await store('s.layers().map((l) => l.id)');
     const tagBox = (id) => E(`(() => { const t = document.querySelector('#labels .sheet-tag[data-id="${id}"]'); if (!t) return null; const r = t.getBoundingClientRect(); return { w: r.width, h: r.height, title: t.title, len: t.textContent.length }; })()`);
     const one = await tagBox(ids[0]);
@@ -1806,6 +1807,23 @@ try {
       'N3 a 100000-character name: the stage tag is at most 240 px wide, one line high, and its title holds the full name',
       long ? 'w ' + long.w + ', h ' + long.h + ' (one-word tag h ' + (one && one.h) + '), title length ' + long.title.length + ', text length ' + long.len : 'no tag');
     ok((await store('s.layer(' + JSON.stringify(ids[1]) + ').name.length')) === 100000, 'N3b the stored name is not changed');
+
+    // C4 (QA-A 11): the Generate dialog opened by the action: the stage behind it does not zoom (wheel in the same frame, and 50 ms later)
+    await open('stage=real&select=5');
+    await b.sleep(800);
+    const z0 = await store('s.state.view.zoom');
+    const sr = await b.rect('#stageMount canvas');
+    await E('(() => { window.__ui.actions.showGenerate(); return 1; })()');
+    await b.wheel(sr.cx, sr.cy, -600);
+    const zEarly = await store('s.state.view.zoom');
+    await b.sleep(50);
+    await b.wheel(sr.cx, sr.cy, -600);
+    await b.sleep(200);
+    const zLate = await store('s.state.view.zoom');
+    const modalOn = await E("document.body.classList.contains('has-modal')");
+    ok(modalOn && zEarly === z0 && zLate === z0, 'N4 Generate opened by actions.showGenerate(): a wheel on the stage in the same frame and one 50 ms later leave the zoom alone',
+      'zoom ' + z0 + ' -> ' + zEarly + ' -> ' + zLate + ', has-modal ' + modalOn);
+    await b.key('Escape');
   }
 
   const pageErrors = b.errors.length;

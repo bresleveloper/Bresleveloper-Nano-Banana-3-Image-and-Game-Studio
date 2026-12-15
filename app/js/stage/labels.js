@@ -57,6 +57,7 @@ export class Labels {
       if (!tag) tag = this._make(l.id);
       if (tag.textContent !== l.name) {
         tag.textContent = l.name;
+        tag.title = l.name; // the tag shows one short line (app.css); the full name is in the tooltip
         this.sizes.delete(l.id);
       }
       this.el.appendChild(tag);

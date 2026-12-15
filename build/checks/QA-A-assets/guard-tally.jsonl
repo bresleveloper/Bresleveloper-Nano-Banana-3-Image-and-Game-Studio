@@ -31,3 +31,8 @@
 {"script":"QA-A-keys2.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0,"requests":86}
 {"script":"QA-A-keys3.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0,"requests":86}
 {"script":"QA-A-shots1.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0,"requests":332}
+{"script":"QA-A-keys2.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0,"requests":86}
+{"script":"QA-A-keys2.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0,"requests":86}
+{"script":"QA-A-keys2.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0,"requests":86}
+{"script":"FIX-C-k9probe.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0,"requests":86}
+{"script":"FIX-C-k9probe.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0,"requests":86}

@@ -10,7 +10,7 @@
   Ctrl+S (project file): downloads 1 -> 2
   Ctrl+O (open picker): file pickers opened 1
   F (frame): zoom 1 -> 1
-  3 (Right view): rot {"x":0,"y":-89.5,"z":0}
+  3 (Right view): rot {"x":0,"y":-89,"z":0}
   ArrowRight held (21 events): layer 2 x 0 -> 21; undo entries added 2
   "," held (31 events): stretch 0.6 -> 0
 
