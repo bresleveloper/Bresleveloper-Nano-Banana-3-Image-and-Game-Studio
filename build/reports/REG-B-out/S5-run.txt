@@ -1,0 +1,155 @@
+S5-run: server http://127.0.0.1:4577, status {"ok":true,"version":2,"openrouter":false,"openrouterEnv":false,"keyHeader":"X-OpenRouter-Key","gemini":false,"ffmpeg":true,"imageModel":"google/gemini-nano-banana-3","detectModel":"google/gemini-3.5-flash-lite"}, calls.jsonl lines before: 14
+
+== 1. Fresh start (?fresh=1) ==
+PASS 1.1 the page reached ready
+     got:  {"t":3210,"ready":true,"stretch":0.2701623164834718,"layers":13,"error":null,"pct":"27"}
+     want: ready: true (3210 ms)
+PASS 1.2 the demo is open
+     got:  13 layers, "Paper theatre"
+     want: 13 layers, "Paper theatre"
+PASS 1.3 the deck settled at the stretch for 13 layers
+     got:  stretch 0.2702
+     want: 0.2702 (MAIN.md formula)
+PASS 1.4 three-quarter view
+     got:  {"x":-14,"y":-38,"z":0}
+     want: {"x":-14,"y":-38,"z":0}
+PASS 1.5 the picture first appears flat
+     got:  first stretch with the document: 0
+     want: < 0.05
+PASS 1.6 the open-up animation was seen on the real clock
+     got:  5 samples between 0.03 and 0.24 (0.00 0.00 0.00 0.05 0.26 0.27)
+     want: >= 3 samples
+PASS 1.7 the stretch only ever rises during the intro
+     got:  rising
+     want: rising
+PASS 1.7b the percent field read a whole number at every sample of the open-up (never 12.3 or 0.27)
+     got:  32 samples: ["0","1","3","5","9","14","19","22","24","26","27"]
+     want: only whole numbers, at least three different
+PASS 1.8 ready within the 6 s limit plus load
+     got:  3210 ms
+     want: < 9000 ms
+PASS 1.9 no error flag on the page
+     got:  
+     want: ""
+PASS 1.10 nothing selected, orbit tool
+     got:  {"selection":null,"tool":"orbit"}
+     want: {"selection":null,"tool":"orbit"}
+PASS 1.11 safe insets measured from the floats (not the defaults)
+     got:  {"top":16,"right":16,"bottom":82,"left":70}
+     want: top 16, right 16, left and bottom from the tool rail and dock
+PASS 1.12 first screen: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+PASS 1.13 the dock's percent field reads a whole number, 27 %, not 27.02
+     got:  {"text":"27","unit":"%","valuetext":"27%","now":"27"}
+     want: "27", unit "%", "27%"
+     screenshot S5-01-first-screen.png
+PASS 1 no console error during this section
+     got:  []
+     want: []
+
+== 2. Reload without parameters ==
+PASS 2.1 same document: names, order, visibility, transforms
+     got:  13 layers "Paper theatre"
+     want: 1536 chars equal
+PASS 2.2 same view: stretch, rotation, zoom, pan, lens, theme
+     got:  {"stretch":0.2701623164834718,"rot":{"x":-14,"y":-38,"z":0},"zoom":1}
+     want: {"stretch":0.2701623164834718,"rot":{"x":-14,"y":-38,"z":0},"zoom":1}
+PASS 2.3 no intro: the stretch never moves after the document appears
+     got:  spread 0.00e+0 over 3 samples
+     want: < 1e-6
+PASS 2.4 sheets laid out in place (no glide to wait for)
+     got:  stretch 0.2701623164834718
+     want: 0.2701623164834718
+PASS 2 no console error during this section
+     got:  []
+     want: []
+
+== 3. Stretch slider to the end ==
+PASS 3.0 the stretch slider is there and starts flat
+     got:  {"track":521,"thumb":166}
+     want: a track and a thumb at 0
+PASS 3.1 the real drag took the stretch to the end
+     got:  stretch 1
+     want: 1
+PASS 3.2 the percent field reads 100
+     got:  100
+     want: 100
+PASS 3.3 three-quarter, all the way: every pane on screen
+     got:  {"n":13,"maxOverlap":0,"worst":"","off":[],"behind":[],"outsideFree":[]}
+     want: 13 panes, none off the canvas
+PASS 3.4 three-quarter, all the way: no two panes overlap
+     got:  largest overlap 0 px2 ()
+     want: <= 1 px2
+PASS 3.5 three-quarter, all the way: inside the free area (insets)
+     got:  []
+     want: []
+PASS 3.5b three-quarter, all the way: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+     screenshot S5-02-all-the-way-three-quarter.png
+PASS 3.6 front, all the way: every pane on screen
+     got:  {"rot":{"x":0,"y":0,"z":0},"n":13,"maxOverlap":0,"worst":"","off":[],"behind":[],"outsideFree":[]}
+     want: 13 panes on screen, rot 0,0,0
+PASS 3.7 front, all the way: no two panes overlap
+     got:  largest overlap 0 px2 ()
+     want: <= 1 px2
+PASS 3.8 front, all the way: inside the free area (insets)
+     got:  []
+     want: []
+PASS 3.8b front, all the way: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+     screenshot S5-03-all-the-way-front.png
+PASS 3.9 the Flat end brings it back to 0
+     got:  0
+     want: 0
+PASS 3.10 flat front: one stack inside the free area
+     got:  {"n":13,"maxOverlap":589908.07,"worst":"Birds and Title","off":[],"behind":[],"outsideFree":[]}
+     want: no pane outside the free area
+PASS 3.10b flat front: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+     screenshot S5-04-flat-front.png
+PASS 3.11 typing 33.7 into the percent field keeps 0.337 as the stretch and shows the whole number 34 %
+     got:  {"stretch":0.337,"text":"34","valuetext":"34%"}
+     want: stretch 0.337, field "34", "34%"
+PASS 3 no console error during this section
+     got:  []
+     want: []
+
+== 4. Orbit, the View panel (angle fields, orientation cube), Views, Fit, Spin ==
+PASS 4.0a the orientation cube is in the View panel of the side panel, and not in the stage
+     got:  {"orientInViewPanel":true,"viewPanelInSide":true,"orientOutsideStage":true,"navCanvasInOrient":true}
+     want: all four true
+PASS 4.0b the X, Y and Z fields stand in one column beside the cube (to its right, top to bottom), with no "Angle" label
+     got:  {"orient":{"x":1153,"y":92,"r":1249,"b":188},"fields":[{"x":1261,"y":92,"r":1428,"b":120},{"x":1261,"y":126,"r":1428,"b":154},{"x":1261,"y":160,"r":1428,"b":188}],"labels":["X","Y","Z"],"angleLabel":false}
+     want: three fields in the panel, right of the cube, stacked X Y Z, no "Angle"
+PASS 4.0c nothing floats over the stage except the tool rail and the dock
+     got:  ["toolRail","dock"]
+     want: ["dock","toolRail"]
+PASS 4.1 a real drag on the stage turns the deck
+     got:  -14,-38 -> -38.1,19.5
+     want: both angles changed
+PASS 4.2 the X, Y, Z fields follow the drag
+     got:  {"fx":-38.1,"fy":19.5,"fz":27.5}
+     want: {"x":-38.1,"y":19.5,"z":27.5}
+PASS 4.2b after the drag (a framed view): no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
+     want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
+     screenshot S5-05-orbited.png
+PASS 4.3 a click on the field opens it for typing with the text selected
+     got:  {"tag":"INPUT","value":"19.5","selected":true}
+     want: INPUT with its text selected
+PASS 4.4 typing 30 in the Y field turns the deck to 30
+     got:  rot.y 30
+     want: 30
+PASS 4.5 typing -25 in the X field turns the deck to -25 (Y stays 30)
+     got:  {"x":-25,"y":30,"z":27.5}
+     want: {"x":-25,"y":30,...}
+PASS 4.5b typing 120 in the Y field (past 90 degrees) leaves 120 on the field and X, Z as they were, and the deck is turned to that orientation
+     got:  {"fields":[-25,120,27.5],"stage":{"x":-25,"y":120,"z":27.5}}
+     want: X -25, Y 120, Z 27.5, deck at that orientation
+PASS 4.5c a zoom of the stage afterwards leaves the typed numbers on the fields exactly as they were
+     got:  {"before":[-25,120,27.5],"after":[-25,120,27.5],"zoom":1.568312185490169}
+     want: [-25,120,27.5]

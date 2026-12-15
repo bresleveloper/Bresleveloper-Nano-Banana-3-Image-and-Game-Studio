@@ -1,0 +1,48 @@
+  ok   1. SAMPLES lists the six ids, the demo first
+  ok   2. paper-theatre: 13 layers at 1600x1000
+  ok   3. paper-theatre: every layer has a picture with visible pixels
+  ok   4. paper-theatre: thumbnail present (9618 bytes)
+       paper-theatre: paper-theatre.svg image/svg+xml 56463 bytes; layers: Sky | Sun | Clouds | Far hills | Sea | Boat | Town | Palms | Wall | Bougainvillea | Cat | Birds | Title
+  ok   5. lighthouse-layers: 4 layers at 1152x864
+  ok   6. lighthouse-layers: every layer has a picture with visible pixels
+  ok   7. lighthouse-layers: thumbnail present (5130 bytes)
+       lighthouse-layers: lighthouse-layers.nb3.json application/json 1193119 bytes; layers: Background | Clouds | Lighthouse | Sailboat
+  ok   8. lighthouse-flat: 1 layers at 1152x864
+  ok   9. lighthouse-flat: every layer has a picture with visible pixels
+  ok   10. lighthouse-flat: thumbnail present (5130 bytes)
+       lighthouse-flat: lighthouse-flat.jpg image/jpeg 600074 bytes; layers: Lighthouse flat
+  ok   11. night-city: 11 layers at 1600x1000
+  ok   12. night-city: every layer has a picture with visible pixels
+  ok   13. night-city: thumbnail present (11940 bytes)
+       night-city: night-city.svg image/svg+xml 35478 bytes; layers: Sky | Stars | Moon | Clouds | Far city | Blimp | Mid city | Near city | Street | Lamps | Bats
+  ok   14. under-the-sea: 11 layers at 1600x1000
+  ok   15. under-the-sea: every layer has a picture with visible pixels
+  ok   16. under-the-sea: thumbnail present (8948 bytes)
+       under-the-sea: under-the-sea.svg image/svg+xml 30684 bytes; layers: Water | Light rays | Far reef | Whale | Fish | Coral | Seaweed | Jellyfish | Sand | Foreground rocks | Bubbles
+  ok   17. desert-caravan: 11 layers at 1600x1000
+  ok   18. desert-caravan: every layer has a picture with visible pixels
+  ok   19. desert-caravan: thumbnail present (6038 bytes)
+       desert-caravan: desert-caravan.svg image/svg+xml 14999 bytes; layers: Sky | Sun | Clouds | Pyramids | Far dunes | Mid dunes | Caravan | Near dune | Cacti | Birds | Rocks
+  ok   20. fetchSample of an unknown id rejects with the studio sentence
+  placement of lighthouse-layers vs 01-generate.jpg: mean abs diff per channel 4.28/255 whole frame; 3.16/255 outside the cut-out boxes (73% of the frame)
+  ok   21. real split flattened differs from the original by under 12/255 per channel
+  ok   22. and outside the cut-out boxes too
+  ok   23. real split: a background, then three cropped cut-outs
+  app/samples total: 1921158 bytes
+  ok   24. app/samples is under 4 MB
+  ok   25. paper-theatre: opened in the studio (fan), 13 layers
+  ok   26. paper-theatre: opened in the studio (flat3d), 13 layers
+  ok   27. lighthouse-layers: opened in the studio (fan), 4 layers
+  ok   28. lighthouse-layers: opened in the studio (flat3d), 4 layers
+  ok   29. lighthouse-flat: opened in the studio (fan), 1 layers
+  ok   30. lighthouse-flat: opened in the studio (flat3d), 1 layers
+  ok   31. night-city: opened in the studio (fan), 11 layers
+  ok   32. night-city: opened in the studio (flat3d), 11 layers
+  ok   33. under-the-sea: opened in the studio (fan), 11 layers
+  ok   34. under-the-sea: opened in the studio (flat3d), 11 layers
+  ok   35. desert-caravan: opened in the studio (fan), 11 layers
+  ok   36. desert-caravan: opened in the studio (flat3d), 11 layers
+page console errors (favicon and the static server missing /api/status ignored): none
+  ok   37. no console errors
+
+RESULT: 37 passed, 0 failed

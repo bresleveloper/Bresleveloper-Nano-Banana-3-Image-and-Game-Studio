@@ -12,7 +12,7 @@ PASS A11 a click on the percent field opens it for typing
 PASS A12 typing 65 and Enter sets 65 %  [stretch 0.65]
 PASS A13 Esc while typing cancels  [stretch 0.65]
 PASS A14 the "Flat" button animates to 0 %  [actions.animateStretch calls: [0]]
-PASS A15 the "All the way" button animates to 100 %  [stretch 0.999930235088505]
+PASS A15 the "All the way" button animates to 100 %  [stretch 0.9990444140499274]
 PASS A16 the dock has no Depth | Grid switch: its words are Flat, All the way, Views  [["Flat","All the way","Views"]]
 PASS A17 nothing in the whole group wrote view.arrangement  [0 events]
 PASS A18 of the eleven ticks ten are 5 px at 28 % white and one is 8 px at 55 % white  [[{"h":8,"bg":"rgba(255, 255, 255, 0.55)","cx":466.265625}]]
