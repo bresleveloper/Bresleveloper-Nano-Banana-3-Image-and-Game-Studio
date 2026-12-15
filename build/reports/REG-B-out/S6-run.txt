@@ -1,0 +1,576 @@
+server on http://127.0.0.1:4580: ffmpeg=true
+
+== turntable-3q: turntable, 640x360, 2 s, live deck stretch=0.3 rot=-14,-38,0
+   PASS  recording finished: {"url":"/exports/s6-turntable-3q-20261215-144856.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-turntable-3q-20261215-144856.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 634277 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-56f6b07762522161
+   contact sheet: build/checks/S6-turntable-3q.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 51.8 ms per frame; fit distance 5.098 .. 5.098
+   centre x  range  286.4 .. 353.7  px | frame to frame: step max 4.96% @37, bend max 3.12% @7 | dense step max 0.63% @6.375 (median 0.12%)
+   centre y  range  159.8 .. 180    px | frame to frame: step max 0.46% @20, bend max 0.61% @51 | dense step max 0.06% @20.625 (median 0.04%)
+   width     range    342 .. 589    px | frame to frame: step max 7.42% @35, bend max 5.24% @35 | dense step max 0.99% @7.5 (median 0.26%)
+   height    range  230.7 .. 304.7  px | frame to frame: step max 1.91% @21, bend max 2.55% @51 | dense step max 0.24% @51.5 (median 0.12%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 0.99%
+   info: between consecutive frames the box changes by at most 7.42% of the frame width (over 3%: the speed of the move, not a jump); the pixel box of the frames (glass outlines and specks included) by up to 7.34%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.8% (left, frame 28)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.8% (left, at frame 18.875)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 3.59% (left, frame 19)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.81% (right, frame 14)
+   PASS  layers shown: 13 (want 13)
+   PASS  video.js THREE_QUARTER is the stage's own quaternion for rot (-14, -38, 0): 0 deg apart
+   PASS  turntable turns from the live view as it stands: equal; stretch it ends at 0.3 (live 0.3)
+   info: the deck fills 84.7% of the width, 84% of the height in frame 0, 87.9% of the width, 82.9% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  loop closes: the frame at u = 1 equals frame 0: max channel diff 0, 0 px differ at all, 0 by more than 2 (the renderer drawing frame 0 a second time: max 0, 0 px differ at all)
+   PASS  last frame is not a copy of frame 0: mean diff 11.577 (typical consecutive step 9.983)
+   PASS  every turn step is exactly 360/total degrees, last one included: 6 .. 6 deg (want 6); last step 6
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 11.3 s
+
+== open-3q: open, 640x360, 2 s, live deck stretch=0.3 rot=-14,-38,0
+   PASS  recording finished: {"url":"/exports/s6-open-3q-20261215-144937.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-3q-20261215-144937.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 434825 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-fc267815d43e584e
+   contact sheet: build/checks/S6-open-3q.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 62.4 ms per frame; fit distance 2.549 .. 4.549
+   centre x  range    319 .. 322.1  px | frame to frame: step max 0.13% @22, bend max 0.1% @22 | dense step max 0.03% @21.375 (median 0%)
+   centre y  range  176.5 .. 180    px | frame to frame: step max 0.22% @27, bend max 0.2% @27 | dense step max 0.04% @26.75 (median 0%)
+   width     range  446.4 .. 603.8  px | frame to frame: step max 1.84% @32, bend max 0.59% @25 | dense step max 0.23% @31.25 (median 0.07%)
+   height    range  289.6 .. 339.6  px | frame to frame: step max 0.61% @32, bend max 0.34% @25 | dense step max 0.08% @31.25 (median 0.03%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 0.23%
+   info: between consecutive frames the box changes by at most 1.84% of the frame width (within 3% as well); the pixel box of the frames (glass outlines and specks included) by up to 1.88%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (top, frame 0)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.83% (top, at frame 0)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 4.38% (right, frame 47)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.5% (top, frame 0)
+   PASS  layers shown: 13 (want 13)
+   PASS  video.js THREE_QUARTER is the stage's own quaternion for rot (-14, -38, 0): 0 deg apart
+   PASS  live view is 40.4 deg from straight-on: the move ends at it: equal; stretch it ends at 0.3 (live 0.3)
+   info: the deck fills 84.9% of the width, 94.3% of the height in frame 0, 94.3% of the width, 94.2% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 12 s
+
+== openturn-3q: openTurn, 640x360, 2 s, live deck stretch=0.3 rot=-14,-38,0
+   PASS  recording finished: {"url":"/exports/s6-openturn-3q-20261215-145017.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-3q-20261215-145017.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 594331 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-fa509878e4b2dfce
+   contact sheet: build/checks/S6-openturn-3q.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 54.5 ms per frame; fit distance 3.085 .. 5.098
+   centre x  range  286.5 .. 353.5  px | frame to frame: step max 6.69% @28, bend max 6.48% @27 | dense step max 1.05% @27.875 (median 0.07%)
+   centre y  range  159.8 .. 180    px | frame to frame: step max 0.76% @56, bend max 1.22% @55 | dense step max 0.1% @56.25 (median 0.03%)
+   width     range  343.1 .. 589    px | frame to frame: step max 11.93% @45, bend max 9.75% @45 | dense step max 1.63% @27.125 (median 0.33%)
+   height    range  230.7 .. 304.7  px | frame to frame: step max 3.12% @56, bend max 5.03% @55 | dense step max 0.41% @54.75 (median 0.16%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 1.63%
+   info: between consecutive frames the box changes by at most 11.93% of the frame width (over 3%: the speed of the move, not a jump); the pixel box of the frames (glass outlines and specks included) by up to 11.88%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (right, frame 51)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.8% (right, at frame 38.25)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 3.59% (right, frame 51)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.81% (right, frame 33)
+   PASS  layers shown: 13 (want 13)
+   PASS  video.js THREE_QUARTER is the stage's own quaternion for rot (-14, -38, 0): 0 deg apart
+   PASS  live view is 40.4 deg from straight-on: the move ends at it: equal; stretch it ends at 0.3 (live 0.3)
+   info: the deck fills 70.1% of the width, 77.9% of the height in frame 0, 89.5% of the width, 82% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 11.7 s
+
+== open-flat: open, 640x360, 2 s, live deck stretch=0 rot=0,0,0
+   PASS  recording finished: {"url":"/exports/s6-open-flat-20261215-145108.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-flat-20261215-145108.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 439803 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-8b768d54014e7f2a
+   contact sheet: build/checks/S6-open-flat.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 79 ms per frame; fit distance 2.549 .. 4.304
+   centre x  range  319.2 .. 321.3  px | frame to frame: step max 0.1% @22, bend max 0.1% @21 | dense step max 0.03% @21.375 (median 0%)
+   centre y  range  177.2 .. 180    px | frame to frame: step max 0.19% @27, bend max 0.18% @27 | dense step max 0.03% @26.75 (median 0%)
+   width     range    451 .. 577    px | frame to frame: step max 1.49% @32, bend max 0.52% @25 | dense step max 0.19% @31.625 (median 0.06%)
+   height    range  295.8 .. 339.6  px | frame to frame: step max 0.54% @32, bend max 0.34% @26 | dense step max 0.07% @31.375 (median 0.03%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 0.19%
+   info: between consecutive frames the box changes by at most 1.49% of the frame width (within 3% as well); the pixel box of the frames (glass outlines and specks included) by up to 1.56%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (top, frame 0)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.83% (top, at frame 0)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 4.72% (top, frame 44)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.5% (top, frame 0)
+   PASS  layers shown: 13 (want 13)
+   PASS  live view is 0 deg from straight-on: the move ends at the three-quarter view: equal; stretch it ends at 0.27 (live 0)
+   info: the deck fills 84.9% of the width, 94.3% of the height in frame 0, 90.2% of the width, 94.3% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 21.8 s
+
+== openturn-flat: openTurn, 640x360, 2 s, live deck stretch=0 rot=0,0,0
+   PASS  recording finished: {"url":"/exports/s6-openturn-flat-20261215-145227.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-flat-20261215-145227.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 652491 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-97228b88878d058c
+   contact sheet: build/checks/S6-openturn-flat.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 71.5 ms per frame; fit distance 3.085 .. 4.475
+   centre x  range  286.7 .. 353.8  px | frame to frame: step max 6.74% @28, bend max 6.8% @27 | dense step max 0.96% @27.875 (median 0.08%)
+   centre y  range  160.9 .. 180    px | frame to frame: step max 0.81% @56, bend max 1.29% @55 | dense step max 0.11% @37.25 (median 0.03%)
+   width     range  387.6 .. 589    px | frame to frame: step max 10.97% @45, bend max 10.23% @45 | dense step max 1.51% @28.625 (median 0.32%)
+   height    range  254.8 .. 327.3  px | frame to frame: step max 2.99% @56, bend max 4.82% @55 | dense step max 0.39% @36.75 (median 0.15%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 1.51%
+   info: between consecutive frames the box changes by at most 10.97% of the frame width (over 3%: the speed of the move, not a jump); the pixel box of the frames (glass outlines and specks included) by up to 10.94%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (right, frame 39)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.8% (right, at frame 32.25)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 3.91% (left, frame 35)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.81% (right, frame 32)
+   PASS  layers shown: 13 (want 13)
+   PASS  live view is 0 deg from straight-on: the move ends at the three-quarter view: equal; stretch it ends at 0.27 (live 0)
+   info: the deck fills 70.1% of the width, 77.9% of the height in frame 0, 90.8% of the width, 89.3% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 21.6 s
+
+== open-3layers: open, 640x360, 2 s, live deck stretch=0 rot=0,0,0, layers 0,6,7
+   PASS  recording finished: {"url":"/exports/s6-open-3layers-20261215-145340.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-3layers-20261215-145340.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 181517 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-b976f32040cbcb33
+   contact sheet: build/checks/S6-open-3layers.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 53.7 ms per frame; fit distance 2.546 .. 3.868
+   centre x  range  319.2 .. 320.2  px | frame to frame: step max 0.06% @22, bend max 0.08% @21 | dense step max 0.02% @21.375 (median 0%)
+   centre y  range  178.3 .. 180    px | frame to frame: step max 0.13% @27, bend max 0.12% @27 | dense step max 0.02% @26.75 (median 0%)
+   width     range  456.9 .. 543.4  px | frame to frame: step max 1.25% @21, bend max 0.34% @25 | dense step max 0.16% @21 (median 0.04%)
+   height    range  307.8 .. 339.6  px | frame to frame: step max 0.39% @32, bend max 0.32% @26 | dense step max 0.05% @31.5 (median 0.02%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 0.16%
+   info: between consecutive frames the box changes by at most 1.25% of the frame width (within 3% as well); the pixel box of the frames (glass outlines and specks included) by up to 1.25%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (top, frame 0)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.83% (top, at frame 0)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 5% (top, frame 44)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.5% (top, frame 0)
+   PASS  layers shown: 3 (want 3)
+   PASS  live view is 0 deg from straight-on: the move ends at the three-quarter view: equal; stretch it ends at 0.6 (live 0)
+   info: the deck fills 84.9% of the width, 94.3% of the height in frame 0, 80.8% of the width, 94.3% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 11.3 s
+
+== openturn-3layers: openTurn, 640x360, 2 s, live deck stretch=0 rot=0,0,0, layers 0,6,7
+   PASS  recording finished: {"url":"/exports/s6-openturn-3layers-20261215-145420.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-3layers-20261215-145420.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 263507 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-20752068eb5999cc
+   contact sheet: build/checks/S6-openturn-3layers.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 45.1 ms per frame; fit distance 3.085 .. 3.876
+   centre x  range  294.6 .. 343.7  px | frame to frame: step max 4.92% @46, bend max 5.54% @27 | dense step max 0.65% @27.625 (median 0.09%)
+   centre y  range  168.8 .. 180    px | frame to frame: step max 0.65% @38, bend max 1.05% @37 | dense step max 0.09% @37.75 (median 0.03%)
+   width     range  414.2 .. 520.2  px | frame to frame: step max 7.29% @45, bend max 8.08% @45 | dense step max 1.02% @45 (median 0.23%)
+   height    range  276.9 .. 339.6  px | frame to frame: step max 2.2% @56, bend max 3.57% @55 | dense step max 0.3% @36.75 (median 0.12%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 1.02%
+   info: between consecutive frames the box changes by at most 7.29% of the frame width (over 3%: the speed of the move, not a jump); the pixel box of the frames (glass outlines and specks included) by up to 7.34%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (top, frame 32)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.81% (bottom, at frame 50.25)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 5% (top, frame 22)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.78% (top, frame 22)
+   PASS  layers shown: 3 (want 3)
+   PASS  live view is 0 deg from straight-on: the move ends at the three-quarter view: equal; stretch it ends at 0.6 (live 0)
+   info: the deck fills 70.1% of the width, 77.8% of the height in frame 0, 81.3% of the width, 94.3% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 10.4 s
+
+== open-2layers: open, 640x360, 2 s, live deck stretch=0 rot=0,0,0, layers 0,6
+   PASS  recording finished: {"url":"/exports/s6-open-2layers-20261215-145502.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-2layers-20261215-145502.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 123754 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-e839cc548672a078
+   contact sheet: build/checks/S6-open-2layers.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 52.4 ms per frame; fit distance 2.546 .. 3.472
+   centre x  range  319.5 .. 320    px | frame to frame: step max 0.02% @25, bend max 0.03% @24 | dense step max 0.01% @21.375 (median 0%)
+   centre y  range  179.2 .. 180    px | frame to frame: step max 0.05% @27, bend max 0.05% @27 | dense step max 0.01% @26.75 (median 0%)
+   width     range  445.8 .. 543.4  px | frame to frame: step max 1.11% @24, bend max 0.19% @26 | dense step max 0.14% @21.125 (median 0.01%)
+   height    range  320.3 .. 339.6  px | frame to frame: step max 0.24% @32, bend max 0.16% @26 | dense step max 0.03% @31.625 (median 0.01%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 0.14%
+   info: between consecutive frames the box changes by at most 1.11% of the frame width (within 3% as well); the pixel box of the frames (glass outlines and specks included) by up to 1.25%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (top, frame 0)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.83% (top, at frame 0)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 5.28% (top, frame 43)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.5% (top, frame 0)
+   PASS  layers shown: 2 (want 2)
+   PASS  live view is 0 deg from straight-on: the move ends at the three-quarter view: equal; stretch it ends at 0.6 (live 0)
+   info: the deck fills 84.9% of the width, 94.3% of the height in frame 0, 70.2% of the width, 94.3% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 10.5 s
+
+== openturn-2layers: openTurn, 640x360, 2 s, live deck stretch=0 rot=0,0,0, layers 0,6
+   PASS  recording finished: {"url":"/exports/s6-openturn-2layers-20261215-145540.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-2layers-20261215-145540.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 187849 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-bfefbe8282d7c0f4
+   contact sheet: build/checks/S6-openturn-2layers.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 47.8 ms per frame; fit distance 3.085 .. 3.576
+   centre x  range  301.1 .. 338.8  px | frame to frame: step max 4.01% @37, bend max 3.85% @36 | dense step max 0.78% @36.875 (median 0.03%)
+   centre y  range    164 .. 180    px | frame to frame: step max 0.62% @29, bend max 1% @28 | dense step max 0.08% @28.75 (median 0.03%)
+   width     range  237.2 .. 450.9  px | frame to frame: step max 9.2% @54, bend max 10.95% @37 | dense step max 1.29% @55.375 (median 0.14%)
+   height    range  280.2 .. 339.6  px | frame to frame: step max 2.35% @29, bend max 3.79% @28 | dense step max 0.31% @27.75 (median 0.09%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 1.29%
+   info: between consecutive frames the box changes by at most 9.2% of the frame width (over 3%: the speed of the move, not a jump); the pixel box of the frames (glass outlines and specks included) by up to 9.22%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (bottom, frame 34)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.83% (bottom, at frame 57.5)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 5.28% (top, frame 33)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 3.06% (top, frame 33)
+   PASS  layers shown: 2 (want 2)
+   PASS  live view is 0 deg from straight-on: the move ends at the three-quarter view: equal; stretch it ends at 0.6 (live 0)
+   info: the deck fills 70.1% of the width, 77.8% of the height in frame 0, 65.1% of the width, 93.3% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 9.9 s
+
+== open-1layer-portrait: open, 1080x1920, 2 s, live deck stretch=0 rot=0,0,0, layers 6
+   PASS  recording finished: {"url":"/exports/s6-open-1layer-portrait-20261215-145638.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-1layer-portrait-20261215-145638.mp4"}
+   ffprobe: h264 yuv420p 1080x1920 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 131612 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 1080x1920 (want 1080x1920)
+   PASS  temp folder gone: /tmp/nb3-video-4d89500a611b02f2
+   contact sheet: build/checks/S6-open-1layer-portrait.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 189.7 ms per frame; fit distance 5.787 .. 7.258
+   centre x  range    540 .. 540    px | frame to frame: step max 0% @27, bend max 0% @36 | dense step max 0% @48.875 (median 0%)
+   centre y  range    960 .. 960    px | frame to frame: step max 0% @32, bend max 0% @32 | dense step max 0% @39.875 (median 0%)
+   width     range 1018.9 .. 1018.9 px | frame to frame: step max 0% @40, bend max 0% @40 | dense step max 0% @48.875 (median 0%)
+   height    range  636.8 .. 962.9  px | frame to frame: step max 1.75% @29, bend max 0.27% @25 | dense step max 0.22% @28.375 (median 0.02%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 0.22%
+   info: between consecutive frames the box changes by at most 1.75% of the frame width (within 3% as well); the pixel box of the frames (glass outlines and specks included) by up to 1.76%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (right, frame 0)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.83% (right, at frame 42.875)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 6.3% (right, frame 0)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.59% (left, frame 0)
+   PASS  layers shown: 1 (want 1)
+   PASS  live view is 0 deg from straight-on: the move ends at the three-quarter view: equal; stretch it ends at 0.6 (live 0)
+   info: the deck fills 94.3% of the width, 33.2% of the height in frame 0, 94.3% of the width, 50.2% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 31.2 s
+
+== openturn-1layer-portrait: openTurn, 1080x1920, 2 s, live deck stretch=0 rot=0,0,0, layers 6
+   PASS  recording finished: {"url":"/exports/s6-openturn-1layer-portrait-20261215-145832.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-1layer-portrait-20261215-145832.mp4"}
+   ffprobe: h264 yuv420p 1080x1920 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 247421 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 1080x1920 (want 1080x1920)
+   PASS  temp folder gone: /tmp/nb3-video-f84573fc994f2982
+   contact sheet: build/checks/S6-openturn-1layer-portrait.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 172.4 ms per frame; fit distance 7.241 .. 7.346
+   centre x  range  522.1 .. 558.7  px | frame to frame: step max 0.59% @37, bend max 0.24% @24 | dense step max 0.15% @36.875 (median 0.03%)
+   centre y  range  931.6 .. 960    px | frame to frame: step max 0.43% @8, bend max 0.57% @28 | dense step max 0.06% @30.25 (median 0.03%)
+   width     range   35.8 .. 1018.9 px | frame to frame: step max 16.38% @56, bend max 26.25% @55 | dense step max 2.07% @54.75 (median 0.49%)
+   height    range  619.3 .. 853.6  px | frame to frame: step max 3.84% @29, bend max 6.15% @28 | dense step max 0.48% @27.75 (median 0.17%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 2.07%
+   info: between consecutive frames the box changes by at most 16.38% of the frame width (over 3%: the speed of the move, not a jump); the pixel box of the frames (glass outlines and specks included) by up to 16.39%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (right, frame 0)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.77% (right, at frame 45.25)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 6.3% (right, frame 0)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.59% (left, frame 0)
+   PASS  layers shown: 1 (want 1)
+   PASS  live view is 0 deg from straight-on: the move ends at the three-quarter view: equal; stretch it ends at 0.6 (live 0)
+   info: the deck fills 94.3% of the width, 33.2% of the height in frame 0, 63.2% of the width, 41.2% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 29.2 s
+
+== open-wall: open, 640x360, 2 s, live deck stretch=1 rot=-14,-38,0
+   PASS  recording finished: {"url":"/exports/s6-open-wall-20261215-150003.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-wall-20261215-150003.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 313515 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-c0ccf8405f4a9cd4
+   contact sheet: build/checks/S6-open-wall.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 63 ms per frame; fit distance 2.549 .. 12.135
+   centre x  range  317.8 .. 344.8  px | frame to frame: step max 1.18% @27, bend max 0.84% @25 | dense step max 0.18% @27.25 (median 0%)
+   centre y  range  168.5 .. 181.7  px | frame to frame: step max 0.7% @25, bend max 0.74% @25 | dense step max 0.19% @31.375 (median 0%)
+   width     range  341.4 .. 543.4  px | frame to frame: step max 8.88% @27, bend max 7.33% @27 | dense step max 1.17% @27.25 (median 0.13%)
+   height    range  128.9 .. 339.6  px | frame to frame: step max 5.74% @29, bend max 5.42% @27 | dense step max 0.78% @27.875 (median 0.13%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 1.17%
+   info: between consecutive frames the box changes by at most 8.88% of the frame width (over 3%: the speed of the move, not a jump); the pixel box of the frames (glass outlines and specks included) by up to 8.91%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (top, frame 0)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.83% (top, at frame 0)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 3.61% (bottom, frame 50)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.5% (top, frame 0)
+   PASS  layers shown: 13 (want 13)
+   PASS  video.js THREE_QUARTER is the stage's own quaternion for rot (-14, -38, 0): 0 deg apart
+   PASS  live view is 40.4 deg from straight-on: the move ends at it: equal; stretch it ends at 1 (live 1)
+   info: the deck fills 84.9% of the width, 94.3% of the height in frame 0, 62.3% of the width, 94.3% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 10 s
+
+== openturn-wall: openTurn, 640x360, 2 s, live deck stretch=1 rot=-14,-38,0
+   PASS  recording finished: {"url":"/exports/s6-openturn-wall-20261215-150033.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-wall-20261215-150033.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 286026 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-2647ed039071eeb9
+   contact sheet: build/checks/S6-openturn-wall.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 55.7 ms per frame; fit distance 3.086 .. 14.409
+   centre x  range  278.7 .. 342.2  px | frame to frame: step max 2.23% @16, bend max 3.36% @14 | dense step max 0.38% @14.625 (median 0.09%)
+   centre y  range    148 .. 183.6  px | frame to frame: step max 2.39% @14, bend max 3.09% @15 | dense step max 0.7% @14.25 (median 0.01%)
+   width     range   17.6 .. 477.8  px | frame to frame: step max 13.3% @56, bend max 21.27% @55 | dense step max 1.96% @14.125 (median 0.75%)
+   height    range    111 .. 339.6  px | frame to frame: step max 8.19% @16, bend max 6.42% @15 | dense step max 1.09% @15.125 (median 0.13%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 1.96%
+   info: between consecutive frames the box changes by at most 13.3% of the frame width (over 3%: the speed of the move, not a jump); the pixel box of the frames (glass outlines and specks included) by up to 13.44%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (top, frame 37)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.83% (bottom, at frame 54.75)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 3.89% (bottom, frame 38)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.78% (top, frame 36)
+   PASS  layers shown: 13 (want 13)
+   PASS  video.js THREE_QUARTER is the stage's own quaternion for rot (-14, -38, 0): 0 deg apart
+   PASS  live view is 40.4 deg from straight-on: the move ends at it: equal; stretch it ends at 1 (live 1)
+   info: the deck fills 70.1% of the width, 77.9% of the height in frame 0, 50.9% of the width, 91.2% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 9.4 s
+
+== turntable-wall: turntable, 640x360, 2 s, live deck stretch=1 rot=-14,-38,0
+   PASS  recording finished: {"url":"/exports/s6-turntable-wall-20261215-150101.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-turntable-wall-20261215-150101.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 247242 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-aa35b1593f80bc6e
+   contact sheet: build/checks/S6-turntable-wall.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 44 ms per frame; fit distance 12.811 .. 12.811
+   centre x  range  297.7 .. 342    px | frame to frame: step max 0.77% @22, bend max 0.2% @44 | dense step max 0.12% @37.25 (median 0.06%)
+   centre y  range    180 .. 183.6  px | frame to frame: step max 0.1% @6, bend max 0.14% @6 | dense step max 0.01% @6.5 (median 0%)
+   width     range   17.2 .. 477.8  px | frame to frame: step max 8% @53, bend max 10.76% @21 | dense step max 1.01% @52 (median 0.67%)
+   height    range  294.7 .. 339.6  px | frame to frame: step max 0.81% @6, bend max 1.09% @6 | dense step max 0.1% @6.5 (median 0.06%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 1.01%
+   info: between consecutive frames the box changes by at most 8% of the frame width (over 3%: the speed of the move, not a jump); the pixel box of the frames (glass outlines and specks included) by up to 7.97%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (bottom, frame 51)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.83% (bottom, at frame 21.375)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 3.89% (bottom, frame 50)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.78% (top, frame 19)
+   PASS  layers shown: 13 (want 13)
+   PASS  video.js THREE_QUARTER is the stage's own quaternion for rot (-14, -38, 0): 0 deg apart
+   PASS  turntable turns from the live view as it stands: equal; stretch it ends at 1 (live 1)
+   info: the deck fills 59.6% of the width, 89.6% of the height in frame 0, 54.6% of the width, 90.6% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  loop closes: the frame at u = 1 equals frame 0: max channel diff 0, 0 px differ at all, 0 by more than 2 (the renderer drawing frame 0 a second time: max 0, 0 px differ at all)
+   PASS  last frame is not a copy of frame 0: mean diff 4.274 (typical consecutive step 4.26)
+   PASS  every turn step is exactly 360/total degrees, last one included: 6 .. 6 deg (want 6); last step 6
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 7.7 s
+
+== turntable-720p: turntable, 1280x720, 2 s, live deck stretch=0.3 rot=-14,-38,0
+   PASS  recording finished: {"url":"/exports/s6-turntable-720p-20261215-150143.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-turntable-720p-20261215-150143.mp4"}
+   ffprobe: h264 yuv420p 1280x720 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 1472778 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 1280x720 (want 1280x720)
+   PASS  temp folder gone: /tmp/nb3-video-2b8da3e325014b11
+   contact sheet: build/checks/S6-turntable-720p.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 144.4 ms per frame; fit distance 5.098 .. 5.098
+   centre x  range  572.8 .. 707.4  px | frame to frame: step max 4.96% @37, bend max 3.12% @7 | dense step max 0.63% @6.375 (median 0.12%)
+   centre y  range  319.5 .. 360    px | frame to frame: step max 0.46% @20, bend max 0.61% @51 | dense step max 0.06% @20.625 (median 0.04%)
+   width     range    684 .. 1178   px | frame to frame: step max 7.42% @35, bend max 5.24% @35 | dense step max 0.99% @7.5 (median 0.26%)
+   height    range  461.3 .. 609.5  px | frame to frame: step max 1.91% @21, bend max 2.55% @51 | dense step max 0.24% @51.5 (median 0.12%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 0.99%
+   info: between consecutive frames the box changes by at most 7.42% of the frame width (over 3%: the speed of the move, not a jump); the pixel box of the frames (glass outlines and specks included) by up to 7.34%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.8% (left, frame 28)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.8% (left, at frame 18.875)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 3.59% (left, frame 19)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.81% (right, frame 15)
+   PASS  layers shown: 13 (want 13)
+   PASS  video.js THREE_QUARTER is the stage's own quaternion for rot (-14, -38, 0): 0 deg apart
+   PASS  turntable turns from the live view as it stands: equal; stretch it ends at 0.3 (live 0.3)
+   info: the deck fills 84.7% of the width, 84% of the height in frame 0, 87.9% of the width, 82.9% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  loop closes: the frame at u = 1 equals frame 0: max channel diff 0, 0 px differ at all, 0 by more than 2 (the renderer drawing frame 0 a second time: max 0, 0 px differ at all)
+   PASS  last frame is not a copy of frame 0: mean diff 11.847 (typical consecutive step 10.372)
+   PASS  every turn step is exactly 360/total degrees, last one included: 6 .. 6 deg (want 6); last step 6
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 24.3 s
+
+== turntable-4s: turntable, 640x360, 4 s, live deck stretch=0.3 rot=-14,-38,0
+   PASS  recording finished: {"url":"/exports/s6-turntable-4s-20261215-150302.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-turntable-4s-20261215-150302.mp4"}
+   ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=120 space bt709 / primaries bt709 / transfer bt709 / range tv, 4 s, 1057663 bytes
+   PASS  frame count: 120 (want 120)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 640x360 (want 640x360)
+   PASS  temp folder gone: /tmp/nb3-video-4da626fbe3c306b2
+   contact sheet: build/checks/S6-turntable-4s.png (frames 0, 17, 34, 51, 68, 85, 102, 119)
+   PASS  every frame drawn and measured: 120 boxes, 0 empty
+   drawing: 62.9 ms per frame; fit distance 5.098 .. 5.098
+   centre x  range  286.3 .. 353.7  px | frame to frame: step max 2.51% @13, bend max 1.54% @15 | dense step max 0.31% @12.75 (median 0.06%)
+   centre y  range  159.3 .. 180    px | frame to frame: step max 0.24% @42, bend max 0.3% @103 | dense step max 0.03% @41.125 (median 0.02%)
+   width     range  341.2 .. 589    px | frame to frame: step max 3.86% @76, bend max 2.81% @75 | dense step max 0.5% @10.625 (median 0.13%)
+   height    range  228.6 .. 304.7  px | frame to frame: step max 0.97% @104, bend max 1.3% @103 | dense step max 0.12% @102.625 (median 0.06%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 0.5%
+   info: between consecutive frames the box changes by at most 3.86% of the frame width (over 3%: the speed of the move, not a jump); the pixel box of the frames (glass outlines and specks included) by up to 3.75%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.8% (left, frame 56)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.8% (right, at frame 47.625)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 3.59% (left, frame 38)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.81% (right, frame 28)
+   PASS  layers shown: 13 (want 13)
+   PASS  video.js THREE_QUARTER is the stage's own quaternion for rot (-14, -38, 0): 0 deg apart
+   PASS  turntable turns from the live view as it stands: equal; stretch it ends at 0.3 (live 0.3)
+   info: the deck fills 84.7% of the width, 84% of the height in frame 0, 86.4% of the width, 83.5% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  loop closes: the frame at u = 1 equals frame 0: max channel diff 0, 0 px differ at all, 0 by more than 2 (the renderer drawing frame 0 a second time: max 0, 0 px differ at all)
+   PASS  last frame is not a copy of frame 0: mean diff 7.723 (typical consecutive step 6.706)
+   PASS  every turn step is exactly 360/total degrees, last one included: 3 .. 3 deg (want 3); last step 3
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 25.8 s
+
+== open-portrait: open, 1080x1920, 2 s, live deck stretch=0.3 rot=-14,-38,0
+   PASS  recording finished: {"url":"/exports/s6-open-portrait-20261215-150443.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-portrait-20261215-150443.mp4"}
+   ffprobe: h264 yuv420p 1080x1920 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 875769 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 1080x1920 (want 1080x1920)
+   PASS  temp folder gone: /tmp/nb3-video-6c7bbd7cacbffd34
+   contact sheet: build/checks/S6-open-portrait.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 276.2 ms per frame; fit distance 7.244 .. 14.202
+   centre x  range  539.8 .. 541.7  px | frame to frame: step max 0.03% @26, bend max 0.02% @33 | dense step max 0% @31.75 (median 0%)
+   centre y  range  956.6 .. 960    px | frame to frame: step max 0.04% @19, bend max 0.04% @18 | dense step max 0.01% @18.875 (median 0%)
+   width     range  790.1 .. 1018.9 px | frame to frame: step max 1.65% @19, bend max 0.54% @25 | dense step max 0.21% @18.625 (median 0.08%)
+   height    range  510.6 .. 636.8  px | frame to frame: step max 0.91% @18, bend max 0.22% @25 | dense step max 0.12% @18 (median 0.03%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 0.21%
+   info: between consecutive frames the box changes by at most 1.65% of the frame width (within 3% as well); the pixel box of the frames (glass outlines and specks included) by up to 1.67%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (right, frame 0)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.83% (right, at frame 0)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 4.26% (right, frame 48)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.59% (left, frame 0)
+   PASS  layers shown: 13 (want 13)
+   PASS  video.js THREE_QUARTER is the stage's own quaternion for rot (-14, -38, 0): 0 deg apart
+   PASS  live view is 40.4 deg from straight-on: the move ends at it: equal; stretch it ends at 0.3 (live 0.3)
+   info: the deck fills 94.3% of the width, 33.2% of the height in frame 0, 94.3% of the width, 30.2% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 40.9 s
+
+== openturn-square: openTurn, 1080x1080, 2 s, live deck stretch=0.3 rot=-14,-38,0
+   PASS  recording finished: {"url":"/exports/s6-openturn-square-20261215-150635.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-square-20261215-150635.mp4"}
+   ffprobe: h264 yuv420p 1080x1080 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 1235557 bytes
+   PASS  frame count: 60 (want 60)
+   PASS  30 fps: 30/1 / 30/1
+   PASS  yuv420p: yuv420p
+   PASS  bt709 (colour matrix): bt709
+   PASS  size: 1080x1080 (want 1080x1080)
+   PASS  temp folder gone: /tmp/nb3-video-d6ee5199bca9dec6
+   contact sheet: build/checks/S6-openturn-square.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
+   PASS  every frame drawn and measured: 60 boxes, 0 empty
+   drawing: 167.3 ms per frame; fit distance 4.106 .. 8.848
+   centre x  range  507.3 .. 571.9  px | frame to frame: step max 4.44% @28, bend max 4.3% @27 | dense step max 0.99% @46.125 (median 0.04%)
+   centre y  range    520 .. 540    px | frame to frame: step max 0.45% @38, bend max 0.72% @55 | dense step max 0.06% @37.25 (median 0.02%)
+   width     range  533.1 .. 1011.6 px | frame to frame: step max 12.27% @45, bend max 17.44% @28 | dense step max 1.72% @27.375 (median 0.45%)
+   height    range  403.1 .. 632.3  px | frame to frame: step max 3.21% @56, bend max 5.17% @55 | dense step max 0.42% @54.75 (median 0.18%)
+   PASS  harness: the dense pass reproduces the recorded frames: largest difference 0 px
+   PASS  no jumps (the deck's projected box: centre, width, height change by <= 3% of the frame width between two samples 1/8 frame apart): worst 1.72%
+   info: between consecutive frames the box changes by at most 12.27% of the frame width (over 3%: the speed of the move, not a jump); the pixel box of the frames (glass outlines and specks included) by up to 12.31%
+   PASS  margin >= 2% on every side at every frame (the deck's projected box): min 2.83% (right, frame 39)
+   PASS  margin >= 2% also at the 7 samples between frames: min 2.8% (right, at frame 33.25)
+   PASS  margin >= 2% in the pixels of the pictures alone (glass outlines hidden): min 3.52% (left, frame 35)
+   PASS  margin >= 2% in the pixels of every frame as recorded (glass outlines drawn): min 2.78% (right, frame 33)
+   PASS  layers shown: 13 (want 13)
+   PASS  video.js THREE_QUARTER is the stage's own quaternion for rot (-14, -38, 0): 0 deg apart
+   PASS  live view is 40.4 deg from straight-on: the move ends at it: equal; stretch it ends at 0.3 (live 0.3)
+   info: the deck fills 93.7% of the width, 58.5% of the height in frame 0, 90.9% of the width, 47.4% of the height in the last frame
+   PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 26.5 s
+
+== abort: turntable, 640x360, 2 s, live deck stretch=0.3 rot=-14,-38,0, abort after frame 20
+   PASS  rejects with "Stopped.": {"error":"Stopped."}
+   PASS  stopped right after frame 20: 20 frames sent, last n=20
+   PASS  cancel sent for the job, no finish: cancel [200], finish 0
+   PASS  temp folder gone: /tmp/nb3-video-0148006cb3c0ec25
+   PASS  no file in exports/: none
+   PASS  live stage unchanged: equal
+   PASS  zero console errors: 0 from the console, page: ""
+   run took 4.3 s
+
+exports/ now: none of mine; files there that I did not make and did not find at the start: 0
+FAILURES: 0; findings in other modules: server 0, stage 0
