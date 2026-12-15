@@ -2,8 +2,9 @@
 // Params (CONTRACT section 9 names where they apply):
 //   state=empty|doc  w1=1  select=<index from the back>  tool=orbit|move|rotate|scale  theme=light|dark
 //   stretch=0..1  rot=x,y,z  zoom=n  fov=n  sheets=0|1  labels=0|1  spend=<dollars>
-//   busy=1  toast=1|ok|error|info  nokey=1  noffmpeg=1  menu=export|views|options|more|log|layer
-//   dialog=generate|split|rebuild|video|shortcuts  phase=progress|result|done|partial|error  empty=1  fail=1
+//   busy=1  toast=1|ok|error|info  nokey=1  noffmpeg=1  haskey=1 (a key saved in the browser)  envkey=1 (the server's .env has one)
+//   direct=1 (no-server mode)  keycheck=fail|nolimit (what Check the key answers)  menu=export|views|options|more|log|layer
+//   dialog=generate|split|rebuild|video|shortcuts|key|samples  phase=progress|result|done|partial|error  empty=1  fail=1
 //   stage=real  mounts S1's real Stage (WebGL) in place of the mock deck, to prove the shell against it
 // With any param present the page sets <html data-motion="off"> (see the inline script) and applies the state at once.
 import { createStore } from '../js/store.js';
@@ -126,7 +127,40 @@ async function main() {
   const saved = (file) => toast('Saved ' + file, { kind: 'ok' });
   const failing = () => { if (has('fail')) throw new Error('The picture could not be made. The request timed out.'); };
 
+  // The key actions of docs/KEY.md section 5, on a fake key store (nothing is stored anywhere).
+  const KEY_OK = /^[\x21-\x7e]{20,300}$/;
+  const mask = (k) => (k ? k.slice(0, 9) + '…' + k.slice(-4) : '');
+  const keyMode = { stored: has('haskey') ? 'sk-or-v1-0123456789abcdefa1b2' : '', envKey: has('envkey'), direct: has('direct') };
+  const syncCaps = () => store.setCaps({ browserKey: Boolean(keyMode.stored), openrouter: keyMode.envKey || Boolean(keyMode.stored) });
+  const SAMPLE_LIST = [
+    { id: 'paper-theatre', name: 'Paper theatre', note: '13 layers', file: './demo/paper-theatre.svg', thumb: null },
+    { id: 'lighthouse-layers', name: 'Lighthouse bay, split by Nano Banana 3', note: '4 layers', file: './samples/lighthouse-layers.svg', thumb: null },
+  ];
+
   const actions = {
+    showKey: rec('showKey', () => dialogs().key.open()),
+    keyInfo: () => ({ stored: mask(keyMode.stored), envKey: keyMode.envKey, direct: keyMode.direct }),
+    saveKey: rec('saveKey', async (key) => {
+      await wait(80);
+      if (!KEY_OK.test(String(key).trim())) throw new Error('That OpenRouter key does not look right. Paste it again.');
+      keyMode.stored = String(key).trim();
+      syncCaps();
+      toast('Key saved in this browser.', { kind: 'ok' });
+      return { stored: mask(keyMode.stored) };
+    }),
+    forgetKey: rec('forgetKey', () => {
+      keyMode.stored = '';
+      syncCaps();
+      toast('Key removed from this browser.');
+    }),
+    checkKey: rec('checkKey', async () => {
+      await wait(300);
+      if (str('keycheck') === 'fail') throw new Error('OpenRouter refused this key.');
+      return { ok: true, source: 'page', label: 'My test key', limit: 10, limitRemaining: str('keycheck') === 'nolimit' ? null : 4.2, usage: 5.8, isFreeTier: false };
+    }),
+    showSamples: rec('showSamples', () => dialogs().samples.open()),
+    listSamples: () => SAMPLE_LIST,
+    openSample: rec('openSample', (id) => toast('Opened ' + id, { kind: 'ok' })),
     openFilePicker: rec('openFilePicker', () => toast('The file picker opens here.')),
     openFiles: rec('openFiles', (files) => toast('Opened ' + (files[0] ? files[0].name : 'the file'), { kind: 'ok' })),
     addLayerFiles: rec('addLayerFiles', (files) => toast(files.length + ' layers added', { kind: 'ok' })),
@@ -235,7 +269,10 @@ async function main() {
   ctx.actions = actions;
 
   // state before the shell mounts, so the first render is the real first render
-  store.setCaps({ openrouter: !has('nokey'), gemini: false, ffmpeg: !has('noffmpeg') });
+  store.setCaps({
+    openrouter: !has('nokey') || has('haskey') || has('envkey'), gemini: false, ffmpeg: !has('noffmpeg'),
+    envKey: has('envkey'), browserKey: has('haskey'), direct: has('direct'),
+  });
   const empty = str('state') === 'empty';
   const single = has('w1');
   if (!empty) store.setDoc(single ? buildSingleDoc() : buildDoc());

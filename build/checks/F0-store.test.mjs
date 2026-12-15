@@ -122,4 +122,11 @@ t('busy / spend / caps', () => {
   assert.ok(Math.abs(store.state.spend - 0.05) < 1e-9); assert.equal(store.state.caps.openrouter, true); assert.equal(store.state.caps.gemini, false);
   assert.equal(store.state.busy.total, 3); assert.ok(log.some((e) => e[0] === 'spend')); assert.ok(log.some((e) => e[0] === 'caps'));
 });
+t('caps: the key flags default to false and merge (docs/KEY.md section 5)', () => {
+  const { store } = fresh();
+  assert.deepEqual(store.state.caps, { openrouter: false, gemini: false, ffmpeg: false, envKey: false, browserKey: false, direct: false });
+  store.setCaps({ browserKey: true, openrouter: true });
+  assert.equal(store.state.caps.browserKey, true); assert.equal(store.state.caps.envKey, false); assert.equal(store.state.caps.direct, false);
+  assert.equal(store.state.caps.openrouter, true);
+});
 console.log(`\n${passed} passed${process.exitCode ? ' -- FAILURES ABOVE' : ''}`);

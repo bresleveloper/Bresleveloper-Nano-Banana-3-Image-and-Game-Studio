@@ -14,7 +14,7 @@ on 11 Dec 2026 (`_v1/build/reports/W4.md`, `W5.md`); do not change them.
   out locally, proven on 11 Dec. The pipeline tries alpha first and falls back by itself.
 - Detect model (lists the parts of a picture, JSON out): `google/gemini-3.5-flash-lite`
   ($0.30 in / $2.50 out per 1M tokens — about a fifth of a cent per call).
-- The key lives in `Claude Movies\.env` (`OPENROUTER_API_KEY`). The server uses the first `.env` it
+- The key: the page may send its own in the header `X-OpenRouter-Key` (docs/KEY.md; `pickKey` in `server.js`; the page's key wins), else the one in `Claude Movies\.env` (`OPENROUTER_API_KEY`). The server uses the first `.env` it
   finds in the studio folder, one folder above it, or in `..\Claude Movies\` (the studio has sat next
   to that folder since 14 Dec 2026). It never reaches the browser, a log line, or stdout.
 - `GEMINI_API_KEY` is absent. The layered-SVG route stays in the server but nothing in the
@@ -50,7 +50,8 @@ be able to spend money through this server):
 
 | route | body | answer |
 |---|---|---|
-| `GET /api/status` | — | `{ ok:true, version:2, openrouter:bool, gemini:bool, ffmpeg:bool, imageModel, detectModel }` |
+| `GET /api/status` | — | `{ ok:true, version:2, openrouter:bool, openrouterEnv:bool, keyHeader:'X-OpenRouter-Key', gemini:bool, ffmpeg:bool, imageModel, detectModel }` (`openrouter` = `openrouterEnv`: a `.env` key exists) |
+| `GET /api/key` | header `X-OpenRouter-Key` or `.env` | `{ ok:true, source:'page'\|'env', label, limit, limitRemaining, usage, isFreeTier }` (free; not logged; docs/KEY.md §2) |
 | `POST /api/image` | `{ prompt, aspect?, size?, images?, background?, purpose? }` | `{ image, mediaType, cost, usage, ms }` |
 | `POST /api/detect` | `{ image, max? }` | `{ parts:[{name, description}], background, cost, usage, ms }` |
 | `POST /api/svg-layers` | `{ prompt, image?, aspect?, size? }` | `{ svg, preview, previewType, cost, usage, ms }` (v1's Gemini call, unchanged) |
@@ -108,8 +109,10 @@ Error sentences (exact). `{who}` = `Nano Banana 3` for `/api/image`, `The part f
 `/api/detect`. The answer's own HTTP status is the upstream one for 401, 402, 403 and 429 —
 the studio stops a many-call job at once on 401 / 402 / 403 (`isFatal` in `pipeline.js`) —
 and 502 for every other upstream failure:
-- no key → 503 `No OpenRouter key. Add OPENROUTER_API_KEY to Claude Movies\.env, then try again.`
-- upstream 401 → 401 `OpenRouter refused the key (401). Check OPENROUTER_API_KEY in Claude Movies\.env.`
+- no key (no header, no `.env`) → 503 `No OpenRouter key. Add yours with the Key button in the top bar.`
+- malformed `X-OpenRouter-Key` header → 400 `That OpenRouter key does not look right. Paste it again.`
+- upstream 401 → 401 `OpenRouter refused the key (401). Check it with the Key button.`
+- `/api/key`: upstream 401/403 → 401 `OpenRouter refused this key.`; unreachable → 502 `OpenRouter could not be reached. Try again.`; 10 s → 504
 - upstream 402 → 402 `OpenRouter says the balance is too low for this call (402).`
 - upstream 403 → 403 `{who} refused this request (403). {first 200 chars of its message}`
 - upstream 429 → 429 `{who} is busy (429). Wait a moment and try again.`
@@ -501,3 +504,10 @@ a screenshot is readable:
 - Detect: cheapest Gemini chat models with image in and JSON out — `gemini-2.5-flash-lite`
   $0.10/$0.40 (older generation, access caveats), `gemini-3.5-flash-lite` $0.30/$2.50
   (current, chosen).
+
+## Test-only environment variables (server.js, read once at start; added 15 Dec 2026 by KEY-S)
+- `NB3_OPENROUTER_BASE`: replaces `https://openrouter.ai/api/v1` (the images, chat and key URLs are built from it). Only an
+  `http://127.0.0.1…` or `http://localhost…` address is accepted; anything else is ignored. For a check's fake upstream. Not for use.
+- `NB3_LOG_FILE`: replaces `logs/calls.jsonl` as the call log. For a check that must not touch the real log. Not for use.
+- `NB3_PORT` (already there): the port.
+`require('./server.js')` now exports `{ upstreamFailure, pickKey }`.

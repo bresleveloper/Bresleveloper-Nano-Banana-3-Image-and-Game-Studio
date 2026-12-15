@@ -1,4 +1,4 @@
-// dialogs.js — createDialogs(ctx) → { generate, split, rebuild, video, shortcuts, log }, each { open(), close() } (DESIGN.md §6).
+// dialogs.js — createDialogs(ctx) → { generate, split, rebuild, video, shortcuts, log, key, samples }, each { open(), close() } (DESIGN.md §6).
 // Generate, Shortcuts and the call log live here; Split, Rebuild and Video have their own files.
 import { h, money, sentence, formatWhen, setDisabled, replace } from './dom.js';
 import { showModal } from './modal.js';
@@ -9,6 +9,8 @@ import { createSizeSeg, getSize } from './size.js';
 import { createSplit } from './dialog-split.js';
 import { createRebuild } from './dialog-rebuild.js';
 import { createVideo } from './dialog-video.js';
+import { createKey } from './dialog-key.js';
+import { createSamples } from './dialog-samples.js';
 
 const SHAPES = [
   { value: '1:1', label: 'Square', html: shapeGlyph(1, 1) },
@@ -185,7 +187,7 @@ function createLog({ ctx }) {
  * Creates every dialog.
  * @param {{store: object, actions: object}} ctx the shell context.
  * @param {{toast: Function}} env the toast function.
- * @returns {{generate: object, split: object, rebuild: object, video: object, shortcuts: object, log: object}}
+ * @returns {{generate: object, split: object, rebuild: object, video: object, shortcuts: object, log: object, key: object, samples: object}}
  *   each is `{ open(), close() }`; `log` is a popover under the spend button, the rest are modals.
  */
 export function createDialogs(ctx, env) {
@@ -197,5 +199,7 @@ export function createDialogs(ctx, env) {
     video: createVideo(e),
     shortcuts: createShortcuts(),
     log: createLog(e),
+    key: createKey(e),
+    samples: createSamples(e),
   };
 }

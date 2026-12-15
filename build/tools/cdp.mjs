@@ -79,6 +79,7 @@ export async function launch({ width = 1440, height = 900, scale = 1, timeout = 
 
     let seq = 0;
     const pending = new Map();
+    const listeners = new Map(); // CDP event name -> handlers (b.on)
     const errors = [];
     const logs = [];
     ws.addEventListener('message', (ev) => {
@@ -89,6 +90,7 @@ export async function launch({ width = 1440, height = 900, scale = 1, timeout = 
         if (m.error) p.rej(new Error('cdp: ' + m.error.message)); else p.res(m.result);
         return;
       }
+      if (m.method && listeners.has(m.method)) for (const fn of [...listeners.get(m.method)]) { try { fn(m.params); } catch {} }
       if (m.method === 'Runtime.exceptionThrown') {
         const d = m.params.exceptionDetails;
         errors.push((d.exception && d.exception.description) || d.text || 'exception');
@@ -118,6 +120,12 @@ export async function launch({ width = 1440, height = 900, scale = 1, timeout = 
       /** Other console output seen so far. */
       logs,
       send,
+      /** Subscribes to a raw CDP event, e.g. b.on('Fetch.requestPaused', fn). Returns a function that unsubscribes. */
+      on(method, fn) {
+        if (!listeners.has(method)) listeners.set(method, new Set());
+        listeners.get(method).add(fn);
+        return () => listeners.get(method).delete(fn);
+      },
       sleep,
       async goto(url, { waitFor = null, timeout: t = 15000 } = {}) {
         await send('Page.navigate', { url });

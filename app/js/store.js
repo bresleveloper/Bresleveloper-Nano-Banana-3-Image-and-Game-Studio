@@ -42,7 +42,7 @@ export function createStore() {
     },
     busy: null,
     spend: 0,
-    caps: { openrouter: false, gemini: false, ffmpeg: false },
+    caps: { openrouter: false, gemini: false, ffmpeg: false, envKey: false, browserKey: false, direct: false },
   };
   const listeners = new Map();
   const undoStack = [];
@@ -500,7 +500,7 @@ export function createStore() {
 
     /**
      * Merges into the capability flags.
-     * @param {{openrouter?: boolean, gemini?: boolean, ffmpeg?: boolean}} patch flags to set.
+     * @param {{openrouter?: boolean, gemini?: boolean, ffmpeg?: boolean, envKey?: boolean, browserKey?: boolean, direct?: boolean}} patch flags to set.
      */
     setCaps(patch = {}) {
       state.caps = { ...state.caps, ...patch };

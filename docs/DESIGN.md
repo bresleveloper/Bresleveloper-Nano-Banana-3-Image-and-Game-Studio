@@ -245,7 +245,14 @@ stage stays usable.
 **Drop veil** (`#dropVeil`): while files are dragged over the window — an accent dashed
 outline inset 10 px, radius 12, words "Drop to open". Drop → `actions.openFiles(files)`.
 
-## 6. Dialogs (`ui/dialogs.js`) — `createDialogs(ctx)` → `{ generate, split, rebuild, video, shortcuts, log }`
+## 6. Dialogs (`ui/dialogs.js`) — `createDialogs(ctx)` → `{ generate, split, rebuild, video, shortcuts, log, key, samples }`
+
+- **Key** (`ui/dialog-key.js`, 15 Dec; law: docs/KEY.md §6): 520 px modal. Intro line, the saved key (masked) with `Forget the key`,
+  the `.env` note (server mode only), the password field `Paste a key` with `Show`/`Hide`, `Check the key` with its free note under it,
+  one result line (error banner or a green `Key works · …` line), the link to openrouter.ai/keys; footer `Cancel` / primary `Save`.
+  Enter in the field saves. `actions.saveKey` rejecting keeps the dialog open with its sentence. The top bar's `Key` button is primary
+  while `caps.openrouter` is false. The top bar's `Open` is a split control: the chevron opens a menu `Open a file…` / `Samples…`.
+- **Samples** (`ui/dialog-samples.js`, owner SAMPLES): grid of cards, a card calls `actions.openSample(id)`.
 
 - **Generate**: textarea (5 rows) · Shape segmented · Size segmented · cost note
   (`actions.estimate('generate', {size})`) · Cancel / Generate → `actions.generate(...)`,
@@ -311,9 +318,10 @@ Archivo (not a fallback), yellow only where §1 allows.
 
 ## 8. Words (exact)
 
-**Top bar** — `NB3 Studio` · `Open` · `Generate` · `Split into layers` · `Rebuild` · `Export` ·
-tips: `Undo (Ctrl+Z)` · `Redo (Ctrl+Shift+Z)` · `Spent on Nano Banana 3 this session. Click for the calls.` ·
-`Shortcuts (?)` · `No OpenRouter key in .env`.
+**Top bar** — `NB3 Studio` · `Open` · `Generate` · `Split into layers` · `Rebuild` · `Export` · `Key` ·
+tips: `OpenRouter key` · `Open a file or a sample` · `Undo (Ctrl+Z)` · `Redo (Ctrl+Shift+Z)` · `Spent on Nano Banana 3 this session. Click for the calls.` ·
+`Shortcuts (?)` · `Add your OpenRouter key first: the Key button in the top bar.`
+**Open menu** (the chevron beside `Open`) — `Open a file…` (Ctrl+O) · `Samples…`.
 **Export menu** — `View as PNG` (Ctrl+E) · `View as PNG, no background` · `Flat picture as PNG` ·
 `Layered SVG` · `Project file` (Ctrl+S) · `Video of a move…` · tip without ffmpeg: `ffmpeg was not found on this PC, so video is off.`
 **Tools** — `Turn the view (O)` · `Move a layer (M)` · `Rotate a layer (R)` · `Scale a layer (S)`.
@@ -332,7 +340,7 @@ tip `Keep proportions` · `Opacity` · `Reset` · `Centre` · `Locked. Unlock it
 none selected: `Picture` · `Size` · `{w} × {h} px` · `Layers` · `On the stage` · `Drag: turn the deck` ·
 `Shift + drag: roll it` · `Right-drag: slide the view` · `Scroll: zoom` · `Click a part: select its layer`.
 **Empty** — `Drop a picture or a layered SVG` · `PNG, JPG, WebP, SVG or a saved project.` ·
-`Open a file` · `Load the demo` · `Generate a picture` · veil: `Drop to open`.
+`Open a file` · `Open a sample` · `Load the demo` · `Generate a picture` · `Add your OpenRouter key` (only while no key is usable) · veil: `Drop to open`.
 **Generate** — `Generate a picture` · placeholder `Describe the picture. Separate things at different distances split best.` ·
 `Shape`: `Square` `Portrait` `Landscape` `Wide` `Tall` (1:1, 3:4, 4:3, 16:9, 9:16) · `Size`: `1K` `2K` `4K` ·
 `One Nano Banana 3 call, about {cost}.` · `Cancel` · `Generate` · busy `Generating the picture…`.
@@ -361,6 +369,12 @@ result: `Rebuilt` · `Before` · `After` · `Open the result` · `Save PNG` · `
   being locked; `Stop` aborts the action's `signal` and returns to the form with the prompt
   kept. Toast after any Stop: `Stopped. The call that was running may still be charged.`
 - The Rebuild dialog's "What changed" list also shows `added` layers (NB3.md §3.3).
+**Key** (docs/KEY.md §6) — `OpenRouter key` · `For testing. The key stays in this browser and goes only to the studio server on this computer.` ·
+`For testing. The key stays in this browser and goes straight to openrouter.ai.` · `Saved key: {masked}` · `Forget the key` ·
+`The studio server also has a key in .env. The key saved here is used first.` · `Paste a key` · `Show` · `Hide` · `Check the key` ·
+`Free: it asks OpenRouter about the key, it makes no picture.` · `Checking the key…` · `Key works · {label} · {$0.00} left` (or `no limit`) ·
+`Save` · `Cancel` · `Get a key at openrouter.ai/keys`.
+**Samples** (docs/SAMPLES.md) — `Samples` · `Free: samples open on this computer, no call to Nano Banana 3.` · busy `Opening the sample…`.
 **Video** — `Record a move` · `Move` · `Turntable: one full turn as it stands` ·
 `Open up: from flat to the view you have now` · `Open up, then turn` · `Length`: `4 s` `6 s` `8 s` `12 s` ·
 `Size`: `1280 × 720` `1920 × 1080` `1080 × 1920` `1080 × 1080` ·

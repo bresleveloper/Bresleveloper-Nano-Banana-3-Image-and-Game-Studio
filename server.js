@@ -26,9 +26,21 @@ const UPSTREAM_TIMEOUT_MS = 330000;
 const BODY_LIMIT = 64 * 1024 * 1024;
 const FRAME_LIMIT = 48 * 1024 * 1024;
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const IMAGES_URL = 'https://openrouter.ai/api/v1/images';
-const CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const NO_OPENROUTER_KEY = 'No OpenRouter key. Add OPENROUTER_API_KEY to Claude Movies\\.env, then try again.';
+// Test-only hook (docs/NB3.md): NB3_OPENROUTER_BASE replaces https://openrouter.ai/api/v1, read once at start. Only a
+// loopback address is accepted, so a typo or a stray variable can never send the key to another host.
+const DEFAULT_OPENROUTER_BASE = 'https://openrouter.ai/api/v1';
+const OPENROUTER_BASE = (() => {
+  const asked = String(process.env.NB3_OPENROUTER_BASE || '').trim().replace(/\/+$/, '');
+  return /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(asked) ? asked : DEFAULT_OPENROUTER_BASE;
+})();
+const IMAGES_URL = OPENROUTER_BASE + '/images';
+const CHAT_URL = OPENROUTER_BASE + '/chat/completions';
+const KEY_URL = OPENROUTER_BASE + '/key';
+const KEY_HEADER = 'X-OpenRouter-Key';
+const KEY_SHAPE_RE = /^[\x21-\x7e]{20,300}$/;
+const KEY_TIMEOUT_MS = 10000;
+const NO_OPENROUTER_KEY = 'No OpenRouter key. Add yours with the Key button in the top bar.';
+const BAD_KEY_HEADER = 'That OpenRouter key does not look right. Paste it again.';
 const TOO_LARGE = 'That is too large to send. Try a smaller picture.';
 const CUT_OFF = 'The request was cut off. Try again.';
 const WHO_IMAGE = 'Nano Banana 3';
@@ -66,7 +78,8 @@ const LOG_WHAT = {
 };
 
 // --- call log (copied from _v1; only UPSTREAM_LOG_PATH changed) ---
-const UPSTREAM_LOG_PATH = path.join(__dirname, 'logs', 'calls.jsonl');
+// Test-only hook: NB3_LOG_FILE replaces logs/calls.jsonl (read once at start; docs/NB3.md).
+const UPSTREAM_LOG_PATH = process.env.NB3_LOG_FILE ? path.resolve(process.env.NB3_LOG_FILE) : path.join(__dirname, 'logs', 'calls.jsonl');
 const BASE64_KEY_RE = /^(data|b64|b64_json|inline_data|inlineData)$/i;
 
 function redactBase64(value, key) {
@@ -334,13 +347,46 @@ function queryOf(rawUrl) {
   return new URLSearchParams(at < 0 ? '' : rawUrl.slice(at + 1));
 }
 
-// Keys never reach the browser: any copy of one inside an upstream message is blanked.
+// Which OpenRouter key a request uses (docs/KEY.md section 2): the page's header first, then .env, else none.
+// Returns { key, source } with source 'page', 'env' or null. A header that is present but malformed is a 400.
+function pickKey(req, keys) {
+  const raw = req && req.headers ? req.headers[KEY_HEADER.toLowerCase()] : undefined;
+  const header = typeof raw === 'string' ? raw.trim() : '';
+  if (header) {
+    if (!KEY_SHAPE_RE.test(header)) throw fail(400, BAD_KEY_HEADER);
+    return { key: header, source: 'page' };
+  }
+  const env = keys && typeof keys.OPENROUTER_API_KEY === 'string' ? keys.OPENROUTER_API_KEY : '';
+  if (env) return { key: env, source: 'env' };
+  return { key: '', source: null };
+}
+
+// The keys a call carries: OPENROUTER_API_KEY is the one picked for this request; ENV_KEY keeps the .env one so both are scrubbed.
+function keysFor(req, keys) {
+  const pick = pickKey(req, keys);
+  if (!pick.key) throw fail(503, NO_OPENROUTER_KEY);
+  return Object.assign({}, keys, { OPENROUTER_API_KEY: pick.key, ENV_KEY: keys.OPENROUTER_API_KEY || '', KEY_SOURCE: pick.source });
+}
+
+// Keys never reach the browser: any copy of one inside an upstream message is blanked (the page's key and the .env keys).
 function scrubKeys(text, keys) {
   let out = String(text);
-  for (const key of [keys.OPENROUTER_API_KEY, keys.GEMINI_API_KEY]) {
+  for (const key of [keys.OPENROUTER_API_KEY, keys.ENV_KEY, keys.GEMINI_API_KEY]) {
     if (key && out.includes(key)) out = out.split(key).join('[key removed]');
   }
   return out;
+}
+
+// The same blanking for a whole logged value (strings anywhere inside it): the call log never holds a key.
+function scrubDeep(value, keys) {
+  if (typeof value === 'string') return scrubKeys(value, keys);
+  if (Array.isArray(value)) return value.map((v) => scrubDeep(v, keys));
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const k of Object.keys(value)) out[k] = scrubDeep(value[k], keys);
+    return out;
+  }
+  return value;
 }
 
 // The planner's answer should be JSON; if not, take the text from the first { to the last }.
@@ -381,7 +427,7 @@ function upstreamFailure(status, who, detail) {
   const more = String(detail || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   const tail = more ? ' ' + more : '';
   if (status === 401) {
-    return { status: 401, message: 'OpenRouter refused the key (401). Check OPENROUTER_API_KEY in Claude Movies\\.env.' };
+    return { status: 401, message: 'OpenRouter refused the key (401). Check it with the Key button.' };
   }
   if (status === 402) {
     return { status: 402, message: 'OpenRouter says the balance is too low for this call (402).' };
@@ -441,7 +487,7 @@ async function callOpenRouter(keys, route, url, payload, who) {
     cost = extractCost(usage);
     return { json: json, usage: usage, cost: cost };
   } finally {
-    appendCallLog(logEntry(route, 'openrouter', payload, started, httpStatus, usage, cost, responseForLog));
+    appendCallLog(logEntry(route, 'openrouter', payload, started, httpStatus, usage, cost, scrubDeep(responseForLog, keys)));
   }
 }
 
@@ -453,6 +499,8 @@ function routeStatus(req, res) {
     ok: true,
     version: 2,
     openrouter: Boolean(keys.OPENROUTER_API_KEY),
+    openrouterEnv: Boolean(keys.OPENROUTER_API_KEY),
+    keyHeader: KEY_HEADER,
     gemini: Boolean(keys.GEMINI_API_KEY),
     ffmpeg: FFMPEG_OK,
     imageModel: IMAGE_MODEL,
@@ -497,6 +545,41 @@ function routeLog(req, res, rawUrl) {
 
 // --- routes: pictures -----------------------------------------------------------
 
+// GET /api/key: free (OpenRouter's key-info call costs nothing), not a paid route, never written to the call log.
+async function routeKey(req, res) {
+  const keys = keysFor(req, readKeys());
+  let up = null;
+  let text = '';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), KEY_TIMEOUT_MS);
+  try {
+    up = await fetch(KEY_URL, { method: 'GET', headers: { Authorization: 'Bearer ' + keys.OPENROUTER_API_KEY }, signal: controller.signal });
+    text = await up.text();
+  } catch (err) {
+    if (isAbortError(err)) throw fail(504, 'OpenRouter took longer than 10 seconds. Try again.');
+    throw fail(502, 'OpenRouter could not be reached. Try again.');
+  } finally {
+    clearTimeout(timer);
+  }
+  if (up.status === 401 || up.status === 403) throw fail(401, 'OpenRouter refused this key.');
+  if (!up.ok) throw fail(502, 'OpenRouter did not answer (' + up.status + ').');
+  let json = null;
+  try { json = JSON.parse(text); } catch (err) { json = null; }
+  const data = json && json.data && typeof json.data === 'object' ? json.data : null;
+  if (!data) throw fail(502, 'OpenRouter sent an answer the studio cannot read. Try again.');
+  const pickStr = (v) => (typeof v === 'string' ? v : null);
+  const pickNum = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  sendJson(res, 200, {
+    ok: true,
+    source: keys.KEY_SOURCE,
+    label: pickStr(scrubKeys(data.label === undefined || data.label === null ? '' : data.label, keys)) || null,
+    limit: pickNum(data.limit),
+    limitRemaining: pickNum(data.limit_remaining),
+    usage: pickNum(data.usage),
+    isFreeTier: typeof data.is_free_tier === 'boolean' ? data.is_free_tier : null,
+  });
+}
+
 async function routeImage(req, res) {
   const body = parseJson(await readBody(req));
   const prompt = body.prompt;
@@ -513,8 +596,7 @@ async function routeImage(req, res) {
   if (!PURPOSES.includes(purpose)) throw fail(400, 'Unknown purpose.');
   const hasBackground = body.background !== undefined && body.background !== null && body.background !== '';
   if (hasBackground && !BACKGROUNDS.includes(body.background)) throw fail(400, 'Unknown background.');
-  const keys = readKeys();
-  if (!keys.OPENROUTER_API_KEY) throw fail(503, NO_OPENROUTER_KEY);
+  const keys = keysFor(req, readKeys());
   const payload = { model: IMAGE_MODEL, prompt: prompt, resolution: size, aspect_ratio: aspect };
   if (images.length) {
     payload.input_references = images.slice(0, 4).map((url) => ({ type: 'image_url', image_url: { url: url } }));
@@ -548,8 +630,7 @@ async function routeDetect(req, res) {
   if (typeof image !== 'string' || !image.startsWith('data:image/')) throw fail(400, 'Send a picture first.');
   const maxAsked = body.max === undefined || body.max === null ? 8 : Number(body.max);
   const max = Number.isFinite(maxAsked) ? Math.min(10, Math.max(3, Math.round(maxAsked))) : 8;
-  const keys = readKeys();
-  if (!keys.OPENROUTER_API_KEY) throw fail(503, NO_OPENROUTER_KEY);
+  const keys = keysFor(req, readKeys());
   const payload = {
     model: DETECT_MODEL,
     temperature: 0.2,
@@ -871,6 +952,7 @@ function checkBodyType(req, route) {
 const API = [
   { method: 'GET', path: '/api/status', run: routeStatus, body: null },
   { method: 'GET', path: '/api/log', run: routeLog, body: null },
+  { method: 'GET', path: '/api/key', run: routeKey, body: null },
   { method: 'POST', path: '/api/image', run: routeImage, body: 'json' },
   { method: 'POST', path: '/api/detect', run: routeDetect, body: 'json' },
   { method: 'POST', path: '/api/svg-layers', run: routeSvgLayers, body: 'json' },
@@ -954,4 +1036,4 @@ function start() {
 // being opened or a folder made; the one thing it gets back is the pure function below.
 if (require.main === module) start();
 
-module.exports = { upstreamFailure };
+module.exports = { upstreamFailure, pickKey };

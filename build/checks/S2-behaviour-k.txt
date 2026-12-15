@@ -1,0 +1,43 @@
+PASS K1 with no key anywhere the Key button is the primary (accent) button
+PASS K2 the Key button (key icon and the word Key) sits left of the spend button  [key right edge 1338.0, spend left 1340.0]
+PASS K3 with no key the tip of Generate and Split is the new sentence
+PASS K4 the Key button opens the dialog "OpenRouter key" through actions.showKey
+PASS K5 the first focus is the password field "Paste a key"
+PASS K6 the field is type=password, autocomplete off, no spellcheck, dir ltr  [{"type":"password","ac":"off","sp":false,"dir":"ltr"}]
+PASS K7 default (server mode, no stored key, no .env key): the server line only, no "Saved key", no .env line
+PASS K8 Save and Check the key are off while the field is empty and no key is saved
+PASS K9 under Check the key: the free note
+PASS K10 the link to openrouter.ai/keys opens in a new tab with rel=noopener  [{"href":"https://openrouter.ai/keys","t":"_blank","rel":"noopener","text":"Get a key at openrouter.ai/keys"}]
+PASS K11 Show turns the field into plain text
+PASS K11b and Hide turns it back into a password field
+PASS K12 Enter saves what was typed; a bad key shows its sentence in the dialog and does not close it  [saveKey [["hunter2"]], banner That OpenRouter key does not look right. Paste it again.]
+PASS K12b a refused key changed nothing: the Key button is still primary
+PASS K13 typing again clears the banner
+PASS K14 Enter with a good key: saveKey gets the typed value and the dialog closes  [["sk-or-v1-abcdefghijklmnopqrstuvwxyz0123456789"]]
+PASS K15 the caps update: Key button plain, Generate enabled
+PASS K15b the focus goes back to the Key button
+PASS K16 Check the key: a busy line, then "Key works · label · $ left"; checkKey got the typed value  [busy Checking the key…, result Key works · My test key · $4.20 left]
+PASS K16b a check stores nothing and leaves the dialog open
+PASS K17 a key without a limit reads "no limit"  [Key works · My test key · no limit]
+PASS K18 a failed check shows the error sentence in the dialog  [OpenRouter refused this key.]
+PASS K19 Escape closes the dialog
+PASS K20 with a key saved in the browser the Key button is plain
+PASS K21 a stored key shows "Saved key: <masked>" and a Forget the key button  [Saved key: sk-or-v1-…a1b2]
+PASS K21b Check the key works on the saved key with an empty field
+PASS K22 Forget the key calls actions.forgetKey; the masked line goes away; the Key button turns primary again
+PASS K23 the .env line shows when the server has a key too
+PASS K24 in no-server mode the intro says the key goes straight to openrouter.ai
+PASS K25 at 1280 x 720 the dialog and everything in it stay inside the window and the sheet  [{"l":380,"t":142,"r":900,"b":578,"vw":1280,"vh":720,"out":[],"sw":520,"cw":520}]
+PASS K26 at 1280 x 720 the top bar (with Key and the Open chevron) does not overflow  [{"sw":1280,"cw":1280}]
+PASS K27 the empty state shows "Add your OpenRouter key" while no key is usable
+PASS K28 and it opens the key dialog
+PASS K29 with a key the button is not shown
+PASS K29b and Generate a picture carries no key tip
+PASS K30 the Open button still calls actions.openFilePicker
+PASS K31 the Open chevron opens a menu: Open a file… and Samples…  [["Open a file…Ctrl+O","Samples…"]]
+PASS K32 Samples… opens the Samples dialog through actions.showSamples
+PASS K33 a card calls actions.openSample with its id and the dialog closes  [[["paper-theatre"]]]
+PASS K34 Open a file… in the menu calls actions.openFilePicker
+PASS K35 the empty state button "Open a sample" opens the Samples dialog
+PASS Z the browser logged no console errors during all of the above  [0 errors]
+all 42 checks passed

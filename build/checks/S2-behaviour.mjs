@@ -1248,6 +1248,187 @@ try {
       'J7b and while Rebuild runs its Size control is locked with the rest of the form', 'aria-disabled ' + lockedR);
   }
 
+  // ======================= K. the Key button and dialog, the Open menu and the samples (docs/KEY.md §6, docs/SAMPLES.md §2) =======================
+  if (wanted('K')) {
+    const GOOD = 'sk-or-v1-abcdefghijklmnopqrstuvwxyz0123456789';
+    const primary = (sel) => E(`document.querySelector(${JSON.stringify(sel)}).classList.contains('btn--primary')`);
+    const hasSheet = () => E("!!document.querySelector('.modal__sheet')");
+    const sheetTitle = () => E("(document.querySelector('.modal__title') || {}).textContent");
+    const bannerText = () => E("(() => { const m = document.querySelector('.modal .msg'); return m ? m.textContent.trim() : null; })()");
+    const openKey = async () => {
+      await b.clickOn('#topbar [data-act="key"]');
+      await b.waitFor("!!document.querySelector('.modal__sheet')", 4000);
+      await b.sleep(120);
+    };
+    const typeKey = async (text) => {
+      await b.key('a', { ctrl: true });
+      await b.type(text);
+      await b.sleep(60);
+    };
+
+    await open('nokey=1');
+    ok(await primary('#topbar [data-act="key"]'), 'K1 with no key anywhere the Key button is the primary (accent) button');
+    const kr = await b.rect('#topbar [data-act="key"]');
+    const sr = await b.rect('#topbar [data-act="spend"]');
+    ok(kr && sr && kr.x + kr.w <= sr.x + 1 && (await E("document.querySelector('#topbar [data-act=\"key\"]').textContent.trim()")) === 'Key',
+      'K2 the Key button (key icon and the word Key) sits left of the spend button', 'key right edge ' + (kr.x + kr.w).toFixed(1) + ', spend left ' + sr.x.toFixed(1));
+    ok((await E("document.querySelector('#topbar [data-act=\"generate\"]').dataset.tip")) === 'Add your OpenRouter key first: the Key button in the top bar.'
+      && (await E("document.querySelector('#topbar [data-act=\"split\"]').dataset.tip")) === 'Add your OpenRouter key first: the Key button in the top bar.',
+    'K3 with no key the tip of Generate and Split is the new sentence');
+    await b.screenshot(join(here, 'KEY-UI-topbar-nokey-1440.png'));
+
+    await openKey();
+    ok((await sheetTitle()) === 'OpenRouter key' && (await calls('showKey')).length === 1, 'K4 the Key button opens the dialog "OpenRouter key" through actions.showKey');
+    ok((await E("document.activeElement && document.activeElement.type")) === 'password' && (await E("document.activeElement.getAttribute('aria-label')")) === 'Paste a key',
+      'K5 the first focus is the password field "Paste a key"');
+    const f = await E("(() => { const i = document.querySelector('.modal input.keyfield'); return { type: i.type, ac: i.autocomplete, sp: i.spellcheck, dir: i.dir }; })()");
+    ok(f.type === 'password' && f.ac === 'off' && f.sp === false && f.dir === 'ltr', 'K6 the field is type=password, autocomplete off, no spellcheck, dir ltr', JSON.stringify(f));
+    ok((await E("document.querySelector('.modal .dlg-intro').textContent")) === 'For testing. The key stays in this browser and goes only to the studio server on this computer.'
+      && !(await E("[...document.querySelectorAll('.modal .note')].some((n) => n.textContent.includes('.env'))")) && !(await E("document.body.textContent.includes('Saved key:')")),
+    'K7 default (server mode, no stored key, no .env key): the server line only, no "Saved key", no .env line');
+    ok((await off('.modal [data-act="save"]')) && (await off('.modal [data-act="check"]')), 'K8 Save and Check the key are off while the field is empty and no key is saved');
+    ok((await E("document.querySelector('.modal .keycheck .note').textContent")) === 'Free: it asks OpenRouter about the key, it makes no picture.', 'K9 under Check the key: the free note');
+    const lk = await E("(() => { const a = document.querySelector('.modal a.link'); return { href: a.href, t: a.target, rel: a.rel, text: a.textContent }; })()");
+    ok(lk.href === 'https://openrouter.ai/keys' && lk.t === '_blank' && lk.rel === 'noopener' && lk.text === 'Get a key at openrouter.ai/keys', 'K10 the link to openrouter.ai/keys opens in a new tab with rel=noopener', JSON.stringify(lk));
+    await b.screenshot(join(here, 'KEY-UI-dialog-empty.png'));
+
+    await b.type('hunter2');
+    await b.clickOn('.modal [data-act="show"]');
+    await b.sleep(60);
+    ok((await E("document.querySelector('.modal input.keyfield').type")) === 'text' && (await E("document.querySelector('.modal [data-act=\"show\"]').textContent")) === 'Hide', 'K11 Show turns the field into plain text');
+    await b.clickOn('.modal [data-act="show"]');
+    ok((await E("document.querySelector('.modal input.keyfield').type")) === 'password', 'K11b and Hide turns it back into a password field');
+
+    await b.clickOn('.modal input.keyfield');
+    await b.key('Enter');
+    await b.sleep(250);
+    const sv = await calls('saveKey');
+    ok(sv.length === 1 && sv[0].args[0] === 'hunter2' && (await hasSheet()) && (await bannerText()) === 'That OpenRouter key does not look right. Paste it again.',
+      'K12 Enter saves what was typed; a bad key shows its sentence in the dialog and does not close it', 'saveKey ' + JSON.stringify(sv.map((c) => c.args)) + ', banner ' + (await bannerText()));
+    ok(await primary('#topbar [data-act="key"]'), 'K12b a refused key changed nothing: the Key button is still primary');
+
+    await typeKey(GOOD);
+    ok((await bannerText()) === null, 'K13 typing again clears the banner');
+    await b.key('Enter');
+    await b.sleep(400);
+    const sv2 = await calls('saveKey');
+    ok(sv2.length === 2 && sv2[1].args[0] === GOOD && !(await hasSheet()), 'K14 Enter with a good key: saveKey gets the typed value and the dialog closes', JSON.stringify(sv2[1] && sv2[1].args));
+    ok(!(await primary('#topbar [data-act="key"]')) && (await store('s.state.caps.openrouter')) === true && (await store('s.state.caps.browserKey')) === true
+      && !(await off('#topbar [data-act="generate"]')), 'K15 the caps update: Key button plain, Generate enabled');
+    ok((await E("document.activeElement && document.activeElement.dataset.act")) === 'key', 'K15b the focus goes back to the Key button');
+
+    // a good check, a limitless check, a failed check
+    await open('nokey=1');
+    await openKey();
+    await typeKey(GOOD);
+    await b.clickOn('.modal [data-act="check"]');
+    await b.sleep(80);
+    const mid = await E("(() => { const s = document.querySelector('.modal .status'); return s ? s.textContent.trim() : null; })()");
+    await b.waitFor("!!document.querySelector('.modal .msg--ok')", 3000);
+    const good = await bannerText();
+    const ck = await calls('checkKey');
+    ok(mid === 'Checking the key…' && good === 'Key works · My test key · $4.20 left' && ck.length === 1 && ck[0].args[0] === GOOD,
+      'K16 Check the key: a busy line, then "Key works · label · $ left"; checkKey got the typed value', 'busy ' + mid + ', result ' + good);
+    ok((await calls('saveKey')).length === 0 && (await hasSheet()), 'K16b a check stores nothing and leaves the dialog open');
+    await b.screenshot(join(here, 'KEY-UI-dialog-check-ok.png'));
+    await open('nokey=1&keycheck=nolimit');
+    await openKey();
+    await typeKey(GOOD);
+    await b.clickOn('.modal [data-act="check"]');
+    await b.waitFor("!!document.querySelector('.modal .msg--ok')", 3000);
+    ok((await bannerText()) === 'Key works · My test key · no limit', 'K17 a key without a limit reads "no limit"', await bannerText());
+    await open('nokey=1&keycheck=fail');
+    await openKey();
+    await typeKey(GOOD);
+    await b.clickOn('.modal [data-act="check"]');
+    await b.waitFor("!!document.querySelector('.modal .msg--error')", 3000);
+    ok((await bannerText()) === 'OpenRouter refused this key.' && (await hasSheet()), 'K18 a failed check shows the error sentence in the dialog', await bannerText());
+    await b.screenshot(join(here, 'KEY-UI-dialog-check-fail.png'));
+    await b.key('Escape');
+    await b.sleep(120);
+    ok(!(await hasSheet()), 'K19 Escape closes the dialog');
+
+    // a saved key, the forget button, the .env line, the no-server line
+    await open('haskey=1');
+    ok(!(await primary('#topbar [data-act="key"]')), 'K20 with a key saved in the browser the Key button is plain');
+    await b.screenshot(join(here, 'KEY-UI-topbar-key-1440.png'));
+    await openKey();
+    ok((await E("document.querySelector('.modal .keystored__text').textContent")) === 'Saved key: sk-or-v1-…a1b2' && (await E("!!document.querySelector('.modal [data-act=\"forget\"]')")),
+      'K21 a stored key shows "Saved key: <masked>" and a Forget the key button', await E("document.querySelector('.modal .keystored__text').textContent"));
+    ok(!(await off('.modal [data-act="check"]')), 'K21b Check the key works on the saved key with an empty field');
+    await b.screenshot(join(here, 'KEY-UI-dialog-saved.png'));
+    await b.clickOn('.modal [data-act="forget"]');
+    await b.sleep(150);
+    ok((await calls('forgetKey')).length === 1 && !(await E("!!document.querySelector('.modal .keystored')")) && await primary('#topbar [data-act="key"]') && (await hasSheet()),
+      'K22 Forget the key calls actions.forgetKey; the masked line goes away; the Key button turns primary again');
+    await open('haskey=1&envkey=1');
+    await openKey();
+    ok(await E("[...document.querySelectorAll('.modal .note')].some((n) => n.textContent === 'The studio server also has a key in .env. The key saved here is used first.')"), 'K23 the .env line shows when the server has a key too');
+    await open('direct=1&nokey=1');
+    await openKey();
+    ok((await E("document.querySelector('.modal .dlg-intro').textContent")) === 'For testing. The key stays in this browser and goes straight to openrouter.ai.', 'K24 in no-server mode the intro says the key goes straight to openrouter.ai');
+
+    // size: nothing leaves the window at 1280 x 720
+    await open('haskey=1&envkey=1');
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+    await b.sleep(150);
+    await openKey();
+    await typeKey(GOOD);
+    await b.clickOn('.modal [data-act="check"]');
+    await b.waitFor("!!document.querySelector('.modal .msg--ok')", 3000);
+    const box = await E(`(() => { const r = document.querySelector('.modal__sheet').getBoundingClientRect(); const out = [];
+      for (const e of document.querySelectorAll('.modal__sheet *')) { const q = e.getBoundingClientRect(); if (q.width && (q.left < r.left - 0.5 || q.right > r.right + 0.5)) out.push(e.className || e.tagName); }
+      return { l: r.left, t: r.top, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight, out, sw: document.querySelector('.modal__sheet').scrollWidth, cw: document.querySelector('.modal__sheet').clientWidth }; })()`);
+    ok(box.l >= 0 && box.t >= 0 && box.r <= box.vw && box.b <= box.vh && box.out.length === 0 && box.sw <= box.cw, 'K25 at 1280 x 720 the dialog and everything in it stay inside the window and the sheet', JSON.stringify(box));
+    await b.screenshot(join(here, 'KEY-UI-dialog-1280.png'));
+    await b.key('Escape');
+    await b.screenshot(join(here, 'KEY-UI-topbar-key-1280.png'));
+    const tb = await E("(() => { const t = document.getElementById('topbar'); return { sw: t.scrollWidth, cw: t.clientWidth }; })()");
+    ok(tb.sw <= tb.cw, 'K26 at 1280 x 720 the top bar (with Key and the Open chevron) does not overflow', JSON.stringify(tb));
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+
+    // the empty state
+    await open('state=empty&nokey=1');
+    ok(await E("(() => { const k = document.querySelector('#empty [data-act=\"key\"]'); return !!k && !k.hidden && k.textContent === 'Add your OpenRouter key' && k.offsetParent !== null; })()"),
+      'K27 the empty state shows "Add your OpenRouter key" while no key is usable');
+    await b.screenshot(join(here, 'KEY-UI-empty-nokey.png'));
+    await b.clickOn('#empty [data-act="key"]');
+    await b.sleep(150);
+    ok((await sheetTitle()) === 'OpenRouter key', 'K28 and it opens the key dialog');
+    await b.key('Escape');
+    await open('state=empty');
+    ok(await E("document.querySelector('#empty [data-act=\"key\"]').hidden === true || document.querySelector('#empty [data-act=\"key\"]').offsetParent === null"), 'K29 with a key the button is not shown');
+    ok((await E("document.querySelector('#empty [data-act=\"generate\"]').dataset.tip")) === undefined || (await E("document.querySelector('#empty [data-act=\"generate\"]').dataset.tip")) === null, 'K29b and Generate a picture carries no key tip');
+
+    // the Open control and the samples
+    await open('state=empty');
+    await b.clickOn('#topbar [data-act="open"]');
+    await b.sleep(80);
+    ok((await calls('openFilePicker')).length === 1, 'K30 the Open button still calls actions.openFilePicker');
+    await b.clickOn('#topbar [data-act="open-menu"]');
+    await b.sleep(150);
+    const items = await E("[...document.querySelectorAll('#popRoot .pop [role=\"menuitem\"]')].map((e) => e.textContent.trim())");
+    ok(items.length === 2 && items[0].startsWith('Open a file…') && items[1] === 'Samples…', 'K31 the Open chevron opens a menu: Open a file… and Samples…', JSON.stringify(items));
+    await b.screenshot(join(here, 'KEY-UI-open-menu.png'));
+    await E("[...document.querySelectorAll('#popRoot .pop [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Samples…').click()");
+    await b.waitFor("!!document.querySelector('.modal__sheet')", 3000);
+    ok((await sheetTitle()) === 'Samples' && (await calls('showSamples')).length === 1, 'K32 Samples… opens the Samples dialog through actions.showSamples');
+    await E("document.querySelector('.modal [data-sample=\"paper-theatre\"]').click()");
+    await b.sleep(150);
+    const os = await calls('openSample');
+    ok(os.length === 1 && os[0].args[0] === 'paper-theatre' && !(await hasSheet()), 'K33 a card calls actions.openSample with its id and the dialog closes', JSON.stringify(os.map((c) => c.args)));
+    await b.clickOn('#topbar [data-act="open-menu"]');
+    await b.sleep(150);
+    await E("[...document.querySelectorAll('#popRoot .pop [role=\"menuitem\"]')].find((e) => e.textContent.trim().startsWith('Open a file')).click()");
+    await b.sleep(100);
+    ok((await calls('openFilePicker')).length === 2, 'K34 Open a file… in the menu calls actions.openFilePicker');
+    await open('state=empty');
+    await b.clickOn('#empty [data-act="open-sample"]');
+    await b.waitFor("!!document.querySelector('.modal__sheet')", 3000);
+    ok((await sheetTitle()) === 'Samples', 'K35 the empty state button "Open a sample" opens the Samples dialog');
+    await b.key('Escape');
+  }
+
   const pageErrors = b.errors.length;
   ok(pageErrors === 0, 'Z the browser logged no console errors during all of the above', pageErrors ? JSON.stringify(b.errors.slice(0, 5)) : '0 errors');
 } finally {

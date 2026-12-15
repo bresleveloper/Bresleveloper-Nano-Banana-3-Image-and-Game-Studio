@@ -9,7 +9,9 @@ import { isTyping, money, sentence } from './ui/dom.js';
 import { docFromFiles, docFromSvgText, docFromImageDataURL, layersFromFiles } from './io/import.js';
 import { download, canvasToBlob, layeredSvgText, projectText, layerPngBlob } from './io/export.js';
 import { saveSession, loadSession, clearSession } from './io/persist.js';
-import { getStatus, requestLog } from './nb3/api.js';
+import { getStatus, requestLog, checkKey } from './nb3/api.js';
+import { getKey, setKey, clearKey, looksLikeKey, maskKey } from './nb3/key.js';
+import { SAMPLES, fetchSample } from './io/samples.js';
 import * as pipeline from './nb3/pipeline.js';
 
 const DEMO_URL = './demo/paper-theatre.svg';
@@ -19,6 +21,7 @@ const INTRO_DELAY_MS = 350;
 const READY_LIMIT_MS = 6000;
 const VIDEO_MISSING = 'Video recording is not installed yet.';
 const NEEDS_PICTURE = 'Open a picture first.';
+const BAD_KEY = 'That OpenRouter key does not look right. Paste it again.';
 const STATE_PARAMS = ['stretch', 'arr', 'rot', 'zoom', 'fov', 'select', 'tool', 'theme', 'sheets', 'labels', 'dialog', 'menu', 't', 'spin'];
 const TOOL_KEYS = { o: 'orbit', m: 'move', r: 'rotate', s: 'scale' };
 const PRESET_KEYS = { 1: 'front', 2: 'threeQuarter', 3: 'right', 4: 'top', 5: 'back' };
@@ -268,6 +271,12 @@ function installAutosave() {
   });
 }
 
+/** Recomputes the key flags of the capabilities: `openrouter` is true when the server's .env or this browser has a key. */
+function syncKeyCaps() {
+  const browserKey = Boolean(getKey());
+  store.setCaps({ browserKey, openrouter: Boolean(store.state.caps.envKey) || browserKey });
+}
+
 // ---------------------------------------------------------------- actions (MAIN.md section 3)
 
 Object.assign(actions, {
@@ -292,6 +301,49 @@ Object.assign(actions, {
       const doc = await docFromFiles(files);
       await showDocument(doc, 'Opened ' + doc.name);
     });
+  },
+
+  async openSample(id) {
+    await run('Opening the sample…', async () => {
+      const file = await fetchSample(id);
+      const doc = await docFromFiles([file]);
+      await showDocument(doc, 'Opened ' + doc.name);
+    });
+  },
+
+  showSamples() {
+    shell.dialogs.samples.open();
+  },
+
+  listSamples() {
+    return SAMPLES;
+  },
+
+  showKey() {
+    shell.dialogs.key.open();
+  },
+
+  keyInfo() {
+    const caps = store.state.caps;
+    return { stored: maskKey(getKey()), envKey: Boolean(caps.envKey), direct: Boolean(caps.direct) };
+  },
+
+  async saveKey(key) {
+    if (!looksLikeKey(key)) throw new Error(BAD_KEY);
+    const stored = setKey(key);
+    syncKeyCaps();
+    actions.toast('Key saved in this browser.', { kind: 'ok' });
+    return { stored: maskKey(stored) };
+  },
+
+  forgetKey() {
+    clearKey();
+    syncKeyCaps();
+    actions.toast('Key removed from this browser.');
+  },
+
+  checkKey(key) {
+    return checkKey(key);
   },
 
   async addLayerFiles(files) {
@@ -797,8 +849,14 @@ async function boot() {
     stage.setInstant(true);
   }
   getStatus()
-    .then((s) => store.setCaps({ openrouter: s.openrouter, gemini: s.gemini, ffmpeg: s.ffmpeg }))
-    .catch((e) => actions.toast(sentence(e), { kind: 'error' }));
+    .then((s) => {
+      const browserKey = Boolean(getKey());
+      store.setCaps({
+        envKey: Boolean(s.openrouterEnv), browserKey, direct: Boolean(s.direct),
+        openrouter: Boolean(s.openrouterEnv) || browserKey, gemini: s.gemini, ffmpeg: s.ffmpeg,
+      });
+    })
+    .catch((e) => actions.toast(sentence(e), { kind: 'error' })); // no-server mode is not an error: getStatus answers it itself
 
   let restored = false;
   try {
