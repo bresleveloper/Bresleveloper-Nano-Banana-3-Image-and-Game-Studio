@@ -174,7 +174,7 @@ spend (`$0.00`, ghost, opens the call log) · `?`.
 - Which is primary: exactly 1 layer → Split; ≥ 2 layers and any layer moved (`!isIdentity(t)`)
   or hidden → Rebuild; otherwise none.
 - Generate / Split / Rebuild are disabled while `state.busy`, and when `!caps.openrouter`
-  (tip "No OpenRouter key in .env"). Split / Rebuild / Export also need a document.
+  (tip "Add your OpenRouter key first: the Key button in the top bar."). Split / Rebuild / Export also need a document.
 - Export menu → §8 words; items call `actions.exportView({scale:2,transparent:false})`,
   `exportView({scale:2,transparent:true})`, `exportFlat()`, `exportSvg()`, `exportProject()`,
   `showVideo()` (disabled without `caps.ffmpeg`, tip from §8).

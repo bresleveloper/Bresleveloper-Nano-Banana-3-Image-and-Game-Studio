@@ -273,7 +273,7 @@ export function panesUnderInterface(d, canvasRect, over) {
  * 200 characters of the upstream message.
  */
 export const SENTENCES = {
-  401: 'OpenRouter refused the key (401). Check OPENROUTER_API_KEY in Claude Movies\\.env.',
+  401: 'OpenRouter refused the key (401). Check it with the Key button.',
   402: 'OpenRouter says the balance is too low for this call (402).',
   403: 'Nano Banana 3 refused this request (403). This model is not available for the account.',
   429: 'Nano Banana 3 is busy (429). Wait a moment and try again.',
