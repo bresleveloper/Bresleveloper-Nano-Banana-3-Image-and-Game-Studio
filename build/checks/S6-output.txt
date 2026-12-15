@@ -1,17 +1,17 @@
 server on http://127.0.0.1:4580: ffmpeg=true
 
 == turntable-3q: turntable, 640x360, 2 s, live deck stretch=0.3 rot=-14,-38,0
-   PASS  recording finished: {"url":"/exports/s6-turntable-3q-20261215-094344.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-turntable-3q-20261215-094344.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-turntable-3q-20261215-104549.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-turntable-3q-20261215-104549.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 542331 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-b8681393a41af89b
+   PASS  temp folder gone: /tmp/nb3-video-dbbdd27f445f2092
    contact sheet: build/checks/S6-turntable-3q.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 54.7 ms per frame; fit distance 2.881 .. 2.881
+   drawing: 50.4 ms per frame; fit distance 2.881 .. 2.881
    centre x  range  259.7 .. 380.4  px | frame to frame: step max 5.25% @7, bend max 4.44% @8 | dense step max 0.68% @6.375 (median 0.15%)
    centre y  range  146.1 .. 180    px | frame to frame: step max 0.74% @50, bend max 0.97% @21 | dense step max 0.1% @19 (median 0.06%)
    width     range    386 .. 601.5  px | frame to frame: step max 5.77% @34, bend max 7.08% @8 | dense step max 0.83% @4.5 (median 0.27%)
@@ -32,20 +32,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    PASS  last frame is not a copy of frame 0: mean diff 9.556 (typical consecutive step 8.975)
    PASS  every turn step is exactly 360/total degrees, last one included: 6 .. 6 deg (want 6); last step 6
    PASS  zero console errors: 0 from the console, page: ""
-   run took 12.2 s
+   run took 11.4 s
 
 == open-3q: open, 640x360, 2 s, live deck stretch=0.3 rot=-14,-38,0
-   PASS  recording finished: {"url":"/exports/s6-open-3q-20261215-094430.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-3q-20261215-094430.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-open-3q-20261215-104631.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-3q-20261215-104631.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 410314 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-251504ea08079766
+   PASS  temp folder gone: /tmp/nb3-video-05aec7800b512504
    contact sheet: build/checks/S6-open-3q.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 79.2 ms per frame; fit distance 1.339 .. 2.425
+   drawing: 66.3 ms per frame; fit distance 1.339 .. 2.425
    centre x  range  318.5 .. 320.9  px | frame to frame: step max 0.36% @26, bend max 0.37% @25 | dense step max 0.1% @25.5 (median 0%)
    centre y  range  179.9 .. 180.3  px | frame to frame: step max 0.02% @46, bend max 0.02% @43 | dense step max 0% @45.875 (median 0%)
    width     range  447.6 .. 603.8  px | frame to frame: step max 1.84% @32, bend max 1.48% @25 | dense step max 0.23% @31.125 (median 0.07%)
@@ -63,20 +63,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 84.9% of the width, 94.3% of the height in frame 0, 94.3% of the width, 92.7% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 14.5 s
+   run took 12.7 s
 
 == openturn-3q: openTurn, 640x360, 2 s, live deck stretch=0.3 rot=-14,-38,0
-   PASS  recording finished: {"url":"/exports/s6-openturn-3q-20261215-094515.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-3q-20261215-094515.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-openturn-3q-20261215-104713.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-3q-20261215-104713.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 511640 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-ee5cdb7104c1b667
+   PASS  temp folder gone: /tmp/nb3-video-ce0cb36a21006310
    contact sheet: build/checks/S6-openturn-3q.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 54.1 ms per frame; fit distance 1.875 .. 2.881
+   drawing: 51.2 ms per frame; fit distance 1.875 .. 2.881
    centre x  range  260.2 .. 380.3  px | frame to frame: step max 8.7% @28, bend max 7.91% @29 | dense step max 1.13% @27.875 (median 0.11%)
    centre y  range  146.1 .. 180    px | frame to frame: step max 1.22% @54, bend max 1.93% @55 | dense step max 0.16% @38.25 (median 0.04%)
    width     range  353.2 .. 601.5  px | frame to frame: step max 9.61% @48, bend max 10.86% @47 | dense step max 1.34% @29 (median 0.31%)
@@ -94,20 +94,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 60.6% of the width, 67.3% of the height in frame 0, 84.7% of the width, 75.4% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 11.9 s
+   run took 11.1 s
 
 == open-flat: open, 640x360, 2 s, live deck stretch=0 rot=0,0,0
-   PASS  recording finished: {"url":"/exports/s6-open-flat-20261215-094610.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-flat-20261215-094610.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-open-flat-20261215-104802.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-flat-20261215-104802.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 419524 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-5df56ea01f5c4f02
+   PASS  temp folder gone: /tmp/nb3-video-9df63d76021f9f0d
    contact sheet: build/checks/S6-open-flat.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 74.7 ms per frame; fit distance 1.339 .. 2.271
+   drawing: 68.6 ms per frame; fit distance 1.339 .. 2.271
    centre x  range  318.9 .. 320.4  px | frame to frame: step max 0.22% @26, bend max 0.22% @25 | dense step max 0.09% @25.5 (median 0%)
    centre y  range    180 .. 180.2  px | frame to frame: step max 0% @31, bend max 0% @26 | dense step max 0% @30.25 (median 0%)
    width     range  456.1 .. 583.7  px | frame to frame: step max 1.53% @32, bend max 1.07% @25 | dense step max 0.19% @31.5 (median 0.06%)
@@ -124,20 +124,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 84.9% of the width, 94.3% of the height in frame 0, 91.2% of the width, 94.3% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 21.6 s
+   run took 19.4 s
 
 == openturn-flat: openTurn, 640x360, 2 s, live deck stretch=0 rot=0,0,0
-   PASS  recording finished: {"url":"/exports/s6-openturn-flat-20261215-094729.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-flat-20261215-094729.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-openturn-flat-20261215-104913.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-flat-20261215-104913.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 543497 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-4093490c93c881dc
+   PASS  temp folder gone: /tmp/nb3-video-4a66e5e6c2315d29
    contact sheet: build/checks/S6-openturn-flat.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 59.1 ms per frame; fit distance 1.875 .. 2.533
+   drawing: 53.4 ms per frame; fit distance 1.875 .. 2.533
    centre x  range  261.9 .. 378.7  px | frame to frame: step max 7.65% @28, bend max 8.11% @29 | dense step max 0.99% @27.875 (median 0.19%)
    centre y  range    148 .. 180    px | frame to frame: step max 1.29% @56, bend max 2.07% @55 | dense step max 0.17% @37.25 (median 0.04%)
    width     range  377.3 .. 594.6  px | frame to frame: step max 7.96% @48, bend max 11.36% @47 | dense step max 1.17% @44.5 (median 0.26%)
@@ -154,20 +154,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 60.6% of the width, 67.3% of the height in frame 0, 85.7% of the width, 82.3% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 19.5 s
+   run took 17.6 s
 
 == open-3layers: open, 640x360, 2 s, live deck stretch=0 rot=0,0,0, layers 0,6,7
-   PASS  recording finished: {"url":"/exports/s6-open-3layers-20261215-094841.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-3layers-20261215-094841.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-open-3layers-20261215-105016.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-3layers-20261215-105016.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 187096 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-1ad10fa6dde8b344
+   PASS  temp folder gone: /tmp/nb3-video-e6697c370b7e138d
    contact sheet: build/checks/S6-open-3layers.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 54.1 ms per frame; fit distance 1.336 .. 2.039
+   drawing: 45.3 ms per frame; fit distance 1.336 .. 2.039
    centre x  range  319.4 .. 320    px | frame to frame: step max 0.09% @26, bend max 0.08% @25 | dense step max 0.04% @25.5 (median 0%)
    centre y  range    180 .. 180.1  px | frame to frame: step max 0% @30, bend max 0% @34 | dense step max 0% @29.375 (median 0%)
    width     range  461.1 .. 543.4  px | frame to frame: step max 1.2% @25, bend max 0.7% @26 | dense step max 0.16% @25.375 (median 0.04%)
@@ -184,20 +184,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 84.9% of the width, 94.3% of the height in frame 0, 82% of the width, 94.3% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 11.7 s
+   run took 10 s
 
 == openturn-3layers: openTurn, 640x360, 2 s, live deck stretch=0 rot=0,0,0, layers 0,6,7
-   PASS  recording finished: {"url":"/exports/s6-openturn-3layers-20261215-094923.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-3layers-20261215-094923.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-openturn-3layers-20261215-105054.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-3layers-20261215-105054.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 247878 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-2bc1144664f74ae2
+   PASS  temp folder gone: /tmp/nb3-video-0fd212360d6323ad
    contact sheet: build/checks/S6-openturn-3layers.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 45.1 ms per frame; fit distance 1.874 .. 2.043
+   drawing: 44.1 ms per frame; fit distance 1.874 .. 2.043
    centre x  range    277 .. 357.4  px | frame to frame: step max 4.56% @29, bend max 5.15% @53 | dense step max 0.62% @47.25 (median 0.26%)
    centre y  range  158.3 .. 180    px | frame to frame: step max 1.23% @56, bend max 1.99% @55 | dense step max 0.17% @55.75 (median 0.05%)
    width     range    387 .. 527.9  px | frame to frame: step max 4.22% @26, bend max 6.85% @53 | dense step max 0.82% @56.375 (median 0.23%)
@@ -214,20 +214,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 60.5% of the width, 67.2% of the height in frame 0, 82.5% of the width, 94.3% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 10.4 s
+   run took 10 s
 
 == open-2layers: open, 640x360, 2 s, live deck stretch=0 rot=0,0,0, layers 0,6
-   PASS  recording finished: {"url":"/exports/s6-open-2layers-20261215-095001.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-2layers-20261215-095001.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-open-2layers-20261215-105132.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-2layers-20261215-105132.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 127461 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-ebe8beb6a19d11be
+   PASS  temp folder gone: /tmp/nb3-video-3cd28c57c516940a
    contact sheet: build/checks/S6-open-2layers.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 43.8 ms per frame; fit distance 1.335 .. 1.829
+   drawing: 44.8 ms per frame; fit distance 1.335 .. 1.829
    centre x  range  319.8 .. 320    px | frame to frame: step max 0.01% @26, bend max 0.01% @26 | dense step max 0.01% @25.625 (median 0%)
    centre y  range    180 .. 180    px | frame to frame: step max 0% @27, bend max 0% @27 | dense step max 0% @27.125 (median 0%)
    width     range  451.2 .. 543.4  px | frame to frame: step max 1.3% @25, bend max 0.46% @26 | dense step max 0.18% @25.5 (median 0.01%)
@@ -244,20 +244,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 84.9% of the width, 94.3% of the height in frame 0, 71.5% of the width, 94.3% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 9.2 s
+   run took 9.1 s
 
 == openturn-2layers: openTurn, 640x360, 2 s, live deck stretch=0 rot=0,0,0, layers 0,6
-   PASS  recording finished: {"url":"/exports/s6-openturn-2layers-20261215-095033.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-2layers-20261215-095033.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-openturn-2layers-20261215-105203.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-2layers-20261215-105203.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 171169 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-8f8f82f495748ecd
+   PASS  temp folder gone: /tmp/nb3-video-715ba74b69e3518a
    contact sheet: build/checks/S6-openturn-2layers.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 42 ms per frame; fit distance 1.869 .. 1.884
+   drawing: 39.1 ms per frame; fit distance 1.869 .. 1.884
    centre x  range  281.1 .. 358.6  px | frame to frame: step max 6.89% @37, bend max 6.31% @36 | dense step max 0.91% @36.875 (median 0.07%)
    centre y  range  149.8 .. 180    px | frame to frame: step max 1.14% @47, bend max 1.83% @46 | dense step max 0.15% @28.75 (median 0.03%)
    width     range  283.4 .. 472.4  px | frame to frame: step max 8.46% @54, bend max 9.34% @36 | dense step max 1.23% @53.875 (median 0.14%)
@@ -274,20 +274,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 60.5% of the width, 67.2% of the height in frame 0, 66.8% of the width, 93% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 8.8 s
+   run took 8.5 s
 
 == open-1layer-portrait: open, 1080x1920, 2 s, live deck stretch=0 rot=0,0,0, layers 6
-   PASS  recording finished: {"url":"/exports/s6-open-1layer-portrait-20261215-095122.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-1layer-portrait-20261215-095122.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-open-1layer-portrait-20261215-105254.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-1layer-portrait-20261215-105254.mp4"}
    ffprobe: h264 yuv420p 1080x1920 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 135975 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 1080x1920 (want 1080x1920)
-   PASS  temp folder gone: /tmp/nb3-video-da0b2178d7142acd
+   PASS  temp folder gone: /tmp/nb3-video-d58964b70f6c2b00
    contact sheet: build/checks/S6-open-1layer-portrait.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 160.5 ms per frame; fit distance 3.074 .. 3.807
+   drawing: 176 ms per frame; fit distance 3.074 .. 3.807
    centre x  range    540 .. 540    px | frame to frame: step max 0% @32, bend max 0% @24 | dense step max 0% @27.75 (median 0%)
    centre y  range    960 .. 960    px | frame to frame: step max 0% @47, bend max 0% @46 | dense step max 0% @49.25 (median 0%)
    width     range 1018.9 .. 1018.9 px | frame to frame: step max 0% @32, bend max 0% @39 | dense step max 0% @45.125 (median 0%)
@@ -304,20 +304,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 94.3% of the width, 33.2% of the height in frame 0, 94.3% of the width, 49.5% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 25.9 s
+   run took 28.8 s
 
 == openturn-1layer-portrait: openTurn, 1080x1920, 2 s, live deck stretch=0 rot=0,0,0, layers 6
-   PASS  recording finished: {"url":"/exports/s6-openturn-1layer-portrait-20261215-095306.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-1layer-portrait-20261215-095306.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-openturn-1layer-portrait-20261215-105446.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-1layer-portrait-20261215-105446.mp4"}
    ffprobe: h264 yuv420p 1080x1920 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 246149 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 1080x1920 (want 1080x1920)
-   PASS  temp folder gone: /tmp/nb3-video-10dc84c3b0cf1d2f
+   PASS  temp folder gone: /tmp/nb3-video-19919b22cd47bc12
    contact sheet: build/checks/S6-openturn-1layer-portrait.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 161.4 ms per frame; fit distance 3.834 .. 3.91
+   drawing: 169.6 ms per frame; fit distance 3.834 .. 3.91
    centre x  range  504.7 .. 574.1  px | frame to frame: step max 1.13% @37, bend max 0.46% @24 | dense step max 0.19% @36.5 (median 0.05%)
    centre y  range  907.6 .. 960    px | frame to frame: step max 0.75% @49, bend max 1.06% @28 | dense step max 0.1% @48.25 (median 0.05%)
    width     range   35.8 .. 1010   px | frame to frame: step max 16.48% @56, bend max 26.46% @55 | dense step max 2.09% @54.5 (median 0.48%)
@@ -334,20 +334,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 93.5% of the width, 32.9% of the height in frame 0, 63.3% of the width, 40.4% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 26.5 s
+   run took 27.9 s
 
 == open-wall: open, 640x360, 2 s, live deck stretch=1 rot=-14,-38,0
-   PASS  recording finished: {"url":"/exports/s6-open-wall-20261215-095429.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-wall-20261215-095429.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-open-wall-20261215-105617.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-wall-20261215-105617.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 339375 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-29434d7f26b0c2fc
+   PASS  temp folder gone: /tmp/nb3-video-2d35889a037eebc4
    contact sheet: build/checks/S6-open-wall.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 50.9 ms per frame; fit distance 1.339 .. 6.131
+   drawing: 59.6 ms per frame; fit distance 1.339 .. 6.131
    centre x  range  315.3 .. 329.3  px | frame to frame: step max 1.35% @29, bend max 1.58% @29 | dense step max 0.63% @28.125 (median 0%)
    centre y  range  178.8 .. 182.3  px | frame to frame: step max 0.41% @32, bend max 0.4% @31 | dense step max 0.31% @32 (median 0%)
    width     range    402 .. 573.8  px | frame to frame: step max 8.45% @28, bend max 9.93% @28 | dense step max 1.45% @27.875 (median 0.12%)
@@ -365,20 +365,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 84.9% of the width, 94.3% of the height in frame 0, 66.7% of the width, 94.3% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 8.2 s
+   run took 9.4 s
 
 == openturn-wall: openTurn, 640x360, 2 s, live deck stretch=1 rot=-14,-38,0
-   PASS  recording finished: {"url":"/exports/s6-openturn-wall-20261215-095454.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-wall-20261215-095454.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-openturn-wall-20261215-105645.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-wall-20261215-105645.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 283507 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-12e301f503a5dc4a
+   PASS  temp folder gone: /tmp/nb3-video-d8cbd2d9d9c0681f
    contact sheet: build/checks/S6-openturn-wall.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 40.3 ms per frame; fit distance 1.875 .. 8.081
+   drawing: 52.1 ms per frame; fit distance 1.875 .. 8.081
    centre x  range  254.3 .. 368    px | frame to frame: step max 4.29% @16, bend max 3.78% @14 | dense step max 0.71% @14.75 (median 0.18%)
    centre y  range  123.6 .. 180.2  px | frame to frame: step max 5.02% @14, bend max 5.33% @15 | dense step max 1.01% @14.375 (median 0.03%)
    width     range     20 .. 496.6  px | frame to frame: step max 15.29% @56, bend max 24.51% @55 | dense step max 1.95% @36.625 (median 0.65%)
@@ -396,20 +396,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 60.6% of the width, 67.3% of the height in frame 0, 55.9% of the width, 87.9% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 7 s
+   run took 8.9 s
 
 == turntable-wall: turntable, 640x360, 2 s, live deck stretch=1 rot=-14,-38,0
-   PASS  recording finished: {"url":"/exports/s6-turntable-wall-20261215-095518.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-turntable-wall-20261215-095518.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-turntable-wall-20261215-105714.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-turntable-wall-20261215-105714.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 247286 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-712daca3365ad465
+   PASS  temp folder gone: /tmp/nb3-video-594b86967c52029d
    contact sheet: build/checks/S6-turntable-wall.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 37.5 ms per frame; fit distance 6.647 .. 6.647
+   drawing: 48.8 ms per frame; fit distance 6.647 .. 6.647
    centre x  range  271.8 .. 367.7  px | frame to frame: step max 1.75% @22, bend max 0.47% @27 | dense step max 0.24% @51.375 (median 0.14%)
    centre y  range  160.7 .. 180    px | frame to frame: step max 0.52% @56, bend max 0.38% @26 | dense step max 0.08% @55.625 (median 0.02%)
    width     range   19.6 .. 496.6  px | frame to frame: step max 9.21% @21, bend max 12.48% @21 | dense step max 1.17% @51.75 (median 0.64%)
@@ -430,20 +430,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    PASS  last frame is not a copy of frame 0: mean diff 4.07 (typical consecutive step 4.167)
    PASS  every turn step is exactly 360/total degrees, last one included: 6 .. 6 deg (want 6); last step 6
    PASS  zero console errors: 0 from the console, page: ""
-   run took 6.7 s
+   run took 8.6 s
 
 == turntable-720p: turntable, 1280x720, 2 s, live deck stretch=0.3 rot=-14,-38,0
-   PASS  recording finished: {"url":"/exports/s6-turntable-720p-20261215-095554.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-turntable-720p-20261215-095554.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-turntable-720p-20261215-105756.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-turntable-720p-20261215-105756.mp4"}
    ffprobe: h264 yuv420p 1280x720 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 1272736 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 1280x720 (want 1280x720)
-   PASS  temp folder gone: /tmp/nb3-video-2b4018e85d55be4d
+   PASS  temp folder gone: /tmp/nb3-video-ee8ca43fd165eadf
    contact sheet: build/checks/S6-turntable-720p.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 120.2 ms per frame; fit distance 2.881 .. 2.881
+   drawing: 134.1 ms per frame; fit distance 2.881 .. 2.881
    centre x  range  519.4 .. 760.8  px | frame to frame: step max 5.25% @7, bend max 4.44% @8 | dense step max 0.68% @6.375 (median 0.15%)
    centre y  range  292.3 .. 360    px | frame to frame: step max 0.74% @50, bend max 0.97% @21 | dense step max 0.1% @19 (median 0.06%)
    width     range  771.9 .. 1202.9 px | frame to frame: step max 5.77% @34, bend max 7.08% @8 | dense step max 0.83% @4.5 (median 0.27%)
@@ -464,20 +464,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    PASS  last frame is not a copy of frame 0: mean diff 9.862 (typical consecutive step 9.212)
    PASS  every turn step is exactly 360/total degrees, last one included: 6 .. 6 deg (want 6); last step 6
    PASS  zero console errors: 0 from the console, page: ""
-   run took 20.1 s
+   run took 22.3 s
 
 == turntable-4s: turntable, 640x360, 4 s, live deck stretch=0.3 rot=-14,-38,0
-   PASS  recording finished: {"url":"/exports/s6-turntable-4s-20261215-095656.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-turntable-4s-20261215-095656.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-turntable-4s-20261215-105905.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-turntable-4s-20261215-105905.mp4"}
    ffprobe: h264 yuv420p 640x360 30/1 (avg 30/1) frames=120 space bt709 / primaries bt709 / transfer bt709 / range tv, 4 s, 919322 bytes
    PASS  frame count: 120 (want 120)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 640x360 (want 640x360)
-   PASS  temp folder gone: /tmp/nb3-video-2a71ae6224fa5646
+   PASS  temp folder gone: /tmp/nb3-video-f0621a1b65cbd8f4
    contact sheet: build/checks/S6-turntable-4s.png (frames 0, 17, 34, 51, 68, 85, 102, 119)
    PASS  every frame drawn and measured: 120 boxes, 0 empty
-   drawing: 46.1 ms per frame; fit distance 2.881 .. 2.881
+   drawing: 48.6 ms per frame; fit distance 2.881 .. 2.881
    centre x  range  259.7 .. 380.4  px | frame to frame: step max 2.68% @13, bend max 2.41% @69 | dense step max 0.34% @12.75 (median 0.08%)
    centre y  range  145.4 .. 180    px | frame to frame: step max 0.38% @102, bend max 0.48% @103 | dense step max 0.05% @47.625 (median 0.03%)
    width     range  385.2 .. 601.8  px | frame to frame: step max 3.22% @9, bend max 4.17% @9 | dense step max 0.42% @9 (median 0.14%)
@@ -498,20 +498,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    PASS  last frame is not a copy of frame 0: mean diff 6.308 (typical consecutive step 5.791)
    PASS  every turn step is exactly 360/total degrees, last one included: 3 .. 3 deg (want 3); last step 3
    PASS  zero console errors: 0 from the console, page: ""
-   run took 20.1 s
+   run took 21.6 s
 
 == open-portrait: open, 1080x1920, 2 s, live deck stretch=0.3 rot=-14,-38,0
-   PASS  recording finished: {"url":"/exports/s6-open-portrait-20261215-095820.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-portrait-20261215-095820.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-open-portrait-20261215-110040.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-open-portrait-20261215-110040.mp4"}
    ffprobe: h264 yuv420p 1080x1920 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 862218 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 1080x1920 (want 1080x1920)
-   PASS  temp folder gone: /tmp/nb3-video-4de884de0bd87293
+   PASS  temp folder gone: /tmp/nb3-video-c86a5181fc0ed1ac
    contact sheet: build/checks/S6-open-portrait.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 225.6 ms per frame; fit distance 3.801 .. 7.488
+   drawing: 249.1 ms per frame; fit distance 3.801 .. 7.488
    centre x  range  538.8 .. 543.8  px | frame to frame: step max 0.08% @28, bend max 0.09% @18 | dense step max 0.02% @19.125 (median 0%)
    centre y  range  953.5 .. 960    px | frame to frame: step max 0.16% @24, bend max 0.13% @22 | dense step max 0.03% @23.625 (median 0%)
    width     range  787.4 .. 1018.9 px | frame to frame: step max 1.77% @18, bend max 0.54% @25 | dense step max 0.23% @18.25 (median 0.08%)
@@ -529,20 +529,20 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 94.3% of the width, 33.2% of the height in frame 0, 94.3% of the width, 30% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 33.1 s
+   run took 37 s
 
 == openturn-square: openTurn, 1080x1080, 2 s, live deck stretch=0.3 rot=-14,-38,0
-   PASS  recording finished: {"url":"/exports/s6-openturn-square-20261215-095958.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-square-20261215-095958.mp4"}
+   PASS  recording finished: {"url":"/exports/s6-openturn-square-20261215-110228.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/s6-openturn-square-20261215-110228.mp4"}
    ffprobe: h264 yuv420p 1080x1080 30/1 (avg 30/1) frames=60 space bt709 / primaries bt709 / transfer bt709 / range tv, 2 s, 1186154 bytes
    PASS  frame count: 60 (want 60)
    PASS  30 fps: 30/1 / 30/1
    PASS  yuv420p: yuv420p
    PASS  bt709 (colour matrix): bt709
    PASS  size: 1080x1080 (want 1080x1080)
-   PASS  temp folder gone: /tmp/nb3-video-51083c824b8a50d6
+   PASS  temp folder gone: /tmp/nb3-video-68e496354ed7abb8
    contact sheet: build/checks/S6-openturn-square.png (frames 0, 8, 17, 25, 34, 42, 51, 59)
    PASS  every frame drawn and measured: 60 boxes, 0 empty
-   drawing: 147.7 ms per frame; fit distance 2.199 .. 4.778
+   drawing: 159.1 ms per frame; fit distance 2.199 .. 4.778
    centre x  range  479.6 .. 600.2  px | frame to frame: step max 7.05% @28, bend max 6.83% @27 | dense step max 1.07% @27.875 (median 0.07%)
    centre y  range  503.7 .. 540    px | frame to frame: step max 0.81% @38, bend max 1.29% @37 | dense step max 0.11% @38.25 (median 0.03%)
    width     range  586.4 .. 991.7  px | frame to frame: step max 11.86% @45, bend max 10.31% @45 | dense step max 1.62% @27.125 (median 0.38%)
@@ -560,17 +560,17 @@ server on http://127.0.0.1:4580: ffmpeg=true
    info: the deck fills 91.8% of the width, 57.4% of the height in frame 0, 89.2% of the width, 45.8% of the height in the last frame
    PASS  live stage unchanged (stretch, rot, zoom, pan, quat, fov, fitD, size): equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 23.3 s
+   run took 25.5 s
 
 == abort: turntable, 640x360, 2 s, live deck stretch=0.3 rot=-14,-38,0, abort after frame 20
    PASS  rejects with "Stopped.": {"error":"Stopped."}
    PASS  stopped right after frame 20: 20 frames sent, last n=20
    PASS  cancel sent for the job, no finish: cancel [200], finish 0
-   PASS  temp folder gone: /tmp/nb3-video-0d3d0b1677467df1
+   PASS  temp folder gone: /tmp/nb3-video-af2836a732abe2fb
    PASS  no file in exports/: none
    PASS  live stage unchanged: equal
    PASS  zero console errors: 0 from the console, page: ""
-   run took 3.1 s
+   run took 3.9 s
 
 exports/ now: none of mine; files there that I did not make and did not find at the start: 0
 FAILURES: 0; findings in other modules: server 0, stage 0
