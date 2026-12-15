@@ -1,20 +1,23 @@
 # NB3 Studio v2 — where the build stands
 
-## 00. Latest: 15 Dec 2026 (Opus orchestrator, Linux container), phase A delivered, phase B running
+## 00. Latest: 15 Dec 2026 (Opus orchestrator, Linux container): delivered, waiting for Ariel
 
-- **Phase A is green and published.** The key typed in the page (`docs/KEY.md`), a no-server mode (the browser calls openrouter.ai
-  itself), and six free samples (`docs/SAMPLES.md`: the demo, the real NB3 split of the lighthouse, the flat lighthouse, three drawn
-  scenes). Jobs KEY-S, KEY-UI, SAMPLES, review `build/reports/A-review.md`, fixes FIX-A2, regression `build/reports/REG-A.md`:
-  21 of 21 scripts MATCH, 0 failures (H1 145, K1 26, K2-subpath 14, SA 37, S2-behaviour 265, S5-run 329, S6-run 0). calls.jsonl 14 lines.
-- **Branch `gh-pages`** = `app/` + root `index.html` + `.nojekyll`, published from commit 62cff94 by
-  `publish-ghpages.sh` (`build/tools/publish-ghpages.sh`; it copies those three things into an orphan worktree and
-  pushes). Ariel must switch Pages on once: Settings → Pages → Deploy from a branch → `gh-pages` / root. Then
-  https://bresleveloper.github.io/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/ — republish only after a green regression.
-- **Not verified:** whether openrouter.ai accepts calls from a web page (CORS). If not, the page says so and `node server.js` works.
-- **Ariel's key is in no file** (R12): the repo and Pages are public.
-- **Phase B (features A–K of `docs/PLAN.md`) is running:** L1 (Haiku) + U1 (Sonnet), then L2 + U2, then L3; `build/jobs/PHASE-B.md`
-  lists what phase A changed under those job files. Until feature C lands, Rebuild keeps its known fault.
-- One PR at the end (Ariel: "Don't do multiple prs, just 1 when u done"), from `claude/vigilant-babbage-1kkqak` to `main`.
+- **Everything in `docs/PLAN.md` that can run here is done and green.** Phase A (key in the page, no-server mode, six samples) and
+  phase B (features A-I and K; J left as is by ruling R3), the phase B review (`build/reports/B-review.md`) fixed by FIX-B, the
+  robustness pass QA-A fixed by FIX-C, the fresh-eyes pass QA-B2 fixed by FIX-D. Final regression `build/reports/REG-B.md`: 21 of 21
+  scripts MATCH, 0 failures (F0 15, H1 145, S3 20, S1 x3 0, S2-behaviour 347, S2-real 8, S6-app 0, P1 13, S5-sizes 109, K1 26,
+  K2-subpath 19, SA 37, S5-run 376, S6-run 0). `logs/calls.jsonl` 14 lines: **no money spent on 15 Dec**, $0.5878 in all.
+- **Rebuild fault (moved part moved again):** fixed in the words (feature C: changed parts named in quotes, no direction, no amount),
+  proven against a fake only. The one real check is PLAN step 7 (about $0.05): **waits for Ariel's word** (questions.md 2).
+- **GitHub Pages:** branch `gh-pages` = `77d52ac`, published from `bf928e1` by `build/tools/publish-ghpages.sh`. Ariel switches Pages
+  on once (Settings → Pages → Deploy from a branch → `gh-pages` / root): https://bresleveloper.github.io/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/
+  Whether openrouter.ai answers a web page (CORS) is **not verified** (blocked here; questions.md 9). If not, `node server.js`.
+- **Ariel's key is in no file** (R12): the repo and Pages are public; the Key button keeps it in the browser (questions.md 11).
+- **Not testable here:** PLAN step 5 / QA-B1 (real graphics card, Windows scaling, default browser).
+- **Known, not fixed** (LEDGER R16, questions.md 10): white parts faint on the Light table; layer/part/sheet naming; greyed buttons
+  explain only on hover; SVG layers 0.2/255 off after a round trip; an edit < 800 ms before a reload can be lost; a cut PNG opens
+  silently; tags overlap at 30 layers. Stop during a split discards finished parts and says so (questions.md 8).
+- One PR, `claude/vigilant-babbage-1kkqak` → `main` (Ariel: "Don't do multiple prs, just 1 when u done").
 
 
 ## 0. Earlier: 14 Dec 2026 evening, Linux cloud container (Opus orchestrator). Stopped on Ariel's word: "Stop. Write little handoff and commit"

@@ -74,9 +74,9 @@ have some initial images for me to play with"; earlier "Stop" (honoured: J01 sto
 | U2 | Sonnet | F/G/H3/I interface | done |
 | DIFF P2 + R2 | Haiku + Sonnet | review of L2+U2 | done as B-review (`reports/B-review.md`); fixed by FIX-B (B1, B3, B4, B8) |
 | L3 | Sonnet | G/I/K logic, S5-run proofs, whole regression | done (S5-run 371/0) |
-| REG | Haiku | Step 3 full regression | — |
-| QA-A, QA-B1, QA-B2 | Sonnet x3 | Steps 4, 5, 6 | QA-A done (3 should-fix → FIX-C); QA-B1 not testable here (R10); QA-B2 after FIX-C |
-| R3 | Sonnet | final whole-diff review | — |
-| FIX | Sonnet(s) | Step 8 fixes from R1–R3 and QA | FIX-B done (S5-run 376/0, S2 330); FIX-C running (QA-A 1-4, 11, 12) |
-| FINAL | Haiku | regression, stop-all, `exports` empty, calls.jsonl unchanged | — |
+| REG | Haiku | Step 3 full regression | done as REG-A (phase A) and REG-B (final) |
+| QA-A, QA-B1, QA-B2 | Sonnet x3 | Steps 4, 5, 6 | QA-A done → FIX-C; QA-B1 not testable here (R10); QA-B2 done → FIX-D |
+| R3 | Sonnet | final whole-diff review | not run: B-review covered phase B, QA-A/QA-B2 the whole studio, REG-B green (Ariel: save tokens) |
+| FIX | Sonnet(s) | Step 8 fixes from R1–R3 and QA | FIX-B, FIX-C, FIX-D done |
+| FINAL | Haiku | regression, stop-all, `exports` empty, calls.jsonl unchanged | done as REG-B: 21 of 21 MATCH; gh-pages `77d52ac` |
 | Deliver | main | HANDOFF/questions/README update, memory, reply to Ariel (Step 7 asked, not run) | — |
