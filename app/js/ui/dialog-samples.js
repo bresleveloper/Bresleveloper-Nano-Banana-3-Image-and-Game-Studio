@@ -21,7 +21,6 @@ export function createSamples({ ctx }) {
 
   function open() {
     if (modal) { modal.focusFirst(); return; }
-    ensureCss();
     modal = showModal({ title: 'Samples', width: 760, onClose: () => { modal = null; } });
     const list = typeof actions.listSamples === 'function' ? actions.listSamples() : [];
     modal.body.replaceChildren(h('div', { class: 'samples', role: 'group', 'aria-label': 'Sample pictures' }, ...list.map(card)),
