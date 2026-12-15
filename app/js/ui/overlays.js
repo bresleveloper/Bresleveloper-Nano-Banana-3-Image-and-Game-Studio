@@ -31,6 +31,7 @@ export function mountEmpty({ root, ctx }) {
     root.hidden = Boolean(store.state.doc);
     const noKey = !store.state.caps.openrouter;
     setDisabled(gen, noKey || Boolean(store.state.busy));
+    setDisabled(sample, Boolean(store.state.busy));
     key.hidden = !noKey;
     if (noKey) gen.dataset.tip = 'Add your OpenRouter key first: the Key button in the top bar.';
     else delete gen.dataset.tip;

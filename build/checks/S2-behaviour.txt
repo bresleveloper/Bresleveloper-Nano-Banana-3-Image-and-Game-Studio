@@ -12,7 +12,7 @@ PASS A11 a click on the percent field opens it for typing
 PASS A12 typing 65 and Enter sets 65 %  [stretch 0.65]
 PASS A13 Esc while typing cancels  [stretch 0.65]
 PASS A14 the "Flat" button animates to 0 %  [actions.animateStretch calls: [0]]
-PASS A15 the "All the way" button animates to 100 %  [stretch 0.9999963962787479]
+PASS A15 the "All the way" button animates to 100 %  [stretch 0.9997578109405533]
 PASS A16 the dock has no Depth | Grid switch: its words are Flat, All the way, Views  [["Flat","All the way","Views"]]
 PASS A17 nothing in the whole group wrote view.arrangement  [0 events]
 PASS A18 of the eleven ticks ten are 5 px at 28 % white and one is 8 px at 55 % white  [[{"h":8,"bg":"rgba(255, 255, 255, 0.55)","cx":466.265625}]]
@@ -257,5 +257,12 @@ PASS K32 Samples… opens the Samples dialog through actions.showSamples
 PASS K33 a card calls actions.openSample with its id and the dialog closes  [[["paper-theatre"]]]
 PASS K34 Open a file… in the menu calls actions.openFilePicker
 PASS K35 the empty state button "Open a sample" opens the Samples dialog
+PASS K36 while busy the Open menu's "Samples…" item is disabled
+PASS K36b a click on the disabled "Samples…" opens nothing
+PASS K37 while busy every card of the Samples dialog is disabled  [["true","true"]]
+PASS K37b a click on a disabled card calls no action and keeps the dialog
+PASS K38 while busy the empty-state button "Open a sample" is disabled
+PASS K38b a click on it opens nothing
+PASS K39 with no job running the button is enabled again
 PASS Z the browser logged no console errors during all of the above  [0 errors]
-all 258 checks passed
+all 265 checks passed

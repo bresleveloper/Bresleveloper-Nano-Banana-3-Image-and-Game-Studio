@@ -110,6 +110,44 @@ try {
   check('server mode: an abort during a slow answer rejects "Stopped." with no status', !r.ok && r.message === 'Stopped.' && r.status === 'none', r);
   await sleep(1300);
 
+  // ================= FIX-A2 A3: on localhost a failed first /api/status is asked once more after 800 ms =================
+  {
+    const statusAsks = [];
+    let failFirst = false;
+    const off = b.on('Fetch.requestPaused', (p) => {
+      if (!new URL(p.request.url).pathname.endsWith('/api/status')) { b.send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {}); return; }
+      statusAsks.push(Date.now());
+      if (failFirst && statusAsks.length === 1) b.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'ConnectionRefused' }).catch(() => {});
+      else b.send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {});
+    });
+    await b.send('Fetch.enable', { patterns: [{ urlPattern: `http://127.0.0.1:${SERVER_PORT}/*api/status*` }] });
+    await b.goto(`http://127.0.0.1:${SERVER_PORT}/index.html?nointro=1`, { timeout: 30000 });
+    await ev(`localStorage.clear(); (async () => { window.__api = await import('./js/nb3/api.js?k1a3=' + Date.now()); })()`);
+    await sleep(300);
+    statusAsks.length = 0;
+    failFirst = true; // the page has booted: from now on the first ask fails
+    const s3 = await ev(`__api.getStatus()`);
+    check('A3: on 127.0.0.1 a first /api/status that fails is asked again (2 asks, 800 ms apart or more) and the page stays in server mode',
+      s3.direct === false && (await ev('__api.mode()')) === 'server' && statusAsks.length === 2 && statusAsks[1] - statusAsks[0] >= 750, { s3, asks: statusAsks.length, gap: statusAsks[1] - statusAsks[0] });
+    await b.send('Fetch.disable');
+    off();
+  }
+  // off localhost there is one probe only (api.js run in Node with a fake page: another host name, a counting fetch)
+  {
+    let asks = 0;
+    const seenUrls = [];
+    globalThis.location = { hostname: 'user.github.io' };
+    globalThis.document = { baseURI: 'https://user.github.io/Repo/app/' };
+    globalThis.fetch = async (u) => { asks++; seenUrls.push(String(u)); throw new TypeError('down'); };
+    const t0 = Date.now();
+    const apiOff = await import(path.join(ROOT, 'app', 'js', 'nb3', 'api.js') + '?k1off=' + Date.now());
+    const sOff = await apiOff.getStatus();
+    check('A3: off localhost (user.github.io) a failed /api/status is asked once, at once, and means no-server mode',
+      sOff.direct === true && asks === 1 && Date.now() - t0 < 700, { asks, ms: Date.now() - t0 });
+    check('A1: the probe URL is relative to the page: https://user.github.io/Repo/app/api/status', seenUrls[0] === 'https://user.github.io/Repo/app/api/status', seenUrls);
+    delete globalThis.location; delete globalThis.document;
+  }
+
   // ================= no-server mode =================
   const openrouterRequests = [];
   let mode = 'fail'; // 'fail' | 'fulfill' | 'hold'
@@ -190,8 +228,23 @@ try {
   r = await attempt(`__api.requestImage({ prompt: 'k1 aborted before', signal: AbortSignal.abort() })`);
   check('no-server mode: an already-aborted signal rejects "Stopped." with no status and makes no request', !r.ok && r.message === 'Stopped.' && r.status === 'none' && openrouterRequests.length === 0, { r, requests: openrouterRequests.length });
   mode = 'hold';
+  await b.send('Network.enable');
+  const cancelled = [];
+  b.on('Network.loadingFailed', (p) => { if (p.canceled) cancelled.push(p.requestId); });
+  const heldNet = [];
+  b.on('Fetch.requestPaused', (p) => { if (mode === 'hold' && p.request.method !== 'OPTIONS') heldNet.push(p.networkId); });
+  await ev(`delete AbortSignal.any`); // an older browser: the Stop signal must still reach the fetch (FIX-A2 A6)
+  const noAny = await ev(`typeof AbortSignal.any`);
+  const logCount = () => ev(`JSON.parse(localStorage.getItem('nb3.directLog') || '[]').length`);
+  const logBeforeStop = await logCount();
+  const holdStart = Date.now();
   r = await attempt(`(async () => { const c = new AbortController(); setTimeout(() => c.abort(), 300); return __api.requestImage({ prompt: 'k1 hold', signal: c.signal }); })()`);
   check('no-server mode: an abort while the request is pending rejects "Stopped." with no status', !r.ok && r.message === 'Stopped.' && r.status === 'none' && openrouterRequests.length === 1, { r, requests: openrouterRequests.length });
+  await sleep(300);
+  const holdMs = Date.now() - holdStart - 300;
+  check('A6: (AbortSignal.any removed from the page) the Stop cancels the pending request at once (under 5 s, not at the 330 s timeout)', noAny === 'undefined' && heldNet.length === 1 && cancelled.includes(heldNet[0]) && holdMs < 5000, { noAny, held: heldNet.length, cancelled: cancelled.length, holdMs });
+  const logAfterStop = await ev(`JSON.parse(localStorage.getItem('nb3.directLog') || '[]')`);
+  check('A6: a stopped call writes exactly one log entry with ok:false', logAfterStop.length === logBeforeStop + 1 && logAfterStop[logAfterStop.length - 1].ok === false && logAfterStop[logAfterStop.length - 1].what === 'Picture', { before: logBeforeStop, after: logAfterStop.length });
   for (const id of held) await b.send('Fetch.failRequest', { requestId: id, errorReason: 'Aborted' }).catch(() => {});
 
   const keyJs = await ev(`(() => { const k = __key; localStorage.clear(); return [k.getKey(), k.setKey('  ' + ${j(KEY)} + '  '), k.getKey(), k.looksLikeKey('short'), k.looksLikeKey(${j(KEY)}), k.maskKey(${j(KEY)}), k.maskKey(''), (k.setKey(''), k.getKey())]; })()`);

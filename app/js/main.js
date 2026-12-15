@@ -273,7 +273,7 @@ function installAutosave() {
 
 /** Recomputes the key flags of the capabilities: `openrouter` is true when the server's .env or this browser has a key. */
 function syncKeyCaps() {
-  const browserKey = Boolean(getKey());
+  const browserKey = looksLikeKey(getKey());
   store.setCaps({ browserKey, openrouter: Boolean(store.state.caps.envKey) || browserKey });
 }
 
@@ -304,6 +304,10 @@ Object.assign(actions, {
   },
 
   async openSample(id) {
+    if (store.state.busy) {
+      actions.toast('Wait for the running job to finish.', { kind: 'info' });
+      return;
+    }
     await run('Opening the sample…', async () => {
       const file = await fetchSample(id);
       const doc = await docFromFiles([file]);
@@ -850,7 +854,7 @@ async function boot() {
   }
   getStatus()
     .then((s) => {
-      const browserKey = Boolean(getKey());
+      const browserKey = looksLikeKey(getKey());
       store.setCaps({
         envKey: Boolean(s.openrouterEnv), browserKey, direct: Boolean(s.direct),
         openrouter: Boolean(s.openrouterEnv) || browserKey, gemini: s.gemini, ffmpeg: s.ffmpeg,

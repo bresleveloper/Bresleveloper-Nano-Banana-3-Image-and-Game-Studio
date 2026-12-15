@@ -61,6 +61,20 @@ const DIRECT_STATUS = Object.freeze({
   openrouter: false, openrouterEnv: false, gemini: false, ffmpeg: false, imageModel: '', detectModel: '', direct: true,
 });
 
+const RETRY_MS = 800;
+
+function isStudio(j) {
+  return Boolean(j) && typeof j === 'object' && j.version === 2;
+}
+
+/** One GET of api/status, relative to the page (under /Repo/app/ it asks /Repo/app/api/status). null when it did not answer JSON. */
+async function probeStatus() {
+  try {
+    const res = await fetch(new URL('api/status', document.baseURI).href);
+    return await res.json();
+  } catch { return null; }
+}
+
 /** 'server' when /api/status answered as a v2 studio server, 'direct' when it did not, 'unknown' before getStatus ran. */
 export function mode() {
   return MODE;
@@ -74,12 +88,14 @@ export function mode() {
  */
 export async function getStatus() {
   if (MODE === 'direct') return { ...DIRECT_STATUS };
-  let j = null;
-  try {
-    const res = await fetch('/api/status');
-    j = await res.json();
-  } catch { j = null; }
-  if (!j || typeof j !== 'object' || j.version !== 2) {
+  const host = String(globalThis.location && globalThis.location.hostname || '');
+  const local = host === 'localhost' || host === '127.0.0.1';
+  let j = await probeStatus();
+  if (!isStudio(j) && local && MODE !== 'server') { // a slow start or one dropped request on this computer: ask once more
+    await new Promise((r) => setTimeout(r, RETRY_MS));
+    j = await probeStatus();
+  }
+  if (!isStudio(j)) {
     if (MODE === 'server') {
       const err = new Error(DOWN);
       err.status = 0;

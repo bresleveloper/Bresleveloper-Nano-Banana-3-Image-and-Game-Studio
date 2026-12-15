@@ -105,7 +105,7 @@ try {
       check(ok === EXPECT[id].layers, `${id}: opened in the studio (${tag}), ${ok} layers`);
     }
   }
-  const noise = b.errors.filter((e) => !/favicon\.ico|127\.0\.0\.1:4578\/api\/status/.test(e));
+  const noise = b.errors.filter((e) => !/favicon\.ico/.test(e) && !/status of 404 .*127\.0\.0\.1:4578\/api\/status$/.test(e));
   console.log('page console errors (favicon and the static server missing /api/status ignored):', noise.length ? noise.join(' | ') : 'none');
   check(noise.length === 0, 'no console errors');
   void errs0;

@@ -370,7 +370,7 @@ result: `Rebuilt` · `Before` · `After` · `Open the result` · `Save PNG` · `
   kept. Toast after any Stop: `Stopped. The call that was running may still be charged.`
 - The Rebuild dialog's "What changed" list also shows `added` layers (NB3.md §3.3).
 **Key** (docs/KEY.md §6) — `OpenRouter key` · `For testing. The key stays in this browser and goes only to the studio server on this computer.` ·
-`For testing. The key stays in this browser and goes straight to openrouter.ai.` · `Saved key: {masked}` · `Forget the key` ·
+`For testing. The key stays in this browser and goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it.` · `Saved key: {masked}` · `Forget the key` ·
 `The studio server also has a key in .env. The key saved here is used first.` · `Paste a key` · `Show` · `Hide` · `Check the key` ·
 `Free: it asks OpenRouter about the key, it makes no picture.` · `Checking the key…` · `Key works · {label} · {$0.00} left` (or `no limit`) ·
 `Save` · `Cancel` · `Get a key at openrouter.ai/keys`.

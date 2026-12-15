@@ -2051,7 +2051,7 @@ async function s17() {
       await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
       await sleep(200);
       const intro = await E(`document.querySelector('#modalRoot .dlg-intro').textContent`);
-      check('17.10 and its key dialog says the key goes straight to openrouter.ai', intro === 'For testing. The key stays in this browser and goes straight to openrouter.ai.', J(intro), 'the no-server line');
+      check('17.10 and its key dialog says the key goes straight to openrouter.ai', intro === 'For testing. The key stays in this browser and goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it.', J(intro), 'the no-server line');
       await b.key('Escape');
       await sleep(200);
     } finally {
@@ -2104,6 +2104,56 @@ async function s18() {
   check('18.4 every sample listed opens with at least one layer and no error toast', results.length === ids.length && results.every((r) => r.layers >= 1 && r.errs.length === 0), J(results), 'each id: layers >= 1, no error toast');
 }
 
+// ---------------------------------------------------------------- 19. FIX-A2: a malformed stored key, a sample opened while a job runs
+
+async function s19() {
+  const hook = await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__fake.opts.statusKey = 'none';` });
+  try {
+    // A9: a value written straight into localStorage that is not a key must not enable the paid buttons
+    await load();
+    await E(`localStorage.setItem('nb3.openrouterKey', 'has a space inside the key 123456')`);
+    await load();
+    const capsBad = await capsNow();
+    const offBad = await paidOff();
+    check('19.1 a malformed value in localStorage["nb3.openrouterKey"] before boot: browserKey and openrouter false, Generate, Split and Rebuild stay off, the Key button primary',
+      capsBad.browserKey === false && capsBad.openrouter === false && offBad.every(Boolean) && (await keyBtnPrimary()), J({ capsBad, offBad }), 'both false, three buttons off, Key primary');
+
+    // A8: with a well-formed key, start a slow faked Generate and try to open a sample: the document stays as it is
+    await E(`localStorage.setItem('nb3.openrouterKey', ${J(KEY_GOOD)})`);
+    await load();
+    await NB('actions.loadDemo()');
+    await b.waitFor(`window.__nb3.store.state.doc !== null && window.__nb3.store.state.busy === null`, 15000);
+    await sleep(300);
+    const before = await NB('({ name: store.state.doc.name, n: store.layers().length })');
+    await E('window.__fake.opts.delay = 2500');
+    await E(`window.__nb3.actions.generate({ prompt: 'a slow lighthouse' }).catch(() => {}); 1`);
+    await b.waitFor(`window.__nb3.store.state.busy !== null`, 4000);
+    await E(`document.querySelectorAll('#toasts .toast').forEach((t) => t.remove()); 1`);
+    await NB(`actions.openSample('lighthouse-layers')`);
+    await sleep(300);
+    const during = await NB('({ name: store.state.doc.name, n: store.layers().length, busy: store.state.busy && store.state.busy.label })');
+    const toasts = await E(`[...document.querySelectorAll('#toasts .toast')].map((t) => t.textContent.trim() + '|' + (t.className.match(/toast--(\\w+)/) || [])[1])`);
+    check('19.2 openSample while a Generate runs changes nothing and toasts "Wait for the running job to finish." (info)',
+      during.name === before.name && during.n === before.n && during.busy === 'Generating the picture…' && toasts.some((t) => t.startsWith('Wait for the running job to finish.')),
+      J({ before, during, toasts }), 'same document, the busy chip still Generating, one info toast');
+    await NB('actions.showSamples()');
+    await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
+    const cardsOff = await E(`[...document.querySelectorAll('#modalRoot [data-sample]')].map((c) => c.getAttribute('aria-disabled'))`);
+    await clickSel('#modalRoot [data-sample="lighthouse-layers"]');
+    await sleep(300);
+    const after = await NB('({ name: store.state.doc.name, n: store.layers().length })');
+    check('19.3 while the job runs every Samples card is disabled and a click on one opens nothing',
+      cardsOff.length >= 4 && cardsOff.every((v) => v === 'true') && after.name === before.name && after.n === before.n, J({ cardsOff, after }), 'all cards aria-disabled, document unchanged');
+    await b.key('Escape');
+    await b.waitFor(`window.__nb3.store.state.busy === null`, 20000);
+    await E('window.__fake.opts.delay = 0');
+    await sleep(300);
+  } finally {
+    await E(`localStorage.removeItem('nb3.openrouterKey'); 1`).catch(() => {});
+    await b.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: hook.identifier });
+  }
+}
+
 // ---------------------------------------------------------------- run
 
 const hooks = { statusKey: false };
@@ -2128,6 +2178,7 @@ const sections = [
   [16, 'Failures: the server\'s own statuses and sentences (401, 402, 403, 429, 502) through the fake', s16],
   [17, 'The OpenRouter key: dialog, header, reload, forget, no-server mode (docs/KEY.md)', s17],
   [18, 'Samples: the Open menu, the dialog, every sample opens (docs/SAMPLES.md)', s18],
+  [19, 'FIX-A2: a malformed stored key, a sample opened while a job runs', s19],
 ];
 
 try {

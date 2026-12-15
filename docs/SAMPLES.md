@@ -31,6 +31,8 @@ Wiring (owner: KEY-UI, who owns these files now):
 - `ui/dialogs.js`: `createDialogs` also returns `samples: createSamples({ ctx })` (and `key`, docs/KEY.md).
 - `main.js`: `actions.showSamples()` → `dialogs.samples.open()`; `actions.listSamples()` → `SAMPLES`;
   `actions.openSample(id)` → `fetchSample(id)` then exactly what `actions.openFiles([file])` does (busy label `Opening the sample…`).
+  While `store.state.busy` is set it does nothing but toast `Wait for the running job to finish.` (kind info); the Samples cards, the
+  empty-state `Open a sample` button and the top bar's `Samples…` item are disabled then (FIX-A2 A8).
 - `ui/overlays.js`: the empty state gets a button `Open a sample`.
 - `ui/topbar.js`: the Open button becomes a split control or gets a small menu with `Open a file…` and `Samples…` (follow DESIGN.md;
   the simplest that fits the top bar). Keyboard and existing proofs of the Open button must keep working.

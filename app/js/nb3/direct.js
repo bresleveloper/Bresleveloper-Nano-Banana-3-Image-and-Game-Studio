@@ -83,8 +83,10 @@ function stopped(signal) {
 async function post(url, payload, who, key, signal) {
   const timeout = new AbortController();
   const timer = setTimeout(() => timeout.abort(), UPSTREAM_TIMEOUT_MS);
-  const signals = signal ? [signal, timeout.signal] : [timeout.signal];
-  const joined = typeof AbortSignal.any === 'function' ? AbortSignal.any(signals) : timeout.signal;
+  const fetchControl = new AbortController(); // aborts when the timeout fires or the caller's signal aborts (no AbortSignal.any needed)
+  const abortFetch = () => fetchControl.abort();
+  timeout.signal.addEventListener('abort', abortFetch);
+  if (signal) signal.addEventListener('abort', abortFetch);
   let res;
   let raw = '';
   try {
@@ -93,7 +95,7 @@ async function post(url, payload, who, key, signal) {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', 'X-Title': 'NB3 Studio' },
       body: JSON.stringify(payload),
-      signal: joined,
+      signal: fetchControl.signal,
     });
     raw = await res.text();
   } catch (err) {
@@ -102,6 +104,7 @@ async function post(url, payload, who, key, signal) {
     throw fail(0, COULD_NOT_REACH);
   } finally {
     clearTimeout(timer);
+    if (signal) signal.removeEventListener('abort', abortFetch);
   }
   let json = null;
   try { json = JSON.parse(raw); } catch { json = null; }
@@ -162,7 +165,7 @@ export async function directImage({ prompt, aspect, size, images, background, pu
   try {
     out = await post(BASE + '/images', payload, WHO_IMAGE, key, signal);
   } catch (err) {
-    if (err && err.message !== 'Stopped.') addLog(LOG_WHAT[why], IMAGE_MODEL, Date.now() - started, null, false);
+    if (err) addLog(LOG_WHAT[why], IMAGE_MODEL, Date.now() - started, null, false);
     // OpenRouter's 400 on a request that carried a background value is answered as 422 (as the server does).
     if (err && err.upstreamStatus === 400 && hasBackground) throw fail(422, err.message);
     throw err;
@@ -204,7 +207,7 @@ export async function directDetect({ image, max, signal } = {}) {
   try {
     out = await post(BASE + '/chat/completions', payload, WHO_DETECT, key, signal);
   } catch (err) {
-    if (err && err.message !== 'Stopped.') addLog(LOG_WHAT.detect, DETECT_MODEL, Date.now() - started, null, false);
+    if (err) addLog(LOG_WHAT.detect, DETECT_MODEL, Date.now() - started, null, false);
     throw err;
   }
   const ms = Date.now() - started;

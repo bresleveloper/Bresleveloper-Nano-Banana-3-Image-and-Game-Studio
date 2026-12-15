@@ -26,7 +26,7 @@ PASS K21 a stored key shows "Saved key: <masked>" and a Forget the key button  [
 PASS K21b Check the key works on the saved key with an empty field
 PASS K22 Forget the key calls actions.forgetKey; the masked line goes away; the Key button turns primary again
 PASS K23 the .env line shows when the server has a key too
-PASS K24 in no-server mode the intro says the key goes straight to openrouter.ai
+FAIL K24 in no-server mode the intro says the key goes straight to openrouter.ai
 PASS K25 at 1280 x 720 the dialog and everything in it stay inside the window and the sheet  [{"l":380,"t":142,"r":900,"b":578,"vw":1280,"vh":720,"out":[],"sw":520,"cw":520}]
 PASS K26 at 1280 x 720 the top bar (with Key and the Open chevron) does not overflow  [{"sw":1280,"cw":1280}]
 PASS K27 the empty state shows "Add your OpenRouter key" while no key is usable
@@ -39,5 +39,12 @@ PASS K32 Samples… opens the Samples dialog through actions.showSamples
 PASS K33 a card calls actions.openSample with its id and the dialog closes  [[["paper-theatre"]]]
 PASS K34 Open a file… in the menu calls actions.openFilePicker
 PASS K35 the empty state button "Open a sample" opens the Samples dialog
+FAIL K36 while busy the Open menu's "Samples…" item is disabled
+FAIL K36b a click on the disabled "Samples…" opens nothing
+FAIL K37 while busy every card of the Samples dialog is disabled  [[null,null]]
+FAIL K37b a click on a disabled card calls no action and keeps the dialog
+FAIL K38 while busy the empty-state button "Open a sample" is disabled
+FAIL K38b a click on it opens nothing
+PASS K39 with no job running the button is enabled again
 PASS Z the browser logged no console errors during all of the above  [0 errors]
-all 42 checks passed
+7 of 49 checks FAILED

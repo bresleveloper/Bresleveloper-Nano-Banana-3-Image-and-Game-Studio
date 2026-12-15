@@ -127,7 +127,7 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
       label: 'Open',
       items: [
         { label: 'Open a file…', shortcut: 'Ctrl+O', onSelect: () => actions.openFilePicker() },
-        { label: 'Samples…', onSelect: () => actions.showSamples() },
+        { label: 'Samples…', disabled: Boolean(store.state.busy), onSelect: () => actions.showSamples() },
       ],
     });
   });

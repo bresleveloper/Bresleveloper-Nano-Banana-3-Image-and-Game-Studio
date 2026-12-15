@@ -5,7 +5,7 @@ import { button, errorLine, field, statusLine } from './kit.js';
 import { icon } from './icons.js';
 
 const SERVER_LINE = 'For testing. The key stays in this browser and goes only to the studio server on this computer.';
-const DIRECT_LINE = 'For testing. The key stays in this browser and goes straight to openrouter.ai.';
+const DIRECT_LINE = 'For testing. The key stays in this browser and goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it.';
 const ENV_LINE = 'The studio server also has a key in .env. The key saved here is used first.';
 const FREE_LINE = 'Free: it asks OpenRouter about the key, it makes no picture.';
 const GET_KEY_URL = 'https://openrouter.ai/keys';

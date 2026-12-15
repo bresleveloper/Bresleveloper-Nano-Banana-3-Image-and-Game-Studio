@@ -849,6 +849,23 @@ async function checkKeyRoutes() {
     expect('the temp call log never holds the page key or an Authorization header', !logText.includes(PAGE_KEY) && !logText.includes('Authorization'), logText.includes(PAGE_KEY), false);
     const viaLog = await at('GET', '/api/log?tail=200');
     expect('/api/log (read from NB3_LOG_FILE) shows those calls and no key', viaLog.status === 200 && viaLog.json.entries.length === lines.length && !viaLog.text.includes(PAGE_KEY), viaLog.json && viaLog.json.entries.length, lines.length);
+
+    // FIX-A2 A4: a key that straddles the 4000-character cut of a non-JSON upstream answer is scrubbed BEFORE the cut
+    const readLog = () => (fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8').split('\n').filter(Boolean) : []);
+    let before = readLog().length;
+    script = { status: 500, body: 'x'.repeat(3990) + PAGE_KEY + ' tail' };
+    r = await at('POST', '/api/image', { headers: KEYH(PAGE_KEY), body: IMG });
+    let fresh = readLog().slice(before).join('\n');
+    expect('A4: a non-JSON upstream answer with the key across the 4000-character cut: no part of the key reaches the call log',
+      r.status === 502 && fresh.length > 0 && !fresh.includes(PAGE_KEY.slice(0, 10)) && fresh.includes('[key rem'), { status: r.status, leaked: fresh.includes(PAGE_KEY.slice(0, 10)), lines: fresh.length }, 'no key fragment');
+    // FIX-A2 A5: a key typed into a prompt is not written to the call log (the request payload is scrubbed too)
+    before = readLog().length;
+    script = { status: 200, body: JSON.stringify({ data: [{ b64_json: 'QUJD', media_type: 'image/png' }], usage: { cost: 0.04 } }) };
+    r = await at('POST', '/api/image', { headers: KEYH(PAGE_KEY), body: JSON.stringify({ prompt: 'draw ' + PAGE_KEY + ' please' }) });
+    fresh = readLog().slice(before).join('\n');
+    expect('A5: a prompt that holds the key is sent upstream as typed, but the call log line holds no key',
+      r.status === 200 && fresh.length > 0 && !fresh.includes(PAGE_KEY) && fresh.includes('draw [key removed] please') && (jsonOf(seen[seen.length - 1].body) || {}).prompt === 'draw ' + PAGE_KEY + ' please',
+      { status: r.status, leaked: fresh.includes(PAGE_KEY) }, 'no key in the log');
   } finally {
     await stopServer(child);
     await new Promise((r) => fake.close(r));

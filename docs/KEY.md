@@ -44,10 +44,14 @@ export function maskKey(key)        // 'sk-or-v1-…a1b2' : first 9 + '…' + la
 `app/js/nb3/api.js`:
 - Every call to the studio server adds the header `X-OpenRouter-Key: getKey()` when a key is stored.
 - `requestImage({ …, signal })` passes `signal` to `fetch` (feature F of PLAN.md); when the fetch fails and `signal.aborted` is true it
-  throws `new Error('Stopped.')` with no `status`. The same in no-server mode.
+  throws `new Error('Stopped.')` with no `status`. The same in no-server mode, where `direct.js` aborts its own fetch controller when
+  the caller's `signal` aborts (no `AbortSignal.any`) and a stopped call writes a log entry with `ok: false` (A6).
 - `getStatus()` → `{ openrouter, openrouterEnv, gemini, ffmpeg, imageModel, detectModel, direct }`. It decides the **mode** once:
   server mode when `GET /api/status` answers JSON with `version === 2`; otherwise no-server mode (`direct: true`, `openrouter: false`,
   `openrouterEnv: false`, `gemini: false`, `ffmpeg: false`). It never throws for a missing server.
+  The probe URL is relative to the page (`new URL('api/status', document.baseURI)`): under `https://user.github.io/Repo/app/` it asks
+  `/Repo/app/api/status`, never the host root (A1, proved by `K2-subpath.mjs`). On a page whose host is `localhost` or `127.0.0.1`
+  a failed first probe is repeated once after 800 ms before no-server mode is chosen; elsewhere there is one probe (A3).
 - New `checkKey(key?)` → `{ ok, source, label, limit, limitRemaining, usage, isFreeTier }`: server mode → `GET /api/key` with the given
   key (or the stored one) in the header; no-server mode → `GET https://openrouter.ai/api/v1/key` with `Authorization: Bearer <key>`.
   Rejects with an `Error` whose message is a sentence.
@@ -87,7 +91,7 @@ For a copy of `app/` served by any static host (GitHub Pages, `build/tools/stati
 - `mountShell` returns `dialogs.key` (`{ open(), close() }`), built like the other dialogs (`modal.js`).
 - The dialog, title `OpenRouter key`:
   - One line in `--c-text-2`: server mode `For testing. The key stays in this browser and goes only to the studio server on this computer.`;
-    no-server mode `For testing. The key stays in this browser and goes straight to openrouter.ai.`
+    no-server mode `For testing. The key stays in this browser and goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it.`
   - When a key is stored: `Saved key: <masked>` and a `Forget the key` button (ghost). When `.env` also has one (server mode):
     `The studio server also has a key in .env. The key saved here is used first.`
   - A password field labelled `Paste a key` (`type="password"`, `autocomplete="off"`, `spellcheck="false"`, `dir="ltr"`), a `Show` toggle.

@@ -2,8 +2,8 @@ S5-run: server http://127.0.0.1:4577, status {"ok":true,"version":2,"openrouter"
 
 == 1. Fresh start (?fresh=1) ==
 PASS 1.1 the page reached ready
-     got:  {"t":3374,"ready":true,"stretch":0.2701623164834718,"layers":13,"error":null,"pct":"27"}
-     want: ready: true (3374 ms)
+     got:  {"t":3015,"ready":true,"stretch":0.2701623164834718,"layers":13,"error":null,"pct":"27"}
+     want: ready: true (3015 ms)
 PASS 1.2 the demo is open
      got:  13 layers, "Paper theatre"
      want: 13 layers, "Paper theatre"
@@ -17,7 +17,7 @@ PASS 1.5 the picture first appears flat
      got:  first stretch with the document: 0
      want: < 0.05
 PASS 1.6 the open-up animation was seen on the real clock
-     got:  5 samples between 0.03 and 0.24 (0.00 0.00 0.00 0.03 0.24 0.27)
+     got:  5 samples between 0.03 and 0.24 (0.00 0.00 0.00 0.05 0.25 0.27)
      want: >= 3 samples
 PASS 1.7 the stretch only ever rises during the intro
      got:  rising
@@ -26,7 +26,7 @@ PASS 1.7b the percent field read a whole number at every sample of the open-up (
      got:  32 samples: ["0","1","3","5","9","14","19","22","24","25","26","27"]
      want: only whole numbers, at least three different
 PASS 1.8 ready within the 6 s limit plus load
-     got:  3374 ms
+     got:  3015 ms
      want: < 9000 ms
 PASS 1.9 no error flag on the page
      got:  
@@ -56,7 +56,7 @@ PASS 2.2 same view: stretch, rotation, zoom, pan, lens, theme
      got:  {"stretch":0.2701623164834718,"rot":{"x":-14,"y":-38,"z":0},"zoom":1}
      want: {"stretch":0.2701623164834718,"rot":{"x":-14,"y":-38,"z":0},"zoom":1}
 PASS 2.3 no intro: the stretch never moves after the document appears
-     got:  spread 0.00e+0 over 4 samples
+     got:  spread 0.00e+0 over 3 samples
      want: < 1e-6
 PASS 2.4 sheets laid out in place (no glide to wait for)
      got:  stretch 0.2701623164834718
@@ -129,30 +129,30 @@ PASS 4.0c nothing floats over the stage except the tool rail and the dock
      got:  ["toolRail","dock"]
      want: ["dock","toolRail"]
 PASS 4.1 a real drag on the stage turns the deck
-     got:  -14,-38 -> -39.2,20.8
+     got:  -14,-38 -> -38.8,20.4
      want: both angles changed
 PASS 4.2 the X, Y, Z fields follow the drag
-     got:  {"fx":-39.2,"fy":20.8,"fz":28.6}
-     want: {"x":-39.2,"y":20.8,"z":28.6}
+     got:  {"fx":-38.8,"fy":20.4,"fz":28.2}
+     want: {"x":-38.8,"y":20.4,"z":28.2}
 PASS 4.2b after the drag (a framed view): no pane lies under any interface element over the stage (toolRail, dock)
      got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
      want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
      screenshot S5-05-orbited.png
 PASS 4.3 a click on the field opens it for typing with the text selected
-     got:  {"tag":"INPUT","value":"20.8","selected":true}
+     got:  {"tag":"INPUT","value":"20.4","selected":true}
      want: INPUT with its text selected
 PASS 4.4 typing 30 in the Y field turns the deck to 30
      got:  rot.y 30
      want: 30
 PASS 4.5 typing -25 in the X field turns the deck to -25 (Y stays 30)
-     got:  {"x":-25,"y":30,"z":28.6}
+     got:  {"x":-25,"y":30,"z":28.2}
      want: {"x":-25,"y":30,...}
 PASS 4.5b typing 120 in the Y field (past 90 degrees) leaves 120 on the field and X, Z as they were, and the deck is turned to that orientation
-     got:  {"fields":[-25,120,28.6],"stage":{"x":-25,"y":120,"z":28.6}}
-     want: X -25, Y 120, Z 28.6, deck at that orientation
+     got:  {"fields":[-25,120,28.2],"stage":{"x":-25,"y":120,"z":28.2}}
+     want: X -25, Y 120, Z 28.2, deck at that orientation
 PASS 4.5c a zoom of the stage afterwards leaves the typed numbers on the fields exactly as they were
-     got:  {"before":[-25,120,28.6],"after":[-25,120,28.6],"zoom":1.568312185490169}
-     want: [-25,120,28.6]
+     got:  {"before":[-25,120,28.2],"after":[-25,120,28.2],"zoom":1.568312185490169}
+     want: [-25,120,28.2]
 PASS 4.5d a view preset pressed after typing (key 5, Back) shows its own triple, 0, 180, 0
      got:  {"fields":[0,180,0],"storeViewRot":{"x":0,"y":180,"z":0}}
      want: [0,180,0]
@@ -163,10 +163,10 @@ PASS 4.7 the orientation cube: its +Y disc gives the Top view (-90,0,0)
      got:  {"x":-90,"y":0,"z":0}
      want: {"x":-90,"y":0,"z":0}
 PASS 4.8 dragging the orientation cube orbits too
-     got:  {"x":-90,"y":0,"z":0} -> {"x":-82.2,"y":-0.7,"z":-9.4}
+     got:  {"x":-90,"y":0,"z":0} -> {"x":-76.6,"y":-2,"z":-16.2}
      want: changed
 PASS 4.8b the X, Y, Z fields beside the cube follow a drag on the cube
-     got:  [-82.2,-0.7,-9.4] vs {"x":-82.2,"y":-0.7,"z":-9.4}
+     got:  [-76.6,-2,-16.2] vs {"x":-76.6,"y":-2,"z":-16.2}
      want: equal to the view angles (whole degrees)
      screenshot S5-31-view-panel-cube-dragged.png
 PASS 4.8c the View panel's "Straight on" button turns the deck to the Front view and the fields read 0, 0, 0
@@ -230,10 +230,10 @@ PASS 4.12b after Fit: no pane lies under any interface element over the stage (t
      got:  {"checked":["toolRail","dock"],"hits":[],"panes":13,"zoom":1,"pan":{"x":0,"y":0}}
      want: no pane under the tool rail, the dock or any other element over the stage (a framed view: zoom 1, no pan)
 PASS 4.13 Spin turns the deck on its own
-     got:  spin true, rot.y -38 -> -23.5
+     got:  spin true, rot.y -38 -> -24.07
      want: spin true and Y changed
 PASS 4.14 and Spin again stops it
-     got:  spin false, rot.y -18.84 -> -18.84
+     got:  spin false, rot.y -20.07 -> -20.07
      want: spin false, no more change
 PASS 4 no console error during this section
      got:  []
@@ -357,7 +357,7 @@ PASS 6.18 delete: undo puts it back where it was
      got:  Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
      want: Sky,Sun,Clouds,Far hills,Sea,Boat,Town,Palms,Wall,Bougainvillea,Cat,Birds,Title
 PASS 6.19 clicking a row selects its layer
-     got:  Lf5pdfl4y
+     got:  Lojwbj20h
      want: Town
 PASS 6.20 the list keeps the arrow keys: ArrowDown selects the next layer down and nothing is nudged
      got:  selection Boat
@@ -416,7 +416,7 @@ PASS 7.3c pressing 4 and then 5 (Top, then Back) leaves the fields at 0, 180, 0
      got:  {"fields":[0,180,0],"storeViewRot":{"x":0,"y":180,"z":0}}
      want: [0,180,0]
 PASS 7.4 key T starts the spin and T again stops it
-     got:  rot.y -38 -> -23.67, after stop -23 -> -23
+     got:  rot.y -38 -> -23.67, after stop -23.33 -> -23.33
      want: spins, then still
 PASS 7.5 keys . and , move the stretch by 0.05 (a held key keeps going)
      got:  0.55, 0.45, 0.6
@@ -470,10 +470,10 @@ PASS 7.21 Ctrl+O opens the file picker (a multi-file input for pictures)
      got:  {"type":"file","multiple":true,"accept":".svg,.png,.jpg,.jpeg,.webp,.json,image/*"}
      want: a file input, multiple, accepting svg, png, json
 PASS 7.22 Ctrl+S downloads the project file
-     got:  paper-theatre-20261215-091936.nb3.json 96456 bytes
+     got:  paper-theatre-20261215-102719.nb3.json 96456 bytes
      want: paper-theatre-<stamp>.nb3.json
 PASS 7.23 Ctrl+E downloads the view as a PNG
-     got:  paper-theatre-20261215-091938.png {"w":2232,"h":1664,"bits":8,"colorType":6}
+     got:  paper-theatre-20261215-102721.png {"w":2232,"h":1664,"bits":8,"colorType":6}
      want: paper-theatre-<stamp>.png, a PNG
 PASS 7.24 ? opens the shortcuts dialog
      got:  {"modal":true,"title":"Shortcuts"}
@@ -535,7 +535,7 @@ PASS 8.9 setup: edits for the project file (hidden, locked, renamed, moved, rota
      got:  {"palms":{"x":40,"y":0,"z":0,"rx":0,"ry":0,"rz":12,"sx":1,"sy":1,"opacity":1},"town":{"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1.3,"sy":1.3,"opacity":1}}
      want: Palms x 40 rz 12, Town scaled
 PASS 8.10 Ctrl+S gives a real JSON project file
-     got:  paper-theatre-20261215-091959.nb3.json, 96466 bytes, keys ["app","version","name","frame","meta","layers"]
+     got:  paper-theatre-20261215-102741.nb3.json, 96466 bytes, keys ["app","version","name","frame","meta","layers"]
      want: valid JSON, application/json
 PASS 8.11 dropping the saved project brings back the same names, order, visibility, locks and transforms
      got:  13 layers, name "Paper theatre" (was "Paper theatre")
@@ -546,29 +546,29 @@ PASS 8 no console error during this section
 
 == 9. Exports ==
 PASS 9.1 View as PNG: a real PNG of the stage at twice its size, opaque background
-     got:  paper-theatre-20261215-092008.png {"w":2232,"h":1664,"tl":[255,255,255,255],"stage":{"w":1116,"h":832}}
+     got:  paper-theatre-20261215-102749.png {"w":2232,"h":1664,"tl":[255,255,255,255],"stage":{"w":1116,"h":832}}
      want: PNG ~2x {"w":1116,"h":832}, corner alpha 255
      screenshot S5-19-menu-after-export.png
 PASS 9.2 View as PNG, no background: transparent corners, picture in the middle
-     got:  paper-theatre-20261215-092009.png {"w":2232,"h":1664,"tl":[0,0,0,0],"br":[0,0,0,0],"mid":[26,34,88,255]}
+     got:  paper-theatre-20261215-102750.png {"w":2232,"h":1664,"tl":[0,0,0,0],"br":[0,0,0,0],"mid":[26,34,88,255]}
      want: PNG with corner alpha 0
 PASS 9.3 Flat picture as PNG: exactly the frame size
-     got:  paper-theatre-20261215-092010.png 1600x1000
+     got:  paper-theatre-20261215-102751.png 1600x1000
      want: 1600x1000
 PASS 9.4 Flat picture as PNG leaves hidden layers out (hiding Sky makes the corner transparent)
      got:  {"tl":[0,0,0,0],"mid":[229,143,160,255]}
      want: corner alpha 0
 PASS 9.5 Layered SVG: a real SVG that opens again with the same 13 layers in the same order
-     got:  paper-theatre-20261215-092012.svg, 57519 bytes, 13 layers on re-import
+     got:  paper-theatre-20261215-102753.svg, 57519 bytes, 13 layers on re-import
      want: 13 layers, same names and order
 PASS 9.6 Project file: valid JSON that opens again with the same layers
-     got:  paper-theatre-20261215-092012.nb3.json, keys ["app","version","name","frame","meta","layers"], 13 layers on re-import
+     got:  paper-theatre-20261215-102754.nb3.json, keys ["app","version","name","frame","meta","layers"], 13 layers on re-import
      want: 13 layers, same names
 PASS 9.7 a layer's own menu saves it as cat.png with transparent corners
      got:  cat.png 149x161 tl alpha 0
      want: cat.png, a PNG, transparent corner
 PASS 9.8 every save raises a "Saved <file>" toast
-     got:  ["Saved paper-theatre-20261215-092012.svg","Saved paper-theatre-20261215-092012.nb3.json","Saved cat.png"]
+     got:  ["Saved paper-theatre-20261215-102753.svg","Saved paper-theatre-20261215-102754.nb3.json","Saved cat.png"]
      want: a Saved toast
 PASS 9 no console error during this section
      got:  []
@@ -735,7 +735,7 @@ PASS 12.5 More: the five views, Spin, Fit and the options (Sheets, Names) in one
      want: the five views, Spin and Fit, the Sheets and Names switches
      screenshot S5-23-more-popover.png
 PASS 12.6 More: a view chosen there turns the deck (Top is -90, 0, 0)
-     got:  fields {"x":-89.44,"y":-0.25,"z":-0.19}
+     got:  fields {"x":-89.34,"y":-0.29,"z":-0.22}
      want: -90,0,0 (or its equal under Euler wrap-around)
 PASS 12 no console error during this section
      got:  []
@@ -754,13 +754,13 @@ PASS 13.3 Stop returns to the form with no error and the busy chip gone
      got:  {"error":false,"busy":null}
      want: {"error":false,"busy":null}
 PASS 13.4 a full recording ends in a real MP4 the dialog can play
-     got:  {"src":"http://127.0.0.1:4577/exports/paper-theatre-20261215-092127.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-092127.mp4","status":200,"type":"video/mp4","length":2278166}
+     got:  {"src":"http://127.0.0.1:4577/exports/paper-theatre-20261215-102905.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-102905.mp4","status":200,"type":"video/mp4","length":2278166}
      want: status 200, video/mp4, > 5 KB
      screenshot S5-26-dialog-video-done.png
 PASS 13.5 the recording left no busy chip behind
      got:  null
      want: null
-     removed the recording /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-092127.mp4 (made by this check)
+     removed the recording /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-102905.mp4 (made by this check)
 PASS 13 no console error during this section
      got:  []
      want: []
@@ -850,8 +850,8 @@ PASS 16.1a 401: four calls went out (the background and the first three parts), 
      got:  [["plate",null,401],["cutout","Sun",401],["cutout","House",401],["cutout","Tree",401]]
      want: 4 requests, all 401, none for Cloud or Fence
 PASS 16.1b 401: the dialog stays open and shows the server's sentence once, as its banner
-     got:  {"errs":["OpenRouter refused the key (401). Check OPENROUTER_API_KEY in Claude Movies\\.env."],"times":1}
-     want: ["OpenRouter refused the key (401). Check OPENROUTER_API_KEY in Claude Movies\\.env."] once
+     got:  {"errs":["OpenRouter refused the key (401). Check it with the Key button."],"times":1}
+     want: ["OpenRouter refused the key (401). Check it with the Key button."] once
 PASS 16.1c 401: no part row carries a sentence of its own, and none is left spinning
      got:  ["Sun: Failed","House: Failed","Tree: Failed","Cloud: Waiting","Fence: Waiting","Background: Failed"]
      want: no .prow__err, no working row
@@ -958,8 +958,8 @@ PASS 16.8b Generate answered 402: the picture is untouched, the busy chip is gon
      want: same picture, busy null, spent 0, no toast
      screenshot S5-38-generate-402.png
 PASS 16.8c Generate answered 401: the banner now holds that sentence, replacing the last one (never two at once)
-     got:  ["OpenRouter refused the key (401). Check OPENROUTER_API_KEY in Claude Movies\\.env."]
-     want: ["OpenRouter refused the key (401). Check OPENROUTER_API_KEY in Claude Movies\\.env."]
+     got:  ["OpenRouter refused the key (401). Check it with the Key button."]
+     want: ["OpenRouter refused the key (401). Check it with the Key button."]
 PASS 16.8c Generate answered 429: the banner now holds that sentence, replacing the last one (never two at once)
      got:  ["Nano Banana 3 is busy (429). Wait a moment and try again."]
      want: ["Nano Banana 3 is busy (429). Wait a moment and try again."]
@@ -1021,7 +1021,7 @@ PASS 17.9 opened from a static host the studio boots in no-server mode: caps.dir
      want: direct true, no error toast, Key primary
      screenshot S5-42-no-server-mode.png
 PASS 17.10 and its key dialog says the key goes straight to openrouter.ai
-     got:  "For testing. The key stays in this browser and goes straight to openrouter.ai."
+     got:  "For testing. The key stays in this browser and goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it."
      want: the no-server line
 PASS 17 no console error during this section
      got:  []
@@ -1045,6 +1045,20 @@ PASS 18.4 every sample listed opens with at least one layer and no error toast
 PASS 18 no console error during this section
      got:  []
      want: []
+
+== 19. FIX-A2: a malformed stored key, a sample opened while a job runs ==
+PASS 19.1 a malformed value in localStorage["nb3.openrouterKey"] before boot: browserKey and openrouter false, Generate, Split and Rebuild stay off, the Key button primary
+     got:  {"capsBad":{"openrouter":false,"gemini":false,"ffmpeg":true,"envKey":false,"browserKey":false,"direct":false},"offBad":[true,true,true]}
+     want: both false, three buttons off, Key primary
+PASS 19.2 openSample while a Generate runs changes nothing and toasts "Wait for the running job to finish." (info)
+     got:  {"before":{"name":"Paper theatre","n":13},"during":{"name":"Paper theatre","n":13,"busy":"Generating the picture…"},"toasts":["Wait for the running job to finish.|info"]}
+     want: same document, the busy chip still Generating, one info toast
+PASS 19.3 while the job runs every Samples card is disabled and a click on one opens nothing
+     got:  {"cardsOff":["true","true","true","true","true","true"],"after":{"name":"Paper theatre","n":13}}
+     want: all cards aria-disabled, document unchanged
+PASS 19 no console error during this section
+     got:  []
+     want: []
 PASS no paid call reached the server (logs/calls.jsonl did not grow)
      got:  14 lines
      want: 14 lines
@@ -1052,4 +1066,4 @@ PASS zero console errors across the whole run
      got:  []
      want: []
 
-RESULT: 325 passed, 0 failed
+RESULT: 329 passed, 0 failed

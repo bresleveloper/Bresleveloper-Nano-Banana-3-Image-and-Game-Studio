@@ -1366,7 +1366,7 @@ try {
     ok(await E("[...document.querySelectorAll('.modal .note')].some((n) => n.textContent === 'The studio server also has a key in .env. The key saved here is used first.')"), 'K23 the .env line shows when the server has a key too');
     await open('direct=1&nokey=1');
     await openKey();
-    ok((await E("document.querySelector('.modal .dlg-intro').textContent")) === 'For testing. The key stays in this browser and goes straight to openrouter.ai.', 'K24 in no-server mode the intro says the key goes straight to openrouter.ai');
+    ok((await E("document.querySelector('.modal .dlg-intro').textContent")) === 'For testing. The key stays in this browser and goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it.', 'K24 in no-server mode the intro says the key goes straight to openrouter.ai');
 
     // size: nothing leaves the window at 1280 x 720
     await open('haskey=1&envkey=1');
@@ -1427,6 +1427,31 @@ try {
     await b.waitFor("!!document.querySelector('.modal__sheet')", 3000);
     ok((await sheetTitle()) === 'Samples', 'K35 the empty state button "Open a sample" opens the Samples dialog');
     await b.key('Escape');
+
+    // FIX-A2 A8: while a job runs (busy chip), no sample can be opened from the menu, the dialog or the empty state
+    await open('busy=1');
+    await b.clickOn('#topbar [data-act="open-menu"]');
+    await b.sleep(150);
+    const sampleItem = "[...document.querySelectorAll('#popRoot .pop [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Samples…')";
+    ok(await E(sampleItem + ".getAttribute('aria-disabled') === 'true'"), 'K36 while busy the Open menu\'s "Samples…" item is disabled');
+    await E(sampleItem + '.click()');
+    await b.sleep(150);
+    ok((await calls('showSamples')).length === 0 && !(await hasSheet()), 'K36b a click on the disabled "Samples…" opens nothing');
+    await E('window.__ui.dialogs.samples.open()');
+    await b.waitFor("!!document.querySelector('.modal__sheet')", 3000);
+    const cardsOff = await E("[...document.querySelectorAll('.modal .samples__card')].map((c) => c.getAttribute('aria-disabled'))");
+    ok(cardsOff.length === 2 && cardsOff.every((v) => v === 'true'), 'K37 while busy every card of the Samples dialog is disabled', JSON.stringify(cardsOff));
+    await E("document.querySelector('.modal [data-sample=\"paper-theatre\"]').click()");
+    await b.sleep(150);
+    ok((await calls('openSample')).length === 0 && (await hasSheet()), 'K37b a click on a disabled card calls no action and keeps the dialog');
+    await b.key('Escape');
+    await open('state=empty&busy=1');
+    ok(await off('#empty [data-act="open-sample"]'), 'K38 while busy the empty-state button "Open a sample" is disabled');
+    await b.clickOn('#empty [data-act="open-sample"]');
+    await b.sleep(150);
+    ok((await calls('showSamples')).length === 0 && !(await hasSheet()), 'K38b a click on it opens nothing');
+    await open('state=empty');
+    ok(!(await off('#empty [data-act="open-sample"]')), 'K39 with no job running the button is enabled again');
   }
 
   const pageErrors = b.errors.length;

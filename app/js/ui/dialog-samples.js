@@ -1,5 +1,5 @@
 // dialog-samples.js — "Samples": free pictures to open (docs/SAMPLES.md §2). A grid of cards; a card is a button.
-import { h, onPress } from './dom.js';
+import { h, onPress, setDisabled } from './dom.js';
 import { showModal } from './modal.js';
 
 /**
@@ -8,13 +8,14 @@ import { showModal } from './modal.js';
  * @returns {{open: () => void, close: () => void}} the dialog.
  */
 export function createSamples({ ctx }) {
-  const { actions } = ctx;
+  const { store, actions } = ctx;
   let modal = null;
 
   function card(s) {
     const thumb = s.thumb ? h('img', { class: 'samples__thumb', src: s.thumb, alt: '', loading: 'lazy', draggable: 'false' }) : h('div', { class: 'samples__thumb' });
     const b = h('button', { class: 'samples__card', type: 'button', 'data-sample': s.id }, thumb,
       h('span', { class: 'samples__name' }, s.name), h('span', { class: 'samples__note' }, s.note));
+    setDisabled(b, Boolean(store.state.busy));
     onPress(b, () => { close(); actions.openSample(s.id); });
     return b;
   }

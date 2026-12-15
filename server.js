@@ -475,7 +475,7 @@ async function callOpenRouter(keys, route, url, payload, who) {
     } catch (err) {
       json = null;
     }
-    responseForLog = json !== null ? json : rawBody.slice(0, 4000);
+    responseForLog = json !== null ? json : scrubKeys(rawBody, keys).slice(0, 4000);
     if (!res.ok) {
       const upstream = json && json.error && typeof json.error.message === 'string' ? json.error.message : rawBody;
       const answer = upstreamFailure(res.status, who, scrubKeys(upstream, keys));
@@ -487,7 +487,7 @@ async function callOpenRouter(keys, route, url, payload, who) {
     cost = extractCost(usage);
     return { json: json, usage: usage, cost: cost };
   } finally {
-    appendCallLog(logEntry(route, 'openrouter', payload, started, httpStatus, usage, cost, scrubDeep(responseForLog, keys)));
+    appendCallLog(logEntry(route, 'openrouter', scrubDeep(payload, keys), started, httpStatus, usage, cost, scrubDeep(responseForLog, keys)));
   }
 }
 
