@@ -1,0 +1,67 @@
+ok   1. SVG import: five layers, kinds, boxes  [9 checks]
+       box edge errors (px): Back 0, Blob a 0.7, Blob b 0.7, Photo 0.7, Title 0.6
+       bitmap sizes: 2048x1536 720x643 695x541 515x362 905x155
+ok   2. SVG import: a single wrapper group is opened  [17 checks]
+ok   3. Picture import: opaque, transparent margin, bad files  [14 checks]
+ok   4. Several pictures: background first and locked  [9 checks]
+ok   5. Project round trip  [15 checks]
+ok   6. Layered SVG export and re-import  [15 checks]
+       re-imported moved layer: box {"x":184.11,"y":88.28,"w":315.75,"h":342.84}, bitmap drawn with the same transform: {"x":184,"y":89,"w":316,"h":342}; largest edge difference 0.7 px
+ok   7. Keying: ring, star and 3 px lines on each key, JPEG 0.85, nominal and shifted backdrop  [18 checks]
+       green: IoU 0.988, far 0, fringe 128.7 over 7922 soft px, 84.9 ms
+       green*: IoU 0.986, far 0, fringe 128.4 over 7953 soft px, 73 ms
+       magenta: IoU 0.988, far 0, fringe 120.4 over 8176 soft px, 324 ms
+       magenta*: IoU 0.986, far 0, fringe 122 over 7944 soft px, 73 ms
+       blue: IoU 0.99, far 0, fringe 125.7 over 7986 soft px, 46.9 ms
+       blue*: IoU 0.986, far 0, fringe 125.6 over 7922 soft px, 43.9 ms
+       * = backdrop shifted by (12, 10, 9) towards the middle of the colour range
+       3 px lines, kept width in px (horizontal / vertical / diagonal): green 2.4/2.6/2.8, green* 2.1/2.5/2.6, magenta 2.4/2.8/2.9, magenta* 2.1/2.6/2.7, blue 2.2/3.1/2.8, blue* 2/3/2.6
+       edge colour error, mean level difference to the true object within 2 px of the outline, over white / over dark, keyOut alone: green 19/14.3, green* 18.3/14.1, magenta 17.9/12.5, magenta* 17.4/12.6, blue 20.9/11.9, blue* 20/11.8
+       the same after bleedEdges (what the pipeline keeps): green 16.8/13.7, green* 16.4/13.2, magenta 15.5/12.8, magenta* 15.5/12.4, blue 15.7/12.5, blue* 15.8/12.2
+       pull-in strength on green* (default 0.35):
+       pull 0.2: IoU 0.98, line widths 1.8/2.1/2.2 px, fringe 128.4, edge error over white 20
+       pull 0.35: IoU 0.986, line widths 2.1/2.5/2.6 px, fringe 128.4, edge error over white 18.3
+       pull 0.6: IoU 0.993, line widths 2.6/3.1/3.2 px, fringe 128.7, edge error over white 17.2
+ok   8. pickKey  [4 checks]
+       green picture -> blue; pink picture -> green; blue picture -> green; warm picture -> green
+ok   9. hasRealAlpha  [5 checks]
+ok   10. closestAspect and estimates  [7 checks]
+       1600x1000 is 1.600. In log-ratio: 3:2 (1.500) is 0.065 away, 16:9 (1.778) is 0.105 away, 4:3 (1.333) is 0.182 away. With the full 14-value list the nearest is 3:2, so the studio pads such a picture with white to 3:2 (it is 6.7% off) and crops the same margins off the answer.
+ok   11. changeSheet and prompts  [19 checks]
+       Edit this picture. It is a finished composition: keep every part exactly where it is now, at the same size and angle, in the same colours and style. Do not move, resize, turn, add or remove anything.
+       Some parts were placed by hand, so they can look cut out or pasted on, and the places they came from can look patched. Fix only that: blend their edges into the scene, give them the shadows and light of the scene, and repaint patched areas so the background continues naturally.
+       Parts placed by hand — they are already at their final place, size and angle; leave them exactly there and only blend them in: "Gull", "Boat".
+       Parts taken out — they are already gone; do not bring them back: "Anchor".
+       Parts made partly see-through on purpose — keep them see-through: "Cloud".
+ok   12. splitPicture against the stub: alpha, 422, ignored transparency, retry, abort, padding  [35 checks]
+       A (stub gives real alpha): 4 calls, 4 charged, cost 0.18, box errors 0.3/0.3/0.6
+       B (server says 422): 5 calls, 4 charged, cost 0.18, box errors 0.3/0.9/0.8
+       C (model ignores transparency): 5 calls, 5 charged, cost 0.225, box errors 0.3/0.9/0.8
+       E (abort at the first done): 2 calls were sent, spent 0.09 before 'Stopped.'
+       F (1000x640, padded to 3:2): box errors 0.5/1.1/0.9 alpha, 1.1/1.5/0.9 key
+ok   13. Session save, load, corrupted record  [8 checks]
+ok   14. extra: bleedEdges  [6 checks]
+       a 2D canvas keeps rgba(255,0,0,0) as [0,0,0,0]: colour under alpha 0 cannot be stored
+ok   15. extra: keying speed at 2048 x 2048  [4 checks]
+       keyOut 2048x2048: 161 / 212.7 / 267.5 ms (sorted of 3 runs)
+       keyOut 2048x2048 on 60,000 specks: 185.3 / 202.7 / 743 ms
+       keyOut 2048x2048 on full-frame noise: 447.3 / 576.6 / 611.3 ms
+       crop + bleedEdges on the 1426x1426 cut-out: 37.7 ms
+       alpha mask + thumb of a 2048 canvas: 39.4 ms
+ok   16. extra: API client, detect, generate, rebuild, raster helpers  [20 checks]
+ok   17. extra: download  [6 checks]
+ok   18. extra: SVG and picture edge cases  [16 checks]
+       100 pieces -> 50 layers, area difference 0%
+ok   19. feature F and H: Stopped., the probe, 402 keeps paid work, 429, plate failure, only  [17 checks]
+       H calls: probe 5, 402-last 4, 402-first 2, 429 5, plate-fail 5
+ok   20. C2: a hostile transform in a project file is cleaned from T0  [6 checks]
+20 of 20 pass; the first 13 are the required tests
+summary line: 20 of 20 pass (the 13 required tests: 13 of 13) in 13839 ms. Keying 2048x2048: 161 / 212.7 / 267.5 ms.
+page errors []
+data-error ""
+/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/S3-results.png
+/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/S3-svg-five.png
+/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/S3-svg-wrappers.png
+/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/S3-keying.png
+/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/S3-split.png
+/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/S3-bleed.png
