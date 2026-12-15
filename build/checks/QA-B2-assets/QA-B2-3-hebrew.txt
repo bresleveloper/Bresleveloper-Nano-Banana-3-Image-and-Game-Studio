@@ -1,0 +1,24 @@
+layers: ["Sky","Sun","Clouds","Far hills","Sea","Boat","Town","Palms","Wall","Bougainvillea","Cat","Birds","Title"]
+names now: ["Sky","Sun שמש (2025)","Clouds","Far hills","Sea","סירה קטנה מאוד עם שם ארוך מאוד מאוד שלא נכנס בשורה אחת של הפאנל","Town","דקלים ושקיעה","Wall","Bougainvillea","חתול Cat 2","ציפורים","Title"]
+## 01-panel-and-tags Hebrew, mixed and a very long name in the Layers panel and as tags on the stage
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/hebrew-01-panel-and-tags.png
+## 02-layers-panel (crop #layersPanel x2)
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/hebrew-02-layers-panel.png
+## 03-stage-tags (crop #stageMount x1)
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/hebrew-03-stage-tags.png
+## 04-inspector-selected-mixed the mixed-name layer selected: tag, row, inspector header
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/hebrew-04-inspector-selected-mixed.png
+## 05-doc-name-hebrew the picture name in the top bar renamed to mixed Hebrew + English
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/hebrew-05-doc-name-hebrew.png
+## 06-wall-tags wall layout with the Hebrew tags
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/hebrew-06-wall-tags.png
+## 07-generate-hebrew-prompt Generate dialog, Hebrew prompt (not sent)
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/hebrew-07-generate-hebrew-prompt.png
+## 08-generate-mixed-prompt Generate dialog, mixed prompt (not sent)
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/hebrew-08-generate-mixed-prompt.png
+   textarea dir=auto
+## 09-split-hebrew-parts Split dialog with Hebrew and mixed part names (not sent)
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/hebrew-09-split-hebrew-parts.png
+console errors: []
+GUARD hebrew: {"paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0}
+calls.jsonl before 14 after 14
