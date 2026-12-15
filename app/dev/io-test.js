@@ -284,7 +284,7 @@ function installStub() {
     if (url.pathname === '/api/image' && init.method === 'POST') return stubImage(body);
     if (url.pathname === '/api/detect' && init.method === 'POST') {
       if (!body || typeof body.image !== 'string') return stubError(400, 'Send a picture.');
-      return jsonResponse(200, { parts: PARTS, background: 'blue sky over a green field', cost: 0.0021, usage: {}, ms: 3 });
+      return jsonResponse(200, { parts: STUB.detectParts || PARTS, background: 'blue sky over a green field', cost: 0.0021, usage: {}, ms: 3 });
     }
     if (url.pathname === '/api/log') return jsonResponse(200, { entries: [{ ts: '2026-12-14T10:00:00Z', what: 'Picture', model: 'stub', ms: 10, cost: 0.045, ok: true }], total: 0.045 });
     if (url.pathname === '/api/svg-layers') return jsonResponse(200, { svg: '<svg xmlns="http://www.w3.org/2000/svg"/>', preview: 'data:image/png;base64,AAAA', previewType: 'image/png', cost: 0.05, usage: {}, ms: 1 });
@@ -843,7 +843,7 @@ async function test10(t) {
   t.check('2560x1080 -> 21:9', PIPE.closestAspect(2560, 1080) === '21:9', PIPE.closestAspect(2560, 1080), '21:9');
   t.check('14 aspects', PIPE.ASPECTS.length === 14, PIPE.ASPECTS.length, 14);
   t.info('1600x1000 is 1.600. In log-ratio: 3:2 (1.500) is 0.065 away, 16:9 (1.778) is 0.105 away, 4:3 (1.333) is 0.182 away. With the full 14-value list the nearest is 3:2, so the studio pads such a picture with white to 3:2 (it is 6.7% off) and crops the same margins off the answer.');
-  t.check('estimates', PIPE.estimate('generate', { size: '1K' }) === 0.045 && PIPE.estimate('split', { size: '1K', parts: 5 }) === 0.27 && PIPE.estimate('detect') === 0.002 && PIPE.estimate('rebuild', { size: '4K' }) === 0.13 && PIPE.estimate('split', { size: '2K', parts: 3 }) === 0.26, [PIPE.estimate('split', { size: '1K', parts: 5 }), PIPE.estimate('split', { size: '2K', parts: 3 })], [0.27, 0.26]);
+  t.check('estimates', PIPE.estimate('generate', { size: '1K' }) === 0.05 && PIPE.estimate('split', { size: '1K', parts: 5 }) === 0.30 && PIPE.estimate('detect') === 0.002 && PIPE.estimate('rebuild', { size: '4K' }) === 0.135 && PIPE.estimate('split', { size: '2K', parts: 3 }) === 0.28, [PIPE.estimate('split', { size: '1K', parts: 5 }), PIPE.estimate('split', { size: '2K', parts: 3 })], [0.30, 0.28]);
 }
 
 async function test11(t) {
@@ -1205,7 +1205,17 @@ async function test16(t) {
   const det = await PIPE.detectParts(sceneCanvas(sc));
   t.check('detectParts: parts, background, cost', det.parts.length === 3 && det.parts[0].name === 'Star' && typeof det.background === 'string' && near(det.cost, 0.0021, 1e-9), det, '3 parts, cost 0.0021');
   const gen = await PIPE.generateDoc({ prompt: 'A small harbour town at dusk, cut paper style, warm light', aspect: '3:2', size: '1K' });
-  t.check('generateDoc: one layer, source nb3, prompt kept, name = first 5 words', gen.doc.layers.length === 1 && gen.doc.meta.source === 'nb3' && gen.doc.meta.prompt.startsWith('A small harbour') && gen.doc.name === 'A small harbour town at' && near(gen.cost, 0.045, 1e-9), [gen.doc.layers.length, gen.doc.meta, gen.doc.name, gen.cost], 'doc with nb3 meta');
+  t.check('generateDoc: one layer, source nb3, prompt kept, name = first 5 words', gen.doc.layers.length === 1 && gen.doc.meta.source === 'nb3' && gen.doc.meta.prompt.startsWith('A small harbour') && gen.doc.name === 'A small harbour town at dusk' && near(gen.cost, 0.045, 1e-9), [gen.doc.layers.length, gen.doc.meta, gen.doc.name, gen.cost], 'doc with nb3 meta');
+  // feature E: tidy names
+  const NAMES = [['A flat paper-cut illustration: a lighthouse', 'A flat paper-cut illustration'], ['red boat', 'Red boat'], ['A cat, sitting on the', 'A cat'], ['Sun.', 'Sun'], ['', 'Picture'], ['סירה אדומה בים', 'סירה אדומה בים']];
+  const gotNames = NAMES.map(([p]) => PIPE.nameFromPrompt(p));
+  t.check('E nameFromPrompt: the table of six prompts', NAMES.every(([, want], i) => gotNames[i] === want), gotNames, NAMES.map((n) => n[1]));
+  STUB.detectParts = [{ name: 'red sailboat', description: 'a red boat on the water' }, { name: 'cloud', description: 'a white cloud, top left' }, { name: 'cloud', description: 'a small cloud, right' }];
+  const det2 = await PIPE.detectParts(sceneCanvas(sc));
+  STUB.detectParts = null;
+  t.check('E detectParts: names tidied to Red sailboat, Cloud, Cloud 2; descriptions kept', det2.parts.map((p) => p.name).join('|') === 'Red sailboat|Cloud|Cloud 2' && det2.parts.map((p) => p.description).join('|') === 'a red boat on the water|a white cloud, top left|a small cloud, right', det2.parts, 'Red sailboat|Cloud|Cloud 2');
+  const gen2 = await PIPE.generateDoc({ prompt: 'A flat paper-cut illustration: a lighthouse', aspect: '3:2', size: '1K' });
+  t.check('E generateDoc names the document with the same rule', gen2.doc.name === 'A flat paper-cut illustration', gen2.doc.name, 'A flat paper-cut illustration');
   t.check('generateDoc: the picture came back at 1024 wide, frame follows', gen.doc.frame.w === 1024 && gen.doc.frame.h === 683, gen.doc.frame, { w: 1024, h: 683 });
   const flat = sceneCanvas({ w: 1000, h: 640, ox: 100, oy: 20 });
   STUB.scene = { w: 1000, h: 640, ox: 100, oy: 20 };

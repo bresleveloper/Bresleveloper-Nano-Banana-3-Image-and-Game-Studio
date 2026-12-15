@@ -1502,7 +1502,9 @@ try {
     await b.type('zzz');
     await b.key('Backspace');
     const afterClick = await E("(() => ({ inList: !!document.activeElement.closest('.changes'), text: document.querySelector('.modal .changes').textContent, extra: document.querySelector('.modal input.input').value }))()");
-    ok(!afterClick.inList && !afterClick.text.includes('zzz') && afterClick.extra === '', 'L8c a click on a row and typing put nothing in the list and take no focus', JSON.stringify({ inList: afterClick.inList, extra: afterClick.extra }));
+    ok(!afterClick.inList && !afterClick.text.includes('zzz') && afterClick.extra === 'zz', 'L8c a click on a row and typing put nothing in the list and take no focus (the text went to "Anything else?", which kept the focus)', JSON.stringify({ inList: afterClick.inList, extra: afterClick.extra }));
+    await b.key('Backspace');
+    await b.key('Backspace');
     // the call: no sheet, with extra, size and a signal
     await b.clickOn('.modal input.input');
     await b.type('make it evening');

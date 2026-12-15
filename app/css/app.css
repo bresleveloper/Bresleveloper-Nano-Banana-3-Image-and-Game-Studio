@@ -103,7 +103,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 .scrub__label { order: 0; flex: none; color: var(--scrub-label, var(--c-text-3)); font-weight: 600; }
 .scrub__value { order: 1; flex: 0 1 auto; min-width: 0; margin-left: auto; overflow: hidden; white-space: nowrap; text-align: right; }
 .scrub__unit { order: 2; flex: none; margin-left: -3px; color: var(--c-text-3); font-weight: 430; }
-.scrub__unit[data-unit="%"] { margin-left: -5px; }
+.scrub__unit[data-unit="%"] { margin-left: -4px; }
 .scrub__fill { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 255, 255, .07); pointer-events: none; }
 .scrub--bare { justify-content: center; }
 .scrub--bare .scrub__value { margin-left: 0; }
