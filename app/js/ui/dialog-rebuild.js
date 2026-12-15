@@ -13,6 +13,14 @@ export function createRebuild({ ctx }) {
   const { store, actions } = ctx;
   let modal = null;
 
+  /** The entries of `actions.changeSheet()`: an array of { id, name, what }. Anything else means "no list". */
+  function readChanges() {
+    let list = null;
+    try { list = actions.changeSheet(); } catch { list = null; }
+    if (!Array.isArray(list)) return [];
+    return list.filter((c) => c && typeof c === 'object').map((c) => ({ name: String(c.name ?? ''), what: String(c.what ?? '') }));
+  }
+
   function open() {
     if (modal) {
       modal.focusFirst();
@@ -21,7 +29,7 @@ export function createRebuild({ ctx }) {
     const doc = store.state.doc;
     const docName = doc ? doc.name : 'Picture';
     const st = {
-      phase: 'form', sheet: String(actions.changeSheet() || ''), extra: '', size: getSize(), error: '', running: false,
+      phase: 'form', changes: readChanges(), extra: '', size: getSize(), error: '', running: false, abort: null,
     };
     modal = showModal({
       title: 'Rebuild with Nano Banana 3', width: 720, canClose: () => !st.running,
@@ -35,26 +43,28 @@ export function createRebuild({ ctx }) {
       modal.setTitle('Rebuild with Nano Banana 3');
       const frame = doc ? doc.frame : { w: 4, h: 3 };
       const preview = h('div', { class: 'rebuild__preview' }, spinner());
-      const sheetId = uniq('rs');
       const extraId = uniq('rx');
-      const sheet = h('textarea', {
-        class: 'textarea', id: sheetId, rows: 8, dir: 'auto', 'data-autofocus': '',
-      });
-      sheet.value = st.sheet;
+      const list = h('ul', { class: 'changes', 'aria-label': 'What changed' }, st.changes.map((c) => h('li', { class: 'changes__row' },
+        h('span', { class: 'changes__name', dir: 'auto' }, c.name),
+        h('span', { class: 'changes__what', dir: 'auto' }, c.what))));
+      list.hidden = st.changes.length === 0;
+      // A plain read-only list: a click or a key never lands in it (a scrolling box would otherwise take the focus).
+      list.setAttribute('tabindex', '-1');
+      list.addEventListener('mousedown', (e) => e.preventDefault());
       const extra = h('input', {
-        class: 'input', id: extraId, type: 'text', dir: 'auto', placeholder: 'Optional. For example: make it evening.',
+        class: 'input', id: extraId, type: 'text', dir: 'auto', 'data-autofocus': '', placeholder: 'Optional. For example: make it evening.',
         autocomplete: 'off', spellcheck: 'false',
       });
       extra.value = st.extra;
       const size = createSizeSeg(st.size, (v) => { st.size = v; sync(); });
       const nothing = h('p', { class: 'note' }, 'Nothing has moved yet. Rebuild will only redraw the picture.');
+      nothing.hidden = st.changes.length > 0;
+      const keep = h('p', { class: 'note note--quiet' }, 'Nano Banana 3 gets this picture and is told to keep every part where it is.');
       const info = h('div', { class: 'dlg-info' });
       const cancel = button('Cancel', { act: 'cancel', onClick: () => modal.close() });
       const go = button('Rebuild', { kind: 'primary', act: 'submit', onClick: run });
 
       function sync() {
-        nothing.hidden = st.sheet.trim() !== '';
-        sheet.disabled = st.running;
         extra.disabled = st.running;
         size.setDisabled(st.running);
         setDisabled(go, st.running);
@@ -71,9 +81,10 @@ export function createRebuild({ ctx }) {
         if (st.running) return;
         st.running = true;
         st.error = '';
+        st.abort = new AbortController();
         sync();
         try {
-          const res = await actions.rebuild({ sheet: st.sheet.trim(), extra: st.extra.trim(), size: st.size });
+          const res = await actions.rebuild({ extra: st.extra.trim(), size: st.size, signal: st.abort.signal });
           st.running = false;
           if (modal) renderResult(res);
         } catch (err) {
@@ -83,7 +94,6 @@ export function createRebuild({ ctx }) {
         }
       }
 
-      sheet.addEventListener('input', () => { st.sheet = sheet.value; sync(); });
       extra.addEventListener('input', () => { st.extra = extra.value; });
       extra.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -94,7 +104,7 @@ export function createRebuild({ ctx }) {
       modal.body.replaceChildren(h('div', { class: 'rebuild' },
         field('What it will see', preview),
         h('div', { class: 'rebuild__fields' },
-          field('What changed', h('div', { class: 'stack' }, sheet, nothing), { forId: sheetId }),
+          field('What changed', h('div', { class: 'stack' }, list, nothing, keep)),
           field('Anything else?', extra, { forId: extraId }),
           field('Size', size.el)),
       ), info);

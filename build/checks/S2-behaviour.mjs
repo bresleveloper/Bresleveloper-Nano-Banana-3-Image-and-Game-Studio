@@ -617,7 +617,7 @@ try {
     ok(rowsRun.length === 6 && (/Cutting out/.test(rowsRun[0]) || /Done/.test(rowsRun[0])), 'E18 Split shows one row per part plus the background, the first one working', rowsRun.slice(0, 2).join(' | '));
     await b.waitFor("!document.querySelector('.modal__sheet')", 8000);
     const tmsg = await E("[...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent).join(' || ')");
-    ok(/Split into 6 layers · \$0\.27/.test(tmsg), 'E19 when it finishes the dialog closes and a toast reads "Split into 6 layers · $0.27" (6 calls at the 1K price, $0.045)', tmsg);
+    ok(/Split into 6 layers · \$0\.30/.test(tmsg), 'E19 when it finishes the dialog closes and a toast reads "Split into 6 layers · $0.30" (6 calls at the 1K price, $0.05)', tmsg);
 
     // Stop goes back to the form, with the parts as they were and no error to read
     await open('phase=progress');
@@ -1075,7 +1075,7 @@ try {
   // ======================= J. the picture size: one remembered choice, and the price shown is the price of the size sent =======================
   if (wanted('J')) {
     const SIZES = ['1K', '2K', '4K'];
-    const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13 };      // pipeline.js PRICE, which the harness's estimate() copies
+    const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135 };      // pipeline.js PRICE, which the harness's estimate() copies
     const money = (n) => '$' + (Math.round(n * 10000) / 10000).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const DIALOGS = {
       generate: { button: '#topbar [data-act="generate"]', calls: 1, sentence: /^One Nano Banana 3 call, about / },
@@ -1158,8 +1158,8 @@ try {
       await closeDialog();
     }
     ok(Object.values(seenDefault).every((d) => d.size === '1K'), 'J2 with nothing remembered all three dialogs open on 1K', JSON.stringify(seenDefault));
-    ok(/^One Nano Banana 3 call, about \$0\.05\.$/.test(seenDefault.generate.line) && /^6 calls, about \$0\.27\.$/.test(seenDefault.split.line) && /^1 call, about \$0\.05\. The result opens as a new picture\.$/.test(seenDefault.rebuild.line),
-      'J2b and their price lines read the 1K price ($0.045 a call, shown $0.05)', JSON.stringify(Object.values(seenDefault).map((d) => d.line)));
+    ok(/^One Nano Banana 3 call, about \$0\.05\.$/.test(seenDefault.generate.line) && /^6 calls, about \$0\.30\.$/.test(seenDefault.split.line) && /^1 call, about \$0\.05\. The result opens as a new picture\.$/.test(seenDefault.rebuild.line),
+      'J2b and their price lines read the 1K price ($0.05 a call)', JSON.stringify(Object.values(seenDefault).map((d) => d.line)));
     ok((await stored()) === null, 'J2c opening a dialog stores nothing (only a pick does)', String(await stored()));
 
     // ---- one pick is remembered by the next dialog, and across a reload ----
@@ -1173,7 +1173,7 @@ try {
       if (name === 'rebuild') afterPick.rebuildLine = await noteText();
       await closeDialog();
     }
-    ok(afterPick.split === '4K' && afterPick.rebuild === '4K' && /^1 call, about \$0\.13\./.test(afterPick.rebuildLine), 'J3 4K picked in Generate (and never submitted) is what Split and Rebuild open on', JSON.stringify(afterPick));
+    ok(afterPick.split === '4K' && afterPick.rebuild === '4K' && /^1 call, about \$0\.14\./.test(afterPick.rebuildLine), 'J3 4K picked in Generate (and never submitted) is what Split and Rebuild open on', JSON.stringify(afterPick));
     ok((await stored()) === '4K', 'J3b it is stored under localStorage "nb3.size"', String(await stored()));
     await open('', { keepSize: true });
     await openDialog('generate');
@@ -1452,6 +1452,90 @@ try {
     ok((await calls('showSamples')).length === 0 && !(await hasSheet()), 'K38b a click on it opens nothing');
     await open('state=empty');
     ok(!(await off('#empty [data-act="open-sample"]')), 'K39 with no job running the button is enabled again');
+  }
+
+  // ======================= L. the inspector with its worst case in every field, and the read-only Rebuild list (PLAN.md features B and C3) =======================
+  if (wanted('L')) {
+    const viewport = (w, h2) => b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h2, deviceScaleFactor: 1, mobile: false });
+    // ---- B: every field with its worst case: nothing is clipped and the unit never overlaps the number ----
+    for (const [w, h2] of [[1440, 900], [1280, 720], [1040, 700], [900, 700]]) {
+      await viewport(w, h2);
+      await open('select=5');
+      await store(`(s.updateLayer(s.state.selection, { t: { x: -9999, y: -9999, z: -9999, rx: -180, ry: -180, rz: -180, sx: 10, sy: 10, opacity: 1 } }, { label: 'Worst case' }), 1)`);
+      await b.sleep(150);
+      const m = await E(`(() => [...document.querySelectorAll('#inspector .irow .scrub')].map((f) => {
+        const v = f.querySelector('.scrub__value'); const u = f.querySelector('.scrub__unit');
+        const vr = v.getBoundingClientRect(); const ur = u ? u.getBoundingClientRect() : null;
+        return { aria: f.getAttribute('aria-label'), text: v.textContent, fieldClip: f.scrollWidth > f.clientWidth, valueClip: v.scrollWidth > v.clientWidth, overlap: ur ? ur.left < vr.right - 0.01 && ur.right > vr.left : false, w: Math.round(f.getBoundingClientRect().width) };
+      }))()`);
+      const bad = m.filter((f) => f.fieldClip || f.valueClip || f.overlap);
+      ok(m.length === 9 && bad.length === 0, 'L1 ' + w + 'x' + h2 + ' the inspector\'s nine fields at their worst case: scrollWidth <= clientWidth for each, and each unit\'s box is clear of its number\'s', bad.length ? 'BAD ' + JSON.stringify(bad) : m.map((f) => f.aria.replace('Position ', 'P').replace('Rotation ', 'R').replace('Scale ', 'S') + ' "' + f.text + '" ' + f.w + 'px').join('; '));
+      const rows = await E(`(() => { const r = [...document.querySelectorAll('#inspector .irow')].map((e) => e.querySelector('.irow__label').textContent + ':' + e.querySelectorAll('.scrub').length); const el = document.getElementById('inspector'); return { r, over: el.scrollWidth > el.clientWidth }; })()`);
+      ok(JSON.stringify(rows.r) === JSON.stringify(['Position:2', 'Depth:1', 'Rotation:3', 'Scale:2', 'Opacity:1']) && !rows.over, 'L2 ' + w + 'x' + h2 + ' the rows are Position (X, Y), Depth, Rotation, Scale, Opacity, and the inspector does not scroll sideways', JSON.stringify(rows));
+      const stacked = await E(`(() => { const row = document.querySelector('#inspector .irow'); const l = row.querySelector('.irow__label').getBoundingClientRect(); const f = row.querySelector('.irow__fields').getBoundingClientRect(); return l.bottom <= f.top + 1; })()`);
+      ok(stacked === (w < 1040), 'L3 ' + w + ' px wide: the row label sits ' + (w < 1040 ? 'above' : 'beside') + ' its fields', 'label above fields: ' + stacked);
+      if (w === 1440 || w === 1040) await b.screenshot(join(here, 'U1-inspector-' + w + '.png'));
+    }
+    await viewport(1440, 900);
+
+    // ---- C3: the Rebuild dialog's read-only list ----
+    const hasSheet2 = () => E("!!document.querySelector('.modal__sheet')");
+    await open('dialog=rebuild&sheet=3');
+    await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
+    const r3 = await E(`(() => ({ rows: document.querySelectorAll('.modal .changes__row').length, empty: [...document.querySelectorAll('.modal .note')].find((n) => n.textContent.startsWith('Nothing has moved')).hidden, quiet: (document.querySelector('.modal .note--quiet') || {}).textContent, quietColor: getComputedStyle(document.querySelector('.modal .note--quiet')).color, text3: getComputedStyle(document.documentElement).getPropertyValue('--c-text-3').trim(), inField: document.querySelectorAll('.modal textarea').length }))()`);
+    ok(r3.rows === 3 && r3.empty && r3.inField === 0, 'L4 three entries from actions.changeSheet() make three rows, the empty sentence is hidden, and there is no textarea', JSON.stringify(r3));
+    ok(r3.quiet === 'Nano Banana 3 gets this picture and is told to keep every part where it is.', 'L5 under the list: "Nano Banana 3 gets this picture and is told to keep every part where it is."', JSON.stringify(r3.quiet));
+    const focus0 = await E("(() => ({ tag: document.activeElement.tagName, cls: document.activeElement.className, inList: !!document.activeElement.closest('.changes') }))()");
+    ok(focus0.tag === 'INPUT' && /\binput\b/.test(focus0.cls) && !focus0.inList, 'L6 the first focus of the Rebuild dialog is "Anything else?"', JSON.stringify(focus0));
+    const rowCss = await E(`(() => { const n = document.querySelector('.modal .changes__name'); const w = document.querySelector('.modal .changes__what'); const cs = getComputedStyle(n); const ws = getComputedStyle(w); return { nameDir: n.getAttribute('dir'), nameWrap: cs.whiteSpace, nameOver: cs.textOverflow, whatDir: w.getAttribute('dir'), whatWrap: ws.whiteSpace, nameColor: cs.color, whatColor: ws.color }; })()`);
+    ok(rowCss.nameDir === 'auto' && rowCss.nameWrap === 'nowrap' && rowCss.nameOver === 'ellipsis' && rowCss.whatWrap !== 'nowrap' && rowCss.nameColor !== rowCss.whatColor, 'L7 a row: the name is dir=auto, one line, ellipsis; what it says wraps, in a quieter colour', JSON.stringify(rowCss));
+    // nothing in the list can be focused, tabbed to, clicked into or typed into
+    const focusable = await E(`(() => { const list = document.querySelector('.modal .changes'); const sel = 'a[href],button,input,select,textarea,[contenteditable],[tabindex]'; const inner = [...list.querySelectorAll(sel)].filter((e) => e.tabIndex >= 0 || e.isContentEditable); return { inner: inner.length, tabIndex: list.tabIndex, editable: list.isContentEditable }; })()`);
+    ok(focusable.inner === 0 && focusable.tabIndex < 0 && !focusable.editable, 'L8 nothing in the list is a field, a button, editable or in the tab order', JSON.stringify(focusable));
+    const landed = [];
+    for (let i = 0; i < 12; i++) {
+      await b.key('Tab');
+      landed.push(await E("(() => { const a = document.activeElement; return a.closest('.changes') ? 'LIST' : a.tagName + '.' + (a.dataset.act || a.className); })()"));
+    }
+    ok(!landed.includes('LIST'), 'L8b twelve Tab presses through the dialog never land in the list', landed.join(' > '));
+    await b.clickOn('.modal .changes__row');
+    await b.type('zzz');
+    await b.key('Backspace');
+    const afterClick = await E("(() => ({ inList: !!document.activeElement.closest('.changes'), text: document.querySelector('.modal .changes').textContent, extra: document.querySelector('.modal input.input').value }))()");
+    ok(!afterClick.inList && !afterClick.text.includes('zzz') && afterClick.extra === '', 'L8c a click on a row and typing put nothing in the list and take no focus', JSON.stringify({ inList: afterClick.inList, extra: afterClick.extra }));
+    // the call: no sheet, with extra, size and a signal
+    await b.clickOn('.modal input.input');
+    await b.type('make it evening');
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("window.__ui.calls.filter((c) => c.name === 'rebuild').length === 1", 4000);
+    const arg = (await calls('rebuild'))[0].args[0];
+    ok(!('sheet' in arg) && arg.extra === 'make it evening' && arg.size === '1K' && arg.signal === '[signal]' && JSON.stringify(Object.keys(arg).sort()) === '["extra","signal","size"]', 'L9 the mock actions.rebuild receives { extra, size, signal } and no sheet', JSON.stringify(arg));
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"close\"]')", 5000);
+
+    // 9 entries at 1280x720: the list scrolls and nothing leaves the dialog
+    await viewport(1280, 720);
+    await open('dialog=rebuild&sheet=9');
+    await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
+    await b.sleep(200);
+    const r9 = await E(`(() => { const l = document.querySelector('.modal .changes'); const s = document.querySelector('.modal__sheet').getBoundingClientRect(); const lr = l.getBoundingClientRect(); const body = document.querySelector('.modal__body'); const foot = document.querySelector('.modal__footer').getBoundingClientRect(); return { rows: l.querySelectorAll('.changes__row').length, scrolls: l.scrollHeight > l.clientHeight, h: Math.round(lr.height), oy: getComputedStyle(l).overflowY, sheet: [Math.round(s.left), Math.round(s.top), Math.round(s.right), Math.round(s.bottom)], inWin: s.left >= 0 && s.top >= 0 && s.right <= innerWidth && s.bottom <= innerHeight, listInSheet: lr.left >= s.left && lr.right <= s.right && lr.top >= s.top && lr.bottom <= s.bottom, footInSheet: foot.bottom <= s.bottom + 0.5 && foot.top >= s.top, noSideScroll: l.scrollWidth <= l.clientWidth }; })()`);
+    ok(r9.rows === 9 && r9.scrolls && r9.h <= 168 && r9.inWin && r9.listInSheet && r9.footInSheet && r9.noSideScroll, 'L10 nine entries at 1280x720: the list is at most 168 px tall and scrolls, and the list, the buttons and the dialog stay inside the window', JSON.stringify(r9));
+    await b.screenshot(join(here, 'U1-rebuild-9.png'));
+    await viewport(1440, 900);
+    await open('dialog=rebuild&sheet=3&hebrew=1');
+    await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
+    await b.sleep(150);
+    const heb = await E(`(() => { const n = document.querySelectorAll('.modal .changes__name'); const cs = getComputedStyle(n[0]); const cl = getComputedStyle(n[1]); return { hebrew: n[0].textContent, dir: cs.direction, align: cs.textAlign, latin: cl.direction }; })()`);
+    ok(heb.dir === 'rtl' && heb.latin === 'ltr', 'L11 a Hebrew layer name sits right to left, a Latin one left to right', JSON.stringify(heb));
+    await b.screenshot(join(here, 'U1-rebuild-3.png'));
+    await open('dialog=rebuild&sheet=0');
+    await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
+    const r0 = await E(`(() => ({ rows: document.querySelectorAll('.modal .changes__row').length, listHidden: document.querySelector('.modal .changes').hidden, empty: [...document.querySelectorAll('.modal .note')].find((n) => n.textContent === 'Nothing has moved yet. Rebuild will only redraw the picture.').hidden, quiet: !!document.querySelector('.modal .note--quiet') }))()`);
+    ok(r0.rows === 0 && r0.listHidden && r0.empty === false && r0.quiet, 'L12 an empty array shows "Nothing has moved yet. Rebuild will only redraw the picture." and no list', JSON.stringify(r0));
+    const errs0 = await E('window.__errors.length');
+    await open('dialog=rebuild&sheet=old');
+    await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
+    const rOld = await E(`(() => ({ rows: document.querySelectorAll('.modal .changes__row').length, empty: [...document.querySelectorAll('.modal .note')].find((n) => n.textContent.startsWith('Nothing has moved')).hidden, errors: window.__errors.length }))()`);
+    ok(rOld.rows === 0 && rOld.empty === false && rOld.errors === 0, 'L13 when actions.changeSheet() still answers the old string, the dialog shows the empty sentence and does not crash', JSON.stringify(rOld) + ' (before ' + errs0 + ')');
   }
 
   const pageErrors = b.errors.length;

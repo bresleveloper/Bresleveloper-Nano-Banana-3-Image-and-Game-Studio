@@ -225,7 +225,8 @@ contained) · name · lock · more.
 - Keyboard in the list: ↑ ↓ select, Delete removes.
 
 **Inspector** (`ui/inspector.js`), with a layer selected — title = "Layer", then rows
-(label column 64 px, three field columns): Position `X` `Y` px + `Depth` px (step 1) ·
+(label column 64 px; below 1040 px window width the label sits above its fields): Position `X` `Y` px (two half-width fields) ·
+`Depth` px on a row of its own (step 1; 14 Dec amendment: three fields in one row clipped `170` to `17(px`) ·
 Rotation `X` `Y` `Z` ° (axis colours, step 1, wrap −180…180) · Scale `W` `H` % (1–1000, a
 link toggle between them, linked by default) · Opacity % (0–100) · buttons `Reset`, `Centre`.
 Scrubbing = `updateLayer(id,{t},{live:true})`; end = `{live:false,label:'Edit layer'}`.
@@ -358,7 +359,7 @@ placeholder `Optional. For example: make it evening.` · `Size`: `1K` `2K` `4K` 
 `1 call, about {cost}. The result opens as a new picture.` (As built, 14 Dec: Generate,
 Split and Rebuild share ONE remembered size — default `1K`, stored in `localStorage`
 `nb3.size` when picked — and each price line is computed from the size that is sent.) ·
-`Nothing has moved yet. Rebuild will only redraw the picture.` · `Cancel` · `Rebuild` · busy `Rebuilding the picture…` ·
+`Nothing has moved yet. Rebuild will only redraw the picture.` · `Nano Banana 3 gets this picture and is told to keep every part where it is.` · `Cancel` · `Rebuild` · busy `Rebuilding the picture…` ·
 result: `Rebuilt` · `Before` · `After` · `Open the result` · `Save PNG` · `Close`.
 **After the real test (14 Dec amendments)** —
 - Top bar: while `caps.previous` is set, a small icon button sits right after the document

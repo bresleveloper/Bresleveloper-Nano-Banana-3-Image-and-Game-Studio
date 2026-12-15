@@ -367,11 +367,15 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 .irow { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 4px; min-height: 28px; margin-top: 8px; }
 .irow__label { color: var(--c-text-2); font-size: 12px; }
 .irow__fields { display: grid; gap: 4px; min-width: 0; }
-.irow__fields--pos { grid-template-columns: 1fr 1fr 1.5fr; }
+.irow__fields--pos { grid-template-columns: 1fr 1fr; }
 .irow__fields--rot { grid-template-columns: 1fr 1fr 1fr; }
 .irow__fields--scale { grid-template-columns: 1fr 28px 1fr; }
 .irow__fields--one { grid-template-columns: 1fr; }
 .irow .scrub { padding: 0 6px; gap: 4px; }
+/* Below 1040 px the side panel is narrower: each row's label sits above its fields so the numbers keep their width. */
+@media (max-width: 1039.98px) {
+  .irow { grid-template-columns: minmax(0, 1fr); gap: 2px; margin-top: 6px; }
+}
 .insp-actions { display: flex; gap: 8px; margin-top: 12px; }
 .insp-actions .btn { flex: 1 1 0; }
 .kv { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px 4px; margin-top: 8px; }
@@ -473,6 +477,12 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 .rebuild__preview { position: relative; display: grid; place-items: center; width: 100%; overflow: hidden; border: 1px solid var(--c-line); border-radius: 8px; background: rgba(0, 0, 0, .28); }
 .rebuild__preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .rebuild__preview:empty { min-height: 120px; }
+.changes { max-height: 168px; margin: 0; padding: 0; overflow-y: auto; list-style: none; border-radius: 6px; background: rgba(255, 255, 255, .035); outline: none; }
+.changes__row { display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; line-height: 18px; }
+.changes__row + .changes__row { border-top: 1px solid var(--c-line); }
+.changes__name { overflow: hidden; color: var(--c-text); font-weight: 560; white-space: nowrap; text-overflow: ellipsis; }
+.changes__what { color: var(--c-text-2); font-size: 12px; overflow-wrap: anywhere; }
+.note--quiet { color: var(--c-text-3); }
 .rebuild__fields { display: flex; flex-direction: column; gap: 14px; }
 .ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .ba { display: flex; flex-direction: column; gap: 8px; min-width: 0; }

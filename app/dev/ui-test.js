@@ -23,8 +23,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const phase = str('phase');
 const REAL = str('stage') === 'real';
 const STOPPED = 'Stopped. Nothing was changed.';
-// The real per-call prices (app/js/nb3/pipeline.js PRICE): 1K $0.045, 2K $0.065, 4K $0.13.
-const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13 };
+// The real per-call prices (app/js/nb3/pipeline.js PRICE): 1K $0.05, 2K $0.07, 4K $0.135.
+const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135 };
 const FILE_DIR = 'C:\\Users\\Ariel\\source\\GENERAL\\Nano Banana 3 Studio\\';
 
 function wait(ms, signal) {
@@ -127,6 +127,24 @@ async function main() {
   const saved = (file) => toast('Saved ' + file, { kind: 'ok' });
   const failing = () => { if (has('fail')) throw new Error('The picture could not be made. The request timed out.'); };
 
+  // changeSheet() returns [{ id, name, what }] (empty = nothing moved). sheet=<n> gives n entries, sheet=0 none,
+  // sheet=old the old string (what the real app answers until its logic half is built), hebrew=1 puts a Hebrew name first.
+  const changeList = () => {
+    const mode = str('sheet');
+    if (mode === 'old') return 'Palm: moved right 36 px, turned 4 degrees.\nBirds: hidden.';
+    const base = [
+      { id: 'l1', name: 'Palm', what: 'moved 36 px to the right; turned 4 degrees' },
+      { id: 'l2', name: 'Birds', what: 'hidden' },
+    ];
+    const n = mode === null ? 2 : Math.max(0, Math.floor(Number(mode)) || 0);
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      out.push(base[i] || { id: 'l' + (i + 1), name: 'Lantern ' + (i + 1) + ' with a very long layer name that cannot fit in one line', what: 'moved 12% to the left, 8% up; scaled to 120% of its width; turned 15 degrees; faded to 60%' });
+    }
+    if (has('hebrew') && out.length) out[0] = { ...out[0], name: 'דקל על החוף' };
+    return out;
+  };
+
   // The key actions of docs/KEY.md section 5, on a fake key store (nothing is stored anywhere).
   const KEY_OK = /^[\x21-\x7e]{20,300}$/;
   const mask = (k) => (k ? k.slice(0, 9) + '…' + k.slice(-4) : '');
@@ -214,14 +232,14 @@ async function main() {
       store.addSpend(cost);
       return { layers: parts.length + 1 - failed.length, cost, failed };
     }),
-    changeSheet: rec('changeSheet', () => 'Palm: moved right 36 px, turned 4 degrees.\nBirds: hidden.'),
+    changeSheet: rec('changeSheet', () => changeList()),
     flatPreview: rec('flatPreview', async () => {
       await wait(150);
       return compose(store.state.doc, 640).toDataURL('image/jpeg', 0.85);
     }),
-    rebuild: rec('rebuild', async ({ size } = {}) => {
-      if (phase === 'progress') await never();
-      await wait(600);
+    rebuild: rec('rebuild', async ({ size, signal } = {}) => {
+      if (phase === 'progress') await never(signal);
+      await wait(600, signal);
       failing();
       store.addSpend(est('rebuild', { size }));
       return {
@@ -281,7 +299,7 @@ async function main() {
     stretch: num('stretch', empty || single ? 0 : 0.4),
     rot: rotParam ? { x: rotParam[0] || 0, y: rotParam[1] || 0, z: rotParam[2] || 0 } : (empty || single ? { x: 0, y: 0, z: 0 } : { x: -10, y: 28, z: 0 }),
     zoom: num('zoom', 1),
-    fov: num('fov', 30),
+    fov: num('fov', 16),
     showSheets: str('sheets') !== '0',
     showLabels: str('labels') !== '0',
     stageTheme: str('theme') === 'dark' ? 'dark' : 'light',
