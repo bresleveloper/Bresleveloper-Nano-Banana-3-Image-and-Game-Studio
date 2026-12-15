@@ -1,6 +1,23 @@
 # NB3 Studio v2 — where the build stands
 
-## 0. Latest: 14 Dec 2026 evening, Linux cloud container (Opus orchestrator). Stopped on Ariel's word: "Stop. Write little handoff and commit"
+## 00. Latest: 15 Dec 2026 (Opus orchestrator, Linux container), phase A delivered, phase B running
+
+- **Phase A is green and published.** The key typed in the page (`docs/KEY.md`), a no-server mode (the browser calls openrouter.ai
+  itself), and six free samples (`docs/SAMPLES.md`: the demo, the real NB3 split of the lighthouse, the flat lighthouse, three drawn
+  scenes). Jobs KEY-S, KEY-UI, SAMPLES, review `build/reports/A-review.md`, fixes FIX-A2, regression `build/reports/REG-A.md`:
+  21 of 21 scripts MATCH, 0 failures (H1 145, K1 26, K2-subpath 14, SA 37, S2-behaviour 265, S5-run 329, S6-run 0). calls.jsonl 14 lines.
+- **Branch `gh-pages`** = `app/` + root `index.html` + `.nojekyll`, published from commit 62cff94 by
+  `publish-ghpages.sh` (`build/tools/publish-ghpages.sh`; it copies those three things into an orphan worktree and
+  pushes). Ariel must switch Pages on once: Settings → Pages → Deploy from a branch → `gh-pages` / root. Then
+  https://bresleveloper.github.io/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/ — republish only after a green regression.
+- **Not verified:** whether openrouter.ai accepts calls from a web page (CORS). If not, the page says so and `node server.js` works.
+- **Ariel's key is in no file** (R12): the repo and Pages are public.
+- **Phase B (features A–K of `docs/PLAN.md`) is running:** L1 (Haiku) + U1 (Sonnet), then L2 + U2, then L3; `build/jobs/PHASE-B.md`
+  lists what phase A changed under those job files. Until feature C lands, Rebuild keeps its known fault.
+- One PR at the end (Ariel: "Don't do multiple prs, just 1 when u done"), from `claude/vigilant-babbage-1kkqak` to `main`.
+
+
+## 0. Earlier: 14 Dec 2026 evening, Linux cloud container (Opus orchestrator). Stopped on Ariel's word: "Stop. Write little handoff and commit"
 
 Ariel asked: "finish the job … serve me the thing, enable me for testing phase in the HTML itself to put the openrouter api key …
 when it will work we will do login and everything", then "use sonnet and haiku subagents … u orchestrate", then "Don't do multiple
