@@ -12,7 +12,7 @@ PASS A11 a click on the percent field opens it for typing
 PASS A12 typing 65 and Enter sets 65 %  [stretch 0.65]
 PASS A13 Esc while typing cancels  [stretch 0.65]
 PASS A14 the "Flat" button animates to 0 %  [actions.animateStretch calls: [0]]
-PASS A15 the "All the way" button animates to 100 %  [stretch 0.9997578109405533]
+PASS A15 the "All the way" button animates to 100 %  [stretch 0.9997168380461063]
 PASS A16 the dock has no Depth | Grid switch: its words are Flat, All the way, Views  [["Flat","All the way","Views"]]
 PASS A17 nothing in the whole group wrote view.arrangement  [0 events]
 PASS A18 of the eleven ticks ten are 5 px at 28 % white and one is 8 px at 55 % white  [[{"h":8,"bg":"rgba(255, 255, 255, 0.55)","cx":466.265625}]]
@@ -133,7 +133,7 @@ PASS F11 the busy chip shows the label and "2 of 8"  [Cutting out…2 of 8]
 PASS F12 while busy a click on Generate does nothing
 PASS F13 the chip leaves when the call is over
 PASS F17 two toasts are on screen  [count 2]
-PASS F18 the ok toast leaves by itself after a few seconds  [about 4.2 s]
+PASS F18 the ok toast leaves by itself after a few seconds  [about 4.1 s]
 PASS F19 the error toast is still there
 PASS F20 its close cross removes it
 PASS F14 the empty state shows its headline

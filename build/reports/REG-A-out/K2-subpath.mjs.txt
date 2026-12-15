@@ -1,0 +1,19 @@
+ok   1. opening /<repo>/ follows the root index.html to /<repo>/app/
+ok   2. the studio booted (document.body.dataset.ready === "1")
+ok   3. caps.direct is true (the sub-path has no studio server)
+ok   4. the status probe went to /<repo>/app/api/status, not to the host root
+ok   5. the Samples dialog opens with the six cards
+ok   6. sample paper-theatre opens with 13 layers under the sub-path
+ok   7. sample lighthouse-layers opens with 4 layers under the sub-path
+ok   8. sample lighthouse-flat opens with 1 layers under the sub-path
+ok   9. sample night-city opens with 11 layers under the sub-path
+ok   10. sample under-the-sea opens with 11 layers under the sub-path
+ok   11. sample desert-caravan opens with 11 layers under the sub-path
+ok   12. a host root that answers /api/status with { "version": 2 } does not flip the sub-path page to server mode
+ok   13. no console error other than the host's 404 for the status probe (and favicon)
+ok   14. logs/calls.jsonl has 14 lines, as at the start
+RESULT: 14 passed, 0 failed
+
+real	0m12.439s
+user	0m0.890s
+sys	0m0.330s
