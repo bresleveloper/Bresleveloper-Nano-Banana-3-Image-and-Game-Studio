@@ -1,0 +1,20 @@
+interface I_StageCommands "The asks that the top bar, the panels and the dialogs send to the stage." {
+    pick(id: text)
+        "Make the layer with this id the chosen one, and drop any other choice."
+    dropSelection()
+        "Drop the choice; nothing on the stage is chosen."
+    setTool(name: text)
+        "Work with this tool from then on: orbit, move, rotate or scale."
+    spread(tightness: number)
+        "Lay the sheets along this stretch, from 0 one behind the other in depth to 1 every sheet in its own place in a flat wall."
+    moveCamera(preset: text)
+        "Glide the camera to this named view: front, three-quarter, side, top or back."
+    fit()
+        "Glide the camera so the whole deck fits the stage again."
+    setSpinning(spinning: bool)
+        "Turn the deck slowly on its own, or stand still."
+    turnTo(x: number, y: number, z: number)
+        "Turn the deck to these angles around X, Y and Z, in degrees."
+    opened(name: text)
+        "A whole new picture of this name replaces the one on the stage, layers and all, and the panels follow it."
+}

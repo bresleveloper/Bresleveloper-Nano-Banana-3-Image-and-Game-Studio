@@ -1,0 +1,47 @@
+webpart StageView() implements I_StageCommands {
+    var deck = new webpart("the paper theatre itself, a three.js scene on the stage surface: every layer of the picture stands as a sheet, its picture on a plane wrapped in a rounded glass outline a little larger than the picture, the back layers standing deepest and the sheets drawn far to near from every angle; the camera orbits by dragging empty space, rolls with Shift, pans with a middle or right drag or with Space held, zooms with the wheel around the pointer, and double-click on empty space frames the view again; a quick flick keeps the turn going with inertia until prefers-reduced-motion makes every move instant; a click picks the sheet under the pointer through its clear pixels, never a locked, hidden or see-through one, and Alt turns any drag into an orbit; sheets glide into their places, the deck never sits under the rail or the dock, and the picture always fits inside the area they leave free; the tool handles {gizmo} and the layer name tags {tags} float over it")
+    var gizmo = ToolGizmo()
+    var tags = SheetNameTags()
+    on pick(id) =>
+        "the sheet of that layer is chosen on the stage, its outline shows and the tool handles stand on it, and the layers list and the inspector follow the choice"
+    on dropSelection() =>
+        "the outline and the handles go away, and nothing is chosen"
+    on setTool(name) =>
+        "the stage works with that tool from then on, orbit, move, rotate or scale, and the handles of the chosen sheet change with it"
+    on spread(tightness) =>
+        "the sheets glide to that stretch: at 0 they stand one directly behind the other, at 1 every sheet has its own place in a flat wall, and between them they fan apart in depth, the whole move one continuous slide"
+    on moveCamera(preset) =>
+        "the camera glides to that named view: front, three-quarter, side, top or back"
+    on fit() =>
+        "the camera glides so the whole deck fits the stage again"
+    on setSpinning(spinning) =>
+        "the deck turns on its own about its vertical axis, about a fifth of a turn each second, or stands still"
+    on turnTo(x, y, z) =>
+        "the deck turns to those angles around X, Y and Z, in degrees"
+    on opened(name) =>
+        "the deck is cleared and the finished picture lands flat, each piece of it one or ten or thirteen layers standing in depth, and then the flat stack fans itself apart"
+    return deck
+}
+
+webpart ToolGizmo() {
+    webpart("the handles that stand on the chosen sheet while the move, rotate or scale tool is awake: red X, green Y and blue Z arrows with plane handles between them for moving, rings for turning, one grey ring for turning any way, and only X and Y handles for scaling; every handle lights yellow under the pointer and guide lines show while it drags, Ctrl snaps a turn to every 15 degrees, Shift locks a move to the flatter axis, and the sheet keeps to 1 percent or more of its size")
+}
+
+webpart SheetNameTags() {
+    webpart("a name tag above the top-left corner of every visible sheet, showing the layer's name with the full name as its tip, long Hebrew names keeping their reading direction; the tags fade in as the sheets spread apart, a covered tag fades out under a nearer one with the chosen and hovered tags winning, a press on a tag picks that layer, and hovering it points the layer out; the Names switch in the dock options turns them all off")
+}
+
+webpart ToolRail(stage: I_StageCommands) {
+    var rail = new webpart("the floating vertical rail of four tools on the left middle of the stage: Turn the view with O, Move a layer with M, whose tip says to drag a part or an arrow to move it and empty space to turn the picture, Rotate a layer with R, and Scale a layer with S; the awake tool is yellow, the arrow keys cycle through the four, and choosing a tool tells the stage to work with it")
+    when "a tool is chosen on the rail; name is the tool" => stage.setTool(name)
+    return rail
+}
+
+webpart ViewDock(stage: I_StageCommands) {
+    var dock = new webpart("the floating dock across the bottom centre of the stage, at most 940 pixels wide and 56 tall: a Flat button that tightens the stretch to 0, a Stretch slider from 0 to 100 percent in steps of 1 with eleven ticks and its value printed as percent, an All the way button that spreads it to 1, and a small percent field beside them that reads the same stretch, the two never echoing a change back to each other; with fewer than two visible layers this line sleeps with the tip One layer so far. Split the picture to pull it apart.; then a Views menu with Front 1, Three-quarter 2, Side 3, Top 4 and Back 5, a Spin toggle with T, a Fit to the stage button with F, and a View options button whose popover holds a Lens slider from 8 to 80 degrees that ends in the words Flat and Wide, a Stage switch between Light table and Darkroom, a Sheets switch for the sheet pictures and a Names switch for the name tags; when the window is narrow the view tools fold into a More menu")
+    when "the Flat button, the Stretch slider, the All the way button or the percent field sets the stretch; tightness is that stretch, from 0 to 1" => stage.spread(tightness)
+    when "a view is chosen from the Views menu; preset is the view" => stage.moveCamera(preset)
+    when "the Spin toggle changes; spinning is whether the deck should spin" => stage.setSpinning(spinning)
+    when "Fit to the stage is pressed" => stage.fit()
+    return dock
+}

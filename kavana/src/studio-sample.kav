@@ -1,0 +1,15 @@
+data StudioSample {
+    name:  text
+    thumb: image
+    file:  text
+    about: text
+}
+
+var samples: StudioSample[] = [
+    { name: "Paper theatre", thumb: "app/samples/thumbs/paper-theatre.webp", file: "app/demo/paper-theatre.svg", about: "13 layers to turn and pull apart" },
+    { name: "Lighthouse bay, split by Nano Banana 3", thumb: "app/samples/thumbs/lighthouse-layers.webp", file: "app/samples/lighthouse-layers.nb3.json", about: "4 layers, a real split" },
+    { name: "Lighthouse bay, one picture", thumb: "app/samples/thumbs/lighthouse-flat.webp", file: "app/samples/lighthouse-flat.jpg", about: "one layer, ready for Split" },
+    { name: "Night city", thumb: "app/samples/thumbs/night-city.webp", file: "app/samples/night-city.svg", about: "11 layers" },
+    { name: "Under the sea", thumb: "app/samples/thumbs/under-the-sea.webp", file: "app/samples/under-the-sea.svg", about: "11 layers" },
+    { name: "Desert caravan", thumb: "app/samples/thumbs/desert-caravan.webp", file: "app/samples/desert-caravan.svg", about: "11 layers" }
+]
