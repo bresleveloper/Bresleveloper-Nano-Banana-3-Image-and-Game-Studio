@@ -846,11 +846,17 @@ function serveExport(req, res, rawPath) {
 
 // --- guard and body type (new) ---------------------------------------------------------
 
-function checkGuard(req) {
+// Every request, pages and exports included, must name this studio as its Host: a page on another site that
+// points its own name at 127.0.0.1 (DNS rebinding) then cannot read the studio or the user's exports (QA-A F4).
+function checkHost(req) {
   const host = String(req.headers.host || '').toLowerCase();
   if (host !== 'localhost:' + PORT && host !== '127.0.0.1:' + PORT) {
     throw fail(403, 'This address is not allowed.');
   }
+}
+
+function checkGuard(req) {
+  checkHost(req);
   const origin = req.headers.origin;
   if (origin !== undefined && origin !== 'http://localhost:' + PORT && origin !== 'http://127.0.0.1:' + PORT) {
     throw fail(403, 'This page is not allowed to use the studio.');
@@ -913,6 +919,7 @@ async function handle(req, res) {
       await route.run(req, res, rawUrl);
       return;
     }
+    checkHost(req);
     if (method !== 'GET' && method !== 'HEAD') throw fail(405, 'This method is not allowed.');
     if (rawPath.startsWith('/exports/')) {
       serveExport(req, res, rawPath);

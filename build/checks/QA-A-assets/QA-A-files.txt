@@ -1,0 +1,40 @@
+test files: big 57323 bytes, huge 439067 bytes
+== a. open the six kinds
+PASS  a. open photo.png  layers 1 ["Photo"] frame {"w":640,"h":400} toasts ["Opened Photo"] error null
+PASS  a. open cutout.png  layers 1 ["Cutout"] frame {"w":300,"h":300} toasts ["Opened Cutout"] error null
+PASS  a. open flat.svg  layers 3 ["Layer 1","Layer 2","Layer 3"] frame {"w":800,"h":500} toasts ["Opened Flat"] error null
+PASS  a. open layered.svg  layers 4 ["Sky","Sun","בית","Tree"] frame {"w":800,"h":500} toasts ["Opened Layered"] error null
+PASS  a. open photo.jpg (image/jpeg)  layers 1 frame {"w":720,"h":480} toasts ["Opened Photo"]
+PASS  a. open photo.webp (image/webp)  layers 1 frame {"w":720,"h":480} toasts ["Opened Photo"]
+
+== c. exports open again and equal what was saved
+   exports: [{"name":"roundtrip-20261214-224428.nb3.json","size":13627,"type":"application/json"},{"name":"roundtrip-20261214-224428.svg","size":13446,"type":"image/svg+xml"},{"name":"roundtrip-20261214-224428.png","size":78017,"type":"image/png"},{"name":"roundtrip-20261214-224428.png","size":295497,"type":"image/png"},{"name":"part-1.png","size":1659,"type":"image/png"}]
+PASS  c. the project file opens again with every layer exactly as saved (id, name, visible, locked, kind, t, box, picture)  same layers true; same frame true; toasts ["Opened roundtrip"]
+PASS  c. the reopened project draws the same flat picture  {"mean":0,"max":0,"overPct":0}
+PASS  c. the layered SVG opens again: same frame and layer count  {"n":5,"names":["Background","Part 1","ענן לבן","Part 3","Part 4"],"hidden":["Part 3"],"frame":{"w":1200,"h":675}}
+PASS  c. the layered SVG keeps the layer names (Hebrew included)  ["Background","Part 1","ענן לבן","Part 3","Part 4"]
+PASS  c. the layered SVG keeps the hidden layer hidden  hidden after reopening: ["Part 3"]
+PASS  c. the layered SVG draws the same flat picture  {"mean":0.09,"max":12,"overPct":0}
+PASS  c. the flat PNG opens again as one layer of the frame size with the same pixels  {"n":1,"frame":{"w":1200,"h":675}} pixels vs the reference {"mean":0,"max":0,"overPct":0}
+PASS  c. the view PNG opens again at the size it was saved  {"n":1,"frame":{"w":2232,"h":1664}}; captured view size [2232,1664]
+PASS  c. the layer PNG opens again as one layer  {"n":1,"frame":{"w":66,"h":62}}
+
+== b. bad files: a sentence and no crash
+PASS  b. 0 bytes named .png (empty.png)  sentence "This picture could not be read."; picture kept true; uncaught null
+PASS  b. text named .png (text-named.png)  sentence "This picture could not be read."; picture kept true; uncaught null
+PASS  b. project file cut short (broken.nb3.json)  sentence "This project file could not be read."; picture kept true; uncaught null
+PASS  b. JSON from another app (other-app.nb3.json)  sentence "This is not an NB3 Studio project."; picture kept true; uncaught null
+PASS  b. project with a broken layer picture (bad-layer.nb3.json)  sentence "This project file is damaged: a layer picture cannot be read."; picture kept true; uncaught null
+PASS  b. project from a newer version (newer.nb3.json)  sentence "This project was saved by a newer NB3 Studio. Update the studio to open it."; picture kept true; uncaught null
+PASS  b. a large picture 8000x6000: opens (made smaller) or gives a sentence; no crash  opened, frame {"w":4096,"h":3072}; toasts ["Opened Big 8000x6000"]; 993 ms; uncaught null; JS heap 5 MB
+PASS  b. a very large picture 20000x20000: opens (made smaller) or gives a sentence; no crash  opened, frame {"w":4096,"h":4096}; toasts ["Opened Huge 20000x20000"]; 3248 ms; uncaught null; JS heap 5 MB
+PASS  b. an SVG with a script: opens or gives a sentence, no crash, and nothing in it runs  refused with a sentence; layers 3 ["Background","Part 1","Part 2"]; code that ran: []; toasts ["This SVG could not be drawn."]
+PASS  b. the SVG with a script fetches nothing from outside  requests to example.invalid: []
+NOT RUN  b. the SVG exported from that picture carries no script, handler or javascript: link  not run: the SVG with a script was refused, so there is nothing of it to export
+FAIL  b. a project whose layer transform holds null and text opens with numbers, or gives a sentence  opened true; t {"x":null,"y":0,"z":0,"rx":0,"ry":0,"rz":"abc","sx":null,"sy":1,"opacity":1}; corners finite true; toasts ["Opened nan t"]
+NOT RUN  c. the MP4 video export opens again  not applicable: the studio does not open videos (and ffmpeg export is outside this area)
+
+urls asked for outside the studio server: []
+console errors: []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0}
+RESULT files: 25 pass, 1 fail, 2 not run, of 28

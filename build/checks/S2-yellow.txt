@@ -7,7 +7,7 @@
 --- a layer selected (7)
     rect.mark__front  <fill>  11x11
     button.btn.btn--primary "Rebuild"  <background>  68x30
-    div.mock__pane.is-selected  <outline>  219x381
+    div.mock__pane.is-selected  <outline>  209x361
     button.iconbtn.iconbtn--rail.is-active  <background>  36x36
     div.slider__fill  <background>  210x6
     div.slider__thumb  <border-top>  20x20
@@ -15,7 +15,7 @@
 --- darkroom stage, selected (7)
     rect.mark__front  <fill>  11x11
     button.btn.btn--primary "Rebuild"  <background>  68x30
-    div.mock__pane.is-selected  <outline>  219x381
+    div.mock__pane.is-selected  <outline>  209x361
     button.iconbtn.iconbtn--rail.is-active  <background>  36x36
     div.slider__fill  <background>  210x6
     div.slider__thumb  <border-top>  20x20
@@ -47,7 +47,7 @@
 --- layer menu open (7)
     rect.mark__front  <fill>  11x11
     button.btn.btn--primary "Rebuild"  <background>  68x30
-    div.mock__pane.is-selected  <outline>  219x381
+    div.mock__pane.is-selected  <outline>  209x361
     button.iconbtn.iconbtn--rail.is-active  <background>  36x36
     div.slider__fill  <background>  210x6
     div.slider__thumb  <border-top>  20x20

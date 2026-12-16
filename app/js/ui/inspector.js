@@ -50,9 +50,9 @@ export function mountInspector({ root, ctx }) {
   }
 
   const defs = [
-    { key: 'x', label: 'X', unit: 'px', aria: 'Position X', get: (t) => t.x, patch: (v) => ({ x: v }), opts: { step: 1, decimals: 0, reset: 0 } },
-    { key: 'y', label: 'Y', unit: 'px', aria: 'Position Y', get: (t) => t.y, patch: (v) => ({ y: v }), opts: { step: 1, decimals: 0, reset: 0 } },
-    { key: 'z', label: 'Depth', unit: 'px', aria: 'Depth', get: (t) => t.z, patch: (v) => ({ z: v }), opts: { step: 1, decimals: 0, reset: 0 } },
+    { key: 'x', label: 'X', unit: 'px', aria: 'Position X', get: (t) => t.x, patch: (v) => ({ x: v }), opts: { step: 1, decimals: 0, whole: true, reset: 0 } },
+    { key: 'y', label: 'Y', unit: 'px', aria: 'Position Y', get: (t) => t.y, patch: (v) => ({ y: v }), opts: { step: 1, decimals: 0, whole: true, reset: 0 } },
+    { key: 'z', label: 'Depth', unit: 'px', aria: 'Depth', get: (t) => t.z, patch: (v) => ({ z: v }), opts: { step: 1, decimals: 0, whole: true, reset: 0 } },
     { key: 'rx', label: 'X', unit: '°', aria: 'Rotation X', color: 'var(--c-x)', get: (t) => t.rx, patch: (v) => ({ rx: v }), opts: { step: 1, wrap: true, reset: 0 } },
     { key: 'ry', label: 'Y', unit: '°', aria: 'Rotation Y', color: 'var(--c-y)', get: (t) => t.ry, patch: (v) => ({ ry: v }), opts: { step: 1, wrap: true, reset: 0 } },
     { key: 'rz', label: 'Z', unit: '°', aria: 'Rotation Z', color: 'var(--c-z)', get: (t) => t.rz, patch: (v) => ({ rz: v }), opts: { step: 1, wrap: true, reset: 0 } },
@@ -107,7 +107,9 @@ export function mountInspector({ root, ctx }) {
   const irow = (label, cls, ...kids) => h('div', { class: 'irow' }, h('span', { class: 'irow__label' }, label), h('div', { class: 'irow__fields ' + cls }, ...kids));
   const layerBody = h('div', { class: 'insp-body insp-body--layer' },
     note,
-    irow('Position', 'irow__fields--pos', fields.x.el, fields.y.el, fields.z.el),
+    // Position is X and Y only, two half-width fields like Scale; Depth has its own row (PLAN.md B: 4-digit numbers fit).
+    irow('Position', 'irow__fields--pos', fields.x.el, fields.y.el),
+    irow('Depth', 'irow__fields--one', fields.z.el),
     irow('Rotation', 'irow__fields--rot', fields.rx.el, fields.ry.el, fields.rz.el),
     irow('Scale', 'irow__fields--scale', fields.sx.el, link, fields.sy.el),
     irow('Opacity', 'irow__fields--one', fields.opacity.el),

@@ -475,6 +475,12 @@ export async function layersFromFiles(files, frame) {
  * @param {{keepMeta?: boolean}} [opts] keepMeta keeps meta.source as saved instead of 'project'.
  * @returns {Promise<object>} a hydrated Doc.
  */
+/** Only finite numbers survive from a saved transform; anything else falls back to the layer's default (QA-A F3). */
+function cleanT(t) {
+  if (!t || typeof t !== 'object') return {};
+  return Object.fromEntries(Object.entries(t).filter(([, v]) => typeof v === 'number' && Number.isFinite(v)));
+}
+
 export async function docFromProjectObject(obj, { keepMeta = false } = {}) {
   if (!obj || typeof obj !== 'object' || obj.app !== 'nb3-studio') throw new Error('This is not an NB3 Studio project.');
   if (obj.version !== undefined && !(obj.version <= 2)) throw new Error('This project was saved by a newer NB3 Studio. Update the studio to open it.');
@@ -500,7 +506,7 @@ export async function docFromProjectObject(obj, { keepMeta = false } = {}) {
       locked: l.locked === true,
       box: { x: b.x, y: b.y, w: b.w, h: b.h },
       src: s,
-      t: l.t && typeof l.t === 'object' ? l.t : {},
+      t: cleanT(l.t),
     });
   });
   const meta = obj.meta && typeof obj.meta === 'object' ? { ...obj.meta } : {};

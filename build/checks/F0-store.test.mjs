@@ -122,4 +122,14 @@ t('busy / spend / caps', () => {
   assert.ok(Math.abs(store.state.spend - 0.05) < 1e-9); assert.equal(store.state.caps.openrouter, true); assert.equal(store.state.caps.gemini, false);
   assert.equal(store.state.busy.total, 3); assert.ok(log.some((e) => e[0] === 'spend')); assert.ok(log.some((e) => e[0] === 'caps'));
 });
+t('14 Dec defaults: the lens is 16 and caps.previous is null; setCaps keeps the other caps', () => {
+  const store = createStore();
+  assert.equal(store.state.view.fov, 16);
+  assert.equal(store.state.caps.previous, null);
+  store.setCaps({ openrouter: true });
+  store.setCaps({ previous: 'Paper theatre' });
+  assert.equal(store.state.caps.previous, 'Paper theatre'); assert.equal(store.state.caps.openrouter, true);
+  store.setCaps({ previous: null });
+  assert.equal(store.state.caps.previous, null); assert.equal(store.state.caps.openrouter, true);
+});
 console.log(`\n${passed} passed${process.exitCode ? ' -- FAILURES ABOVE' : ''}`);

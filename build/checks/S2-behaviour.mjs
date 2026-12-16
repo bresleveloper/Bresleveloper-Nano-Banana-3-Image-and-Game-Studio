@@ -617,7 +617,7 @@ try {
     ok(rowsRun.length === 6 && (/Cutting out/.test(rowsRun[0]) || /Done/.test(rowsRun[0])), 'E18 Split shows one row per part plus the background, the first one working', rowsRun.slice(0, 2).join(' | '));
     await b.waitFor("!document.querySelector('.modal__sheet')", 8000);
     const tmsg = await E("[...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent).join(' || ')");
-    ok(/Split into 6 layers · \$0\.27/.test(tmsg), 'E19 when it finishes the dialog closes and a toast reads "Split into 6 layers · $0.27" (6 calls at the 1K price, $0.045)', tmsg);
+    ok(/Split into 6 layers · \$0\.30/.test(tmsg), 'E19 when it finishes the dialog closes and a toast reads "Split into 6 layers · $0.30" (6 calls at the 1K price, $0.05)', tmsg);
 
     // Stop goes back to the form, with the parts as they were and no error to read
     await open('phase=progress');
@@ -1075,7 +1075,7 @@ try {
   // ======================= J. the picture size: one remembered choice, and the price shown is the price of the size sent =======================
   if (wanted('J')) {
     const SIZES = ['1K', '2K', '4K'];
-    const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13 };      // pipeline.js PRICE, which the harness's estimate() copies
+    const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135 };      // pipeline.js PRICE (14 Dec, the real bill), which the harness's estimate() copies
     const money = (n) => '$' + (Math.round(n * 10000) / 10000).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const DIALOGS = {
       generate: { button: '#topbar [data-act="generate"]', calls: 1, sentence: /^One Nano Banana 3 call, about / },
@@ -1158,8 +1158,8 @@ try {
       await closeDialog();
     }
     ok(Object.values(seenDefault).every((d) => d.size === '1K'), 'J2 with nothing remembered all three dialogs open on 1K', JSON.stringify(seenDefault));
-    ok(/^One Nano Banana 3 call, about \$0\.05\.$/.test(seenDefault.generate.line) && /^6 calls, about \$0\.27\.$/.test(seenDefault.split.line) && /^1 call, about \$0\.05\. The result opens as a new picture\.$/.test(seenDefault.rebuild.line),
-      'J2b and their price lines read the 1K price ($0.045 a call, shown $0.05)', JSON.stringify(Object.values(seenDefault).map((d) => d.line)));
+    ok(/^One Nano Banana 3 call, about \$0\.05\.$/.test(seenDefault.generate.line) && /^6 calls, about \$0\.30\.$/.test(seenDefault.split.line) && /^1 call, about \$0\.05\. The result opens as a new picture\.$/.test(seenDefault.rebuild.line),
+      'J2b and their price lines read the 1K price ($0.05 a call; 6 calls $0.30)', JSON.stringify(Object.values(seenDefault).map((d) => d.line)));
     ok((await stored()) === null, 'J2c opening a dialog stores nothing (only a pick does)', String(await stored()));
 
     // ---- one pick is remembered by the next dialog, and across a reload ----
@@ -1173,7 +1173,7 @@ try {
       if (name === 'rebuild') afterPick.rebuildLine = await noteText();
       await closeDialog();
     }
-    ok(afterPick.split === '4K' && afterPick.rebuild === '4K' && /^1 call, about \$0\.13\./.test(afterPick.rebuildLine), 'J3 4K picked in Generate (and never submitted) is what Split and Rebuild open on', JSON.stringify(afterPick));
+    ok(afterPick.split === '4K' && afterPick.rebuild === '4K' && /^1 call, about \$0\.14\./.test(afterPick.rebuildLine), 'J3 4K picked in Generate (and never submitted) is what Split and Rebuild open on', JSON.stringify(afterPick));
     ok((await stored()) === '4K', 'J3b it is stored under localStorage "nb3.size"', String(await stored()));
     await open('', { keepSize: true });
     await openDialog('generate');
@@ -1246,6 +1246,197 @@ try {
     const lockedR = await E(`document.querySelector('.modal [role="radiogroup"][aria-label="Size"]').getAttribute('aria-disabled')`);
     ok(lockedR === 'true' && (await E(`document.querySelector('.modal .rebuild__fields input.input').disabled || document.querySelector('.modal .rebuild__fields input.input').readOnly`)),
       'J7b and while Rebuild runs its Size control is locked with the rest of the form', 'aria-disabled ' + lockedR);
+  }
+
+  // ======================= K. the 14 Dec amendments (PLAN.md B, C, F, G, H, I) =======================
+  if (wanted('K')) {
+    const vp = (w, h) => b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+
+    // ---- B. the inspector holds its worst cases at three window sizes ----
+    for (const [w, h] of [[1440, 900], [1280, 720], [1040, 700]]) {
+      await vp(w, h);
+      await open('select=5');
+      const fields = await E(`(async () => {
+        const s = window.__ui.store; const id = s.state.doc.layers[5].id; const l = s.layer(id);
+        s.select(id);
+        s.updateLayer(id, { t: { ...l.t, x: -9999, y: -9999, z: -9999, rx: -180, ry: -180, rz: -180, sx: 10, sy: 10 }, opacity: 1 });
+        await new Promise((r) => setTimeout(r, 250));
+        return [...document.querySelectorAll('#inspector .scrub')].map((f) => {
+          const v = f.querySelector('.scrub__value'); const u = f.querySelector('.scrub__unit');
+          const vr = v.getBoundingClientRect(); const ur = u ? u.getBoundingClientRect() : null;
+          const fr = f.getBoundingClientRect();
+          return { name: f.getAttribute('aria-label'), text: v.textContent, sw: v.scrollWidth, cw: v.clientWidth, clear: !ur || ur.left >= vr.right - 0.01, inside: fr.right <= document.getElementById('inspector').getBoundingClientRect().right + 0.5 };
+        });
+      })()`);
+      const want = ['Position X', 'Position Y', 'Depth', 'Rotation X', 'Rotation Y', 'Rotation Z', 'Scale width', 'Scale height', 'Opacity'];
+      const bad = fields.filter((f) => !(f.sw <= f.cw && f.clear && f.inside));
+      ok(JSON.stringify(fields.map((f) => f.name)) === JSON.stringify(want) && bad.length === 0 && fields[0].text.replace('−', '-') === '-9999' && fields[6].text === '1000',
+        `K1 at ${w}x${h} every inspector field shows its worst case whole (-9999 px, 180°, 1000%, 100%) and no unit covers its number`, JSON.stringify(bad.length ? bad : fields.map((f) => f.name + '=' + f.text)));
+      if (w === 1040) await b.screenshot(join(here, 'S2-behaviour-inspector-1040.png'));
+    }
+    const rows = await E(`[...document.querySelectorAll('#inspector .irow')].map((r) => r.querySelector('.irow__label').textContent + ':' + r.querySelectorAll('.scrub').length)`);
+    ok(JSON.stringify(rows) === JSON.stringify(['Position:2', 'Depth:1', 'Rotation:3', 'Scale:2', 'Opacity:1']), 'K2 Position holds X and Y only and Depth has a row of its own', JSON.stringify(rows));
+    await vp(1000, 700);
+    await open('select=5');
+    const stacked = await E(`(() => { const r = document.querySelector('#inspector .irow'); const l = r.querySelector('.irow__label').getBoundingClientRect(); const f = r.querySelector('.irow__fields').getBoundingClientRect(); return { label: Math.round(l.bottom), fields: Math.round(f.top) }; })()`);
+    ok(stacked.fields >= stacked.label, 'K3 below 1040 px each inspector label sits above its fields', JSON.stringify(stacked));
+    await vp(1440, 900);
+
+    // ---- C. "What changed" is a read-only list ----
+    const listInfo = async () => E(`(() => {
+      const m = document.querySelector('.modal'); const ul = m.querySelector('.changes'); const sheet = m.querySelector('.modal__sheet') || m;
+      const rows = ul ? [...ul.querySelectorAll('.changes__row')] : [];
+      const sr = sheet.getBoundingClientRect();
+      return {
+        rows: rows.length, scrolls: ul ? ul.scrollHeight > ul.clientHeight + 1 : false, height: ul ? Math.round(ul.getBoundingClientRect().height) : 0,
+        inWindow: sr.top >= 0 && sr.bottom <= innerHeight && sr.left >= 0 && sr.right <= innerWidth,
+        focusable: ul ? [ul, ...ul.querySelectorAll('*')].filter((e) => e.tabIndex >= 0 || e.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.tagName)).length : -1,
+        textareas: m.querySelectorAll('textarea').length,
+        nothing: (m.querySelector('.rebuild__nothing') || {}).textContent || null,
+        told: (m.querySelector('.changes__told') || {}).textContent || null,
+        focus: document.activeElement === m.querySelector('.rebuild__fields input.input'),
+        heDir: rows.length ? getComputedStyle(rows[0].querySelector('.changes__name')).direction : null,
+        heAlign: rows.length ? Math.round(rows[0].querySelector('.changes__name').getBoundingClientRect().right) : null,
+      };
+    })()`);
+    await open('dialog=rebuild');
+    const l3 = await listInfo();
+    ok(l3.rows === 3 && !l3.scrolls && l3.textareas === 0 && l3.focusable === 0 && l3.focus && l3.told === 'Nano Banana 3 gets this picture and is told to keep every part where it is.',
+      'K4 3 changes give 3 plain rows, nothing in them can be focused or typed into, the quiet line is under them and the focus starts on "Anything else?"', JSON.stringify(l3));
+    await b.screenshot(join(here, 'S2-behaviour-rebuild-3.png'));
+    // Tab from "Anything else?" backwards never lands inside the list
+    const tabStops = await E(`(() => { const ul = document.querySelector('.modal .changes'); return [...document.querySelectorAll('.modal *')].filter((e) => e.tabIndex >= 0 && !e.disabled && ul.contains(e)).length; })()`);
+    ok(tabStops === 0, 'K5 the list is not in the tab order', String(tabStops));
+    await vp(1280, 720);
+    await open('dialog=rebuild&changes=9');
+    const l9 = await listInfo();
+    ok(l9.rows === 9 && l9.scrolls && l9.height <= 168 && l9.inWindow, 'K6 9 changes at 1280x720: the list scrolls inside 168 px and the dialog stays in the window', JSON.stringify(l9));
+    await b.screenshot(join(here, 'S2-behaviour-rebuild-9.png'));
+    await vp(1440, 900);
+    await open('dialog=rebuild&changes=he');
+    const lhe = await listInfo();
+    ok(lhe.heDir === 'rtl', 'K7 a Hebrew layer name sits right to left (dir="auto")', JSON.stringify({ dir: lhe.heDir }));
+    await open('dialog=rebuild&changes=0');
+    const l0 = await listInfo();
+    ok(l0.rows === 0 && l0.nothing === 'Nothing has moved yet. Rebuild will only redraw the picture.', 'K8 no change: the one sentence', JSON.stringify(l0.nothing));
+    await open('dialog=rebuild');
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("window.__ui.calls.filter((c) => c.name === 'rebuild').length === 1", 4000);
+    const rArgs = (await calls('rebuild'))[0].args[0];
+    ok(rArgs && !('sheet' in rArgs) && rArgs.signal === '[signal]' && rArgs.size === '1K' && rArgs.extra === '', 'K9 Rebuild calls rebuild({ extra, size, signal }) with no sheet', JSON.stringify(rArgs));
+
+    // ---- F. Stop in Generate and Rebuild keeps what was typed ----
+    await open('phase=progress');
+    await b.clickOn('#topbar [data-act="generate"]');
+    await b.sleep(200);
+    await b.type('A lighthouse on a cliff at night');
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("document.querySelector('.modal [data-act=\"stop\"]')", 3000);
+    const gBusy = await E(`[...document.querySelectorAll('.modal__foot button, .modal footer button, .modal [data-act]')].filter((e) => e.closest('.modal') && ['stop', 'cancel', 'submit'].includes(e.dataset.act)).map((e) => e.dataset.act)`);
+    await b.clickOn('.modal [data-act="stop"]');
+    await b.sleep(250);
+    const gAfter = await E(`({ open: !!document.querySelector('.modal__sheet'), prompt: (document.querySelector('.modal textarea') || {}).value, banner: !!document.querySelector('.modal .msg'), acts: [...document.querySelectorAll('.modal [data-act]')].map((e) => e.dataset.act).filter((a) => ['stop', 'cancel', 'submit'].includes(a)), toast: [...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent) })`);
+    ok(JSON.stringify(gBusy) === JSON.stringify(['stop']) && gAfter.open && gAfter.prompt === 'A lighthouse on a cliff at night' && !gAfter.banner && JSON.stringify(gAfter.acts) === JSON.stringify(['cancel', 'submit'])
+      && gAfter.toast.includes('Stopped. The call that was running may still be charged.'),
+      'K10 Generate shows Stop while it runs; Stop returns to the form with the prompt kept, no error banner, and the toast', JSON.stringify({ gBusy, gAfter }));
+    await open('phase=progress');
+    await b.clickOn('#topbar [data-act="rebuild"]');
+    await b.sleep(200);
+    await b.clickOn('.modal .rebuild__fields input.input');
+    await b.type('make it evening');
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("document.querySelector('.modal [data-act=\"stop\"]')", 3000);
+    await b.clickOn('.modal [data-act="stop"]');
+    await b.sleep(250);
+    const rAfter = await E(`({ open: !!document.querySelector('.modal__sheet'), extra: (document.querySelector('.modal .rebuild__fields input.input') || {}).value, banner: !!document.querySelector('.modal .msg'), acts: [...document.querySelectorAll('.modal [data-act]')].map((e) => e.dataset.act).filter((a) => ['stop', 'cancel', 'submit'].includes(a)) })`);
+    ok(rAfter.open && rAfter.extra === 'make it evening' && !rAfter.banner && JSON.stringify(rAfter.acts) === JSON.stringify(['cancel', 'submit']),
+      'K11 Rebuild: Stop returns to the form with "Anything else?" kept and no error banner', JSON.stringify(rAfter));
+
+    // ---- G. the way-back button follows caps.previous ----
+    await open();
+    const backShown = () => E(`(() => { const e = document.querySelector('#topbar [data-act="bring-back"]'); return e ? !e.hidden && e.getBoundingClientRect().width > 0 : null; })()`);
+    const g0 = await backShown();
+    await store("(s.setCaps({ previous: 'Paper theatre' }), 1)");
+    await b.sleep(80);
+    const g1 = await backShown();
+    const after = await E(`(() => { const t = document.querySelector('#topbar .docname').getBoundingClientRect(); const e = document.querySelector('#topbar [data-act="bring-back"]').getBoundingClientRect(); return { right: e.left >= t.right - 0.5, gap: Math.round(e.left - t.right), tip: document.querySelector('#topbar [data-act="bring-back"]').dataset.tip }; })()`);
+    await store("(s.setCaps({ previous: '' }), 1)");
+    await b.sleep(80);
+    const g2 = await backShown();
+    await store("(s.setCaps({ previous: null }), 1)");
+    await b.sleep(80);
+    const g3 = await backShown();
+    ok(g0 === false && g1 === true && g2 === false && g3 === false && after.right && after.tip === 'Bring back the last picture',
+      'K12 the way-back button shows right after the title only while caps.previous names a picture, tip "Bring back the last picture"', JSON.stringify({ g0, g1, g2, g3, after }));
+    await open('state=empty&previous=Paper%20theatre');
+    ok((await backShown()) === true, 'K13 it shows in the empty state too', String(await backShown()));
+    await b.clickOn('#topbar [data-act="bring-back"]');
+    await b.sleep(150);
+    ok((await calls('bringBack')).length === 1 && (await store('s.state.doc && s.state.doc.name')) === 'Paper theatre', 'K14 a click calls bringBack() and the picture is back', JSON.stringify(await calls('bringBack')));
+
+    // ---- H, I. the split dialog's new states ----
+    const splitView = () => E(`(() => ({
+      rows: [...document.querySelectorAll('.modal .prow')].map((r) => (r.querySelector('.prow__name') || {}).textContent + ':' + (r.querySelector('.prow__state') || {}).textContent),
+      banner: [...document.querySelectorAll('.modal .msg')].map((m) => m.textContent.trim()),
+      notes: [...document.querySelectorAll('.modal .dlg-info .note, .modal .note')].map((n) => n.textContent.trim()),
+      acts: [...document.querySelectorAll('.modal [data-act]')].map((e) => e.dataset.act).filter((a) => ['close', 'retry', 'retry-failed', 'stop', 'cancel', 'submit'].includes(a)),
+      primary: (document.querySelector('.modal .btn--primary') || {}).textContent || null,
+      toast: [...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent),
+    }))()`);
+    await open('dialog=split&phase=partial');
+    const sp = await splitView();
+    ok(sp.rows[1] === 'Palm:Failed' && sp.rows.filter((r) => r.endsWith(':Done')).length === 5 && sp.notes.includes('Failed parts are missing from the layers until they are cut out.') && sp.notes.includes('1 call, about $0.05.')
+      && JSON.stringify(sp.acts) === JSON.stringify(['close', 'retry-failed']) && sp.primary === 'Try the failed parts again' && sp.toast.some((t) => t === 'Split into 5 layers · $0.30 · 1 failed'),
+      'K15 one part failed: the list stays with its Failed row, the note, "1 call, about $0.05.", Close and the primary "Try the failed parts again"; the toast counts the failure', JSON.stringify(sp));
+    await b.screenshot(join(here, 'S2-behaviour-split-partial.png'));
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.waitFor("!document.querySelector('.modal__sheet')", 5000);
+    const retried = await calls('splitRetry');
+    const tr = await E(`[...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent)`);
+    ok(retried.length === 1 && tr.includes('1 layer added'), 'K16 Try the failed parts again asks once, and when nothing is left the dialog closes ("1 layer added")', JSON.stringify({ retried: retried.length, tr }));
+    await open('dialog=split&phase=stopped');
+    const ss = await splitView();
+    ok(ss.rows[0] === 'Title:Done' && ss.rows.slice(1).every((r) => r.endsWith(':Stopped')) && ss.banner.some((t) => t.endsWith('The finished parts were kept.') && t.startsWith('You are out of OpenRouter credits.')) && ss.notes.includes('5 calls, about $0.25.') && ss.primary === 'Try the failed parts again',
+      'K17 the service stopped the run: the rest read Stopped (grey), the banner gives its sentence and "The finished parts were kept.", and 5 calls are offered again', JSON.stringify(ss));
+    const greyed = await E(`(() => { const r = document.querySelector('.modal .prow.is-stopped .prow__state'); const d = document.querySelector('.modal .prow.is-done .prow__name'); return r && d ? [getComputedStyle(r).color, getComputedStyle(d).color] : null; })()`);
+    ok(greyed && greyed[0] !== greyed[1], 'K18 a Stopped row is drawn quieter than a Done one', JSON.stringify(greyed));
+    await b.screenshot(join(here, 'S2-behaviour-split-stopped.png'));
+    await open('dialog=split&phase=plate&retryslow=1');
+    const pl = await splitView();
+    ok(pl.rows[5] === 'Background:Failed' && !pl.notes.includes('Failed parts are missing from the layers until they are cut out.') && pl.notes.includes('1 call, about $0.05.'), 'K19 only the background failed: no part note, one call offered', JSON.stringify(pl));
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.waitFor("document.querySelector('.modal [data-act=\"stop\"]')", 3000);
+    await b.sleep(150);
+    const running = await splitView();
+    await b.clickOn('.modal [data-act="stop"]');
+    await b.sleep(300);
+    const back = await splitView();
+    ok(running.rows[5] === 'Background:Cutting out…' && running.rows[0] === 'Title:Done' && JSON.stringify(running.acts) === JSON.stringify(['stop'])
+      && back.rows[5] === 'Background:Stopped' && JSON.stringify(back.acts) === JSON.stringify(['close', 'retry-failed']),
+      'K20 the retry shows progress on the asked rows only and has Stop; Stop returns to the partial result, ready to try again', JSON.stringify({ running: running.rows.slice(-2), back: back.rows.slice(-1), acts: back.acts }));
+
+    // ---- step 8 (QA-A F1, F2): a number too long to be a number never reaches the store
+    await open('select=5');
+    const nines = '9'.repeat(400);
+    await b.clickOn('#viewPanel .scrub:nth-child(1) .scrub__value');
+    await b.sleep(80);
+    await b.type(nines);
+    await b.key('Enter');
+    await b.sleep(80);
+    await b.clickOn('#inspector .scrub[aria-label="Position X"] .scrub__value');
+    await b.sleep(80);
+    await b.type(nines);
+    await b.key('Enter');
+    await b.sleep(80);
+    const fin = await E(`(() => { const s = window.__ui.store; const l = s.state.selection ? s.layer(s.state.selection) : null; const t = l ? l.t : {};
+      return { has: !!l, rot: Object.values(s.state.view.rot).every(Number.isFinite), t: Object.values(t).every(Number.isFinite),
+        texts: [...document.querySelectorAll('#viewPanel .scrub__value, #inspector .scrub__value')].map((e) => e.textContent).filter((x) => /NaN|Infinity/.test(x)) }; })()`);
+    ok(fin.has && fin.rot && fin.t && fin.texts.length === 0, 'K21 typing 400 nines into a view field and into Position X stores no NaN or Infinity and no field shows one', JSON.stringify(fin));
+    // ---- step 8 (QA-B2 2, PLAN B): after a drag the stage writes tenths of a pixel; the inspector shows whole pixels
+    await store("(() => { const id = s.state.selection; const l = s.layer(id); s.updateLayer(id, { t: { ...l.t, x: 593.3, y: -183.2, z: -475.4 } }); return 1; })()");
+    await b.sleep(120);
+    const px = await E(`['Position X', 'Position Y', 'Depth'].map((a) => document.querySelector('#inspector .scrub[aria-label="' + a + '"] .scrub__value').textContent.replace('\u2212', '-'))`);
+    ok(JSON.stringify(px) === JSON.stringify(['593', '-183', '-475']), 'K22 Position and Depth show whole pixels for 593.3, -183.2, -475.4', JSON.stringify(px));
   }
 
   const pageErrors = b.errors.length;

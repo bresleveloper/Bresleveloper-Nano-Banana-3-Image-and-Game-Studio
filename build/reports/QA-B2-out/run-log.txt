@@ -1,0 +1,197 @@
+story: server pid 25522 calls.jsonl lines 14
+1920x1080 01 build/reports/QA-B2-out/S-1920x1080-01-start.png
+1920x1080 02 build/reports/QA-B2-out/S-1920x1080-02-demo-opened.png stretch 0.2701623164834718 rot {"x":-14,"y":-38,"z":0}
+1920x1080 03 build/reports/QA-B2-out/S-1920x1080-03-slider-100.png stretch 1
+1920x1080 04 build/reports/QA-B2-out/S-1920x1080-04-turn-y.png rot {"x":-110.3,"y":78.3,"z":119.4}
+1920x1080 05 build/reports/QA-B2-out/S-1920x1080-05-turn-x.png rot {"x":159.5,"y":78.3,"z":119.4}
+1920x1080 06 build/reports/QA-B2-out/S-1920x1080-06-roll-z.png rot {"x":-106.3,"y":-47.4,"z":-3.6}
+1920x1080 07 build/reports/QA-B2-out/S-1920x1080-07-typed-angles.png rot {"x":-15,"y":-35,"z":0}
+1920x1080 08 build/reports/QA-B2-out/S-1920x1080-08-selected.png clicked {"x":1197.5992442351112,"y":522.5069810197215} selected null
+1920x1080 09 build/reports/QA-B2-out/S-1920x1080-09-moved.png t before null after null
+1920x1080 10 build/reports/QA-B2-out/S-1920x1080-10-generate.png
+1920x1080 11 build/reports/QA-B2-out/S-1920x1080-11-split-open.png focus btn
+1920x1080 11b build/reports/QA-B2-out/S-1920x1080-11b-split-found.png
+1920x1080 12 build/reports/QA-B2-out/S-1920x1080-12-rebuild.png list Nothing has moved yet. Rebuild will only redraw the picture. focus input
+1920x1080 13 build/reports/QA-B2-out/S-1920x1080-13-export.png
+1920x1080 page errors []
+1920x1080 fake calls ["/api/detect:"]
+1440x900 01 build/reports/QA-B2-out/S-1440x900-01-start.png
+1440x900 02 build/reports/QA-B2-out/S-1440x900-02-demo-opened.png stretch 0.2701623164834718 rot {"x":-14,"y":-38,"z":0}
+1440x900 03 build/reports/QA-B2-out/S-1440x900-03-slider-100.png stretch 1
+1440x900 04 build/reports/QA-B2-out/S-1440x900-04-turn-y.png rot {"x":-14,"y":-38,"z":0}
+1440x900 05 build/reports/QA-B2-out/S-1440x900-05-turn-x.png rot {"x":-113,"y":-38,"z":0}
+1440x900 06 build/reports/QA-B2-out/S-1440x900-06-roll-z.png rot {"x":108.2,"y":8.9,"z":-168.2}
+1440x900 07 build/reports/QA-B2-out/S-1440x900-07-typed-angles.png rot {"x":-15,"y":-35,"z":0}
+1440x900 08 build/reports/QA-B2-out/S-1440x900-08-selected.png clicked {"x":892.8124976649041,"y":434.4575163763874} selected null
+1440x900 09 build/reports/QA-B2-out/S-1440x900-09-moved.png t before null after null
+1440x900 10 build/reports/QA-B2-out/S-1440x900-10-generate.png
+1440x900 11 build/reports/QA-B2-out/S-1440x900-11-split-open.png focus btn
+1440x900 11b build/reports/QA-B2-out/S-1440x900-11b-split-found.png
+1440x900 12 build/reports/QA-B2-out/S-1440x900-12-rebuild.png list Nothing has moved yet. Rebuild will only redraw the picture. focus input
+1440x900 13 build/reports/QA-B2-out/S-1440x900-13-export.png
+1440x900 page errors []
+1440x900 fake calls ["/api/detect:"]
+story: calls.jsonl lines after 14 (before 14)
+slider {"x":155.8125,"y":832,"w":520.765625,"h":32,"cx":416.1953125,"cy":848} track {"x":155.8125,"y":845,"w":520.765625,"h":6,"cx":416.1953125,"cy":848} thumb {"x":155.8125,"y":838,"w":20,"h":20,"cx":165.8125,"cy":848}
+after drag right 1
+after drag thumb to middle 0.5 thumb was {"x":656.578125,"y":838,"w":20,"h":20,"cx":666.578125,"cy":848}
+after drag from track end to 30% 0.5
+element at centre CANVAS#.stage-canvas
+rot0 {"x":0,"y":0,"z":0}
+rot after slow 200px horizontal drag {"x":0,"y":71.1,"z":0}
+rot after fast 200px horizontal drag {"x":0,"y":-163.6,"z":0}
+pick counts {"Sun":462,"Title":11,"Palms":8,"Clouds":66,"Town":44,"Far hills":89,"Sea":202,"Cat":3,"Bougainvillea":8,"Wall":30}
+slider {"x":155.8125,"y":832,"w":520.765625,"h":32,"cx":416.1953125,"cy":848} track {"x":155.8125,"y":845,"w":520.765625,"h":6,"cx":416.1953125,"cy":848} thumb {"x":155.8125,"y":838,"w":20,"h":20,"cx":165.8125,"cy":848}
+after drag right 1
+after drag thumb to middle 0.5 thumb was {"x":656.578125,"y":838,"w":20,"h":20,"cx":666.578125,"cy":848}
+after drag from track end to 30% 0.5
+element at centre CANVAS#.stage-canvas
+rot0 {"x":0,"y":0,"z":0}
+rot after slow 200px horizontal drag {"x":0,"y":63,"z":0}
+rot after fast 200px horizontal drag {"x":0,"y":179.4,"z":0}
+pick counts flat {"Sun":6336,"Clouds":735,"Title":56,"Palms":197,"Birds":2,"Far hills":945,"Boat":3,"Sea":1939}
+pick counts fan {"Clouds":[528,[830,330]],"Sun":[1097,[978,370]],"Palms":[314,[450,378]],"Title":[142,[242,330]],"Far hills":[753,[758,406]],"Sea":[1735,[846,458]],"Birds":[6,[362,418]],"Boat":[26,[594,422]],"Town":[753,[774,498]],"Bougainvillea":[297,[638,574]],"Wall":[1099,[558,554]],"Cat":[41,[542,574]]}
+boat {"box":{"x":462.76,"y":579.95,"w":116.16,"h":164.32},"t":{"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1},"kind":"vector"}
+story: server pid 26499 calls.jsonl lines 14
+1920x1080 01 build/reports/QA-B2-out/S-1920x1080-01-start.png
+1920x1080 02 build/reports/QA-B2-out/S-1920x1080-02-demo-opened.png stretch 0.2701623164834718 rot {"x":-14,"y":-38,"z":0}
+1920x1080 03 build/reports/QA-B2-out/S-1920x1080-03-slider-100.png stretch 1
+1920x1080 03b build/reports/QA-B2-out/S-1920x1080-03b-slider-100-front.png
+1920x1080 04 build/reports/QA-B2-out/S-1920x1080-04-turn-y.png rot {"x":-12,"y":23.7,"z":13.6}
+1920x1080 05 build/reports/QA-B2-out/S-1920x1080-05-turn-x.png rot {"x":-56.1,"y":23.7,"z":13.6}
+1920x1080 06 build/reports/QA-B2-out/S-1920x1080-06-roll-z.png rot {"x":13.9,"y":-58.3,"z":134.9}
+1920x1080 07 build/reports/QA-B2-out/S-1920x1080-07-typed-angles.png rot {"x":-15,"y":-35,"z":0}
+1920x1080 08 build/reports/QA-B2-out/S-1920x1080-08-selected.png clicked {"x":966,"y":458} selected Boat
+1920x1080 09 build/reports/QA-B2-out/S-1920x1080-09-moved.png t before {"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1} after {"x":136.3,"y":0,"z":-786.1,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}
+1920x1080 10 build/reports/QA-B2-out/S-1920x1080-10-generate.png
+1920x1080 11 build/reports/QA-B2-out/S-1920x1080-11-split-open.png focus btn
+1920x1080 11b build/reports/QA-B2-out/S-1920x1080-11b-split-found.png
+1920x1080 12 build/reports/QA-B2-out/S-1920x1080-12-rebuild.png list Boat
+moved 9% of the picture width to the right focus input
+1920x1080 13 build/reports/QA-B2-out/S-1920x1080-13-export.png
+1920x1080 page errors []
+1920x1080 fake calls ["/api/detect:"]
+1440x900 01 build/reports/QA-B2-out/S-1440x900-01-start.png
+1440x900 02 build/reports/QA-B2-out/S-1440x900-02-demo-opened.png stretch 0.2701623164834718 rot {"x":-14,"y":-38,"z":0}
+1440x900 03 build/reports/QA-B2-out/S-1440x900-03-slider-100.png stretch 1
+1440x900 04 build/reports/QA-B2-out/S-1440x900-04-turn-y.png rot {"x":-12,"y":23.7,"z":13.6}
+1440x900 05 build/reports/QA-B2-out/S-1440x900-05-turn-x.png rot {"x":-56.1,"y":23.7,"z":13.6}
+1440x900 06 build/reports/QA-B2-out/S-1440x900-06-roll-z.png rot {"x":26.2,"y":-55.4,"z":149.6}
+1440x900 07 build/reports/QA-B2-out/S-1440x900-07-typed-angles.png rot {"x":-15,"y":-35,"z":0}
+1440x900 08 build/reports/QA-B2-out/S-1440x900-08-selected.png clicked {"x":682,"y":394} selected Boat
+1440x900 09 build/reports/QA-B2-out/S-1440x900-09-moved.png t before {"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1} after {"x":593.3,"y":-183.2,"z":-475.4,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}
+1440x900 10 build/reports/QA-B2-out/S-1440x900-10-generate.png
+1440x900 11 build/reports/QA-B2-out/S-1440x900-11-split-open.png focus btn
+1440x900 11b build/reports/QA-B2-out/S-1440x900-11b-split-found.png
+1440x900 12 build/reports/QA-B2-out/S-1440x900-12-rebuild.png list Boat
+moved 37% of the picture width to the right and 18% of its height up focus input
+1440x900 13 build/reports/QA-B2-out/S-1440x900-13-export.png
+1440x900 page errors []
+1440x900 fake calls ["/api/detect:"]
+story: calls.jsonl lines after 14 (before 14)
+D-01 build/reports/QA-B2-out/D-01-generate-running.png footer Stop busy Generating the picture…
+D-02 build/reports/QA-B2-out/D-02-generate-stopped.png prompt kept סירה אדומה בים, a red boat at sea toasts ["Stopped. The call that was running may still be charged."] doc Paper theatre focus TEXTAREA.textarea(Describe the picture)
+D-03 build/reports/QA-B2-out/D-03-rebuild-form.png rows ["Boat | moved 10% of the picture width to the right; rotated 8° clockwise","Clouds | hidden","Sun | faded to 60%"] tab order ["INPUT.input","BUTTON.seg__item","BUTTON.btn[cancel]","BUTTON.btn[submit]","BUTTON.iconbtn(Close)","INPUT.input","BUTTON.seg__item","BUTTON.btn[cancel]","BUTTON.btn[submit]"]
+D-03 list elements in tab order: 0
+D-04 build/reports/QA-B2-out/D-04-rebuild-running.png footer ["","1K","2K","4K","Stop"]
+D-05 build/reports/QA-B2-out/D-05-rebuild-stopped.png extra kept make it evening toasts ["Stopped. The call that was running may still be charged."]
+D-06 build/reports/QA-B2-out/D-06-rebuild-result.png prompt sent:
+Edit this picture. It is a finished composition: keep every part exactly where it is now, at the same size and angle, in the same colours and style. Do not move, resize, turn, add or remove anything.
+Some parts were placed by hand, so they can look cut out or pasted on, and the places they came from can look patched. Fix only that: blend their edges into the scene, give them the shadows and light of the scene, and repaint patched areas so the background continues naturally.
+Parts placed by hand — they are already at their final place, size and angle; leave them exactly there and only blend them in: Boat.
+Parts taken out — they are already gone; do not bring them back: Clouds.
+Parts made partly see-through on purpose — keep them see-through: Sun.
+Also: make it evening
+D-07 build/reports/QA-B2-out/D-07-way-back-button.png doc Paper theatre rebuilt caps.previous Paper theatre toasts []
+D-08 build/reports/QA-B2-out/D-08-way-back-tip.png
+D-09 build/reports/QA-B2-out/D-09-brought-back.png doc Paper theatre layers 13 was 13 boat t {"x":160,"y":0,"z":0,"rx":0,"ry":0,"rz":8,"sx":1,"sy":1,"opacity":1} caps.previous Paper theatre rebuilt toasts ["Brought back Paper theatre Bring back the last picture"]
+generated doc A small red house toasts ["Picture ready · $0.05 Bring back the last picture"]
+D-10a build/reports/QA-B2-out/D-10a-split-form-found.png submit Split into 4 layers info 4 calls, about $0.20.
+D-10 build/reports/QA-B2-out/D-10-split-partial.png body Split into layers
+Sun
+Done
+House
+Nano Banana 3 is busy (429). Wait a moment and try again.
+Failed
+Tree
+Done
+Background
+Done
+
+Failed parts are missing from the layers until they are cut out.
+
+1 call, about $0.05.
+
+Close
+Try the failed parts again toasts ["Split into 3 layers · $0.15 · 1 failed"]
+D-11a build/reports/QA-B2-out/D-11a-split-retry-running.png
+D-11 build/reports/QA-B2-out/D-11-split-retried.png layers before (front first) ["Sun","Tree","Background"] after ["Sun","House","Tree","Background"] toasts ["Split into 3 layers · $0.15 · 1 failed","1 layer added"]
+D-12 build/reports/QA-B2-out/D-12-split-402.png body Split into layers
+Sun
+Done
+House
+Done
+Tree
+Stopped
+Background
+Done
+
+OpenRouter says the balance is too low for this call (402). The finished parts were kept.
+
+Failed parts are missing from the layers until they are cut out.
+
+1 call, about $0.05.
+
+Close
+Try the failed parts again toasts ["Split into 3 layers · $0.15 · 1 failed"]
+fake log ["/api/image:generate::null","/api/image:rebuild::null","/api/image:rebuild::200","/api/image:generate::200","/api/detect:detect::200","/api/image:plate::200","/api/image:cutout:Sun:200","/api/image:cutout:House:429","/api/image:cutout:Tree:200","/api/image:cutout:House:429","/api/image:cutout:House:200","/api/image:generate::200","/api/detect:detect::200","/api/image:plate::200","/api/image:cutout:Sun:200","/api/image:cutout:House:200","/api/image:cutout:Tree:402"]
+D-13 1440x900 build/reports/QA-B2-out/D-13-inspector-worst-1440x900.png ["Position X:−9999","Position Y:−9999","Depth:−9999","Rotation X:180","Rotation Y:180","Rotation Z:180","Scale width:1000","Scale height:1000","Opacity:100"]
+D-13 1280x720 build/reports/QA-B2-out/D-13-inspector-worst-1280x720.png ["Position X:−9999","Position Y:−9999","Depth:−9999","Rotation X:180","Rotation Y:180","Rotation Z:180","Scale width:1000","Scale height:1000","Opacity:100"]
+D-13 1040x700 build/reports/QA-B2-out/D-13-inspector-worst-1040x700.png ["Position X:−9999","Position Y:−9999","Depth:−9999","Rotation X:180","Rotation Y:180","Rotation Z:180","Scale width:1000","Scale height:1000","Opacity:100"]
+page errors []
+dec: calls.jsonl lines 14 (before 14)
+M-opening 68 frames in 4017 ms; gap median 33 ms, worst 667 ms build/reports/QA-B2-out/M-01-opening-12fps.png
+M-slider 77 frames in 1659 ms; gap median 17 ms, worst 160 ms build/reports/QA-B2-out/M-02-flat-to-all-the-way-12fps.png
+M-preset front 22 frames in 1025 ms; gap median 50 ms, worst 176 ms rot {"x":0,"y":0,"z":0}
+M-preset side 46 frames in 1000 ms; gap median 17 ms, worst 216 ms rot {"x":0,"y":-90,"z":0}
+M-preset top 57 frames in 1089 ms; gap median 17 ms, worst 172 ms rot {"x":-90,"y":0,"z":0}
+M-preset back 31 frames in 1269 ms; gap median 50 ms, worst 169 ms rot {"x":0,"y":180,"z":0}
+M-preset three-quarter 51 frames in 1230 ms; gap median 17 ms, worst 213 ms rot {"x":-14,"y":-38,"z":0}
+M-presets build/reports/QA-B2-out/M-03-view-presets-12fps.png
+M-sweep build/reports/QA-B2-out/M-04-slider-sweep-0-100.png
+M-handover 59% sheet positions [[0,0,-3.211],[0,0,-2.676],[0,0,-2.14],[0,0,-1.605],[0,0,-1.07],[0,0,-0.535],[0,0,0],[0,0,0.535],[0,0,1.07],[0,0,1.605],[0,0,2.14],[0,0,2.676],[0,0,3.211]]
+M-handover 60% sheet positions [[0,0,-3.304],[0,0,-2.753],[0,0,-2.202],[0,0,-1.652],[0,0,-1.101],[0,0,-0.551],[0,0,0],[0,0,0.551],[0,0,1.101],[0,0,1.652],[0,0,2.202],[0,0,2.753],[0,0,3.304]]
+M-handover 61% sheet positions [[0,-0.012,-3.271],[0.018,-0.004,-2.726],[0.006,-0.004,-2.181],[-0.006,-0.004,-1.635],[-0.018,-0.004,-1.09],[0.018,0.004,-0.545],[0.006,0.004,0],[-0.006,0.004,0.545],[-0.018,0.004,1.09],[0.018,0.012,1.635],[0.006,0.012,2.181],[-0.006,0.012,2.726],[-0.018,0.012,3.271]]
+M-handover build/reports/QA-B2-out/M-05-slider-50-70-handover.png
+page errors []
+motion: calls.jsonl lines 14 (before 14)
+H-01 build/reports/QA-B2-out/H-01-hebrew-names-panel-and-tags.png names ["Sky","Sun","Clouds","Far hills","Sea","סירה","Town עיר 2","דקלים ליד הים בערב","Wall","Bougainvillea","Cat","Birds","Title"] doc תיאטרון נייר – Paper theatre 2
+H-02 build/reports/QA-B2-out/H-02-hebrew-selected.png
+H-03 build/reports/QA-B2-out/H-03-generate-hebrew-prompt.png
+H-04 build/reports/QA-B2-out/H-04-hebrew-doc-title.png doc מגדלור על צוק בשקיעה layer מגדלור על צוק בשקיעה
+H-05 build/reports/QA-B2-out/H-05-split-hebrew-part.png
+white layer ["Sky","Sun","Clouds","Far hills","Sea","Boat","Town","Palms","Wall","Bougainvillea","Cat","Birds","Title","White cloud"]
+W-all-the-way-front build/reports/QA-B2-out/W-all-the-way-front.png
+W all-the-way-front demo clouds {"pixels":2561,"part_rgb_median":[247,189,177],"behind_rgb_median":[253,253,253],"contrast_median":1.608,"contrast_p90":2.321,"share_below_1.1":0.188,"rgb_distance_median":101.3}
+W all-the-way-front demo sun {"pixels":7084,"part_rgb_median":[250,237,210],"behind_rgb_median":[252,252,253],"contrast_median":1.119,"contrast_p90":1.332,"share_below_1.1":0.072,"rgb_distance_median":46.5}
+W all-the-way-front white cut-out {"pixels":2071,"part_rgb_median":[255,255,255],"behind_rgb_median":[252,250,246],"contrast_median":1.042,"contrast_p90":1.115,"share_below_1.1":0.89,"rgb_distance_median":10.7}
+W-fan-three-quarter build/reports/QA-B2-out/W-fan-three-quarter.png
+W fan-three-quarter demo clouds {"pixels":3426,"part_rgb_median":[233,171,162],"behind_rgb_median":[219,131,141],"contrast_median":1.515,"contrast_p90":2.083,"share_below_1.1":0.09,"rgb_distance_median":63.4}
+W fan-three-quarter demo sun {"pixels":7812,"part_rgb_median":[238,158,148],"behind_rgb_median":[213,130,142],"contrast_median":1.115,"contrast_p90":2.198,"share_below_1.1":0.38,"rgb_distance_median":18}
+W fan-three-quarter white cut-out {"pixels":4405,"part_rgb_median":[255,255,255],"behind_rgb_median":[253,251,246],"contrast_median":1.034,"contrast_p90":1.124,"share_below_1.1":0.843,"rgb_distance_median":10}
+W-dark build/reports/QA-B2-out/W-fan-three-quarter-darkroom.png
+W darkroom fan white cut-out {"pixels":4703,"part_rgb_median":[255,255,255],"behind_rgb_median":[31,31,29],"contrast_median":16.509,"contrast_p90":16.644,"share_below_1.1":0.019,"rgb_distance_median":389.1}
+R as opened view {"stretch":0.2701623164834718,"arrangement":"depth","rot":{"x":-14,"y":-38,"z":0},"zoom":1,"pan":{"x":0,"y":0},"fov":16,"spin":false,"showSheets":true,"showLabels":true,"stageTheme":"light"}
+R-01/R-02 written
+page errors []
+look: calls.jsonl lines 14 (before 14)
+X-01-split-partial build/reports/QA-B2-out/X-01-split-partial.png Split into layers / Title / Done / Palm / The picture came back without a cut-out. / Failed / Lanterns / Done / Moon / Done / Curtain / Done / Background / Done / Failed parts are missing from the layers until they are cut out. / 1 call, about $0.05. / Close / Try the failed parts again errors []
+X-02-split-stopped-402 build/reports/QA-B2-out/X-02-split-stopped-402.png Split into layers / Title / Done / Palm / Stopped / Lanterns / Stopped / Moon / Stopped / Curtain / Stopped / Background / Stopped / You are out of OpenRouter credits. Add credits at openrouter.ai, then try again. The finished parts were kept. / Failed parts are missing from the layers until they are cut out. / 5 calls, about $0.25. / Close / Try the failed parts again errors []
+X-03-split-plate-failed build/reports/QA-B2-out/X-03-split-plate-failed.png Split into layers / Title / Done / Palm / Done / Lanterns / Done / Moon / Done / Curtain / Done / Background / The picture came back without a cut-out. / Failed / 1 call, about $0.05. / Close / Try the failed parts again errors []
+X-04-rebuild-9-rows-1280 build/reports/QA-B2-out/X-04-rebuild-9-rows-1280.png Rebuild with Nano Banana 3 / What it will see / What changed / Palm / moved, turned / Birds / hidden / Moon / faded to 60% / Lanterns / resized / Title / moved / Curtain / turned / Cloud 2 / added / A very long layer name that has to end with an ellipsis / moved, resized, faded to 40% / Sun / moved / Nano Banana 3 gets this picture and is told to keep every part where it is. / Anything else? / Size / 1K / 2K / 4K / 1 call, about $0.05. The result opens as a new picture. / Cancel / Rebuild errors []
+X-05-rebuild-hebrew build/reports/QA-B2-out/X-05-rebuild-hebrew.png Rebuild with Nano Banana 3 / What it will see / What changed / סירה אדומה / moved / Palm / moved, turned / Birds / hidden / Nano Banana 3 gets this picture and is told to keep every part where it is. / Anything else? / Size / 1K / 2K / 4K / 1 call, about $0.05. The result opens as a new picture. / Cancel / Rebuild errors []
+X-06-rebuild-nothing-moved build/reports/QA-B2-out/X-06-rebuild-nothing-moved.png Rebuild with Nano Banana 3 / What it will see / What changed / Nothing has moved yet. Rebuild will only redraw the picture. / Nano Banana 3 gets this picture and is told to keep every part where it is. / Anything else? / Size / 1K / 2K / 4K / 1 call, about $0.05. The result opens as a new picture. / Cancel / Rebuild errors []
+X-07-empty-with-way-back build/reports/QA-B2-out/X-07-empty-with-way-back.png NB3 Studio UI harness errors []
+X-08-1040-selected build/reports/QA-B2-out/X-08-1040-selected.png NB3 Studio UI harness errors []
+X-09 build/reports/QA-B2-out/X-09-real-empty-state.png
+harness: calls.jsonl lines 14 (before 14)

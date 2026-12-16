@@ -1,0 +1,19 @@
+window 1920x1080: {"stage":[10,58,1580,1012],"rail":[22,484,46,160],"dock":[330,1000,940,56],"canvas":[10,58,1580,1012]}
+window 1536x730: {"stage":[10,58,1196,662],"rail":[22,309,46,160],"dock":[138,650,940,56],"canvas":[10,58,1196,662]}
+window 1440x900: {"stage":[10,58,1116,832],"rail":[22,394,46,160],"dock":[98,820,940,56],"canvas":[10,58,1116,832]}
+window 1280x720: {"stage":[10,58,956,652],"rail":[22,304,46,160],"dock":[58,640,860,56],"canvas":[10,58,956,652]}
+window 1024x700: {"stage":[10,58,740,632],"rail":[22,294,46,160],"dock":[58,620,644,56],"canvas":[10,58,740,632]}
+
+wall-front: 200 of 200 states pass
+  corners outside the canvas: 0 states; corners or sheet area under a float: 0; a corner covered by another element (elementFromPoint): 0; overlapping pairs: 0 states
+  smallest gap between a corner and the canvas edge: 31.1 px
+
+fan60-threeQuarter: 200 of 200 states pass
+  corners outside the canvas: 0 states; corners or sheet area under a float: 0; a corner covered by another element (elementFromPoint): 0; overlapping pairs: 0 states
+  smallest gap between a corner and the canvas edge: 31.1 px
+
+failures (up to 30):
+
+console errors: []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0}
+RESULT geom3: 400 of 400 pass

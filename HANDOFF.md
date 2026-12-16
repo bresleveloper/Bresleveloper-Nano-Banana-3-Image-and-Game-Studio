@@ -1,4 +1,41 @@
-# NB3 Studio v2 — where the build stands (14 Dec 2026, 16:27)
+# NB3 Studio v2 — where the build stands (14 Dec 2026, late evening, after the cloud run)
+
+## 0. Latest: steps 1, 2, 3, 4, 6 and most of 8 are done (cloud run, 14 Dec, evening)
+
+Ariel asked to finish the job from this handoff. The work ran in a Linux cloud machine (Chrome for Testing 159, headless,
+software rendering), on a git branch, not on his PC. Nothing paid was called: there is no key there, and
+`logs/calls.jsonl` is unchanged at 14 lines.
+
+- **Step 1, baseline:** 18 of 18 rows green on the untouched code (same counts as PLAN step 1).
+- **Step 2, every amendment is built** except J (key colours, left out by default, as PLAN says): A lens 16°, B inspector
+  (Position X/Y, own Depth row, stacked below 1040 px, whole pixels), C Rebuild words and read-only "What changed" list,
+  D prices (1K $0.05, 2K $0.07, 4K $0.135), E names, F Stop in Generate and Rebuild, G the way-back button, H a split keeps
+  paid work, I "Try the failed parts again", K "added" layers.
+- **Step 3, regression:** all green; the new checks are `S2-behaviour` group K, `S5-run` section 17, `S3-run` tests 19 and 20,
+  `F0` one test, `H1` three guard checks. Counts are in `build/jobs/LEDGER.md`.
+- **Step 4 (QA-A)** and **step 6 (QA-B2):** done, reports in `build/reports/QA-A.md` and `QA-B2.md`. No blockers.
+- **Step 8, fixed with a check each:** a typed number too long for a number stored NaN/Infinity (QA-A F1, F2, F9); project
+  import kept non-numbers in transforms (F3); pages and `/exports/` skipped the Host check (F4, DNS rebinding); a Stop that
+  lands after a paid answer did not count its cost (QA-B2 10); the inspector showed tenths of a pixel (QA-B2 2).
+- **Rulings made here** (not confirmed by Ariel): the split toast stays while the dialog is open; "Bring back" always swaps
+  the two pictures; the base list for "added" is the union of every split and retry; the retry toast reuses `{n} layers added`
+  (`1 layer added` for one); the price line says `1 call` for one; Rotation keeps three fields (they fit).
+
+**Left for Ariel's own machine:**
+1. Step 5 (QA-B1): the real graphics card, screen scaling 1–2×, frame times, his default browser. Never run.
+2. Step 7: the one paid Rebuild call (about $0.05, two at most). Needs his word.
+3. Windows-only checks: `build\tools\stop-all.ps1`, `tasklist` for stray processes, the Windows paths in the video and
+   log sentences. Not run here.
+4. Should-fix items still open (no code change made): QA-B2 1 (the move gizmo grabs small parts and pushes them in depth),
+   3 (a white part is invisible on the light table), 4 (the empty state flashes for 0.7 s before the demo), 5 (Split on a
+   layered picture replaces its layers without a warning), 6 (Hebrew names sit far from their thumbnail), 7 (the same part reads
+   Stopped, Failed and "1 failed"), 8 (at 1040×700 the selected row hides under the inspector), 9 ("Straight on (1)" vs
+   "Front (1)", both as DESIGN says). The rest of both reports is taste.
+
+The sections below are the 16:27 handoff, kept as history. Where they disagree with section 0, section 0 is current.
+
+---
+
 
 Ariel stopped the planning session on 14 Dec: "done with over fable limit. stop everything
 and make handoff where we stand and i will continue with a smaller model … write the entire

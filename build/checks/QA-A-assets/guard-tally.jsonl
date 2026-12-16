@@ -12,3 +12,14 @@
 {"script":"QA-A-dbg1.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0,"requests":81}
 {"script":"QA-A-keys3.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0,"requests":81}
 {"script":"QA-A-keys3.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0,"requests":81}
+{"script":"QA-A-geom3.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0,"requests":1078}
+{"script":"QA-A-rot3.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0,"requests":139}
+{"script":"QA-A-edit.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0,"requests":87}
+{"script":"QA-A-files.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0,"requests":118}
+{"script":"QA-A-files.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0,"requests":118}
+{"script":"QA-A-files.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0,"requests":118}
+{"script":"QA-A-alive.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0,"requests":248}
+{"script":"QA-A-keys.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0,"requests":81}
+{"script":"QA-A-keys2.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0,"requests":81}
+{"script":"QA-A-dialogwheel.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0,"requests":79}
+{"script":"QA-A-rot.mjs","page":"page","seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0,"requests":83}

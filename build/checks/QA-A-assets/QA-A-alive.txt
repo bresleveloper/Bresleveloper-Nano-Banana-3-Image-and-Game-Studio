@@ -1,0 +1,25 @@
+== a. 200 slider sweeps and 200 view changes
+   start {"heapMB":4.75,"nodes":670,"listeners":253,"geometries":14,"textures":13,"programs":3}
+   after 200 sweeps (68713 ms; stretch now 0): {"heapMB":5.32,"nodes":670,"listeners":253,"geometries":14,"textures":13,"programs":3}
+   after 200 view changes (50819 ms): {"heapMB":5.45,"nodes":670,"listeners":253,"geometries":14,"textures":13,"programs":3}
+PASS  a. 200 sweeps + 200 view changes: heap after GC under 1.5x the start  4.75 MB -> 5.32 MB -> 5.45 MB (x1.147)
+PASS  a. three.js geometries and textures do not pile up  geometries 14 -> 14, textures 13 -> 13, DOM nodes 670 -> 670, listeners 253 -> 253
+   after ten more pictures and the first again: {"heapMB":5.67,"nodes":670,"listeners":253,"geometries":14,"textures":13,"programs":3}
+PASS  a. ten pictures opened in a row: heap under 1.5x the start, textures back to the start count  heap 4.75 -> 5.67 MB; textures 13 -> 13; geometries 14 -> 14
+   console errors so far: []
+
+== b. a lost WebGL context
+   lose: lost; while lost: {"lost":true,"threw":null,"toasts":[],"events":["lost"]}
+   before: mean 32.8 sd 72; after restore: mean 32.8 sd 72; mean pixel difference 0; {"lost":false,"events":["lost","restored"],"textures":13}; new console errors []
+PASS  b. a lost WebGL context comes back and the stage draws the same picture  mean pixel difference before/after 0 (0-255); picture contrast after 72
+PASS  b. after the restore a drag still turns and redraws the deck  mean change 57.62
+FAIL  b. while the context is lost the studio tells the user something  toasts while lost: [] (taste: the stage is blank meanwhile)
+
+== c. a reload restores the session
+PASS  c. a reload restores the document: name, frame, layers, order, transforms  identical
+PASS  c. a reload restores the view (stretch, turn, zoom, lens, theme, labels)  saved {"stretch":0.45,"rot":{"x":-20,"y":30,"z":5},"zoom":1.3,"fov":22,"stageTheme":"dark","showLabels":false} / back {"stretch":0.45,"rot":{"x":-20,"y":30,"z":5},"zoom":1.3,"fov":22,"stageTheme":"dark","showLabels":false}
+   after the reload: {"title":null,"rows":6,"sheets":5}
+
+console errors: []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0}
+RESULT alive: 7 pass, 1 fail of 8

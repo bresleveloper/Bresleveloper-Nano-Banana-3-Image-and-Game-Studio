@@ -8,7 +8,7 @@ import { Stage } from './stage/stage.js';
 import { isTyping, money, sentence } from './ui/dom.js';
 import { docFromFiles, docFromSvgText, docFromImageDataURL, layersFromFiles } from './io/import.js';
 import { download, canvasToBlob, layeredSvgText, projectText, layerPngBlob } from './io/export.js';
-import { saveSession, loadSession, clearSession } from './io/persist.js';
+import { saveSession, loadSession, clearSession, sessionName } from './io/persist.js';
 import { getStatus, requestLog } from './nb3/api.js';
 import * as pipeline from './nb3/pipeline.js';
 
@@ -19,6 +19,8 @@ const INTRO_DELAY_MS = 350;
 const READY_LIMIT_MS = 6000;
 const VIDEO_MISSING = 'Video recording is not installed yet.';
 const NEEDS_PICTURE = 'Open a picture first.';
+const STOPPED_NOTE = 'Stopped. The call that was running may still be charged.';
+const NOTHING_TO_RETRY = 'Nothing to try again.';
 const STATE_PARAMS = ['stretch', 'arr', 'rot', 'zoom', 'fov', 'select', 'tool', 'theme', 'sheets', 'labels', 'dialog', 'menu', 't', 'spin'];
 const TOOL_KEYS = { o: 'orbit', m: 'move', r: 'rotate', s: 'scale' };
 const PRESET_KEYS = { 1: 'front', 2: 'threeQuarter', 3: 'right', 4: 'top', 5: 'back' };
@@ -125,16 +127,23 @@ function beginBusy(label, done, total) {
   };
 }
 
+/** True for the error of the user's own Stop (api.js / pipeline.js): message `Stopped.` and no `status`. */
+function isStop(e) {
+  return !!e && e.message === 'Stopped.' && e.status === undefined;
+}
+
 /**
  * Runs a job that takes time: busy chip on, errors become a toast. With `rethrow` the error also goes on to the dialog
- * that started the job; that dialog shows it itself, so the toast is skipped while a dialog is open.
+ * that started the job; that dialog shows it itself, so the toast is skipped while a dialog is open. The user's Stop is
+ * not an error: it always gets the quiet note that the call in flight may still be charged (MAIN.md §3, `generate`).
  */
 async function run(label, fn, { rethrow = false } = {}) {
   const job = beginBusy(label);
   try {
     return await fn();
   } catch (e) {
-    if (!rethrow || !dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
+    if (isStop(e)) actions.toast(STOPPED_NOTE, { kind: 'info' });
+    else if (!rethrow || !dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
     if (rethrow) throw e;
     return undefined;
   } finally {
@@ -175,35 +184,68 @@ function flatView() {
  * @param {string} message the toast text.
  * @param {'info'|'ok'} [kind] the toast kind.
  */
-async function replaceDocument(doc, message, kind = 'info') {
+async function replaceDocument(doc, message, kind = 'info', { swap = false } = {}) {
   const old = store.state.doc;
   let stashed = false;
-  if (old && worthKeeping(old)) {
+  // A swap (bringBack) always puts the current picture aside, so the way-back button can swap the two pictures back.
+  if (old && (swap || worthKeeping(old))) {
     try {
       await saveSession(old, store.state.view, 'previous');
       stashed = true;
     } catch {
       stashed = false;
     }
+  } else if (swap) {
+    try { await clearSession('previous'); } catch { /* nothing kept: the caps below say so either way */ }
   }
+  markBase(doc);
+  lastSplit = null; // a retry only ever belongs to the document that was split
   flatView(); // before the document: the new sheets then appear at once, flat, and do not glide in from the old stretch
   store.setDoc(doc);
+  if (stashed) store.setCaps({ previous: old.name || 'Picture' });
+  else if (swap) store.setCaps({ previous: null });
   if (message) actions.toast(message, stashed ? { kind, action: { label: 'Bring back the last picture', run: bringBack } } : { kind });
 }
 
-/** Puts the picture that was replaced back (the current one is put aside in turn). */
+/**
+ * PLAN.md feature K: the layer ids a document had when it took the table. A layer added later (file, paste, duplicate)
+ * is not in the list and reads `added` in the Rebuild words. A document that already has its list (a saved session,
+ * a project file, a picture brought back) keeps it.
+ */
+function markBase(doc) {
+  if (!doc || !doc.meta) return;
+  if (!Array.isArray(doc.meta.baseIds)) doc.meta.baseIds = doc.layers.map((l) => l.id);
+}
+
+/** Adds layer ids to the open document's base list (after a split or a retry made them). */
+function addBase(ids) {
+  const doc = store.state.doc;
+  if (!doc || !doc.meta) return;
+  const base = new Set(Array.isArray(doc.meta.baseIds) ? doc.meta.baseIds : []);
+  for (const id of ids) if (id) base.add(id);
+  doc.meta.baseIds = [...base];
+}
+
+/** Keeps `caps.previous` = the name of the picture in the 'previous' slot, or null (MAIN.md §2, 14 Dec amendment). */
+async function readPrevious() {
+  const name = await sessionName('previous');
+  store.setCaps({ previous: name });
+}
+
+/** Puts the picture that was replaced back; the current one is put aside in turn, so a second press swaps back. */
 async function bringBack() {
   const previous = await loadSession('previous');
   if (!previous) {
+    store.setCaps({ previous: null });
     actions.toast('The last picture is no longer saved.', { kind: 'error' });
     return;
   }
-  await showDocument(previous.doc, 'Brought back ' + previous.doc.name);
+  await showDocument(previous.doc, 'Brought back ' + previous.doc.name, 'info', { swap: true });
 }
 
 /** replaceDocument, then the deck opens up when there is more than one layer to see. */
-async function showDocument(doc, message, kind) {
-  await replaceDocument(doc, message, kind);
+async function showDocument(doc, message, kind, opts) {
+  await replaceDocument(doc, message, kind, opts);
   const n = visibleCount();
   if (n >= 2) stage.playOpen({ stretch: openStretch(n) }).catch(() => {});
 }
@@ -228,6 +270,13 @@ function saveBlob(blob, filename) {
 }
 
 // ---------------------------------------------------------------- autosave (MAIN.md section 1)
+
+/**
+ * The last split, kept for "Try the failed parts again" (PLAN.md feature I): the picture that was sent, the parts, the
+ * user's choices, and per part the id of the layer it made (null = not made). Dropped when another document takes
+ * the table or a new split starts.
+ */
+let lastSplit = null;
 
 let saveTimer = 0;
 let saveDirty = false;
@@ -266,6 +315,32 @@ function installAutosave() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flushSave();
   });
+}
+
+/**
+ * One run of the split pipeline for `split` and `splitRetry`: busy count from the progress events (done, failed and
+ * stopped all count), the money spent added also when it rejects.
+ */
+async function runSplit(picture, frame, opts, job, total, onProgress) {
+  let finished = 0;
+  let spent = 0;
+  const progress = (e) => {
+    if (e && Number.isFinite(e.spent)) {
+      spent = e.spent; // reported just before a rejection: this money is gone either way
+      return;
+    }
+    if (e && (e.state === 'done' || e.state === 'failed' || e.state === 'stopped')) job.update(Math.min(total, ++finished), total);
+    if (typeof onProgress === 'function') onProgress(e);
+  };
+  let result;
+  try {
+    result = await pipeline.splitPicture(picture, frame, { ...opts, onProgress: progress });
+  } catch (e) {
+    if (spent > 0) store.addSpend(spent);
+    throw e;
+  }
+  store.addSpend(result.cost);
+  return result;
 }
 
 // ---------------------------------------------------------------- actions (MAIN.md section 3)
@@ -337,10 +412,18 @@ Object.assign(actions, {
     shell.dialogs.shortcuts.open();
   },
 
-  async generate({ prompt, aspect, size } = {}) {
+  async generate({ prompt, aspect, size, signal } = {}) {
     await run('Generating the picture…', async () => {
-      const { doc, cost } = await pipeline.generateDoc({ prompt, aspect, size });
-      store.addSpend(cost);
+      let made;
+      try {
+        made = await pipeline.generateDoc({ prompt, aspect, size, signal });
+      } catch (e) {
+        if (e && e.cost) store.addSpend(e.cost); // stopped after the answer came: it was paid for (QA-B2)
+        throw e;
+      }
+      const { doc, cost } = made;
+      store.addSpend(cost); // paid for even if Stop comes now
+      if (signal && signal.aborted) throw new Error('Stopped.'); // stopped while the answer was decoded: the picture stays
       await replaceDocument(doc, 'Picture ready · ' + money(cost), 'ok');
     }, { rethrow: true });
   },
@@ -354,45 +437,109 @@ Object.assign(actions, {
     }, { rethrow: true });
   },
 
-  /** Cuts the picture into layers. The dialog raises the "Split into n layers" toast itself, so this does not. */
+  /**
+   * Cuts the picture into layers. The dialog raises the "Split into n layers" toast itself, so this does not.
+   * Resolves also after a fatal answer that ended the run once some parts were made (NB3.md §3.2 item 12).
+   */
   async split({ parts, size, cutout, onProgress, signal } = {}) {
     const doc = needDoc();
+    lastSplit = null;
     const total = (parts || []).length + 1;
     const job = beginBusy('Cutting out…', 0, total);
-    let finished = 0;
-    let spent = 0;
-    const progress = (e) => {
-      if (e && Number.isFinite(e.spent)) {
-        spent = e.spent; // reported just before a failure: this money is gone either way
-        return;
-      }
-      if (e && (e.state === 'done' || e.state === 'failed')) job.update(Math.min(total, ++finished), total);
-      if (typeof onProgress === 'function') onProgress(e);
-    };
     try {
       const picture = pictureCanvas();
-      let result;
-      try {
-        result = await pipeline.splitPicture(picture, doc.frame, { parts, size, cutout, onProgress: progress, signal });
-      } catch (e) {
-        if (spent > 0) store.addSpend(spent);
-        throw e;
-      }
-      store.addSpend(result.cost);
+      const result = await runSplit(picture, doc.frame, { parts, size, cutout, signal }, job, total, onProgress);
       if (store.state.doc !== doc) throw new Error('The picture was replaced while it was being split, so the layers were not used.');
       store.replaceLayers(result.layers, { label: 'Split into layers' });
+      addBase(result.layers.map((l) => l.id));
+      const clean = (parts || []).map((p) => ({ name: String((p && p.name) || '').trim(), description: String((p && p.description) || '').trim() }))
+        .filter((p) => p.name);
+      lastSplit = {
+        doc, picture, frame: { ...doc.frame }, parts: clean, size, cutout,
+        cutIds: result.pieces.cuts.map((l) => (l ? l.id : null)),
+        plateId: result.layers[0].id,
+        plateFailed: result.plateFailed,
+      };
       stage.playOpen({ stretch: openStretch(visibleCount()) }).catch(() => {});
-      return { layers: result.layers.length, cost: result.cost, failed: result.failed };
+      return { layers: result.layers.length, cost: result.cost, failed: result.failed, plateFailed: result.plateFailed, stopped: result.stopped };
     } catch (e) {
-      if (!dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
+      if (isStop(e)) actions.toast(STOPPED_NOTE, { kind: 'info' });
+      else if (!dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
       throw e;
     } finally {
       job.end();
     }
   },
 
+  /**
+   * Asks again for only the pieces of the last split that failed (PLAN.md feature I) and puts each new cut-out in its
+   * place in ONE undo step `Add the missing parts`. Resolves the same shape as `split`, with `layers` = pieces added.
+   */
+  async splitRetry({ onProgress, signal } = {}) {
+    const ls = lastSplit;
+    const doc = store.state.doc;
+    const ids = new Set(doc ? doc.layers.map((l) => l.id) : []);
+    const missing = ls ? ls.cutIds.map((id, i) => (id ? -1 : i)).filter((i) => i >= 0) : [];
+    const known = ls ? [ls.plateId, ...ls.cutIds].filter(Boolean) : [];
+    if (!ls || ls.doc !== doc || (!missing.length && !ls.plateFailed) || !known.some((id) => ids.has(id))) {
+      throw new Error(NOTHING_TO_RETRY);
+    }
+    const total = missing.length + (ls.plateFailed ? 1 : 0);
+    const job = beginBusy('Cutting out…', 0, total);
+    try {
+      const result = await runSplit(ls.picture, ls.frame, {
+        parts: ls.parts, size: ls.size, cutout: ls.cutout, signal, only: { parts: missing, plate: ls.plateFailed },
+      }, job, total, onProgress);
+      if (store.state.doc !== doc) throw new Error('The picture was replaced while it was being split, so the layers were not used.');
+      const list = store.layers().slice();
+      const added = [];
+      // Farthest part first (largest index): each new cut-out goes just in front of the nearest existing layer behind it.
+      for (let i = ls.parts.length - 1; i >= 0; i--) {
+        const layer = result.pieces.cuts[i];
+        if (!layer) continue;
+        let at = -1;
+        for (let j = i + 1; j < ls.cutIds.length && at < 0; j++) {
+          if (ls.cutIds[j]) at = list.findIndex((l) => l.id === ls.cutIds[j]);
+        }
+        if (at < 0) at = list.findIndex((l) => l.id === ls.plateId);
+        list.splice(at + 1, 0, layer); // at = -1 (nothing behind is left) puts it at the very back
+        ls.cutIds[i] = layer.id;
+        added.push(layer.id);
+      }
+      if (result.pieces.plate) {
+        const at = list.findIndex((l) => l.id === ls.plateId);
+        if (at >= 0) list[at] = result.pieces.plate; else list.unshift(result.pieces.plate);
+        ls.plateId = result.pieces.plate.id;
+        ls.plateFailed = false;
+        added.push(result.pieces.plate.id);
+      }
+      if (added.length) {
+        store.replaceLayers(list, { label: 'Add the missing parts' });
+        addBase(added);
+      }
+      return { layers: added.length, cost: result.cost, failed: result.failed, plateFailed: ls.plateFailed, stopped: result.stopped };
+    } catch (e) {
+      if (isStop(e)) actions.toast(STOPPED_NOTE, { kind: 'info' });
+      else if (!dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
+      throw e;
+    } finally {
+      job.end();
+    }
+  },
+
+  /** True while the last split has pieces that "Try the failed parts again" could still ask for. */
+  canRetrySplit() {
+    const ls = lastSplit;
+    if (!ls || ls.doc !== store.state.doc) return false;
+    return ls.cutIds.some((id) => !id) || ls.plateFailed;
+  },
+
   changeSheet() {
-    return store.state.doc ? pipeline.changeSheet(store.state.doc) : '';
+    return store.state.doc ? pipeline.changeSheet(store.state.doc) : [];
+  },
+
+  bringBack() {
+    return run('Bringing back the last picture…', () => bringBack());
   },
 
   async flatPreview(maxSide = 640) {
@@ -400,12 +547,20 @@ Object.assign(actions, {
     return stage.captureFlat({ maxSide, background: '#FFFFFF' }).toDataURL('image/jpeg', 0.9);
   },
 
-  async rebuild({ sheet, extra, size } = {}) {
+  async rebuild({ extra, size, signal } = {}) {
     needDoc();
     return run('Rebuilding the picture…', async () => {
       const flat = pictureCanvas();
-      const { image, cost } = await pipeline.rebuildPicture(flat, { sheet, extra, size });
+      let made;
+      try {
+        made = await pipeline.rebuildPicture(flat, { doc: store.state.doc, extra, size, signal });
+      } catch (e) {
+        if (e && e.cost) store.addSpend(e.cost); // stopped after the answer came: it was paid for
+        throw e;
+      }
+      const { image, cost } = made;
       store.addSpend(cost);
+      if (signal && signal.aborted) throw new Error('Stopped.');
       return { before: flat.toDataURL('image/jpeg', 0.9), after: image, cost };
     }, { rethrow: true });
   },
@@ -711,12 +866,15 @@ async function openFirstDocument() {
     if (session) {
       // View first: the stage lays the sheets out when the document arrives, so they appear in place and do not glide in.
       store.setView(cleanView(session.view), { source: 'restore' });
+      markBase(session.doc); // a session saved before feature K has no list: what is there now counts as the picture
       store.setDoc(session.doc);
       return true;
     }
   }
   try {
-    store.setDoc(await fetchDemo());
+    const demo = await fetchDemo();
+    markBase(demo);
+    store.setDoc(demo);
   } catch (e) {
     actions.toast(sentence(e), { kind: 'error' });
   }
@@ -799,6 +957,7 @@ async function boot() {
   getStatus()
     .then((s) => store.setCaps({ openrouter: s.openrouter, gemini: s.gemini, ffmpeg: s.ffmpeg }))
     .catch((e) => actions.toast(sentence(e), { kind: 'error' }));
+  readPrevious().catch(() => {});
 
   let restored = false;
   try {

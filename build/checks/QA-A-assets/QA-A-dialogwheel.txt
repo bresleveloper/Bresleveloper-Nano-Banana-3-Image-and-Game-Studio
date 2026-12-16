@@ -1,0 +1,42 @@
+
+== Generate dialog opened by button
+  has-modal true; dialog box [450,255,540,390]; canvas [10,58,1116,832]
+  (99,183) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (233,183) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (568,183) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (903,183) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (1070,183) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (99,474) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (233,474) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (568,474) top element BUTTON.seg__item; wheel changed zoom false (1 -> 1)
+  (903,474) top element rect; wheel changed zoom false (1 -> 1)
+  (1070,474) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (99,765) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (233,765) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (568,765) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (903,765) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (1070,765) top element DIV.modal; wheel changed zoom false (1 -> 1)
+PASS  wheel over the stage behind the Generate dialog (opened by button) does nothing  0 of 15 points zoomed the stage: []; drag rot {"x":0,"y":0,"z":0} -> {"x":0,"y":0,"z":0}; dialog still open false
+
+== Generate dialog opened by actions.showGenerate
+  has-modal true; dialog box [450,255,540,390]; canvas [10,58,1116,832]
+  (99,183) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (233,183) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (568,183) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (903,183) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (1070,183) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (99,474) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (233,474) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (568,474) top element BUTTON.seg__item; wheel changed zoom false (1 -> 1)
+  (903,474) top element rect; wheel changed zoom false (1 -> 1)
+  (1070,474) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (99,765) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (233,765) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (568,765) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (903,765) top element DIV.modal; wheel changed zoom false (1 -> 1)
+  (1070,765) top element DIV.modal; wheel changed zoom false (1 -> 1)
+PASS  wheel over the stage behind the Generate dialog (opened by actions.showGenerate) does nothing  0 of 15 points zoomed the stage: []; drag rot {"x":0,"y":0,"z":0} -> {"x":0,"y":0,"z":0}; dialog still open false
+
+console errors: []
+
+RESULT dialogwheel: 2 pass, 0 fail, of 2

@@ -53,3 +53,15 @@ and the slider ends at the fan.
 the front ones, as in the reference picture. The comparison is
 `build\checks\Q1-lens-grid.png` (12°, 16°, 22°, 30°); the lens is a slider in the view
 options.
+
+**8. Split on a picture that already has layers (14 Dec, cloud run).**
+Split cuts the flat picture again and replaces every layer, with no warning in the dialog.
+*Default:* left as it is (one undo brings the layers back). Say if you want a warning line.
+
+**9. The front view has two names.**
+The reset button in the View panel says `Straight on (1)`, the Views menu says `Front (1)`. Both are as `DESIGN.md` says.
+*Default:* left as they are. Say which name you want for both.
+
+**10. White parts on the light table.**
+A white cut-out is almost invisible on the light stage (contrast about 1.04); in the Darkroom it is clear.
+*Default:* left as it is; the Darkroom option is the way to see it. A thin outline or shadow per sheet is the alternative.

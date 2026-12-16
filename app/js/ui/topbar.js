@@ -23,6 +23,11 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
   const nameInput = h('input', {
     class: 'docname__input', type: 'text', 'aria-label': 'Picture name', spellcheck: 'false', autocomplete: 'off', dir: 'auto',
   });
+  // The permanent home of "Bring back the last picture" (DESIGN.md §8, 14 Dec): shown while caps.previous names a picture.
+  const btnBack = h('button', {
+    class: 'iconbtn iconbtn--back', type: 'button', 'data-act': 'bring-back', 'aria-label': 'Bring back the last picture',
+    tip: 'Bring back the last picture', html: icon('wayBack'), hidden: true,
+  });
   const btnOpen = h('button', { class: 'btn btn--ghost', type: 'button', 'data-act': 'open' }, 'Open');
   const btnGenerate = h('button', { class: 'btn', type: 'button', 'data-act': 'generate' }, 'Generate');
   const btnSplit = h('button', { class: 'btn', type: 'button', 'data-act': 'split' }, 'Split into layers');
@@ -49,7 +54,7 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
   root.replaceChildren(
     h('div', { class: 'brand' }, h('span', { class: 'brand__mark', html: logoMark(22) }), h('span', { class: 'brand__name' }, 'NB3 Studio')),
     nameDivider,
-    h('div', { class: 'docname-wrap' }, docName),
+    h('div', { class: 'docname-wrap' }, docName, btnBack),
     h('span', { class: 'tb-spacer' }),
     h('div', { class: 'tb-group' }, btnOpen, btnGenerate, btnSplit, btnRebuild, btnExport),
     h('span', { class: 'tb-vr', 'aria-hidden': 'true' }),
@@ -65,7 +70,9 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
     const text = doc ? doc.name : '';
     if (docName.textContent !== text) docName.textContent = text;
     docName.hidden = !doc;
-    nameDivider.hidden = !doc;
+    const prev = store.state.caps.previous;
+    btnBack.hidden = !(typeof prev === 'string' && prev !== '');
+    nameDivider.hidden = !doc && btnBack.hidden;
     docName.setAttribute('aria-label', doc ? 'Rename ' + doc.name : '');
   }
 
@@ -112,6 +119,7 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
   onPress(btnGenerate, () => actions.showGenerate());
   onPress(btnSplit, () => actions.showSplit());
   onPress(btnRebuild, () => actions.showRebuild());
+  onPress(btnBack, () => actions.bringBack());
   onPress(btnUndo, () => actions.undo());
   onPress(btnRedo, () => actions.redo());
   onPress(btnHelp, () => actions.showShortcuts());
@@ -166,6 +174,7 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
     setDisabled(btnSplit, lock || noKey || !hasDoc);
     setDisabled(btnRebuild, lock || noKey || !hasDoc);
     setDisabled(btnExport, !hasDoc);
+    setDisabled(btnBack, lock);
     for (const b of [btnGenerate, btnSplit, btnRebuild]) setTip(b, noKey ? NO_KEY : null);
     btnSplit.classList.toggle('btn--primary', primary === 'split');
     btnRebuild.classList.toggle('btn--primary', primary === 'rebuild');

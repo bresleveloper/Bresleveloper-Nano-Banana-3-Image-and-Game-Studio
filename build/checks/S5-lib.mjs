@@ -298,7 +298,7 @@ function fakeSource(opts) {
   const log = [];
   const T0 = Date.now();
   window.__fake = { calls, log, rules: [], opts: o };
-  const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13 };
+  const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135 };   // the real bill per size (PLAN.md D, 14 Dec)
   const PARTS = [
     { name: 'Sun', description: 'the round sun in the sky at the top right' },
     { name: 'House', description: 'the red house on the left' },
@@ -404,7 +404,7 @@ function fakeSource(opts) {
       }
     }
     const cost = PRICE[body.size] ?? PRICE['1K'];
-    calls.push({ route: '/api/image', purpose, prompt: prompt.slice(0, 80), background: body.background || null, images: (body.images || []).length, size: body.size || null, cost });
+    calls.push({ route: '/api/image', purpose, prompt: prompt.slice(0, 80), full: purpose === 'rebuild' ? prompt : null, background: body.background || null, images: (body.images || []).length, size: body.size || null, cost });
     return json({ image: canvas.toDataURL('image/png'), mediaType: 'image/png', cost, usage: {}, ms: 5 });
   }
   // A request arrives: it is logged, and a rule that matches it answers with the server's error body (null: no rule, answer normally).
@@ -429,8 +429,16 @@ function fakeSource(opts) {
     if (method === 'POST' && url.pathname === '/api/image') {
       const body = JSON.parse(init.body);
       const purpose = body.purpose || 'generate';
-      const failed = await arrive({ route: '/api/image', purpose, part: purpose === 'cutout' ? partOf(String(body.prompt || '')) : null, size: body.size || null, background: body.background || null });
-      return failed || answerImage(body);
+      // like a real fetch, an aborted signal (the dialog's Stop) rejects at once with an AbortError
+      const sig = init.signal;
+      const aborted = () => new DOMException('The user aborted a request.', 'AbortError');
+      if (sig && sig.aborted) throw aborted();
+      const work = (async () => {
+        const failed = await arrive({ route: '/api/image', purpose, part: purpose === 'cutout' ? partOf(String(body.prompt || '')) : null, size: body.size || null, background: body.background || null });
+        return failed || answerImage(body);
+      })();
+      if (!sig) return work;
+      return Promise.race([work, new Promise((_, reject) => sig.addEventListener('abort', () => reject(aborted()), { once: true }))]);
     }
     if (method === 'POST' && url.pathname === '/api/detect') {
       const failed = await arrive({ route: '/api/detect', purpose: 'detect', part: null, size: null, background: null });

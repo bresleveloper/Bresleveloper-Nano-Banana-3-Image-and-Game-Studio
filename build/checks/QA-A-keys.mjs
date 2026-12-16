@@ -1,6 +1,6 @@
 // QA-A dig 3, part 1: shortcuts while a text field has focus, while a dialog or a menu is open, and on a Hebrew keyboard layout.
 // Every probe compares a before/after snapshot of tool, selection, layers (order, names, visible, locked, transforms), view and the document name.
-import { ensureServer, openPage, openOut, say, j, installOpenHelper, SHOTS, join, round, sleep } from './QA-A-lib.mjs';
+import { ensureServer, openPage, openOut, say, j, installOpenHelper, SHOTS, join, round, sleep, stopIfStarted } from './QA-A-lib.mjs';
 
 openOut('keys');
 await ensureServer();
@@ -17,7 +17,9 @@ const diff = (a, c) => {
   for (const k of Object.keys(a)) if (JSON.stringify(a[k]) !== JSON.stringify(c[k])) out.push(k + ': ' + JSON.stringify(a[k]).slice(0, 90) + ' -> ' + JSON.stringify(c[k]).slice(0, 90));
   return out;
 };
-const reselect = () => b.eval(`(() => { const { store } = window.__nb3; store.select(store.layers()[2].id); store.setTool('orbit'); store.setView({ stretch: 0.6, rot: { x: 0, y: 0, z: 0 }, spin: false }, { source: 'qa' }); window.__nb3.stage.rig.cancelMotion(); return true; })()`);
+// Review fix (step 4): reselect() did not undo what an earlier probe left behind (layer 2 hidden by the H probe of K2), so the
+// Hebrew H probe of K5 started from a hidden layer and 'failed'. It now also shows and unlocks every layer.
+const reselect = () => b.eval(`(() => { const { store } = window.__nb3; for (const l of store.layers()) if (!l.visible || l.locked) store.updateLayer(l.id, { visible: true, locked: false }, { label: 'qa' }); store.select(store.layers()[2].id); store.setTool('orbit'); store.setView({ stretch: 0.6, rot: { x: 0, y: 0, z: 0 }, spin: false }, { source: 'qa' }); window.__nb3.stage.rig.cancelMotion(); return true; })()`);
 const KEYS_ALL = ['o', 'm', 'r', 's', 'f', 't', 'h', 'l', '1', '2', '3', '4', '5', ',', '.', '[', ']', '?', 'Delete', 'Backspace', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Escape'];
 
 // ---- K1: typing a layer name
@@ -151,7 +153,9 @@ async function physical(key, code, vk, { shift = false } = {}) {
   await b.eval(`window.__nb3.store.setView({ spin: false }, { source: 'qa' })`);
   await probe('Hebrew yod (physical H) -> hides the selected layer', () => heb('h'), (a, c) => c.layers[2][2] === false);
   await probe('Hebrew lamed-final (physical L) -> locks the selected layer', () => heb('l'), (a, c) => c.layers[2][3] === true);
-  await probe('Hebrew kaf (physical F) -> frame (no error)', () => heb('f'), () => true);
+  // Review fix (step 4): this probe passed whatever happened (expect returned true). It now zooms and pans first and
+  // expects F to bring zoom back to 1 and pan to 0 (frame() glides, so it waits).
+  await probe('Hebrew kaf (physical F) -> frame', async () => { await b.eval(`window.__nb3.store.setView({ zoom: 2.5, pan: { x: 0.3, y: -0.2 } }, { source: 'qa' }); true`); await sleep(200); await heb('f'); await sleep(1500); }, (a, c) => Math.abs(c.view.zoom - 1) < 0.01);
   await probe('Hebrew zayin + Ctrl (physical Z) -> undo', async () => { await b.eval(`(() => { const { store } = window.__nb3; store.updateLayer(store.layers()[2].id, { t: { x: 55 } }, { label: 'qa' }); return true; })()`); await heb('z', { ctrl: true }); }, (a, c) => c.layers[2][4].x === 0);
   await probe('Hebrew zayin + Ctrl + Shift -> redo', async () => { await b.eval(`(() => { const { store } = window.__nb3; store.updateLayer(store.layers()[2].id, { t: { x: 55 } }, { label: 'qa' }); store.undo(); return true; })()`); await heb('z', { ctrl: true, shift: true }); }, (a, c) => c.layers[2][4].x === 55);
   await probe('Hebrew tet + Ctrl (physical Y) -> redo', async () => { await b.eval(`(() => { const { store } = window.__nb3; store.updateLayer(store.layers()[2].id, { t: { x: 66 } }, { label: 'qa' }); store.undo(); return true; })()`); await heb('y', { ctrl: true }); }, (a, c) => c.layers[2][4].x === 66);
@@ -164,10 +168,12 @@ async function physical(key, code, vk, { shift = false } = {}) {
   await probe('physical Quote key (types ,) -> stretch down', () => physical(',', 'Quote', 222), (a, c) => c.view.stretch < a.view.stretch);
   await probe('physical Period key (types final tsadi) -> stretch up', () => physical('ץ', 'Period', 190), (a, c) => c.view.stretch > a.view.stretch);
   await probe('physical Slash key (types .) -> stretch up', () => physical('.', 'Slash', 191), (a, c) => c.view.stretch > a.view.stretch);
-  await probe('digits on the Hebrew layout: 3 -> Right view', () => physical('3', 'Digit3', 51), (a, c) => Math.abs(c.view.rot.y + 90) < 1 || true);
+  // Review fix (step 4): '|| true' made this probe pass always. It now waits for the glide and expects Y = -90.
+  await probe('digits on the Hebrew layout: 3 -> Right view', async () => { await physical('3', 'Digit3', 51); await sleep(1500); }, (a, c) => Math.abs(c.view.rot.y + 90) < 1 && Math.abs(c.view.rot.x) < 1 && Math.abs(c.view.rot.z) < 1);
   say(`  ${results.filter((r) => r[1]).length} of ${results.length} probes behaved as on a Latin layout`);
 }
 await b.screenshot(join(SHOTS, 'QA-A-keys-end.png'));
 say('\nconsole errors: ' + j(b.errors));
 const t = await page.close();
 say('guard tally ' + j(t));
+stopIfStarted();

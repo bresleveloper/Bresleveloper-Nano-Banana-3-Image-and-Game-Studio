@@ -47,6 +47,7 @@ export function createScrub({
   let viaKeyboard = false;
 
   function norm(v) {
+    if (!Number.isFinite(v)) return current; // never store NaN or Infinity
     if (half) {
       const span = half * 2;
       const w = ((((v + half) % span) + span) % span) - half;
@@ -108,7 +109,8 @@ export function createScrub({
   function parse(text) {
     const s = String(text).trim().replace(/−/g, '-').replace(',', '.');
     const m = s.match(/^[+-]?(\d+\.?\d*|\.\d+)/);
-    return m ? Number(m[0]) : null;
+    const n = m ? Number(m[0]) : NaN;
+    return Number.isFinite(n) ? n : null; // a digit string too long for a number is not a number (QA-A F1, F2)
   }
 
   function startEdit(initial) {

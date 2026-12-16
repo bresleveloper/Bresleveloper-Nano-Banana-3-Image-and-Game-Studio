@@ -1,0 +1,41 @@
+== a. one horizontal drag of 3000 px
+   {"frames":148,"totalDeg":945.4,"maxStep":7.88,"medianStep":7.88,"nan":0,"fieldsVsDrawingMaxDeg":0.05,"yCrossings180":3,"movesOutsideWindow":67,"moves":121}; expected about 945.4 deg; end fields ["0","−134.6","0"]
+PASS  a. 3000 px horizontal drag passes ±180° and goes on  turned 945.4 deg of 945.4; readout crossed ±180 3x; pointer moves outside the window delivered 67 of 121; fields vs drawing max 0.05 deg; NaN 0
+
+== b. one vertical drag of 1740 px (from the front: passes the poles at 90 and 270 deg)
+   {"frames":99,"totalDeg":548.3,"maxStep":6.3,"medianStep":6.3,"nan":0,"fieldsVsDrawingMaxDeg":0.05,"yCrossings180":0,"movesOutsideWindow":45,"moves":88}; expected about 548.3 deg (264.7 deg from the part inside the window); end fields ["171.7","0","0"]
+PASS  b. vertical drag passes the poles  turned 548.3 deg (both poles need > 270 from the front; one pole > 90); max step per frame 6.3 deg; fields vs drawing max 0.05 deg; NaN 0
+   two in-window strokes: {"frames":135,"totalDeg":409.7,"maxStep":4.1,"medianStep":4.1,"nan":0,"fieldsVsDrawingMaxDeg":0.05,"yCrossings180":0,"movesOutsideWindow":0,"moves":102}; end fields ["−49.7","0","0"]
+PASS  b2. two vertical strokes inside the window pass both poles  turned 409.7 deg; max step 4.1; fields vs drawing max 0.05 deg
+
+== c. Shift+drag around the canvas centre, one full circle
+   {"frames":193,"totalDeg":360,"maxStep":2,"medianStep":2,"nan":0,"fieldsVsDrawingMaxDeg":0,"yCrossings180":0,"movesOutsideWindow":0,"moves":181}; end fields ["0","0","0"]
+PASS  c. Shift+drag rolls through 360°  rolled 360 deg in total; end vs start 0 deg; fields vs drawing max 0
+
+== d. typing X 270, Y -450, Z 1080
+   store rot {"x":-90,"y":-90,"z":0}; fields ["−90","−90","0"]; drawing vs the typed triple 0 deg
+PASS  d. X 270, Y −450, Z 1080 accepted and the view matches  angle between the drawing and the typed orientation 0 deg; fields ["−90","−90","0"]
+
+== e. keys 1 to 5 from a turned deck
+PASS  e. keys 1–5 land exactly on their presets  5 of 5 exact (store, fields and drawing); 
+
+== f. ten random drags (some with Shift), then reset
+PASS  f. after ten random drags, reset by the Straight on button gives exactly 0, 0, 0  before reset ["−50.4","−6","−60.9"]; after: store {"x":0,"y":0,"z":0}, fields ["0","0","0"], drawing 0.00e+0 deg from identity
+PASS  f. after ten random drags, reset by key 1 gives exactly 0, 0, 0  before reset ["−104.8","−28.3","144.3"]; after: store {"x":0,"y":0,"z":0}, fields ["0","0","0"], drawing 0.00e+0 deg from identity
+
+== g. the turntable (spin button), 37 s = two full turns at 20 deg/s
+   start [-14,-38,0]: {"frames":2220,"totalDeg":740.3,"maxStep":0.67,"medianStep":0.33,"nan":0,"fieldsVsDrawingMaxDeg":0.05,"yCrossings180":2,"movesOutsideWindow":0,"moves":0}; frame ms median 16.7 max 46.2; store rot.x range [-14,-14]; deck outside canvas max 0 px, corners behind 0; spin after the second press false
+PASS  g. turntable from [-14,-38,0]: two full turns, no jump  turned 740.3 deg in 37 s; max 0.67 deg per frame vs median 0.33 (limit 1.49); fields vs drawing max 0.05
+   start [-30,20,40]: {"frames":2198,"totalDeg":739.9,"maxStep":0.67,"medianStep":0.33,"nan":0,"fieldsVsDrawingMaxDeg":0.1,"yCrossings180":0,"movesOutsideWindow":0,"moves":0}; frame ms median 16.7 max 33.1; store rot.x range [-179.8,180]; deck outside canvas max 0 px, corners behind 0; spin after the second press false
+PASS  g. turntable from [-30,20,40]: two full turns, no jump  turned 739.9 deg in 37 s; max 0.67 deg per frame vs median 0.33 (limit 1.49); fields vs drawing max 0.1
+
+== h. typed values that overflow (400 nines, 1e309 written out) in the view fields
+FAIL  h. X <- 400 nines: the field and the store stay numbers  store rot {"x":null,"y":20,"z":30}; fields ["NaN","20","30"]; drawing quaternion finite true
+FAIL  h. X <- 1 followed by 309 zeros: the field and the store stay numbers  store rot {"x":null,"y":20,"z":30}; fields ["NaN","20","30"]; drawing quaternion finite true
+PASS  h. X <- 1e9 (scientific): the field and the store stay numbers  store rot {"x":1,"y":20,"z":30}; fields ["1","20","30"]; drawing quaternion finite true
+   after the reload: doc "rot3", store rot {"x":0,"y":0,"z":0}, fields ["0","0","0"]
+PASS  h. reload after a NaN view: the session comes back with numbers  doc "rot3", fields ["0","0","0"]
+
+console errors: []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"networkPaid":0,"letThrough":0}
+RESULT rot3: 12 pass, 2 fail of 14

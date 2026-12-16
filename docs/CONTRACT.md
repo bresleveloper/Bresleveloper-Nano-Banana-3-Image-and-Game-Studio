@@ -135,7 +135,7 @@ store.state = {
                      at 30 the back sheets of an opened fan shrink to a fraction of the front ones;
                      at 16 they stay close in size, as in the owner's reference picture. */, spin: false, showSheets: true, showLabels: true, stageTheme: 'light' /* |'dark' */ },
   busy: null /* | { label, done?, total? } */, spend: 0 /* $ this session */,
-  caps: { openrouter: false, gemini: false, ffmpeg: false }
+  caps: { openrouter: false, gemini: false, ffmpeg: false, previous: null }   // previous (14 Dec): the name of the picture in the 'previous' slot, or null
 }
 ```
 
@@ -227,7 +227,9 @@ renameDoc(name)                                       // the document's name (tr
 saveDataURL(dataURL, filename)                        // downloads a picture the UI holds (the rebuild result)
 ```
 
-`onProgress` events for `split`: `{ part: index|'background', state: 'waiting'|'working'|'done'|'failed', error? }`.
+`onProgress` events for `split` and `splitRetry`: `{ part: index|'background', state: 'waiting'|'working'|'done'|'failed'|'stopped', error? }`
+(`stopped`, 14 Dec: the piece never ran, or was cut short because the run stopped). `canRetrySplit()` → boolean: true
+while the last split still has pieces that `splitRetry` could ask for (the dialog shows `Try the failed parts again`).
 
 `exportVideo`: `move` = `'turntable'|'open'|'openTurn'`, `seconds` = 4|6|8|12, `size` = `{ w, h }`,
 `onProgress({ frame, total })`. `url` plays in a `<video>`; `file` is the path on disk.
@@ -237,11 +239,13 @@ each `{ open(), close() }`. The top bar never opens a dialog itself: it calls
 `actions.showGenerate()` etc., and `main.js` implements those as `dialogs.generate.open()`.
 
 Split results: the pipeline retries a failed part once by itself. `actions.split` resolves when
-at least one part was cut out (`{ layers, cost, failed: [names] }`) — the dialog then closes,
-or, when `failed` is not empty, stays on its progress list with a `Close` button so the
-failures can be read. It rejects (an `Error` with a sentence) when nothing could be cut out or
-the run was stopped — the dialog shows the sentence and `Try again`, which returns to the
-form with the parts list kept.
+at least one part was cut out (`{ layers, cost, failed: [names], plateFailed, stopped }`) — the
+dialog then closes, or, when a piece is missing (`failed` not empty, `plateFailed`, or the
+service `stopped` the run part way), stays on its progress list with `Close` and
+`Try the failed parts again` (`actions.splitRetry`, 14 Dec, PLAN.md H and I). It rejects (an
+`Error` with a sentence) when nothing could be cut out — the dialog shows the sentence and
+`Try again`, which returns to the form with the parts list kept. The user's own `Stop` rejects
+with `Stopped.` and the dialog returns to the form without an error.
 
 ### 7.3 Data and IO (S3)
 

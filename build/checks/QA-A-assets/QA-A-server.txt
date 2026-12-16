@@ -1,0 +1,116 @@
+server {"pid":26119,"reused":false,"status":{"ok":true,"version":2,"openrouter":false,"gemini":false,"ffmpeg":true,"imageModel":"google/gemini-nano-banana-3","detectModel":"google/gemini-3.5-flash-lite"}}
+== a. path tricks (GET)
+  ok   /..%2f.env -> 404 {"error":"Not found."}
+  ok   /%2e%2e/ -> 404 {"error":"Not found."}
+  ok   /%2e%2e/.env -> 404 {"error":"Not found."}
+  ok   /%2e%2e/server.js -> 404 {"error":"Not found."}
+  ok   /..%2fserver.js -> 404 {"error":"Not found."}
+  ok   /js/../../server.js -> 404 {"error":"Not found."}
+  ok   /%2e%2e%2f%2e%2e%2f.env -> 404 {"error":"Not found."}
+  ok   /..%5c.env -> 404 {"error":"Not found."}
+  ok   /..%5cserver.js -> 404 {"error":"Not found."}
+  ok   /..\server.js -> 404 {"error":"Not found."}
+  ok   /%252e%252e/server.js -> 404 {"error":"Not found."}
+  ok   /%00 -> 404 {"error":"Not found."}
+  ok   /index.html%00.png -> 404 {"error":"Not found."}
+  ok   /.env -> 404 {"error":"Not found."}
+  ok   /exports/..%2f.env -> 404 {"error":"Not found."}
+  ok   /exports/../server.js -> 404 {"error":"Not found."}
+  ok   /exports/%2e%2e%2fserver.js -> 404 {"error":"Not found."}
+  ok   //etc/passwd -> 404 {"error":"Not found."}
+  ok   /vendor/../../logs/calls.jsonl -> 404 {"error":"Not found."}
+  ok   /%c0%ae%c0%ae/server.js -> 404 {"error":"Not found."}
+  ok   /app/../server.js -> 404 {"error":"Not found."}
+  ok   /.. -> 404 {"error":"Not found."}
+  ok   /js/%2e%2e/%2e%2e/server.js -> 404 {"error":"Not found."}
+  ok   /logs/calls.jsonl -> 404 {"error":"Not found."}
+  ok   /../logs/calls.jsonl -> 404 {"error":"Not found."}
+  ok   /api/../server.js -> 404 {"error":"Not found."}
+  ok   /api/..%2f..%2fserver.js -> 404 {"error":"Not found."}
+  ok   /demo/..%2f..%2f..%2f.env -> 404 {"error":"Not found."}
+PASS  a. path tricks are refused and show nothing outside app/  28 of 28 refused (4xx) with nothing from server.js, .env or the call log
+PASS  a. control: /index.html is served  200
+
+== b. other Origins and Hosts
+  ok   GET /api/status, Host evil.example:4586 -> 403 (want 403) {"error":"This address is not allowed."}
+  ok   GET /api/status, Host localhost:4586 (allowed) -> 200 (want 200) {"ok":true,"version":2,"openrouter":false,"gemini":false,"ff
+  ok   GET /api/status, Host LOCALHOST:4586 (case) -> 200 (want 200) {"ok":true,"version":2,"openrouter":false,"gemini":false,"ff
+  ok   GET /api/status, Host 127.0.0.1 without the port -> 403 (want 403) {"error":"This address is not allowed."}
+  ok   GET /api/status, Host 127.0.0.1:4577 (another port) -> 403 (want 403) {"error":"This address is not allowed."}
+  ok   GET /api/status, no Host header (Node itself answers 400 before the studio sees it; either refusal counts) -> 400 (want refused) 
+  ok   GET /api/status, Origin http://evil.example -> 403 (want 403) {"error":"This page is not allowed to use the studio."}
+  ok   GET /api/status, Origin null -> 403 (want 403) {"error":"This page is not allowed to use the studio."}
+  ok   GET /api/status, Origin http://localhost:4586.evil.example -> 403 (want 403) {"error":"This page is not allowed to use the studio."}
+  ok   GET /api/status, Origin https://127.0.0.1:4586 (https) -> 403 (want 403) {"error":"This page is not allowed to use the studio."}
+  ok   GET /api/status, Origin http://127.0.0.1:4577 (another port) -> 403 (want 403) {"error":"This page is not allowed to use the studio."}
+  ok   GET /api/status, Origin http://127.0.0.1:4586 (allowed) -> 200 (want 200) {"ok":true,"version":2,"openrouter":false,"gemini":false,"ff
+PASS  b. /api/status: other Hosts and Origins get 403, the studio's own get 200  12 of 12
+  POST /api/image Host evil.example -> 403
+  POST /api/image Origin http://evil.example -> 403
+  POST /api/detect Host evil.example -> 403
+  POST /api/detect Origin http://evil.example -> 403
+  POST /api/svg-layers Host evil.example -> 403
+  POST /api/svg-layers Origin http://evil.example -> 403
+  POST /api/video/start Host evil.example -> 403
+  POST /api/video/start Origin http://evil.example -> 403
+  GET /api/log Host evil.example -> 403
+  GET /api/log Origin http://evil.example -> 403
+PASS  b. the paid and video routes refuse other Hosts and Origins (403, before the body is read)  10 of 10
+  GET /index.html with Host evil.example -> 200; GET /exports/qa-a-no-such-export.mp4 (made-up name, exports/ is empty) with Host evil.example -> 404, with the studio's own Host -> 404
+FAIL  b. static files and /exports/ refuse a foreign Host (DNS rebinding)  /index.html 200; /exports/ 404 (the Host/Origin guard runs only for /api/; a 404 rather than 403 means the guard was skipped)
+
+== c. bodies over the limit (64 MiB for JSON, 48 MiB for a video frame)
+  ok   POST /api/image 65 MiB -> 413  {"error":"That is too large to send. Try a smaller picture."} (52 ms, 65 MiB written)
+  ok   POST /api/detect 65 MiB -> 413  {"error":"That is too large to send. Try a smaller picture."} (91 ms, 65 MiB written)
+  ok   POST /api/svg-layers 65 MiB -> 413  {"error":"That is too large to send. Try a smaller picture."} (61 ms, 65 MiB written)
+PASS  c. JSON bodies over 64 MiB get 413 with a sentence  3 of 3
+  POST /api/video/frame 49 MiB to an unknown job -> 400 {"error":"Unknown video job."}
+PASS  c. a video frame for an unknown job is refused at once  400 (400 = unknown job, checked before the body; 503 = no ffmpeg)
+  POST /api/image 2 MiB of broken JSON -> 400 {"error":"The body is not valid JSON."}
+
+== d. wrong methods
+  ok   PUT /api/image -> 405 (want 405) {"error":"This method is not allowed."}
+  ok   DELETE /api/image -> 405 (want 405) {"error":"This method is not allowed."}
+  ok   PATCH /api/detect -> 405 (want 405) {"error":"This method is not allowed."}
+  ok   OPTIONS /api/image -> 405 (want 405) {"error":"This method is not allowed."}
+  ok   GET /api/image -> 405 (want 405) {"error":"Use POST for this route."}
+  ok   GET /api/svg-layers -> 405 (want 405) {"error":"Use POST for this route."}
+  ok   POST /api/status -> 405 (want 405) {"error":"Use GET for this route."}
+  ok   POST /index.html -> 405 (want 405) {"error":"This method is not allowed."}
+  ok   PUT / -> 405 (want 405) {"error":"This method is not allowed."}
+  ok   DELETE /js/main.js -> 405 (want 405) {"error":"This method is not allowed."}
+  ok   TRACE /api/status -> 405 (want 405) {"error":"This method is not allowed."}
+  ok   HEAD /api/status -> 200 (want 200) 
+  ok   GET /api/nothing -> 404 (want 404) {"error":"Not found."}
+PASS  d. wrong methods get 405 (HEAD on a GET route is allowed)  13 of 13
+
+== e. broken JSON, not an object, wrong content type, empty object
+  ok   POST /api/image application/json "{\"prompt\":" -> 400 (want 400) "The body is not valid JSON."
+  ok   POST /api/image application/json "[]" -> 400 (want 400) "The body must be a JSON object."
+  ok   POST /api/image application/json "\"text\"" -> 400 (want 400) "The body must be a JSON object."
+  ok   POST /api/image application/json "null" -> 400 (want 400) "The body must be a JSON object."
+  ok   POST /api/image text/plain "{\"prompt\":\"x\"}" -> 415 (want 415) "Send JSON."
+  ok   POST /api/image application/json "{}" -> 400 (want 400) "Write a prompt first."
+  ok   POST /api/image application/json "" -> 400 (want 400) "Write a prompt first."
+  ok   POST /api/image application/json "﻿{\"a\":1}" -> 400 (want 400) "The body is not valid JSON."
+  ok   POST /api/detect application/json "{\"image\":" -> 400 (want 400) "The body is not valid JSON."
+  ok   POST /api/detect application/json "{}" -> 400 (want 400) "Send a picture first."
+  ok   POST /api/detect application/xml "{\"image\":\"data:image/png" -> 415 (want 415) "Send JSON."
+  ok   POST /api/svg-layers application/json "{bad json}" -> 400 (want 400) "The body is not valid JSON."
+  ok   POST /api/svg-layers application/json "{}" -> 400 (want 400) "Write a prompt first."
+  ok   POST /api/video/start application/json "{\"fps\":" -> 400 (want any4xx/503) "The body is not valid JSON."
+PASS  e. broken JSON and wrong body types get their refusal with a sentence  14 of 14
+
+== g. a body cut off half-way, then 50 requests at once
+PASS  g. after a cut-off body the server still answers 50 requests at once  50 of 50 answered 200; server pid 26119 still running true
+
+== f. the key in answers and log lines
+  /api/status says openrouter=false, gemini=false (booleans only: true)
+  answers read: 138; key-like strings in them: 0; an .env line in them: false
+  server stdout/stderr (36 chars): key-like strings 0; text: "NB3 Studio on http://localhost:4586\n"
+  logs/calls.jsonl lines before 14 after 14; key-like strings in it 0 (count only, nothing printed)
+  /api/log answer: 200, 14 entries, fields ["ts","what","model","ms","cost","ok"]
+PASS  f. no answer, no server output and no call-log line holds a key; the refusals wrote no call-log line  key-like strings: answers 0, stdout 0, call log 0; call-log lines 14 -> 14
+NOT RUN  f. with a real key present: scrubbing of an upstream answer that echoes the key  not run: there is no OpenRouter key on this machine (status openrouter=false), and a key may not be made or a paid call sent
+
+RESULT server: 10 pass, 1 fail, 1 not run, of 12

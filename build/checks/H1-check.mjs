@@ -612,6 +612,13 @@ async function runChecks(child) {
   expect('guard: Origin http://localhost:4579 → 200', g3.status === 200, g3.status, 200);
   const g4 = await raw('GET', '/api/status', { Host: 'localhost:4579' });
   expect('guard: Host localhost:4579 → 200', g4.status === 200, g4.status, 200);
+  // step 8 (QA-A F4): pages and exports name the studio as their Host too, so a DNS-rebinding page cannot read them
+  const g5 = await raw('GET', '/index.html', { Host: 'evil.example:4579' });
+  expect('guard: a page with a foreign Host → 403', g5.status === 403 && errorOf(g5) === 'This address is not allowed.', { status: g5.status, error: errorOf(g5) }, { status: 403, error: 'This address is not allowed.' });
+  const g6 = await raw('GET', '/exports/anything.png', { Host: 'evil.example:4579' });
+  expect('guard: an export with a foreign Host → 403', g6.status === 403, g6.status, 403);
+  const g7 = await raw('GET', '/index.html', { Host: '127.0.0.1:4579' });
+  expect('guard: a page with Host 127.0.0.1:4579 → 200', g7.status === 200, g7.status, 200);
 
   // --- routing ---
   const nope = await call('GET', '/api/nope');
