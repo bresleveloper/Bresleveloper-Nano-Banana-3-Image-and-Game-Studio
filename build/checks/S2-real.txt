@@ -6,7 +6,7 @@ PASS R2b the stage still gets 16 px top and right insets (nothing floats at the 
      screenshot S2-real-01-first-screen.png
 PASS R3 all the way, front: the dock reads 100, the view is straight on  [{"pct":"100","text":"100%","rot":{"x":0,"y":0,"z":0},"n":13}]
      screenshot S2-real-02-all-the-way-front.png
-PASS R4 1280x720, a layer selected: the layers list shows at least 4 whole rows above the inspector  [list 236 px = 5 whole rows of 44 px (13 rows in all); view panel 155, layers panel 280, inspector 237, side 672, top bar 48]
+PASS R4 1280x720, a layer selected: the layers list shows at least 4 whole rows above the inspector  [list 200 px = 4 whole rows of 44 px (13 rows in all); view panel 155, layers panel 244, inspector 273, side 672, top bar 48]
      screenshot S2-real-03-1280x720-selected.png
 PASS R5 empty state: the rail and the dock are hidden, the View block (cube and fields) stays, dimmed to 45 % and inert  [{"flag":true,"inert":true,"opacity":0.45,"rail":true,"dock":true,"headline":"Drop a picture or a layered SVGPNG, JPG, WebP, SVG or a save"}]
      screenshot S2-real-04-empty.png

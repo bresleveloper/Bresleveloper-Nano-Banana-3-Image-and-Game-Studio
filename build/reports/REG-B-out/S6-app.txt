@@ -1,0 +1,23 @@
+studio open with the demo: 13 layers
+PASS  turntable: exportVideo resolves with { url, file }: {"res":{"url":"/exports/paper-theatre-20261215-143950.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-143950.mp4"},"n":30,"last":{"frame":30,"total":30}}
+PASS  turntable: 30 frames, 30 fps, 320x180, yuv420p: {"width":320,"height":180,"pix_fmt":"yuv420p","r_frame_rate":"30/1","nb_read_frames":"30"}
+PASS  turntable: progress reported every frame, last {frame: 30, total: 30}: 30 events, last {"frame":30,"total":30}
+PASS  turntable: the live view is unchanged afterwards: [0.11522972798565904,-0.3231414188034184,-0.039676777217319326,0.9384708235164863]
+PASS  openTurn: exportVideo resolves with { url, file }: {"res":{"url":"/exports/paper-theatre-20261215-143953.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-143953.mp4"},"n":30,"last":{"frame":30,"total":30}}
+PASS  openTurn: 30 frames, 30 fps, 320x180, yuv420p: {"width":320,"height":180,"pix_fmt":"yuv420p","r_frame_rate":"30/1","nb_read_frames":"30"}
+PASS  openTurn: progress reported every frame, last {frame: 30, total: 30}: 30 events, last {"frame":30,"total":30}
+PASS  openTurn: the live view is unchanged afterwards: [0.11522972798565904,-0.3231414188034184,-0.039676777217319326,0.9384708235164863]
+PASS  aborted run rejects with "Stopped.": {"error":"Stopped."}
+PASS  studio reopened flat and straight-on: {"stretch":0,"quat":[0,0,0,1]}
+PASS  open from flat: exportVideo resolves with { url, file }: {"res":{"url":"/exports/paper-theatre-20261215-144001.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-144001.mp4"},"n":30,"last":{"frame":30,"total":30}}
+PASS  open from flat: 30 frames, 30 fps, 320x180, yuv420p: {"width":320,"height":180,"pix_fmt":"yuv420p","r_frame_rate":"30/1","nb_read_frames":"30"}
+PASS  open from flat: progress reported every frame, last {frame: 30, total: 30}: 30 events, last {"frame":30,"total":30}
+PASS  open from flat: the live view is unchanged afterwards: [0,0,0,1]
+PASS  openTurn from flat: exportVideo resolves with { url, file }: {"res":{"url":"/exports/paper-theatre-20261215-144006.mp4","file":"/home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/exports/paper-theatre-20261215-144006.mp4"},"n":30,"last":{"frame":30,"total":30}}
+PASS  openTurn from flat: 30 frames, 30 fps, 320x180, yuv420p: {"width":320,"height":180,"pix_fmt":"yuv420p","r_frame_rate":"30/1","nb_read_frames":"30"}
+PASS  openTurn from flat: progress reported every frame, last {frame: 30, total: 30}: 30 events, last {"frame":30,"total":30}
+PASS  openTurn from flat: the live view is unchanged afterwards: [0,0,0,1]
+PASS  no extra file in exports/ after the stopped run: none
+PASS  zero console errors: 0
+exports/ files left that were not there at the start: none
+FAILURES: 0

@@ -15,6 +15,7 @@ const candidates = [
   'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  '/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome',
 ].filter(Boolean);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -40,7 +41,7 @@ export async function launch({ width = 1440, height = 900, scale = 1, timeout = 
   const exe = candidates.find((p) => existsSync(p));
   if (!exe) throw new Error('cdp: no Chrome or Edge found');
   const profile = mkdtempSync(join(tmpdir(), 'nb3-cdp-'));
-  const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--remote-allow-origins=*',
+  const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--remote-allow-origins=*', ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--mute-audio',
     '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--force-device-scale-factor=1',
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
@@ -78,6 +79,7 @@ export async function launch({ width = 1440, height = 900, scale = 1, timeout = 
 
     let seq = 0;
     const pending = new Map();
+    const listeners = new Map(); // CDP event name -> handlers (b.on)
     const errors = [];
     const logs = [];
     ws.addEventListener('message', (ev) => {
@@ -88,6 +90,7 @@ export async function launch({ width = 1440, height = 900, scale = 1, timeout = 
         if (m.error) p.rej(new Error('cdp: ' + m.error.message)); else p.res(m.result);
         return;
       }
+      if (m.method && listeners.has(m.method)) for (const fn of [...listeners.get(m.method)]) { try { fn(m.params); } catch {} }
       if (m.method === 'Runtime.exceptionThrown') {
         const d = m.params.exceptionDetails;
         errors.push((d.exception && d.exception.description) || d.text || 'exception');
@@ -117,6 +120,12 @@ export async function launch({ width = 1440, height = 900, scale = 1, timeout = 
       /** Other console output seen so far. */
       logs,
       send,
+      /** Subscribes to a raw CDP event, e.g. b.on('Fetch.requestPaused', fn). Returns a function that unsubscribes. */
+      on(method, fn) {
+        if (!listeners.has(method)) listeners.set(method, new Set());
+        listeners.get(method).add(fn);
+        return () => listeners.get(method).delete(fn);
+      },
       sleep,
       async goto(url, { waitFor = null, timeout: t = 15000 } = {}) {
         await send('Page.navigate', { url });

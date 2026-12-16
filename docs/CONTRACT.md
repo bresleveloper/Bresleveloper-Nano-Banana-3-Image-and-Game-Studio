@@ -135,7 +135,8 @@ store.state = {
                      at 30 the back sheets of an opened fan shrink to a fraction of the front ones;
                      at 16 they stay close in size, as in the owner's reference picture. */, spin: false, showSheets: true, showLabels: true, stageTheme: 'light' /* |'dark' */ },
   busy: null /* | { label, done?, total? } */, spend: 0 /* $ this session */,
-  caps: { openrouter: false, gemini: false, ffmpeg: false }
+  caps: { openrouter: false, gemini: false, ffmpeg: false,
+          envKey: false, browserKey: false, direct: false /* 15 Dec, docs/KEY.md §5: openrouter = envKey || browserKey */ }
 }
 ```
 
@@ -207,12 +208,15 @@ export function mountShell(ctx)     // builds every panel into index.html's cont
 openFilePicker()                    openFiles(files)                 addLayerFiles(files)
 loadDemo()                          newFromDataURL(dataURL, name)
 showGenerate() showSplit() showRebuild() showVideo() showShortcuts()
+showKey()  keyInfo() → { stored, envKey, direct }  saveKey(key) → Promise<{ stored }>  forgetKey()  checkKey(key?) → Promise<{ ok, source, label, limit, limitRemaining, usage, isFreeTier }>   // docs/KEY.md §5
+showSamples()  listSamples() → [{ id, name, note, file, thumb }]  openSample(id) → Promise<void>   // docs/SAMPLES.md §2
 generate({ prompt, aspect, size, signal })            → Promise<void>          // opens the result as the document; `signal` (14 Dec) = the dialog's Stop, as in split
 detectParts()                                         → Promise<[{name, description}]>
-split({ parts, size, cutout, onProgress, signal })    → Promise<{ layers: number, cost: number, failed: string[], plateFailed: boolean, stopped: string | null }>
+split({ parts, size, cutout, onProgress, signal })    → Promise<{ layers: number, cost: number, failed: string[], failedIdx: number[], plateFailed: boolean, stopped: string | null }>
 splitRetry({ onProgress, signal })                    → same shape; asks again only for the pieces that failed (MAIN.md §3, NB3.md §3.2 items 9–13)
 changeSheet()                                         → [{ id, name, what }]   // 14 Dec: was a string; shown read-only, never sent (NB3.md §3.3 amendment)
 bringBack()                                           → Promise<void>          // swaps in the stashed 'previous' picture (MAIN.md §2)
+// doc.meta.baseIds (feature K): ids of the layers a document started with; set by replaceDocument / session restore when absent, extended (union) by split and splitRetry; saved with the session and the project file.
 flatPreview(maxSide = 640)                            → Promise<dataURL>
 rebuild({ extra, size, signal })                      → Promise<{ before: dataURL, after: dataURL, cost: number }>   // 14 Dec: no `sheet` — the pipeline builds the words from the document
   // size '1K' | '2K' | '4K', as in generate and split. The three dialogs share ONE remembered
@@ -232,12 +236,12 @@ saveDataURL(dataURL, filename)                        // downloads a picture the
 `exportVideo`: `move` = `'turntable'|'open'|'openTurn'`, `seconds` = 4|6|8|12, `size` = `{ w, h }`,
 `onProgress({ frame, total })`. `url` plays in a `<video>`; `file` is the path on disk.
 
-Dialogs: `mountShell` returns `dialogs = { generate, split, rebuild, video, shortcuts, log }`,
+Dialogs: `mountShell` returns `dialogs = { generate, split, rebuild, video, shortcuts, log, key, samples }`,
 each `{ open(), close() }`. The top bar never opens a dialog itself: it calls
 `actions.showGenerate()` etc., and `main.js` implements those as `dialogs.generate.open()`.
 
 Split results: the pipeline retries a failed part once by itself. `actions.split` resolves when
-at least one part was cut out (`{ layers, cost, failed: [names] }`) — the dialog then closes,
+at least one part was cut out (`{ layers, cost, failed: [names], failedIdx: [indexes into the named parts] }`; rows and retries go by `failedIdx`, FIX-B) — the dialog then closes,
 or, when `failed` is not empty, stays on its progress list with a `Close` button so the
 failures can be read. It rejects (an `Error` with a sentence) when nothing could be cut out or
 the run was stopped — the dialog shows the sentence and `Try again`, which returns to the
@@ -299,12 +303,14 @@ export function keyOut(canvas, key, opts)                // → RGBA canvas
 export const ASPECTS, PRICE
 export function closestAspect(w, h)
 export function estimate(kind, { size, parts })                                     // $ for 'generate'|'detect'|'split'|'rebuild'
-export function changeSheet(doc)
-export async function generateDoc({ prompt, aspect, size })                         // → {doc, cost}
+export function changeSheet(doc)                                                    // → [{ id, name, what }] (user's eyes only)
+export function promptSheet(doc)                                                    // → names-only lines for the model
+export function rebuildPrompt(doc, extra)
+export async function generateDoc({ prompt, aspect, size, signal })                 // → {doc, cost}
 export async function detectParts(pictureCanvas)                                    // → {parts, background, cost}
-export async function splitPicture(pictureCanvas, frame, { parts, size, cutout, onProgress, signal })
-                                                                                    // → {layers: Layer[], cost, failed: [names], mode: 'alpha'|'key'}
-export async function rebuildPicture(flatCanvas, { sheet, extra, size })            // → {image: dataURL, cost}
+export async function splitPicture(pictureCanvas, frame, { parts, size, cutout, onProgress, signal, only })
+                                                                                    // → {layers: Layer[], pieces: {plate, cuts}, cost, failed: [names], failedIdx: number[], plateFailed, mode: 'alpha'|'key', stopped: sentence|null}
+export async function rebuildPicture(flatCanvas, { doc, extra, size, signal })     // → {image: dataURL, cost}
 ```
 
 ### 7.4 `js/main.js` (S5)

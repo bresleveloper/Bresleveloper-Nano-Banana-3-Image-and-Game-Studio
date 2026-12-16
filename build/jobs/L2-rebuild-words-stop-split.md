@@ -8,9 +8,10 @@ numbers in the plan are a little off (search by function name). The interface ha
 (U2) in parallel: do not touch `app/js/ui/*`, `app/css/*`, `app/dev/*` or any `S2-*` check.
 
 ## Files that are yours (edit only these)
-`app/js/nb3/api.js`, `app/js/nb3/pipeline.js`, `app/js/main.js`, `app/js/store.js` (only if you need a new store function),
+`app/js/nb3/pipeline.js`, `app/js/main.js`, `app/js/store.js` (only if you need a new store function),
 `build/checks/S3-run.mjs`, `build/checks/S5-run.mjs`, `build/checks/S5-lib.mjs`, `build/checks/S5-sizes.mjs`,
 `docs/NB3.md`, `docs/MAIN.md`, `docs/CONTRACT.md`.
+15 Dec: `app/js/nb3/api.js` is no longer yours: job KEY-S already made `requestImage` take `signal` and reject `Stopped.` (no `status`) — read it, use it; anything missing goes to "Needs from the owner of api.js". `api.js` also adds the `X-OpenRouter-Key` header (`docs/KEY.md`).
 Earlier work already in the files (do not undo it): the lens is 16, `PRICE` is `{ '1K': 0.05, '2K': 0.07, '4K': 0.135, detect: 0.002 }`,
 `nameFromPrompt` and `tidyPartNames` exist, the store's default `caps` holds `previous: null`, the Rebuild dialog (U1) already calls
 `actions.rebuild({ extra, size, signal })` and reads `actions.changeSheet()` as an array of `{ id, name, what }`.
@@ -28,6 +29,7 @@ Earlier work already in the files (do not undo it): the lens is 16, `PRICE` is `
   `{ spent }` (the same events as feature H1 emits; `stopped` is the new state).
 
 ## Do
+0. (15 Dec) `S5-run.mjs` check 10.12 still reads the old `#modalRoot textarea` of the Rebuild dialog; U1 replaced it with the read-only list `<ul class="changes">` (rows `.changes__row` with `.changes__name` and `.changes__what`). Rewrite 10.12 and anything after it in section 10 for the list (that section stopped at 10.12 in L1's run, so the rest of it has not run since: expect more to fix there). L1 left `S5-run` at 319 passed, 1 failed (`build/reports/L1.md`).
 1. **C1 + C2** as the plan says. Keep `SCALE_TOLERANCE`, `pct`, `layerChanges`. `rebuildPicture({ doc, extra = '', size = '1K', signal })`.
 2. **F, logic half** as the plan says (api.js `requestImage` takes `signal`; `generateDoc`, `rebuildPicture`, and `splitPicture`'s `ask`
    pass it on; main.js toast and re-throw).

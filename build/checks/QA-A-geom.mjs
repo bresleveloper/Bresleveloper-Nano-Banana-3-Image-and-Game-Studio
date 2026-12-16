@@ -3,8 +3,8 @@
 //   node QA-A-geom.mjs [windowIndex ...]      (default: all four windows)
 import { ensureServer, openPage, openOut, say, j, installOpenHelper, SHAPES, resize, OVER_STAGE, round, writeFileSync, join, ASSETS } from './QA-A-lib.mjs';
 
-const WINDOWS = [[1040, 700], [1280, 720], [1440, 900], [1920, 1080]];
-const COUNTS = [1, 2, 3, 5, 8, 13, 20, 30];
+const WINDOWS = [[1024, 700], [1280, 720], [1440, 900], [1536, 730], [1920, 1080]];
+const COUNTS = [1, 2, 3, 5, 8, 13, 20, 40];
 const STRETCHES = [0, 0.3, 0.6, 0.8, 1];
 const VIEWS = [
   ['front', 0, 0, 0], ['threeQuarter', -14, -38, 0], ['right', 0, -90, 0], ['top', -90, 0, 0], ['back', 0, 180, 0], ['left', 0, 90, 0], ['bottom', 90, 0, 0],

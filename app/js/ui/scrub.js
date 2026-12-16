@@ -108,7 +108,9 @@ export function createScrub({
   function parse(text) {
     const s = String(text).trim().replace(/−/g, '-').replace(',', '.');
     const m = s.match(/^[+-]?(\d+\.?\d*|\.\d+)/);
-    return m ? Number(m[0]) : null;
+    // Text with no number, or digits so many that Number() gives Infinity, is refused: the field keeps its value.
+    const n = m ? Number(m[0]) : NaN;
+    return Number.isFinite(n) ? n : null;
   }
 
   function startEdit(initial) {

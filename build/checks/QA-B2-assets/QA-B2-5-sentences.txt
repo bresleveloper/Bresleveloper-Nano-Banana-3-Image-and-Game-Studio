@@ -1,0 +1,9 @@
+## spend dialog pages: none
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/sent-spend-pages.png
+   video item: {"x":1060.4140625,"y":242,"tip":"ffmpeg was not found on this PC, so video is off."}
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/sent-video-tip-pages.png
+GUARD pages: {"paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0}
+## spend dialog server: none
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/sent-spend-server.png
+GUARD server: {"paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0}
+calls.jsonl before 14 after 14

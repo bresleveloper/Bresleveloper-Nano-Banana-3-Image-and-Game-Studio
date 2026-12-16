@@ -1,0 +1,19 @@
+ok   model: T0 frozen identity, makeLayer defaults
+ok   model: serializeDoc drops runtime fields
+ok   setDoc: emits doc + history, clears state
+ok   select / hover / tool: events, no-op when unchanged
+ok   setView: merge, clamp, source
+ok   updateLayer: live gesture commits ONE undo step
+ok   updateLayer: props emit layers, unknown id false
+ok   undo commits a dangling live gesture first
+ok   reorder / remove / add / duplicate / solo are undoable
+ok   replaceLayers is undoable and keeps old layer objects
+ok   a new edit clears redo; a throwing listener does not break others
+ok   busy / spend / caps
+ok   caps: the key flags default to false and merge (docs/KEY.md section 5)
+
+13 passed
+
+real	0m0.038s
+user	0m0.024s
+sys	0m0.013s

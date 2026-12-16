@@ -1,0 +1,5 @@
+demo-names-off /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/ref-demo-names-off.png
+demo-names-on /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/ref-demo-names-on.png
+sea-names-off /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/ref-sea-names-off.png
+GUARD ref: {"paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0}
+calls.jsonl before 14 after 14

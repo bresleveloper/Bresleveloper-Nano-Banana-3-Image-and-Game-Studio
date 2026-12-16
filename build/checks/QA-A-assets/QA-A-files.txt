@@ -1,0 +1,59 @@
+
+== N1: good files
+PASS N1 PNG 600x400 with a transparent edge: {"layers":1,"frame":{"w":600,"h":400},"toasts":["info:Opened Good"]}
+PASS N1 JPG 640x360: {"layers":1,"frame":{"w":640,"h":360},"toasts":["info:Opened Good"]}
+PASS N1 WebP 500x500: {"layers":1,"frame":{"w":500,"h":500},"toasts":["info:Opened Good"]}
+PASS N1 flat SVG (one rect, one circle): {"layers":2,"frame":{"w":400,"h":300},"toasts":["info:Opened Flat"]}
+PASS N1 layered SVG (the demo, 13 layers): {"layers":13,"frame":{"w":1600,"h":1000},"toasts":["info:Opened Layered"]}
+PASS N1 three PNG files at once: {"layers":3,"frame":{"w":320,"h":200},"toasts":["info:Opened P1"]}
+PASS N1 .nb3.json project: {"layers":3,"frame":{"w":320,"h":200},"projectBytes":168200}
+
+== N2: bad files
+PASS N2 0 bytes, a.png: {"sentence":["This picture could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 0 bytes, a.svg: {"sentence":["This SVG could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 0 bytes, a.nb3.json: {"sentence":["This project file could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 0 bytes, a.jpg without a type: {"sentence":["This picture could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 text named .png: {"sentence":["This picture could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 text named .jpg: {"sentence":["This picture could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 text named .webp: {"sentence":["This picture could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 text named .svg: {"sentence":["This SVG could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 text named .json: {"sentence":["This project file could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 a .txt file: {"sentence":["This file could not be read as a picture, an SVG or a project."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 a .exe file: {"sentence":["This file could not be read as a picture, an SVG or a project."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+FAIL N2 PNG cut in half: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+FAIL N2 JPG with a PNG name: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+FAIL N2 SVG with no size and no viewBox: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+FAIL N2 SVG with a zero viewBox: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 SVG with a huge size (1e9 x 1e9): {"sentence":["This SVG has nothing visible to show."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: valid JSON that is not a project: {"sentence":["This is not an NB3 Studio project."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: JSON array: {"sentence":["This is not an NB3 Studio project."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: cut in half: {"sentence":["This project file could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: newer version: {"sentence":["This project was saved by a newer NB3 Studio. Update the studio to open it."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+FAIL N2 project: no layers: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: frame 0x0: {"sentence":["This project file is damaged."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: layer picture is not a picture: {"sentence":["This project file is damaged: a layer picture cannot be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+FAIL N2 project: hostile transform values (1e999, null, strings, 0 and negative scale): {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+FAIL N2 project: layer name that is 100000 characters: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+FAIL N2 SVG with script, event attributes, foreignObject and outside links: {"pwned":"undefined","requestsToOutside":[],"domScripts":1,"domHandlers":0,"markupKeepsScriptText":false,"opened":1,"toasts":[{"kind":"error","text":"This SVG could not be drawn."}]}
+PASS N2 8000x6000 PNG (48 megapixels): {"fileBytes":914369,"layers":1,"frame":{"w":4096,"h":3072},"toasts":["Opened Big"],"seconds":2.1,"jsHeapMB":9,"errors":[]}
+PASS N2 16000x16000 PNG (256 megapixels, over the browser canvas limit in most builds): {"fileBytes":4783168,"layers":1,"frame":{"w":4096,"h":4096},"toasts":["Opened Big"],"seconds":8.4,"jsHeapMB":15,"errors":[]}
+
+== N3: exports open again and equal what was saved
+opened for the export tests: 13 layers, frame {"w":1600,"h":1000}
+FAIL N3 project .nb3.json reopened: 13 layers; 12 differences (names, kinds, visible, locked, box, all nine transform numbers, every layer's pixels): layer 1 "Sun": pixels 924x923:44576791 -> 924x923:472755566 | layer 2 "Clouds": pixels 1923x376:1306563002 -> 1923x376:590305220 | layer 3 "שכבה בעברית": pixels 2048x245:2353410933 -> 2048x245:4249742458
+FAIL N3 layered SVG export reopened: paper-theatre-20261215-130413.svg 57576 bytes; layers 13 -> 13; 5 differences: box.x 2 Clouds: 58.59 -> 0 | box.y 2 Clouds: 245.31 -> 68.23 | box.w 2 Clouds: 1502.34 -> 1600 | box.h 2 Clouds: 294.01 -> 581.51 | t.x 2 Clouds: 41 -> 0; flat preview hash before 512x320:1276926254 after 512x320:1766021246 (differs)
+PASS N3 flat PNG export reopened: {"name":"paper-theatre-20261215-130421.png","size":875669,"w":1600,"h":1000,"layers":1,"frame":{"w":1600,"h":1000},"sameHash":true,"toasts":[{"kind":"info","text":"Opened Paper theatre 20261215 130421"}]}
+PASS N3 one-layer PNG export equals the layer: {"name":"far-hills.png","size":74773,"want":"2048x245:2353410933","got":"2048x245:2353410933","same":true,"layers":1,"frame":{"w":2048,"h":245}}
+PASS N3 view PNG export has the stage size at 2x: {"name":"paper-theatre-20261215-130431.png","size":1490847,"w":2232,"h":1664,"canvasCss":[1116,832]}
+
+== N4: every sample opens, survives a reload, exports as a project and opens again equal
+FAIL N4 sample paper-theatre: 13 layers, frame {"w":1600,"h":1000}; open errors 0; after reload 12 differences (layer 1 "Sun": pixels 924x923:44576791 -> 924x923:472755566 | layer 2 "Clouds": pixels 1923x376:1306563002 -> 1923x376:590305220); project export reopened 0 differences; 7.1 s
+PASS N4 sample lighthouse-layers: 4 layers, frame {"w":1152,"h":864}; open errors 0; after reload 0 differences; project export reopened 0 differences; 5.8 s
+PASS N4 sample lighthouse-flat: 1 layers, frame {"w":1152,"h":864}; open errors 0; after reload 0 differences; project export reopened 0 differences; 4.8 s
+FAIL N4 sample night-city: 11 layers, frame {"w":1600,"h":1000}; open errors 0; after reload 10 differences (layer 1 "Stars": pixels 1991x599:3409343060 -> 1991x599:3652103303 | layer 2 "Moon": pixels 570x571:3499119247 -> 570x571:1830192403); project export reopened 0 differences; 7.3 s
+FAIL N4 sample under-the-sea: 11 layers, frame {"w":1600,"h":1000}; open errors 0; after reload 10 differences (layer 1 "Light rays": pixels 1972x974:764291596 -> 1972x974:629613135 | layer 2 "Far reef": pixels 2048x464:2691150246 -> 2048x464:496263575); project export reopened 0 differences; 9 s
+FAIL N4 sample desert-caravan: 11 layers, frame {"w":1600,"h":1000}; open errors 0; after reload 10 differences (layer 1 "Sun": pixels 1077x1077:3791107376 -> 1077x1077:225244645 | layer 2 "Clouds": pixels 1923x293:1524829071 -> 1923x293:2924840023); project export reopened 0 differences; 7.5 s
+
+urls outside this server: []
+RESULT: 32 passed, 14 failed; console errors []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

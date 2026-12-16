@@ -1,0 +1,9 @@
+baseline: heap 5 MB, {"dom":489,"geometries":14,"textures":13,"programs":3,"layers":13,"listeners":0}
+PASS A3 a lost WebGL context comes back: lost: true; picture while lost different (28438 vs 245354 chars); after restore still lost: false; picture after restore equals the one before; a drag after the restore turned the view: true; handler in app: none (three.js restores by itself)
+PASS A4 a reload restores the session: identical (13 layers, view stretch 0.5, theme dark)
+PASS A4b a second reload restores it again: identical
+FAIL A4c an edit made just before a reload is kept: layer 1 x after the reload: 0
+PASS A5 400 digits typed into the X field, then a reload: right after typing {"rot":{"x":null,"y":-30,"z":5},"fields":["NaN","−30","5"]}; after the reload {"rot":{"x":0,"y":0,"z":0},"fields":["0","0","0"],"ready":"1","layers":13}
+
+RESULT: 4 passed, 1 failed; console errors []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

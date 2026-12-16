@@ -12,13 +12,14 @@ const candidates = [
   'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  '/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome',
 ].filter(Boolean);
 const exe = candidates.find((p) => existsSync(p));
 if (!exe) { console.error('NO_BROWSER'); process.exit(2); }
 
 const [mode, url, a3, a4, a5, a6] = process.argv.slice(2);
 const profile = mkdtempSync(join(tmpdir(), 'nb3-shot-'));
-const common = ['--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
+const common = ['--headless=new', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--no-first-run', '--no-default-browser-check', '--disable-extensions',
   '--hide-scrollbars', '--mute-audio', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader',
   '--force-device-scale-factor=1', `--user-data-dir=${profile}`];
 let args;

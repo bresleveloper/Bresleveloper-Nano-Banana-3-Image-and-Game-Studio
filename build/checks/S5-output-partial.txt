@@ -1,0 +1,26 @@
+S5-run: server http://127.0.0.1:4577, status {"ok":true,"version":2,"openrouter":false,"openrouterEnv":false,"keyHeader":"X-OpenRouter-Key","gemini":false,"ffmpeg":true,"imageModel":"google/gemini-nano-banana-3","detectModel":"google/gemini-3.5-flash-lite"}, calls.jsonl lines before: 14
+
+== 22. FIX-B: Stop during a split says the finished parts were not kept (B4) ==
+PASS 22.1 B4: Stop after one part was cut out: split rejects "Stopped." with no status, one part had finished
+     got:  {"ok":false,"message":"Stopped.","status":null,"events":["0:waiting","1:waiting","2:waiting","background:waiting","background:working","0:working","background:done","0:done","1:stopped","2:stopped"]}
+     want: Stopped., status null, a part done first
+FAIL 22.2 B4: the toast says the finished parts were not kept and the call may still be charged (the new sentence, not a red error)
+     got:  ["Picture ready · $0.05","Stopped. The call that was running may still be charged."]
+     want: "Stopped. Parts already made were not kept, and the call that was running may still be charged."
+PASS 22.3 B4: no layers were added (the picture is the one before), the busy chip is gone
+     got:  {"same":true,"busy":null}
+     want: same picture, busy null
+PASS 22.4 B4: the money for the calls that finished is counted in the spend
+     got:  {"spent":0.1,"sent":2}
+     want: spend grew; at least 2 requests were sent
+PASS 22 no console error during this section
+     got:  []
+     want: []
+PASS no paid call reached the server (logs/calls.jsonl did not grow)
+     got:  14 lines
+     want: 14 lines
+PASS zero console errors across the whole run
+     got:  []
+     want: []
+
+RESULT: 6 passed, 1 failed

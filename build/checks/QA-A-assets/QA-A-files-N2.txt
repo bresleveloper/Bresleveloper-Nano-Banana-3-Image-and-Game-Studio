@@ -1,0 +1,34 @@
+
+== N2: bad files
+PASS N2 0 bytes, a.png: {"sentence":["This picture could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":2,"doc":true}}
+PASS N2 0 bytes, a.svg: {"sentence":["This SVG could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 0 bytes, a.nb3.json: {"sentence":["This project file could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 0 bytes, a.jpg without a type: {"sentence":["This picture could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 text named .png: {"sentence":["This picture could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 text named .jpg: {"sentence":["This picture could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 text named .webp: {"sentence":["This picture could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 text named .svg: {"sentence":["This SVG could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 text named .json: {"sentence":["This project file could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 a .txt file: {"sentence":["This file could not be read as a picture, an SVG or a project."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 a .exe file: {"sentence":["This file could not be read as a picture, an SVG or a project."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 PNG cut in half [may open: judged on no crash]: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 JPG with a PNG name [may open: judged on no crash]: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 SVG with no size and no viewBox [may open: judged on no crash]: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 SVG with a zero viewBox [may open: judged on no crash]: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 SVG with a huge size (1e9 x 1e9): {"sentence":["This SVG has nothing visible to show."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: valid JSON that is not a project: {"sentence":["This is not an NB3 Studio project."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: JSON array: {"sentence":["This is not an NB3 Studio project."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: cut in half: {"sentence":["This project file could not be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: newer version: {"sentence":["This project was saved by a newer NB3 Studio. Update the studio to open it."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: no layers [may open: judged on no crash]: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: frame 0x0: {"sentence":["This project file is damaged."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: layer picture is not a picture: {"sentence":["This project file is damaged: a layer picture cannot be read."],"opened":false,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: hostile transform values (1e999, null, strings, 0 and negative scale) [may open: judged on no crash]: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 project: layer name that is 100000 characters [may open: judged on no crash]: {"sentence":[],"opened":true,"busy":null,"uncaught":[],"alive":{"busy":null,"toastsOpen":3,"doc":true}}
+PASS N2 SVG with script, event attributes, foreignObject and outside links: {"pwned":"undefined","requestsToOutside":[],"domScripts":1,"domHandlers":0,"markupKeepsScriptText":false,"opened":1,"toasts":[{"kind":"error","text":"This SVG could not be drawn."}]}
+PASS N2 8000x6000 PNG (48 megapixels): {"fileBytes":914369,"layers":1,"frame":{"w":4096,"h":3072},"toasts":["Opened Big"],"seconds":2.8,"jsHeapMB":9,"errors":[]}
+PASS N2 16000x16000 PNG (256 megapixels, over the browser canvas limit in most builds): {"fileBytes":4783168,"layers":1,"frame":{"w":4096,"h":4096},"toasts":["Opened Big"],"seconds":13.3,"jsHeapMB":15,"errors":[]}
+
+urls outside this server: []
+RESULT: 28 passed, 0 failed; console errors []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

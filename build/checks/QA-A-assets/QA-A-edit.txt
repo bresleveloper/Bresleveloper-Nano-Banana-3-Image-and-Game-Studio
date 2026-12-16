@@ -1,0 +1,24 @@
+E1 edits: reorder hide delete move hide scale reorder(refused) delete delete lock rotate move lock rotate rotate rename rename rename lock duplicate lock duplicate hide rename lock delete scale move delete hide
+E1 states that differ from the one before: 29 of 30
+PASS E1a thirty edits (29 effective) undone give the first document back: 29 undos done, 0 steps differed from the recorded state; first document differs in 0 places; canUndo now false
+PASS E1b thirty redos give the last document back: 29 redos done, 0 steps differed; last document differs in 0 places; canRedo now false
+PASS E1c every layer still has its picture after the undo/redo round: 5 of 5 layers have a bitmap
+PASS E2 gizmo move drag (handle Y): changed; Ctrl+Z gives the before back exactly: true; Ctrl+Y gives the after back exactly: true
+PASS E2 gizmo rotate drag (handle XYZE): changed; Ctrl+Z gives the before back exactly: true; Ctrl+Y gives the after back exactly: true
+PASS E2 gizmo scale drag (handle X): changed; Ctrl+Z gives the before back exactly: true; Ctrl+Y gives the after back exactly: true
+inspector rows: ["Position:2","Depth:1","Rotation:3","Scale:2","Opacity:1"]
+PASS E2 inspector Position X typed 37: changed; Ctrl+Z gives the before back exactly: true; Ctrl+Y gives the after back exactly: true
+PASS E2 inspector Position Y typed -22: changed; Ctrl+Z gives the before back exactly: true; Ctrl+Y gives the after back exactly: true
+PASS E2 inspector Scale W typed 150: changed; Ctrl+Z gives the before back exactly: true; Ctrl+Y gives the after back exactly: true
+PASS E2 F2 rename to a Hebrew name: changed; Ctrl+Z gives the before back exactly: true; Ctrl+Y gives the after back exactly: true
+PASS E2 H hides the layer: changed; Ctrl+Z gives the before back exactly: true; Ctrl+Y gives the after back exactly: true
+PASS E2 L locks the layer: changed; Ctrl+Z gives the before back exactly: true; Ctrl+Y gives the after back exactly: true
+PASS E2 Ctrl+D duplicates the layer: changed; Ctrl+Z gives the before back exactly: true; Ctrl+Y gives the after back exactly: true
+PASS E2 Delete removes the selected layer: changed; Ctrl+Z gives the before back exactly: true; Ctrl+Y gives the after back exactly: true
+PASS E2 drag a layer row in the list to a new place: changed; Ctrl+Z gives the before back exactly: true; Ctrl+Y gives the after back exactly: true
+PASS E2 all hand edits undone in a row give the opening document back: 13 Ctrl+Z presses; 0 differences
+PASS E2 all hand edits redone in a row give the last document back: 13 Ctrl+Y presses
+FAIL E3 junk typed into inspector fields: 45 entries; 2 left the layer or its fields not finite: pos X <- "99999999..(400)": t={"x":null,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1} fields=["Infinity","0","0","0","0","0","100","100","100"] || pos Y <- "99999999..(400)": t={"x":12,"y":null,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1} fields=["12","Infinity","0","0","0","0","100","100","100"]
+
+RESULT: 17 passed, 1 failed; console errors []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

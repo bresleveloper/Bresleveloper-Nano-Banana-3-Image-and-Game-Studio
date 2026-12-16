@@ -5,3 +5,6 @@
 .claude/settings.local.json
 Thumbs.db
 desktop.ini
+
+# check lock (machine-local)
+build/.checklock/

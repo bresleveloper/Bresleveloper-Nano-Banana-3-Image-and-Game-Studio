@@ -12,7 +12,7 @@ PASS A11 a click on the percent field opens it for typing
 PASS A12 typing 65 and Enter sets 65 %  [stretch 0.65]
 PASS A13 Esc while typing cancels  [stretch 0.65]
 PASS A14 the "Flat" button animates to 0 %  [actions.animateStretch calls: [0]]
-PASS A15 the "All the way" button animates to 100 %  [stretch 0.9999927742900406]
+PASS A15 the "All the way" button animates to 100 %  [stretch 0.9990444140499274]
 PASS A16 the dock has no Depth | Grid switch: its words are Flat, All the way, Views  [["Flat","All the way","Views"]]
 PASS A17 nothing in the whole group wrote view.arrangement  [0 events]
 PASS A18 of the eleven ticks ten are 5 px at 28 % white and one is 8 px at 55 % white  [[{"h":8,"bg":"rgba(255, 255, 255, 0.55)","cx":466.265625}]]
@@ -103,20 +103,20 @@ PASS E6 keys pressed with a dialog open never reach window handlers  [seen: []]
 PASS E7 Esc closes the dialog and clears has-modal
 PASS E8 and the focus goes back to the Generate button  [focus generate]
 PASS E9 control: the same keys DO reach window handlers once it is closed  [seen: ["1","f"]]
-PASS E10 Ctrl+Enter submits: actions.generate() called once  [[[{"prompt":"A lighthouse","aspect":"1:1","size":"1K"}]]]
+PASS E10 Ctrl+Enter submits: actions.generate() called once  [[[{"prompt":"A lighthouse","aspect":"1:1","size":"1K","signal":"[signal]"}]]]
 PASS E11 while it runs the close cross is hidden
 PASS E12 and Esc does not close a running call
 PASS E13 the dialog closes by itself when the call finishes
 PASS E14 the ? button opens Shortcuts
 PASS E15 a click on the dimmed backdrop closes it
 PASS E16a after removing a row the focus moves to the part that took its place (not lost to the page)
-PASS E16 removing a part updates the count and the cost line  [5 -> 4 parts; "6 calls, about $0.27." -> "5 calls, about $0.23."]
+PASS E16 removing a part updates the count and the cost line  [5 -> 4 parts; "6 calls, about $0.30." -> "5 calls, about $0.25."]
 PASS E16b with the focus on the page body, Tab brings it back into the dialog
 PASS E16c and a key pressed there does not reach the page behind the dialog  [seen: []]
 PASS E16d Esc closes the dialog even then
 PASS E17 dragging a part by its grip moves it down two places  [Title,Palm,Lanterns,Moon,Curtain -> Palm,Lanterns,Title,Moon,Curtain]
 PASS E18 Split shows one row per part plus the background, the first one working  [PalmCutting out… | LanternsWaiting]
-PASS E19 when it finishes the dialog closes and a toast reads "Split into 6 layers · $0.27" (6 calls at the 1K price, $0.045)  [Split into 6 layers · $0.27]
+PASS E19 when it finishes the dialog closes and a toast reads "Split into 6 layers · $0.30" (6 calls at the 1K price, $0.05)  [Split into 6 layers · $0.30]
 PASS E20 a run that is still going shows the progress list with a Stop button
 PASS E21 Stop returns to the form with the 5 parts and no error line  [parts 5]
 PASS F1 a tooltip waits (not shown at 150 ms) and then reads "Fit to the stage (F)"  [at 850 ms: Fit to the stage (F)]
@@ -148,8 +148,8 @@ PASS G2 1440x900: the cube tile lies wholly outside the stage, in the side panel
 PASS G 1280x720: only the tool rail and the dock can be hit over the picture (the cube is no longer a float)  [{"toolRail":881,"dock":6311}]
      rects at 1280x720 (left, top, w, h): {"toolRail":[22,304,46,160],"dock":[58,640,860,56],"orient":[993,92,96,96]}
 PASS G2 1280x720: the cube tile lies wholly outside the stage, in the side panel  [tile left 993, stage right 966]
-PASS G3 1440x900 with a layer selected: the layers list shows at least 4 whole rows above the inspector  [list 416 px = 8 whole rows of 44 px (8 rows in all); view panel 155, layers panel 460, inspector 237, side 852, top bar 48]
-PASS G3 1280x720 with a layer selected: the layers list shows at least 4 whole rows above the inspector  [list 236 px = 5 whole rows of 44 px (8 rows in all); view panel 155, layers panel 280, inspector 237, side 672, top bar 48]
+PASS G3 1440x900 with a layer selected: the layers list shows at least 4 whole rows above the inspector  [list 380 px = 8 whole rows of 44 px (8 rows in all); view panel 155, layers panel 424, inspector 273, side 852, top bar 48]
+PASS G3 1280x720 with a layer selected: the layers list shows at least 4 whole rows above the inspector  [list 200 px = 4 whole rows of 44 px (8 rows in all); view panel 155, layers panel 244, inspector 273, side 672, top bar 48]
 PASS G4 960x700 (side panel 264 px): the View block still holds the widest values (-179.9 degrees) with nothing clipped  [{"side":264,"tile":"96x96","fields":[{"w":127,"text":"−179.9","clipped":false},{"w":127,"text":"−179.9","clipped":false},{"w":127,"text":"−179.9","clipped":false}]}]
 PASS H1 dragging a file over the stage shows the veil "Drop to open" with the yellow dashed outline  [{"on":true,"text":"Drop to open","border":"rgb(255, 210, 63) dashed"}]
 PASS H2 dropping it calls actions.openFiles([S2-doc.png])  [[[["S2-doc.png"]]]]
@@ -160,14 +160,14 @@ PASS H6 dropping there calls actions.addLayerFiles (and not openFiles again)
 PASS H7 dragging plain text over the window shows no veil
 PASS H8 with a dialog open there is no veil and a drop opens nothing  [veil false, openFiles calls 1 -> 1]
 PASS I1 the real stage mounts in the shell's stageMount: its canvas fills it, 7 visible sheets, no page errors  [{"canvas":"1116x832","mount":"1116x832","n":7}]
-PASS I2 the cube tile in the View panel shows the real axis widget, drawn into the 84 x 84 canvas  [{"n":1139,"w":84,"h":84}]
-PASS I3 the stage's name tags are buttons styled by the shell's CSS: Archivo, all inside the stage  [7 tags, 5 shown: Sky, Curtain, Lanterns, Palm, Title]
+PASS I2 the cube tile in the View panel shows the real axis widget, drawn into the 84 x 84 canvas  [{"n":1105,"w":84,"h":84}]
+PASS I3 the stage's name tags are buttons styled by the shell's CSS: Archivo, all inside the stage  [7 tags, 7 shown: Sky, Moon, Curtain, Stage floor, Lanterns, Palm, Title]
 PASS I4 a mouse drag on the stage turns the deck and the three angle fields follow  [rot {"x":-10,"y":28,"z":0} -> {"x":-88.1,"y":71.3,"z":67.5}; fields -88.1,71.3,67.5]
 PASS I4b the stage reported it with source "stage"  [stage]
 PASS I5 typing X = 25 in the View panel turns the real deck to the same angles  [store {"x":25,"y":71.3,"z":67.5}, stage {"x":25,"y":71.3,"z":67.5}]
 PASS I5b and the numbers stay put afterwards (no echo loop between panel and stage)  [{"x":25,"y":71.3,"z":67.5}]
 PASS I6 the "Straight on" reset icon takes the real stage to 0, 0, 0 and the fields read it  [["0","0","0"]]
-PASS I7 a click on the +Y end of the cube (now in the View panel) looks down the Y axis (top view)  [tip {"x":1200,"y":115,"n":67}, rot {"x":-90,"y":0,"z":0}]
+PASS I7 a click on the +Y end of the cube (now in the View panel) looks down the Y axis (top view)  [tip {"x":1200,"y":115,"n":66}, rot {"x":-90,"y":0,"z":0}]
 PASS I8 a drag on the cube turns the deck  [{"x":0,"y":0,"z":0} -> {"x":-3.2,"y":10.7,"z":0.3}]
 PASS I8b and the three angle fields beside the cube follow that turn  [rot {"x":-3.2,"y":10.7,"z":0.3}; fields -3.2,10.7,0.3]
 PASS I9 a drag that starts on the dock or on the tool rail does not turn the deck  [{"x":-3.2,"y":10.7,"z":0.3} -> {"x":-3.2,"y":10.7,"z":0.3} -> {"x":-3.2,"y":10.7,"z":0.3}]
@@ -179,34 +179,34 @@ PASS I14 hovering a row in the layers list lights the sheet's name tag on the st
 PASS I15 Delete in the list removes the sheet from the real stage, Undo brings it back  [visible sheets 7 -> 6 -> 7]
 PASS I16 the wheel zooms the real stage and the Fit button brings it back  [zoom 1.43 -> 1.00]
 PASS I17 the one slider: to 60 % the deck pulls apart in depth, then the sheets slide out side by side  [depth range 1.02 / 3.30 / 0.00, width range 0.00 / 0.00 / 2.38 at 30 / 60 / 100 %]
-PASS I18 1440x900: over the real stage only the rail and the dock sit on top of the canvas; the canvas takes the pointer everywhere else  [canvas on top at 13536 of 14560 points]
-PASS I18b 1440x900 real stage, a layer selected: the layers list shows at least 4 whole rows above the inspector  [list 416 px = 8 whole rows of 44 px (8 rows in all); view panel 155, layers panel 460, inspector 237, side 852, top bar 48]
-PASS I18 1280x720: over the real stage only the rail and the dock sit on top of the canvas; the canvas takes the pointer everywhere else  [canvas on top at 8897 of 9840 points]
-PASS I18b 1280x720 real stage, a layer selected: the layers list shows at least 4 whole rows above the inspector  [list 236 px = 5 whole rows of 44 px (8 rows in all); view panel 155, layers panel 280, inspector 237, side 672, top bar 48]
+PASS I18 1440x900: over the real stage only the rail and the dock sit on top of the canvas; the canvas takes the pointer everywhere else  [canvas on top at 13495 of 14560 points]
+PASS I18b 1440x900 real stage, a layer selected: the layers list shows at least 4 whole rows above the inspector  [list 380 px = 8 whole rows of 44 px (8 rows in all); view panel 155, layers panel 424, inspector 273, side 852, top bar 48]
+PASS I18 1280x720: over the real stage only the rail and the dock sit on top of the canvas; the canvas takes the pointer everywhere else  [canvas on top at 8865 of 9840 points]
+PASS I18b 1280x720 real stage, a layer selected: the layers list shows at least 4 whole rows above the inspector  [list 200 px = 4 whole rows of 44 px (8 rows in all); view panel 155, layers panel 244, inspector 273, side 672, top bar 48]
 PASS I19 with no document the real stage draws nothing; "Load the demo" brings the deck in  [sheets 0 -> 7]
 PASS I20 the darkroom stage with the real deck loads without errors
 PASS J1 generate at 1K: the action call carries size 1K and the price line is the price of exactly that size  [line "One Nano Banana 3 call, about $0.05."; call size 1K; sizes that price line fits: 1K; expected $0.05]
 PASS J1b generate at 1K: the dialog opened on the size picked last time (1K), and the remembered size is now 1K  [opened on 1K, stored null]
 PASS J1 generate at 2K: the action call carries size 2K and the price line is the price of exactly that size  [line "One Nano Banana 3 call, about $0.07."; call size 2K; sizes that price line fits: 2K; expected $0.07]
 PASS J1b generate at 2K: the dialog opened on the size picked last time (1K), and the remembered size is now 2K  [opened on 1K, stored 2K]
-PASS J1 generate at 4K: the action call carries size 4K and the price line is the price of exactly that size  [line "One Nano Banana 3 call, about $0.13."; call size 4K; sizes that price line fits: 4K; expected $0.13]
+PASS J1 generate at 4K: the action call carries size 4K and the price line is the price of exactly that size  [line "One Nano Banana 3 call, about $0.14."; call size 4K; sizes that price line fits: 4K; expected $0.14]
 PASS J1b generate at 4K: the dialog opened on the size picked last time (2K), and the remembered size is now 4K  [opened on 2K, stored 4K]
-PASS J1 split at 1K: the action call carries size 1K and the price line is the price of exactly that size  [line "6 calls, about $0.27."; call size 1K; sizes that price line fits: 1K; expected $0.27]
+PASS J1 split at 1K: the action call carries size 1K and the price line is the price of exactly that size  [line "6 calls, about $0.30."; call size 1K; sizes that price line fits: 1K; expected $0.30]
 PASS J1b split at 1K: the dialog opened on the size picked last time (4K), and the remembered size is now 1K  [opened on 4K, stored 1K]
-PASS J1 split at 2K: the action call carries size 2K and the price line is the price of exactly that size  [line "6 calls, about $0.39."; call size 2K; sizes that price line fits: 2K; expected $0.39]
+PASS J1 split at 2K: the action call carries size 2K and the price line is the price of exactly that size  [line "6 calls, about $0.42."; call size 2K; sizes that price line fits: 2K; expected $0.42]
 PASS J1b split at 2K: the dialog opened on the size picked last time (1K), and the remembered size is now 2K  [opened on 1K, stored 2K]
-PASS J1 split at 4K: the action call carries size 4K and the price line is the price of exactly that size  [line "6 calls, about $0.78."; call size 4K; sizes that price line fits: 4K; expected $0.78]
+PASS J1 split at 4K: the action call carries size 4K and the price line is the price of exactly that size  [line "6 calls, about $0.81."; call size 4K; sizes that price line fits: 4K; expected $0.81]
 PASS J1b split at 4K: the dialog opened on the size picked last time (2K), and the remembered size is now 4K  [opened on 2K, stored 4K]
 PASS J1 rebuild at 1K: the action call carries size 1K and the price line is the price of exactly that size  [line "1 call, about $0.05. The result opens as a new picture."; call size 1K; sizes that price line fits: 1K; expected $0.05]
 PASS J1b rebuild at 1K: the dialog opened on the size picked last time (4K), and the remembered size is now 1K  [opened on 4K, stored 1K]
 PASS J1 rebuild at 2K: the action call carries size 2K and the price line is the price of exactly that size  [line "1 call, about $0.07. The result opens as a new picture."; call size 2K; sizes that price line fits: 2K; expected $0.07]
 PASS J1b rebuild at 2K: the dialog opened on the size picked last time (1K), and the remembered size is now 2K  [opened on 1K, stored 2K]
-PASS J1 rebuild at 4K: the action call carries size 4K and the price line is the price of exactly that size  [line "1 call, about $0.13. The result opens as a new picture."; call size 4K; sizes that price line fits: 4K; expected $0.13]
+PASS J1 rebuild at 4K: the action call carries size 4K and the price line is the price of exactly that size  [line "1 call, about $0.14. The result opens as a new picture."; call size 4K; sizes that price line fits: 4K; expected $0.14]
 PASS J1b rebuild at 4K: the dialog opened on the size picked last time (2K), and the remembered size is now 4K  [opened on 2K, stored 4K]
-PASS J2 with nothing remembered all three dialogs open on 1K  [{"generate":{"size":"1K","line":"One Nano Banana 3 call, about $0.05."},"split":{"size":"1K","line":"6 calls, about $0.27."},"rebuild":{"size":"1K","line":"1 call, about $0.05. The result opens as a new picture."}}]
-PASS J2b and their price lines read the 1K price ($0.045 a call, shown $0.05)  [["One Nano Banana 3 call, about $0.05.","6 calls, about $0.27.","1 call, about $0.05. The result opens as a new picture."]]
+PASS J2 with nothing remembered all three dialogs open on 1K  [{"generate":{"size":"1K","line":"One Nano Banana 3 call, about $0.05."},"split":{"size":"1K","line":"6 calls, about $0.30."},"rebuild":{"size":"1K","line":"1 call, about $0.05. The result opens as a new picture."}}]
+PASS J2b and their price lines read the 1K price ($0.05 a call)  [["One Nano Banana 3 call, about $0.05.","6 calls, about $0.30.","1 call, about $0.05. The result opens as a new picture."]]
 PASS J2c opening a dialog stores nothing (only a pick does)  [null]
-PASS J3 4K picked in Generate (and never submitted) is what Split and Rebuild open on  [{"split":"4K","rebuild":"4K","rebuildLine":"1 call, about $0.13. The result opens as a new picture."}]
+PASS J3 4K picked in Generate (and never submitted) is what Split and Rebuild open on  [{"split":"4K","rebuild":"4K","rebuildLine":"1 call, about $0.14. The result opens as a new picture."}]
 PASS J3b it is stored under localStorage "nb3.size"  [4K]
 PASS J3c after a reload of the page Generate still opens on 4K  [size 4K]
 PASS J4 a stored value that is not exactly 1K, 2K or 4K opens the dialog on 1K  [[["8K","1K"],["2k","1K"],["","1K"],[" 2K","1K"],["1k","1K"],["null","1K"],["2K\n","1K"],["4k","1K"],["x","1K"],["{\"size\":\"4K\"}","1K"],["4K ","1K"]]]
@@ -216,5 +216,135 @@ PASS J6 Rebuild has a Size control (1K 2K 4K) right under "Anything else?", in t
 PASS J6b and its price line follows Split's pattern: "1 call, about $0.05." then what happens to the result  [1 call, about $0.05. The result opens as a new picture.]
 PASS J7 while Generate runs its Size control is locked  [aria-disabled true]
 PASS J7b and while Rebuild runs its Size control is locked with the rest of the form  [aria-disabled true]
+PASS K1 with no key anywhere the Key button is the primary (accent) button
+PASS K2 the Key button (key icon and the word Key) sits left of the spend button  [key right edge 1338.0, spend left 1340.0]
+PASS K3 with no key the tip of Generate and Split is the new sentence
+PASS K4 the Key button opens the dialog "OpenRouter key" through actions.showKey
+PASS K5 the first focus is the password field "Paste a key"
+PASS K6 the field is type=password, autocomplete off, no spellcheck, dir ltr  [{"type":"password","ac":"off","sp":false,"dir":"ltr"}]
+PASS K7 default (server mode, no stored key, no .env key): the server line only, no "Saved key", no .env line
+PASS K8 Save and Check the key are off while the field is empty and no key is saved
+PASS K9 under Check the key: the free note
+PASS K10 the link to openrouter.ai/keys opens in a new tab with rel=noopener  [{"href":"https://openrouter.ai/keys","t":"_blank","rel":"noopener","text":"Get a key at openrouter.ai/keys"}]
+PASS K11 Show turns the field into plain text
+PASS K11b and Hide turns it back into a password field
+PASS K12 Enter saves what was typed; a bad key shows its sentence in the dialog and does not close it  [saveKey [["hunter2"]], banner That OpenRouter key does not look right. Paste it again.]
+PASS K12b a refused key changed nothing: the Key button is still primary
+PASS K13 typing again clears the banner
+PASS K14 Enter with a good key: saveKey gets the typed value and the dialog closes  [["sk-or-v1-abcdefghijklmnopqrstuvwxyz0123456789"]]
+PASS K15 the caps update: Key button plain, Generate enabled
+PASS K15b the focus goes back to the Key button
+PASS K16 Check the key: a busy line, then "Key works · label · $ left"; checkKey got the typed value  [busy Checking the key…, result Key works · My test key · $4.20 left]
+PASS K16b a check stores nothing and leaves the dialog open
+PASS K17 a key without a limit reads "no limit"  [Key works · My test key · no limit]
+PASS K18 a failed check shows the error sentence in the dialog  [OpenRouter refused this key.]
+PASS K19 Escape closes the dialog
+PASS K20 with a key saved in the browser the Key button is plain
+PASS K21 a stored key shows "Saved key: <masked>" and a Forget the key button  [Saved key: sk-or-v1-…a1b2]
+PASS K21b Check the key works on the saved key with an empty field
+PASS K22 Forget the key calls actions.forgetKey; the masked line goes away; the Key button turns primary again
+PASS K23 the .env line shows when the server has a key too
+PASS K24 in no-server mode the intro says the key goes straight to openrouter.ai
+PASS K25 at 1280 x 720 the dialog and everything in it stay inside the window and the sheet  [{"l":380,"t":142,"r":900,"b":578,"vw":1280,"vh":720,"out":[],"sw":520,"cw":520}]
+PASS K26 at 1280 x 720 the top bar (with Key and the Open chevron) does not overflow  [{"sw":1280,"cw":1280}]
+PASS K27 the empty state shows "Add your OpenRouter key" while no key is usable
+PASS K28 and it opens the key dialog
+PASS K29 with a key the button is not shown
+PASS K29b and Generate a picture carries no key tip
+PASS K30 the Open button still calls actions.openFilePicker
+PASS K31 the Open chevron opens a menu: Open a file… and Samples…  [["Open a file…Ctrl+O","Samples…"]]
+PASS K32 Samples… opens the Samples dialog through actions.showSamples
+PASS K33 a card calls actions.openSample with its id and the dialog closes  [[["paper-theatre"]]]
+PASS K34 Open a file… in the menu calls actions.openFilePicker
+PASS K35 the empty state button "Open a sample" opens the Samples dialog
+PASS K36 while busy the Open menu's "Samples…" item is disabled
+PASS K36b a click on the disabled "Samples…" opens nothing
+PASS K37 while busy every card of the Samples dialog is disabled  [["true","true"]]
+PASS K37b a click on a disabled card calls no action and keeps the dialog
+PASS K38 while busy the empty-state button "Open a sample" is disabled
+PASS K38b a click on it opens nothing
+PASS K39 with no job running the button is enabled again
+PASS L1 1440x900 the inspector's nine fields at their worst case: scrollWidth <= clientWidth for each, and each unit's box is clear of its number's  [PX "−9999" 102px; PY "−9999" 102px; Depth "−9999" 207px; RX "180" 66px; RY "180" 66px; RZ "180" 66px; Swidth "1000" 86px; Sheight "1000" 86px; Opacity "100" 207px]
+PASS L2 1440x900 the rows are Position (X, Y), Depth, Rotation, Scale, Opacity, and the inspector does not scroll sideways  [{"r":["Position:2","Depth:1","Rotation:3","Scale:2","Opacity:1"],"over":false}]
+PASS L3 1440 px wide: the row label sits beside its fields  [label above fields: false]
+PASS L1 1280x720 the inspector's nine fields at their worst case: scrollWidth <= clientWidth for each, and each unit's box is clear of its number's  [PX "−9999" 102px; PY "−9999" 102px; Depth "−9999" 207px; RX "180" 66px; RY "180" 66px; RZ "180" 66px; Swidth "1000" 86px; Sheight "1000" 86px; Opacity "100" 207px]
+PASS L2 1280x720 the rows are Position (X, Y), Depth, Rotation, Scale, Opacity, and the inspector does not scroll sideways  [{"r":["Position:2","Depth:1","Rotation:3","Scale:2","Opacity:1"],"over":false}]
+PASS L3 1280 px wide: the row label sits beside its fields  [label above fields: false]
+PASS L1 1040x700 the inspector's nine fields at their worst case: scrollWidth <= clientWidth for each, and each unit's box is clear of its number's  [PX "−9999" 102px; PY "−9999" 102px; Depth "−9999" 207px; RX "180" 66px; RY "180" 66px; RZ "180" 66px; Swidth "1000" 86px; Sheight "1000" 86px; Opacity "100" 207px]
+PASS L2 1040x700 the rows are Position (X, Y), Depth, Rotation, Scale, Opacity, and the inspector does not scroll sideways  [{"r":["Position:2","Depth:1","Rotation:3","Scale:2","Opacity:1"],"over":false}]
+PASS L3 1040 px wide: the row label sits beside its fields  [label above fields: false]
+PASS L1 900x700 the inspector's nine fields at their worst case: scrollWidth <= clientWidth for each, and each unit's box is clear of its number's  [PX "−9999" 116px; PY "−9999" 116px; Depth "−9999" 235px; RX "180" 76px; RY "180" 76px; RZ "180" 76px; Swidth "1000" 100px; Sheight "1000" 100px; Opacity "100" 235px]
+PASS L2 900x700 the rows are Position (X, Y), Depth, Rotation, Scale, Opacity, and the inspector does not scroll sideways  [{"r":["Position:2","Depth:1","Rotation:3","Scale:2","Opacity:1"],"over":false}]
+PASS L3 900 px wide: the row label sits above its fields  [label above fields: true]
+PASS L4 three entries from actions.changeSheet() make three rows, the empty sentence is hidden, and there is no textarea  [{"rows":3,"empty":true,"quiet":"Nano Banana 3 gets this picture and is told to keep every part where it is.","quietColor":"rgb(138, 144, 156)","text3":"#8A909C","inField":0}]
+PASS L5 under the list: "Nano Banana 3 gets this picture and is told to keep every part where it is."  ["Nano Banana 3 gets this picture and is told to keep every part where it is."]
+PASS L6 the first focus of the Rebuild dialog is "Anything else?"  [{"tag":"INPUT","cls":"input","inList":false}]
+PASS L7 a row: the name is dir=auto, one line, ellipsis; what it says wraps, in a quieter colour  [{"nameDir":"auto","nameWrap":"nowrap","nameOver":"ellipsis","whatDir":"auto","whatWrap":"normal","nameColor":"rgb(236, 237, 239)","whatColor":"rgb(168, 173, 183)"}]
+PASS L8 nothing in the list is a field, a button, editable or in the tab order  [{"inner":0,"tabIndex":-1,"editable":false}]
+PASS L8b twelve Tab presses through the dialog never land in the list  [BUTTON.seg__item > BUTTON.cancel > BUTTON.submit > BUTTON.iconbtn modal__close > INPUT.input > BUTTON.seg__item > BUTTON.cancel > BUTTON.submit > BUTTON.iconbtn modal__close > INPUT.input > BUTTON.seg__item > BUTTON.cancel]
+PASS L8c a click on a row and typing put nothing in the list and take no focus (the text went to "Anything else?", which kept the focus)  [{"inList":false,"extra":"zz"}]
+PASS L9 the mock actions.rebuild receives { extra, size, signal } and no sheet  [{"extra":"make it evening","size":"1K","signal":"[signal]"}]
+PASS L10 nine entries at 1280x720: the list is at most 168 px tall and scrolls, and the list, the buttons and the dialog stay inside the window  [{"rows":9,"scrolls":true,"h":168,"oy":"auto","sheet":[280,102,1000,618],"inWin":true,"listInSheet":true,"footInSheet":true,"noSideScroll":true}]
+PASS L11 a Hebrew layer name sits right to left, a Latin one left to right  [{"hebrew":"דקל על החוף","dir":"rtl","align":"start","latin":"ltr"}]
+PASS L12 an empty array shows "Nothing has moved yet. Rebuild will only redraw the picture." and no list  [{"rows":0,"listHidden":true,"empty":false,"quiet":true}]
+PASS L13 when actions.changeSheet() still answers the old string, the dialog shows the empty sentence and does not crash  [{"rows":0,"empty":false,"errors":0} (before 0)]
+PASS M1 Generate while running shows Stop in the footer (and no Cancel / Generate), the form is locked  [Stop]
+PASS M2 Stop in Generate returns to the form: the typed prompt is still there, no error banner, the buttons are back  [{"value":"A harbour at dusk with three boats","disabled":false,"msg":false,"status":false,"footer":"Cancel,Generate","aspect":1}]
+PASS M2b the stopped call was made once and nothing was added to the spend  [spend 0.42]
+PASS M2c pressing Generate again after a Stop works and the dialog closes when it is done
+PASS M3 Rebuild while running shows Stop in the footer  [Stop]
+PASS M4 Stop in Rebuild returns to the form: "Anything else?" still holds what was typed, no error banner  [{"extra":"make it evening","msg":false,"footer":"Cancel,Rebuild","disabled":false,"size":1}]
+PASS M5 with caps.previous set the way-back button is in the top bar
+PASS M6 it sits right after the document title (gap under 12 px, same line) and its tip is Bring back "<the previous picture's name>"  [title right 261.3, button left 263.3, tip Bring back "Paper theatre before"]
+PASS M7 a click calls actions.bringBack() once
+PASS M8 with caps.previous null the button is hidden
+PASS M9 and it shows again when caps.previous is a name again
+PASS M9b an empty string hides it too
+PASS M10 in the empty state (no document) the button is shown too  [{"x":153.453125,"y":10,"w":28,"h":28,"cx":167.453125,"cy":24}]
+PASS M10b and in the empty state without caps.previous it is hidden
+PASS M11 top bar at 1440x900 with a key: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps  [{"count":14,"scrollW":1440,"clientW":1440,"barRight":1440,"inside":true,"overlap":null,"clipped":[],"docW":95,"docEllipsis":false,"docText":13,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 with a key: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":95,"docEllipsis":false,"docText":13,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 without a key: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":95,"docEllipsis":false,"docText":13,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 with a key and a long name: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps, the name is cut with an ellipsis  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":280,"docEllipsis":true,"docText":112,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 without a key and a long name: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps, the name is cut with an ellipsis  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":280,"docEllipsis":true,"docText":112,"barH":48,"centreSpread":0}]
+PASS M11 top bar at 1280x720 with a key, a long name and a large spend: all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps, the name is cut with an ellipsis  [{"count":14,"scrollW":1280,"clientW":1280,"barRight":1280,"inside":true,"overlap":null,"clipped":[],"docW":280,"docEllipsis":true,"docText":112,"barH":48,"centreSpread":0}]
+PASS M12 renaming the long name at 1280x720 does not push the bar out  [{"scroll":1280,"client":1280,"input":true}]
+PASS M13 a part that failed reads Failed, the others Done, the list stays  [Done,Failed,Done,Done,Done,Done]
+PASS M13b the failed row carries its reason
+PASS M14 under the list: the note about failed parts and the price line for exactly 1 piece; no "finished parts" banner  [["Failed parts are missing from the layers until they are cut out.","1 call, about $0.05."]]
+PASS M15 buttons are Close and the primary "Try the failed parts again"  [Close,Try the failed parts again]
+PASS M16 the toast of a partial result reads "Split into 5 layers · $0.30 · 1 failed" (6 calls were made and billed)  [Split into 5 layers · $0.30 · 1 failed]
+PASS M17 retry: only the failed row works, the others stay Done, the footer holds Stop, the status reads "Cutting out 0 of 1…"  [Done,Cutting out…,Done,Done,Done,Done | Cutting out 0 of 1…]
+PASS M18 when the retry made everything the dialog closes (splitRetry called once)  [calls 1]
+PASS M18b and a toast "Added 1 layer · $0.05" says what the retry did
+PASS M19 a retry that fails again returns to the partial state with the same button and price  [Done,Failed,Done,Done,Done,Done]
+PASS M20 pressed a second time it asks again and the dialog closes when nothing is left (2 calls)
+PASS M21 Stop during a retry returns to the partial state, rows as before, no error  [Done,Failed,Done,Done,Done,Done | Close,Try the failed parts again]
+PASS M22 "Nothing to try again." shows as a banner and only Close is left  [Nothing to try again. | Failed parts are missing from the layers until they are cut out. | Close]
+PASS M16b two parts with the same name, the second fails: exactly one row reads Failed (the second), the twin stays Done  [Done,Failed,Done,Done,Done,Done]
+PASS M16c the price line is for exactly 1 piece  [["Failed parts are missing from the layers until they are cut out.","1 call, about $0.05."]]
+PASS M16d the retry works on exactly one row (the failed second one) and counts "Cutting out 0 of 1…", not two  [Done,Cutting out…,Done,Done,Done,Done | Cutting out 0 of 1…]
+PASS M23 a run stopped by the service: finished parts Done, the rest Stopped  [Done,Done,Stopped,Stopped,Stopped,Stopped]
+PASS M24 the banner is the service sentence followed by "The finished parts were kept."; the price line counts the 4 pieces left  [["OpenRouter says the credits are used up. The finished parts were kept.","4 calls, about $0.20."]]
+PASS M24b buttons are Close and "Try the failed parts again"
+PASS M25 the Stopped state is grey, not the red of Failed  [["rgb(168, 173, 183)","rgb(168, 173, 183)","rgb(168, 173, 183)",true]]
+PASS M26 when split rejects the banner with Close and Try again stays as it was  [Close,Try again]
+PASS N1x View X: 9 x 400 and Enter is refused; the field and the store keep their number  [field -10 -> -10, store -10 -> -10]
+PASS N1y View Y: 9 x 400 and Enter is refused; the field and the store keep their number  [field 28 -> 28, store 28 -> 28]
+PASS N1z View Z: 9 x 400 and Enter is refused; the field and the store keep their number  [field 0 -> 0, store 0 -> 0]
+PASS N1p Inspector Position X: 9 x 400 and Enter is refused; field, store and undo stack unchanged  [field 36 -> 36, t.x 36 -> 36, canUndo false -> false]
+PASS N3 a 100000-character name: the stage tag is at most 240 px wide, one line high, and its title holds the full name  [w 160.00001525878906, h 22 (one-word tag h 22), title length 100000, text length 100000]
+PASS N3b the stored name is not changed
+PASS N4 Generate opened by actions.showGenerate(): a wheel on the stage in the same frame and one 50 ms later leave the zoom alone  [zoom 1 -> 1 -> 1, has-modal true]
+PASS O1 D2 no-server mode: the greyed video item says "Video needs the studio running on your computer (node server.js)."  [{"tip":"Video needs the studio running on your computer (node server.js).","dis":"true"}]
+PASS O1b D2 no-server mode: the video tip has no "this PC", "ffmpeg" or Windows path  [{"tip":"Video needs the studio running on your computer (node server.js).","dis":"true"}]
+PASS O2 D2 server mode: the video tip keeps its wording  [{"tip":"ffmpeg was not found on this PC, so video is off.","dis":"true"}]
+PASS O3 D3 server mode: the Spent footer reads "All time $1.14. Full records: logs/calls.jsonl in the studio folder."  ["All time $1.14. Full records: logs/calls.jsonl in the studio folder."]
+PASS O4 D3 no-server mode: the Spent footer says the calls are kept in this browser (the last 200)  ["All time $1.14. Calls made from this page are kept in this browser (the last 200)."]
+PASS O4b D3 no-server mode: no Windows path, no jsonl file name  ["All time $1.14. Calls made from this page are kept in this browser (the last 200)."]
+PASS O5 D7 the Move tool tip says "Move a layer (M). Drag a part or an arrow to move it. Drag empty space to turn the picture."  [{"tip":"Move a layer (M). Drag a part or an arrow to move it. Drag empty space to turn the picture.","label":"Move a layer"}]
+PASS O8 D7 Move tool: a drag that starts on an opaque pixel of a layer moves that layer and does not turn the deck  [position {"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1} -> {"x":167.3,"y":31.2,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}, rot {"x":-6,"y":-32,"z":0} -> {"x":-6,"y":-32,"z":0}]
+PASS O6 D6 a toast with a 100000-character message is at most 640 px and at most the window wide  [{"w":640,"win":1440,"scroll":1440}]
+PASS O7 D5 a 200-character Hebrew name: the tag has dir="auto" and its first letter sits at the right edge of the tag (the name's start is kept, the cut is at its end)  [{"dir":"auto","firstLeft":301.65313720703125,"firstRight":309.70001220703125,"boxLeft":157.6999969482422,"boxRight":317.70001220703125,"padR":7,"textLen":200}]
 PASS Z the browser logged no console errors during all of the above  [0 errors]
-all 217 checks passed
+all 347 checks passed
