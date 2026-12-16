@@ -49,7 +49,7 @@
   #orient { position: absolute; right: 16px; top: 16px; width: 84px; height: 84px; }
   #navCanvas { display: block; width: 84px; height: 84px; }
   /* ?navpanel=1: the orientation cube lives in a side panel outside the stage, as the app puts it */
-  #sidePanel { position: fixed; right: 0; top: 0; bottom: 0; width: 240px; padding: 16px; box-sizing: border-box; background: #F4F4F6; border-left: 1px solid #D5D7DD; z-index: 5; }
+  #sidePanel { position: fixed; right: 0; top: 0; bottom: 0; width: 240px; padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); box-sizing: border-box; background: #F4F4F6; border-left: 1px solid #D5D7DD; z-index: 5; }
   #sidePanel #orient { position: static; }
   /* minimal tag look for the harness only; the real one is .sheet-tag in app.css (S2) */
   .sheet-tag { font: 600 11px/1 Archivo, system-ui, sans-serif; padding: 4px 7px; border: 1px solid #C8C8CE; border-radius: 6px;

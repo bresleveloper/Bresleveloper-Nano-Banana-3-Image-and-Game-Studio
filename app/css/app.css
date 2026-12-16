@@ -4,7 +4,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { height: 100%; }
 body {
-  margin: 0; height: 100vh; overflow: hidden;
+  margin: 0; height: 100vh; height: 100svh; overflow: hidden;
   display: grid; grid-template-rows: 48px 1fr;
   background: var(--c-bg); color: var(--c-text);
   font: 430 13px/18px var(--font);
@@ -230,7 +230,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 /* Only the tool rail and the dock float over the stage. The orientation cube is a tile in the View panel (below). */
 #toolRail, #dock {
   position: absolute; z-index: 10;
-  background: var(--float); backdrop-filter: blur(14px); border: 1px solid var(--float-line); box-shadow: var(--shadow-float);
+  background: var(--float); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--float-line); box-shadow: var(--shadow-float);
   transition: opacity var(--t-med) var(--ease), visibility var(--t-med);
 }
 #stage.is-empty #toolRail, #stage.is-empty #dock { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -289,7 +289,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 #busy, #toasts { position: absolute; left: 50%; z-index: 20; transform: translateX(-50%); }
 #busy {
   top: 12px; display: none; flex-direction: column; overflow: hidden; padding: 8px 14px; border-radius: 18px;
-  background: var(--float); backdrop-filter: blur(14px); border: 1px solid var(--float-line); box-shadow: var(--shadow-float);
+  background: var(--float); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--float-line); box-shadow: var(--shadow-float);
 }
 #busy.is-on { display: flex; }
 .busy__row { display: flex; align-items: center; gap: 10px; min-height: 18px; }
@@ -301,7 +301,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 #busy.is-on ~ #toasts { top: 58px; }
 .toast {
   display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 8px 14px; border-radius: 18px; pointer-events: auto;
-  background: var(--float); backdrop-filter: blur(14px); border: 1px solid var(--float-line); box-shadow: var(--shadow-float);
+  background: var(--float); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--float-line); box-shadow: var(--shadow-float);
   line-height: 18px; animation: toast-in 160ms var(--ease); max-width: min(640px, calc(100vw - 32px));
 }
 .toast__msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -315,7 +315,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 .toast__close:hover { background: var(--c-raise); color: var(--c-text); }
 .toast__close svg { width: 14px; height: 14px; }
 
-#dropVeil { position: absolute; inset: 0; z-index: 30; display: none; place-items: center; background: rgba(22, 23, 26, .62); backdrop-filter: blur(2px); pointer-events: none; }
+#dropVeil { position: absolute; inset: 0; z-index: 30; display: none; place-items: center; background: rgba(22, 23, 26, .62); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); pointer-events: none; }
 #dropVeil.is-on { display: grid; }
 #dropVeil::before { content: ""; position: absolute; inset: 10px; border: 2px dashed var(--c-accent); border-radius: 12px; }
 .veil__text { position: relative; color: var(--c-text); font-size: 20px; font-weight: 700; }
@@ -393,7 +393,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 #modalRoot { position: relative; z-index: 900; }
 .modal { position: fixed; inset: 0; display: grid; place-items: center; overflow: auto; padding: 24px 16px; background: rgba(10, 11, 13, .55); outline: none; animation: fade-in 160ms var(--ease); }
 .modal__sheet {
-  display: flex; flex-direction: column; gap: 14px; width: min(var(--w, 540px), 100%); max-height: calc(100vh - 48px); padding: 20px;
+  display: flex; flex-direction: column; gap: 14px; width: min(var(--w, 540px), 100%); max-height: calc(100vh - 48px); max-height: calc(100svh - 48px); padding: 20px;
   border-radius: 12px; background: var(--c-panel); box-shadow: var(--shadow-pop); outline: none; animation: rise-in 160ms var(--ease);
 }
 .modal__head { display: flex; align-items: center; gap: 12px; }
