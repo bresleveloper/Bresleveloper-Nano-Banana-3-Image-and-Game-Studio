@@ -29,3 +29,16 @@ State files and memory hold reasoning that will matter later and Ariel's verdict
 work (Ariel, 10 Dec 2026).
 
 Never edit: `_v1\`, `reference\`, `app/vendor/`, `app/fonts/`, `logs\calls.jsonl`, `build/baseline-14dec/`.
+
+## Every code change goes through Kavana (Ariel, 21 Dec 2026)
+`kavana/src/*.kav` describes the studio page in `app/`. Every change to the product code (`app/`, `server.js`) goes this way:
+1. Change the Kavana source first, in `kavana/src/`. Code that Kavana does not describe yet is described (mapped) there first.
+2. Run the Kavana tool on `kavana/` (the installed `kavana` plugin; the `kavana:kavana` skill gives the command):
+   `check --dir kavana` must say 0 errors; then `map` and `units` the same way.
+3. An Opus subagent reviews that Kavana change: `review request`, the plugin's `kavana-reviewer` agent (Opus) answers,
+   `review apply`, and `review status` must say passed. Then an Opus agent holds the change against the code and either
+   approves it with an exact plan, file by file and with the checks that prove it, or sends it back.
+4. Only after Opus approves, Haiku subagents write the code and the checks of that plan, one owner per file; then the checks run.
+For product code this rule comes before "Who does what" above. Kavana cannot build this stack (`@html @static @css` has no
+technology guide, so `kavana next` stops), which is why steps 3 and 4 are done by agents by hand. `server.js` has no Kavana
+description yet: it is described first, the first time it changes.
