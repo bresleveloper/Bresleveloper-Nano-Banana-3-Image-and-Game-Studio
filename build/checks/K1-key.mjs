@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch } from '../tools/cdp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -140,7 +140,7 @@ try {
     globalThis.document = { baseURI: 'https://user.github.io/Repo/app/' };
     globalThis.fetch = async (u) => { asks++; seenUrls.push(String(u)); throw new TypeError('down'); };
     const t0 = Date.now();
-    const apiOff = await import(path.join(ROOT, 'app', 'js', 'nb3', 'api.js') + '?k1off=' + Date.now());
+    const apiOff = await import(pathToFileURL(path.join(ROOT, 'app', 'js', 'nb3', 'api.js')).href + '?k1off=' + Date.now());
     const sOff = await apiOff.getStatus();
     check('A3: off localhost (user.github.io) a failed /api/status is asked once, at once, and means no-server mode',
       sOff.direct === true && asks === 1 && Date.now() - t0 < 700, { asks, ms: Date.now() - t0 });
