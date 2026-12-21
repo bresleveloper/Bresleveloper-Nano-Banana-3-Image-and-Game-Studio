@@ -13,7 +13,11 @@ export function mountEmpty({ root, ctx }) {
   const { store, actions } = ctx;
   const open = h('button', { class: 'btn btn--primary btn--lg', type: 'button', 'data-act': 'open-file' }, 'Open a file');
   const demo = h('button', { class: 'btn btn--lg', type: 'button', 'data-act': 'load-demo' }, 'Load the demo');
+  const sample = h('button', { class: 'btn btn--lg', type: 'button', 'data-act': 'open-sample' }, 'Open a sample');
   const gen = h('button', { class: 'btn btn--lg', type: 'button', 'data-act': 'generate' }, 'Generate a picture');
+  const key = h('button', { class: 'btn btn--lg', type: 'button', 'data-act': 'key' }, 'Add your OpenRouter key');
+  onPress(sample, () => actions.showSamples());
+  onPress(key, () => actions.showKey());
   onPress(open, () => actions.openFilePicker());
   onPress(demo, () => actions.loadDemo());
   onPress(gen, () => actions.showGenerate());
@@ -21,13 +25,15 @@ export function mountEmpty({ root, ctx }) {
     h('div', { class: 'empty__mark', html: bigMark() }),
     h('h1', { class: 'empty__title' }, 'Drop a picture or a layered SVG'),
     h('p', { class: 'empty__sub' }, 'PNG, JPG, WebP, SVG or a saved project.'),
-    h('div', { class: 'empty__actions' }, open, demo, gen)));
+    h('div', { class: 'empty__actions' }, open, demo, sample, gen, key)));
 
   function refresh() {
     root.hidden = Boolean(store.state.doc);
     const noKey = !store.state.caps.openrouter;
     setDisabled(gen, noKey || Boolean(store.state.busy));
-    if (noKey) gen.dataset.tip = 'No OpenRouter key in .env';
+    setDisabled(sample, Boolean(store.state.busy));
+    key.hidden = !noKey;
+    if (noKey) gen.dataset.tip = 'Add your OpenRouter key first: the Key button in the top bar.';
     else delete gen.dataset.tip;
   }
   for (const ev of ['doc', 'caps', 'busy']) store.on(ev, refresh);

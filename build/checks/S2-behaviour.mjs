@@ -617,7 +617,7 @@ try {
     ok(rowsRun.length === 6 && (/Cutting out/.test(rowsRun[0]) || /Done/.test(rowsRun[0])), 'E18 Split shows one row per part plus the background, the first one working', rowsRun.slice(0, 2).join(' | '));
     await b.waitFor("!document.querySelector('.modal__sheet')", 8000);
     const tmsg = await E("[...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent).join(' || ')");
-    ok(/Split into 6 layers · \$0\.27/.test(tmsg), 'E19 when it finishes the dialog closes and a toast reads "Split into 6 layers · $0.27" (6 calls at the 1K price, $0.045)', tmsg);
+    ok(/Split into 6 layers · \$0\.30/.test(tmsg), 'E19 when it finishes the dialog closes and a toast reads "Split into 6 layers · $0.30" (6 calls at the 1K price, $0.05)', tmsg);
 
     // Stop goes back to the form, with the parts as they were and no error to read
     await open('phase=progress');
@@ -1075,7 +1075,7 @@ try {
   // ======================= J. the picture size: one remembered choice, and the price shown is the price of the size sent =======================
   if (wanted('J')) {
     const SIZES = ['1K', '2K', '4K'];
-    const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13 };      // pipeline.js PRICE, which the harness's estimate() copies
+    const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135 };      // pipeline.js PRICE, which the harness's estimate() copies
     const money = (n) => '$' + (Math.round(n * 10000) / 10000).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const DIALOGS = {
       generate: { button: '#topbar [data-act="generate"]', calls: 1, sentence: /^One Nano Banana 3 call, about / },
@@ -1158,8 +1158,8 @@ try {
       await closeDialog();
     }
     ok(Object.values(seenDefault).every((d) => d.size === '1K'), 'J2 with nothing remembered all three dialogs open on 1K', JSON.stringify(seenDefault));
-    ok(/^One Nano Banana 3 call, about \$0\.05\.$/.test(seenDefault.generate.line) && /^6 calls, about \$0\.27\.$/.test(seenDefault.split.line) && /^1 call, about \$0\.05\. The result opens as a new picture\.$/.test(seenDefault.rebuild.line),
-      'J2b and their price lines read the 1K price ($0.045 a call, shown $0.05)', JSON.stringify(Object.values(seenDefault).map((d) => d.line)));
+    ok(/^One Nano Banana 3 call, about \$0\.05\.$/.test(seenDefault.generate.line) && /^6 calls, about \$0\.30\.$/.test(seenDefault.split.line) && /^1 call, about \$0\.05\. The result opens as a new picture\.$/.test(seenDefault.rebuild.line),
+      'J2b and their price lines read the 1K price ($0.05 a call)', JSON.stringify(Object.values(seenDefault).map((d) => d.line)));
     ok((await stored()) === null, 'J2c opening a dialog stores nothing (only a pick does)', String(await stored()));
 
     // ---- one pick is remembered by the next dialog, and across a reload ----
@@ -1173,7 +1173,7 @@ try {
       if (name === 'rebuild') afterPick.rebuildLine = await noteText();
       await closeDialog();
     }
-    ok(afterPick.split === '4K' && afterPick.rebuild === '4K' && /^1 call, about \$0\.13\./.test(afterPick.rebuildLine), 'J3 4K picked in Generate (and never submitted) is what Split and Rebuild open on', JSON.stringify(afterPick));
+    ok(afterPick.split === '4K' && afterPick.rebuild === '4K' && /^1 call, about \$0\.14\./.test(afterPick.rebuildLine), 'J3 4K picked in Generate (and never submitted) is what Split and Rebuild open on', JSON.stringify(afterPick));
     ok((await stored()) === '4K', 'J3b it is stored under localStorage "nb3.size"', String(await stored()));
     await open('', { keepSize: true });
     await openDialog('generate');
@@ -1246,6 +1246,657 @@ try {
     const lockedR = await E(`document.querySelector('.modal [role="radiogroup"][aria-label="Size"]').getAttribute('aria-disabled')`);
     ok(lockedR === 'true' && (await E(`document.querySelector('.modal .rebuild__fields input.input').disabled || document.querySelector('.modal .rebuild__fields input.input').readOnly`)),
       'J7b and while Rebuild runs its Size control is locked with the rest of the form', 'aria-disabled ' + lockedR);
+  }
+
+  // ======================= K. the Key button and dialog, the Open menu and the samples (docs/KEY.md §6, docs/SAMPLES.md §2) =======================
+  if (wanted('K')) {
+    const GOOD = 'sk-or-v1-abcdefghijklmnopqrstuvwxyz0123456789';
+    const primary = (sel) => E(`document.querySelector(${JSON.stringify(sel)}).classList.contains('btn--primary')`);
+    const hasSheet = () => E("!!document.querySelector('.modal__sheet')");
+    const sheetTitle = () => E("(document.querySelector('.modal__title') || {}).textContent");
+    const bannerText = () => E("(() => { const m = document.querySelector('.modal .msg'); return m ? m.textContent.trim() : null; })()");
+    const openKey = async () => {
+      await b.clickOn('#topbar [data-act="key"]');
+      await b.waitFor("!!document.querySelector('.modal__sheet')", 4000);
+      await b.sleep(120);
+    };
+    const typeKey = async (text) => {
+      await b.key('a', { ctrl: true });
+      await b.type(text);
+      await b.sleep(60);
+    };
+
+    await open('nokey=1');
+    ok(await primary('#topbar [data-act="key"]'), 'K1 with no key anywhere the Key button is the primary (accent) button');
+    const kr = await b.rect('#topbar [data-act="key"]');
+    const sr = await b.rect('#topbar [data-act="spend"]');
+    ok(kr && sr && kr.x + kr.w <= sr.x + 1 && (await E("document.querySelector('#topbar [data-act=\"key\"]').textContent.trim()")) === 'Key',
+      'K2 the Key button (key icon and the word Key) sits left of the spend button', 'key right edge ' + (kr.x + kr.w).toFixed(1) + ', spend left ' + sr.x.toFixed(1));
+    ok((await E("document.querySelector('#topbar [data-act=\"generate\"]').dataset.tip")) === 'Add your OpenRouter key first: the Key button in the top bar.'
+      && (await E("document.querySelector('#topbar [data-act=\"split\"]').dataset.tip")) === 'Add your OpenRouter key first: the Key button in the top bar.',
+    'K3 with no key the tip of Generate and Split is the new sentence');
+    await b.screenshot(join(here, 'KEY-UI-topbar-nokey-1440.png'));
+
+    await openKey();
+    ok((await sheetTitle()) === 'OpenRouter key' && (await calls('showKey')).length === 1, 'K4 the Key button opens the dialog "OpenRouter key" through actions.showKey');
+    ok((await E("document.activeElement && document.activeElement.type")) === 'password' && (await E("document.activeElement.getAttribute('aria-label')")) === 'Paste a key',
+      'K5 the first focus is the password field "Paste a key"');
+    const f = await E("(() => { const i = document.querySelector('.modal input.keyfield'); return { type: i.type, ac: i.autocomplete, sp: i.spellcheck, dir: i.dir }; })()");
+    ok(f.type === 'password' && f.ac === 'off' && f.sp === false && f.dir === 'ltr', 'K6 the field is type=password, autocomplete off, no spellcheck, dir ltr', JSON.stringify(f));
+    ok((await E("document.querySelector('.modal .dlg-intro').textContent")) === 'For testing. The key stays in this browser and goes only to the studio server on this computer.'
+      && !(await E("[...document.querySelectorAll('.modal .note')].some((n) => n.textContent.includes('.env'))")) && !(await E("document.body.textContent.includes('Saved key:')")),
+    'K7 default (server mode, no stored key, no .env key): the server line only, no "Saved key", no .env line');
+    ok((await off('.modal [data-act="save"]')) && (await off('.modal [data-act="check"]')), 'K8 Save and Check the key are off while the field is empty and no key is saved');
+    ok((await E("document.querySelector('.modal .keycheck .note').textContent")) === 'Free: it asks OpenRouter about the key, it makes no picture.', 'K9 under Check the key: the free note');
+    const lk = await E("(() => { const a = document.querySelector('.modal a.link'); return { href: a.href, t: a.target, rel: a.rel, text: a.textContent }; })()");
+    ok(lk.href === 'https://openrouter.ai/keys' && lk.t === '_blank' && lk.rel === 'noopener' && lk.text === 'Get a key at openrouter.ai/keys', 'K10 the link to openrouter.ai/keys opens in a new tab with rel=noopener', JSON.stringify(lk));
+    await b.screenshot(join(here, 'KEY-UI-dialog-empty.png'));
+
+    await b.type('hunter2');
+    await b.clickOn('.modal [data-act="show"]');
+    await b.sleep(60);
+    ok((await E("document.querySelector('.modal input.keyfield').type")) === 'text' && (await E("document.querySelector('.modal [data-act=\"show\"]').textContent")) === 'Hide', 'K11 Show turns the field into plain text');
+    await b.clickOn('.modal [data-act="show"]');
+    ok((await E("document.querySelector('.modal input.keyfield').type")) === 'password', 'K11b and Hide turns it back into a password field');
+
+    await b.clickOn('.modal input.keyfield');
+    await b.key('Enter');
+    await b.sleep(250);
+    const sv = await calls('saveKey');
+    ok(sv.length === 1 && sv[0].args[0] === 'hunter2' && (await hasSheet()) && (await bannerText()) === 'That OpenRouter key does not look right. Paste it again.',
+      'K12 Enter saves what was typed; a bad key shows its sentence in the dialog and does not close it', 'saveKey ' + JSON.stringify(sv.map((c) => c.args)) + ', banner ' + (await bannerText()));
+    ok(await primary('#topbar [data-act="key"]'), 'K12b a refused key changed nothing: the Key button is still primary');
+
+    await typeKey(GOOD);
+    ok((await bannerText()) === null, 'K13 typing again clears the banner');
+    await b.key('Enter');
+    await b.sleep(400);
+    const sv2 = await calls('saveKey');
+    ok(sv2.length === 2 && sv2[1].args[0] === GOOD && !(await hasSheet()), 'K14 Enter with a good key: saveKey gets the typed value and the dialog closes', JSON.stringify(sv2[1] && sv2[1].args));
+    ok(!(await primary('#topbar [data-act="key"]')) && (await store('s.state.caps.openrouter')) === true && (await store('s.state.caps.browserKey')) === true
+      && !(await off('#topbar [data-act="generate"]')), 'K15 the caps update: Key button plain, Generate enabled');
+    ok((await E("document.activeElement && document.activeElement.dataset.act")) === 'key', 'K15b the focus goes back to the Key button');
+
+    // a good check, a limitless check, a failed check
+    await open('nokey=1');
+    await openKey();
+    await typeKey(GOOD);
+    await b.clickOn('.modal [data-act="check"]');
+    await b.sleep(80);
+    const mid = await E("(() => { const s = document.querySelector('.modal .status'); return s ? s.textContent.trim() : null; })()");
+    await b.waitFor("!!document.querySelector('.modal .msg--ok')", 3000);
+    const good = await bannerText();
+    const ck = await calls('checkKey');
+    ok(mid === 'Checking the key…' && good === 'Key works · My test key · $4.20 left' && ck.length === 1 && ck[0].args[0] === GOOD,
+      'K16 Check the key: a busy line, then "Key works · label · $ left"; checkKey got the typed value', 'busy ' + mid + ', result ' + good);
+    ok((await calls('saveKey')).length === 0 && (await hasSheet()), 'K16b a check stores nothing and leaves the dialog open');
+    await b.screenshot(join(here, 'KEY-UI-dialog-check-ok.png'));
+    await open('nokey=1&keycheck=nolimit');
+    await openKey();
+    await typeKey(GOOD);
+    await b.clickOn('.modal [data-act="check"]');
+    await b.waitFor("!!document.querySelector('.modal .msg--ok')", 3000);
+    ok((await bannerText()) === 'Key works · My test key · no limit', 'K17 a key without a limit reads "no limit"', await bannerText());
+    await open('nokey=1&keycheck=fail');
+    await openKey();
+    await typeKey(GOOD);
+    await b.clickOn('.modal [data-act="check"]');
+    await b.waitFor("!!document.querySelector('.modal .msg--error')", 3000);
+    ok((await bannerText()) === 'OpenRouter refused this key.' && (await hasSheet()), 'K18 a failed check shows the error sentence in the dialog', await bannerText());
+    await b.screenshot(join(here, 'KEY-UI-dialog-check-fail.png'));
+    await b.key('Escape');
+    await b.sleep(120);
+    ok(!(await hasSheet()), 'K19 Escape closes the dialog');
+
+    // a saved key, the forget button, the .env line, the no-server line
+    await open('haskey=1');
+    ok(!(await primary('#topbar [data-act="key"]')), 'K20 with a key saved in the browser the Key button is plain');
+    await b.screenshot(join(here, 'KEY-UI-topbar-key-1440.png'));
+    await openKey();
+    ok((await E("document.querySelector('.modal .keystored__text').textContent")) === 'Saved key: sk-or-v1-…a1b2' && (await E("!!document.querySelector('.modal [data-act=\"forget\"]')")),
+      'K21 a stored key shows "Saved key: <masked>" and a Forget the key button', await E("document.querySelector('.modal .keystored__text').textContent"));
+    ok(!(await off('.modal [data-act="check"]')), 'K21b Check the key works on the saved key with an empty field');
+    await b.screenshot(join(here, 'KEY-UI-dialog-saved.png'));
+    await b.clickOn('.modal [data-act="forget"]');
+    await b.sleep(150);
+    ok((await calls('forgetKey')).length === 1 && !(await E("!!document.querySelector('.modal .keystored')")) && await primary('#topbar [data-act="key"]') && (await hasSheet()),
+      'K22 Forget the key calls actions.forgetKey; the masked line goes away; the Key button turns primary again');
+    await open('haskey=1&envkey=1');
+    await openKey();
+    ok(await E("[...document.querySelectorAll('.modal .note')].some((n) => n.textContent === 'The studio server also has a key in .env. The key saved here is used first.')"), 'K23 the .env line shows when the server has a key too');
+    await open('direct=1&nokey=1');
+    await openKey();
+    ok((await E("document.querySelector('.modal .dlg-intro').textContent")) === 'For testing. The key stays in this browser and goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it.', 'K24 in no-server mode the intro says the key goes straight to openrouter.ai');
+
+    // size: nothing leaves the window at 1280 x 720
+    await open('haskey=1&envkey=1');
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+    await b.sleep(150);
+    await openKey();
+    await typeKey(GOOD);
+    await b.clickOn('.modal [data-act="check"]');
+    await b.waitFor("!!document.querySelector('.modal .msg--ok')", 3000);
+    const box = await E(`(() => { const r = document.querySelector('.modal__sheet').getBoundingClientRect(); const out = [];
+      for (const e of document.querySelectorAll('.modal__sheet *')) { const q = e.getBoundingClientRect(); if (q.width && (q.left < r.left - 0.5 || q.right > r.right + 0.5)) out.push(e.className || e.tagName); }
+      return { l: r.left, t: r.top, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight, out, sw: document.querySelector('.modal__sheet').scrollWidth, cw: document.querySelector('.modal__sheet').clientWidth }; })()`);
+    ok(box.l >= 0 && box.t >= 0 && box.r <= box.vw && box.b <= box.vh && box.out.length === 0 && box.sw <= box.cw, 'K25 at 1280 x 720 the dialog and everything in it stay inside the window and the sheet', JSON.stringify(box));
+    await b.screenshot(join(here, 'KEY-UI-dialog-1280.png'));
+    await b.key('Escape');
+    await b.screenshot(join(here, 'KEY-UI-topbar-key-1280.png'));
+    const tb = await E("(() => { const t = document.getElementById('topbar'); return { sw: t.scrollWidth, cw: t.clientWidth }; })()");
+    ok(tb.sw <= tb.cw, 'K26 at 1280 x 720 the top bar (with Key and the Open chevron) does not overflow', JSON.stringify(tb));
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+
+    // the empty state
+    await open('state=empty&nokey=1');
+    ok(await E("(() => { const k = document.querySelector('#empty [data-act=\"key\"]'); return !!k && !k.hidden && k.textContent === 'Add your OpenRouter key' && k.offsetParent !== null; })()"),
+      'K27 the empty state shows "Add your OpenRouter key" while no key is usable');
+    await b.screenshot(join(here, 'KEY-UI-empty-nokey.png'));
+    await b.clickOn('#empty [data-act="key"]');
+    await b.sleep(150);
+    ok((await sheetTitle()) === 'OpenRouter key', 'K28 and it opens the key dialog');
+    await b.key('Escape');
+    await open('state=empty');
+    ok(await E("document.querySelector('#empty [data-act=\"key\"]').hidden === true || document.querySelector('#empty [data-act=\"key\"]').offsetParent === null"), 'K29 with a key the button is not shown');
+    ok((await E("document.querySelector('#empty [data-act=\"generate\"]').dataset.tip")) === undefined || (await E("document.querySelector('#empty [data-act=\"generate\"]').dataset.tip")) === null, 'K29b and Generate a picture carries no key tip');
+
+    // the Open control and the samples
+    await open('state=empty');
+    await b.clickOn('#topbar [data-act="open"]');
+    await b.sleep(80);
+    ok((await calls('openFilePicker')).length === 1, 'K30 the Open button still calls actions.openFilePicker');
+    await b.clickOn('#topbar [data-act="open-menu"]');
+    await b.sleep(150);
+    const items = await E("[...document.querySelectorAll('#popRoot .pop [role=\"menuitem\"]')].map((e) => e.textContent.trim())");
+    ok(items.length === 2 && items[0].startsWith('Open a file…') && items[1] === 'Samples…', 'K31 the Open chevron opens a menu: Open a file… and Samples…', JSON.stringify(items));
+    await b.screenshot(join(here, 'KEY-UI-open-menu.png'));
+    await E("[...document.querySelectorAll('#popRoot .pop [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Samples…').click()");
+    await b.waitFor("!!document.querySelector('.modal__sheet')", 3000);
+    ok((await sheetTitle()) === 'Samples' && (await calls('showSamples')).length === 1, 'K32 Samples… opens the Samples dialog through actions.showSamples');
+    await E("document.querySelector('.modal [data-sample=\"paper-theatre\"]').click()");
+    await b.sleep(150);
+    const os = await calls('openSample');
+    ok(os.length === 1 && os[0].args[0] === 'paper-theatre' && !(await hasSheet()), 'K33 a card calls actions.openSample with its id and the dialog closes', JSON.stringify(os.map((c) => c.args)));
+    await b.clickOn('#topbar [data-act="open-menu"]');
+    await b.sleep(150);
+    await E("[...document.querySelectorAll('#popRoot .pop [role=\"menuitem\"]')].find((e) => e.textContent.trim().startsWith('Open a file')).click()");
+    await b.sleep(100);
+    ok((await calls('openFilePicker')).length === 2, 'K34 Open a file… in the menu calls actions.openFilePicker');
+    await open('state=empty');
+    await b.clickOn('#empty [data-act="open-sample"]');
+    await b.waitFor("!!document.querySelector('.modal__sheet')", 3000);
+    ok((await sheetTitle()) === 'Samples', 'K35 the empty state button "Open a sample" opens the Samples dialog');
+    await b.key('Escape');
+
+    // FIX-A2 A8: while a job runs (busy chip), no sample can be opened from the menu, the dialog or the empty state
+    await open('busy=1');
+    await b.clickOn('#topbar [data-act="open-menu"]');
+    await b.sleep(150);
+    const sampleItem = "[...document.querySelectorAll('#popRoot .pop [role=\"menuitem\"]')].find((e) => e.textContent.trim() === 'Samples…')";
+    ok(await E(sampleItem + ".getAttribute('aria-disabled') === 'true'"), 'K36 while busy the Open menu\'s "Samples…" item is disabled');
+    await E(sampleItem + '.click()');
+    await b.sleep(150);
+    ok((await calls('showSamples')).length === 0 && !(await hasSheet()), 'K36b a click on the disabled "Samples…" opens nothing');
+    await E('window.__ui.dialogs.samples.open()');
+    await b.waitFor("!!document.querySelector('.modal__sheet')", 3000);
+    const cardsOff = await E("[...document.querySelectorAll('.modal .samples__card')].map((c) => c.getAttribute('aria-disabled'))");
+    ok(cardsOff.length === 2 && cardsOff.every((v) => v === 'true'), 'K37 while busy every card of the Samples dialog is disabled', JSON.stringify(cardsOff));
+    await E("document.querySelector('.modal [data-sample=\"paper-theatre\"]').click()");
+    await b.sleep(150);
+    ok((await calls('openSample')).length === 0 && (await hasSheet()), 'K37b a click on a disabled card calls no action and keeps the dialog');
+    await b.key('Escape');
+    await open('state=empty&busy=1');
+    ok(await off('#empty [data-act="open-sample"]'), 'K38 while busy the empty-state button "Open a sample" is disabled');
+    await b.clickOn('#empty [data-act="open-sample"]');
+    await b.sleep(150);
+    ok((await calls('showSamples')).length === 0 && !(await hasSheet()), 'K38b a click on it opens nothing');
+    await open('state=empty');
+    ok(!(await off('#empty [data-act="open-sample"]')), 'K39 with no job running the button is enabled again');
+  }
+
+  // ======================= L. the inspector with its worst case in every field, and the read-only Rebuild list (PLAN.md features B and C3) =======================
+  if (wanted('L')) {
+    const viewport = (w, h2) => b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h2, deviceScaleFactor: 1, mobile: false });
+    // ---- B: every field with its worst case: nothing is clipped and the unit never overlaps the number ----
+    for (const [w, h2] of [[1440, 900], [1280, 720], [1040, 700], [900, 700]]) {
+      await viewport(w, h2);
+      await open('select=5');
+      await store(`(s.updateLayer(s.state.selection, { t: { x: -9999, y: -9999, z: -9999, rx: -180, ry: -180, rz: -180, sx: 10, sy: 10, opacity: 1 } }, { label: 'Worst case' }), 1)`);
+      await b.sleep(150);
+      const m = await E(`(() => [...document.querySelectorAll('#inspector .irow .scrub')].map((f) => {
+        const v = f.querySelector('.scrub__value'); const u = f.querySelector('.scrub__unit');
+        const vr = v.getBoundingClientRect(); const ur = u ? u.getBoundingClientRect() : null;
+        return { aria: f.getAttribute('aria-label'), text: v.textContent, fieldClip: f.scrollWidth > f.clientWidth, valueClip: v.scrollWidth > v.clientWidth, overlap: ur ? ur.left < vr.right - 0.01 && ur.right > vr.left : false, w: Math.round(f.getBoundingClientRect().width) };
+      }))()`);
+      const bad = m.filter((f) => f.fieldClip || f.valueClip || f.overlap);
+      ok(m.length === 9 && bad.length === 0, 'L1 ' + w + 'x' + h2 + ' the inspector\'s nine fields at their worst case: scrollWidth <= clientWidth for each, and each unit\'s box is clear of its number\'s', bad.length ? 'BAD ' + JSON.stringify(bad) : m.map((f) => f.aria.replace('Position ', 'P').replace('Rotation ', 'R').replace('Scale ', 'S') + ' "' + f.text + '" ' + f.w + 'px').join('; '));
+      const rows = await E(`(() => { const r = [...document.querySelectorAll('#inspector .irow')].map((e) => e.querySelector('.irow__label').textContent + ':' + e.querySelectorAll('.scrub').length); const el = document.getElementById('inspector'); return { r, over: el.scrollWidth > el.clientWidth }; })()`);
+      ok(JSON.stringify(rows.r) === JSON.stringify(['Position:2', 'Depth:1', 'Rotation:3', 'Scale:2', 'Opacity:1']) && !rows.over, 'L2 ' + w + 'x' + h2 + ' the rows are Position (X, Y), Depth, Rotation, Scale, Opacity, and the inspector does not scroll sideways', JSON.stringify(rows));
+      const stacked = await E(`(() => { const row = document.querySelector('#inspector .irow'); const l = row.querySelector('.irow__label').getBoundingClientRect(); const f = row.querySelector('.irow__fields').getBoundingClientRect(); return l.bottom <= f.top + 1; })()`);
+      ok(stacked === (w < 1040), 'L3 ' + w + ' px wide: the row label sits ' + (w < 1040 ? 'above' : 'beside') + ' its fields', 'label above fields: ' + stacked);
+      if (w === 1440 || w === 1040) await b.screenshot(join(here, 'U1-inspector-' + w + '.png'));
+    }
+    await viewport(1440, 900);
+
+    // ---- C3: the Rebuild dialog's read-only list ----
+    const hasSheet2 = () => E("!!document.querySelector('.modal__sheet')");
+    await open('dialog=rebuild&sheet=3');
+    await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
+    const r3 = await E(`(() => ({ rows: document.querySelectorAll('.modal .changes__row').length, empty: [...document.querySelectorAll('.modal .note')].find((n) => n.textContent.startsWith('Nothing has moved')).hidden, quiet: (document.querySelector('.modal .note--quiet') || {}).textContent, quietColor: getComputedStyle(document.querySelector('.modal .note--quiet')).color, text3: getComputedStyle(document.documentElement).getPropertyValue('--c-text-3').trim(), inField: document.querySelectorAll('.modal textarea').length }))()`);
+    ok(r3.rows === 3 && r3.empty && r3.inField === 0, 'L4 three entries from actions.changeSheet() make three rows, the empty sentence is hidden, and there is no textarea', JSON.stringify(r3));
+    ok(r3.quiet === 'Nano Banana 3 gets this picture and is told to keep every part where it is.', 'L5 under the list: "Nano Banana 3 gets this picture and is told to keep every part where it is."', JSON.stringify(r3.quiet));
+    const focus0 = await E("(() => ({ tag: document.activeElement.tagName, cls: document.activeElement.className, inList: !!document.activeElement.closest('.changes') }))()");
+    ok(focus0.tag === 'INPUT' && /\binput\b/.test(focus0.cls) && !focus0.inList, 'L6 the first focus of the Rebuild dialog is "Anything else?"', JSON.stringify(focus0));
+    const rowCss = await E(`(() => { const n = document.querySelector('.modal .changes__name'); const w = document.querySelector('.modal .changes__what'); const cs = getComputedStyle(n); const ws = getComputedStyle(w); return { nameDir: n.getAttribute('dir'), nameWrap: cs.whiteSpace, nameOver: cs.textOverflow, whatDir: w.getAttribute('dir'), whatWrap: ws.whiteSpace, nameColor: cs.color, whatColor: ws.color }; })()`);
+    ok(rowCss.nameDir === 'auto' && rowCss.nameWrap === 'nowrap' && rowCss.nameOver === 'ellipsis' && rowCss.whatWrap !== 'nowrap' && rowCss.nameColor !== rowCss.whatColor, 'L7 a row: the name is dir=auto, one line, ellipsis; what it says wraps, in a quieter colour', JSON.stringify(rowCss));
+    // nothing in the list can be focused, tabbed to, clicked into or typed into
+    const focusable = await E(`(() => { const list = document.querySelector('.modal .changes'); const sel = 'a[href],button,input,select,textarea,[contenteditable],[tabindex]'; const inner = [...list.querySelectorAll(sel)].filter((e) => e.tabIndex >= 0 || e.isContentEditable); return { inner: inner.length, tabIndex: list.tabIndex, editable: list.isContentEditable }; })()`);
+    ok(focusable.inner === 0 && focusable.tabIndex < 0 && !focusable.editable, 'L8 nothing in the list is a field, a button, editable or in the tab order', JSON.stringify(focusable));
+    const landed = [];
+    for (let i = 0; i < 12; i++) {
+      await b.key('Tab');
+      landed.push(await E("(() => { const a = document.activeElement; return a.closest('.changes') ? 'LIST' : a.tagName + '.' + (a.dataset.act || a.className); })()"));
+    }
+    ok(!landed.includes('LIST'), 'L8b twelve Tab presses through the dialog never land in the list', landed.join(' > '));
+    await b.clickOn('.modal .changes__row');
+    await b.type('zzz');
+    await b.key('Backspace');
+    const afterClick = await E("(() => ({ inList: !!document.activeElement.closest('.changes'), text: document.querySelector('.modal .changes').textContent, extra: document.querySelector('.modal input.input').value }))()");
+    ok(!afterClick.inList && !afterClick.text.includes('zzz') && afterClick.extra === 'zz', 'L8c a click on a row and typing put nothing in the list and take no focus (the text went to "Anything else?", which kept the focus)', JSON.stringify({ inList: afterClick.inList, extra: afterClick.extra }));
+    await b.key('Backspace');
+    await b.key('Backspace');
+    // the call: no sheet, with extra, size and a signal
+    await b.clickOn('.modal input.input');
+    await b.type('make it evening');
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("window.__ui.calls.filter((c) => c.name === 'rebuild').length === 1", 4000);
+    const arg = (await calls('rebuild'))[0].args[0];
+    ok(!('sheet' in arg) && arg.extra === 'make it evening' && arg.size === '1K' && arg.signal === '[signal]' && JSON.stringify(Object.keys(arg).sort()) === '["extra","signal","size"]', 'L9 the mock actions.rebuild receives { extra, size, signal } and no sheet', JSON.stringify(arg));
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"close\"]')", 5000);
+
+    // 9 entries at 1280x720: the list scrolls and nothing leaves the dialog
+    await viewport(1280, 720);
+    await open('dialog=rebuild&sheet=9');
+    await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
+    await b.sleep(200);
+    const r9 = await E(`(() => { const l = document.querySelector('.modal .changes'); const s = document.querySelector('.modal__sheet').getBoundingClientRect(); const lr = l.getBoundingClientRect(); const body = document.querySelector('.modal__body'); const foot = document.querySelector('.modal__footer').getBoundingClientRect(); return { rows: l.querySelectorAll('.changes__row').length, scrolls: l.scrollHeight > l.clientHeight, h: Math.round(lr.height), oy: getComputedStyle(l).overflowY, sheet: [Math.round(s.left), Math.round(s.top), Math.round(s.right), Math.round(s.bottom)], inWin: s.left >= 0 && s.top >= 0 && s.right <= innerWidth && s.bottom <= innerHeight, listInSheet: lr.left >= s.left && lr.right <= s.right && lr.top >= s.top && lr.bottom <= s.bottom, footInSheet: foot.bottom <= s.bottom + 0.5 && foot.top >= s.top, noSideScroll: l.scrollWidth <= l.clientWidth }; })()`);
+    ok(r9.rows === 9 && r9.scrolls && r9.h <= 168 && r9.inWin && r9.listInSheet && r9.footInSheet && r9.noSideScroll, 'L10 nine entries at 1280x720: the list is at most 168 px tall and scrolls, and the list, the buttons and the dialog stay inside the window', JSON.stringify(r9));
+    await b.screenshot(join(here, 'U1-rebuild-9.png'));
+    await viewport(1440, 900);
+    await open('dialog=rebuild&sheet=3&hebrew=1');
+    await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
+    await b.sleep(150);
+    const heb = await E(`(() => { const n = document.querySelectorAll('.modal .changes__name'); const cs = getComputedStyle(n[0]); const cl = getComputedStyle(n[1]); return { hebrew: n[0].textContent, dir: cs.direction, align: cs.textAlign, latin: cl.direction }; })()`);
+    ok(heb.dir === 'rtl' && heb.latin === 'ltr', 'L11 a Hebrew layer name sits right to left, a Latin one left to right', JSON.stringify(heb));
+    await b.screenshot(join(here, 'U1-rebuild-3.png'));
+    await open('dialog=rebuild&sheet=0');
+    await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
+    const r0 = await E(`(() => ({ rows: document.querySelectorAll('.modal .changes__row').length, listHidden: document.querySelector('.modal .changes').hidden, empty: [...document.querySelectorAll('.modal .note')].find((n) => n.textContent === 'Nothing has moved yet. Rebuild will only redraw the picture.').hidden, quiet: !!document.querySelector('.modal .note--quiet') }))()`);
+    ok(r0.rows === 0 && r0.listHidden && r0.empty === false && r0.quiet, 'L12 an empty array shows "Nothing has moved yet. Rebuild will only redraw the picture." and no list', JSON.stringify(r0));
+    const errs0 = await E('window.__errors.length');
+    await open('dialog=rebuild&sheet=old');
+    await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
+    const rOld = await E(`(() => ({ rows: document.querySelectorAll('.modal .changes__row').length, empty: [...document.querySelectorAll('.modal .note')].find((n) => n.textContent.startsWith('Nothing has moved')).hidden, errors: window.__errors.length }))()`);
+    ok(rOld.rows === 0 && rOld.empty === false && rOld.errors === 0, 'L13 when actions.changeSheet() still answers the old string, the dialog shows the empty sentence and does not crash', JSON.stringify(rOld) + ' (before ' + errs0 + ')');
+  }
+
+
+  // ======================= M. U2: Stop in Generate and Rebuild, the way back, the Split dialog when something fails =======================
+  if (wanted('M')) {
+    const viewport = (w, h2) => b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h2, deviceScaleFactor: 1, mobile: false });
+    const modalText = (sel) => E(`(() => { const e = document.querySelector('.modal ${sel}'); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : null; })()`);
+    const has = (sel) => E(`!!document.querySelector(${JSON.stringify(sel)})`);
+    const rows = () => E("[...document.querySelectorAll('.modal .prow')].map((r) => r.textContent.replace(/\\s+/g, ' ').trim())");
+    const btns = () => E("[...document.querySelectorAll('.modal__footer .btn')].map((x) => x.textContent.trim())");
+    const infoText = () => E("[...document.querySelectorAll('.modal__body .note, .modal__body .msg')].map((x) => x.textContent.replace(/\\s+/g, ' ').trim())");
+    await viewport(1440, 900);
+
+    // ---- F: Generate, Stop ----
+    await open();
+    await b.clickOn('#topbar [data-act="generate"]');
+    await b.waitFor("!!document.querySelector('.modal textarea')", 4000);
+    const PROMPT = 'A harbour at dusk with three boats';
+    await E(`(() => { const t = document.querySelector('.modal textarea'); t.value = ${JSON.stringify(PROMPT)}; t.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"stop\"]')", 3000);
+    ok((await btns()).join() === 'Stop' && (await E("document.querySelector('.modal textarea').disabled")), 'M1 Generate while running shows Stop in the footer (and no Cancel / Generate), the form is locked', (await btns()).join());
+    await b.screenshot(join(here, 'U2-generate-running.png'));
+    await b.clickOn('.modal [data-act="stop"]');
+    await b.sleep(250);
+    const gs = await E(`(() => ({ value: document.querySelector('.modal textarea').value, disabled: document.querySelector('.modal textarea').disabled, msg: !!document.querySelector('.modal .msg'), status: !!document.querySelector('.modal .status'), footer: [...document.querySelectorAll('.modal__footer .btn')].map((x) => x.textContent.trim()).join(), aspect: document.querySelector('.modal [aria-label="Shape"] [aria-checked="true"], .modal [aria-label="Shape"] .is-on') ? 1 : 0 }))()`);
+    ok(gs.value === PROMPT && !gs.disabled && !gs.msg && !gs.status && gs.footer === 'Cancel,Generate', 'M2 Stop in Generate returns to the form: the typed prompt is still there, no error banner, the buttons are back', JSON.stringify(gs));
+    ok((await E("window.__ui.calls.filter((c) => c.name === 'generate').length")) === 1 && (await E("window.__ui.store.state.spend")) === 0.42, 'M2b the stopped call was made once and nothing was added to the spend', 'spend ' + (await E('window.__ui.store.state.spend')));
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("!document.querySelector('.modal__sheet')", 4000);
+    ok(true, 'M2c pressing Generate again after a Stop works and the dialog closes when it is done');
+    await b.sleep(300);
+
+    // ---- F: Rebuild, Stop ----
+    await open();
+    await b.clickOn('#topbar [data-act="rebuild"]');
+    await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
+    await b.type('make it evening');
+    await b.sleep(80);
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"stop\"]')", 3000);
+    ok((await btns()).join() === 'Stop', 'M3 Rebuild while running shows Stop in the footer', (await btns()).join());
+    await b.clickOn('.modal [data-act="stop"]');
+    await b.sleep(250);
+    const rs = await E(`(() => ({ extra: document.querySelector('.modal .input').value, msg: !!document.querySelector('.modal .msg'), footer: [...document.querySelectorAll('.modal__footer .btn')].map((x) => x.textContent.trim()).join(), disabled: document.querySelector('.modal .input').disabled, size: document.querySelector('.modal .seg [aria-checked="true"], .modal .seg .is-on') ? 1 : 0 }))()`);
+    ok(rs.extra === 'make it evening' && !rs.msg && !rs.disabled && rs.footer === 'Cancel,Rebuild', 'M4 Stop in Rebuild returns to the form: "Anything else?" still holds what was typed, no error banner', JSON.stringify(rs));
+    await b.key('Escape');
+
+    // ---- G: the way back ----
+    await open('previous=Paper theatre before');
+    ok(await has('#topbar [data-act="bring-back"]') && !(await E("document.querySelector('#topbar [data-act=\"bring-back\"]').hidden")), 'M5 with caps.previous set the way-back button is in the top bar');
+    const rn = await b.rect('#topbar [data-act="rename"]');
+    const rb = await b.rect('#topbar [data-act="bring-back"]');
+    const tipB = await E("document.querySelector('#topbar [data-act=\"bring-back\"]').dataset.tip");
+    ok(rb && rn && rb.x >= rn.x + rn.w - 0.5 && rb.x - (rn.x + rn.w) < 12 && Math.abs(rb.cy - rn.cy) < 2 && tipB === 'Bring back "Paper theatre before"',
+      'M6 it sits right after the document title (gap under 12 px, same line) and its tip is Bring back "<the previous picture\'s name>"', 'title right ' + (rn.x + rn.w).toFixed(1) + ', button left ' + rb.x.toFixed(1) + ', tip ' + tipB);
+    await b.clickOn('#topbar [data-act="bring-back"]');
+    await b.sleep(120);
+    ok((await calls('bringBack')).length === 1, 'M7 a click calls actions.bringBack() once');
+    await E("(() => { window.__ui.store.setCaps({ previous: null }); return 1; })()");
+    await b.sleep(80);
+    ok(await E("document.querySelector('#topbar [data-act=\"bring-back\"]').hidden"), 'M8 with caps.previous null the button is hidden');
+    await E("(() => { window.__ui.store.setCaps({ previous: 'Another picture' }); return 1; })()");
+    await b.sleep(80);
+    ok(!(await E("document.querySelector('#topbar [data-act=\"bring-back\"]').hidden")), 'M9 and it shows again when caps.previous is a name again');
+    await E("(() => { window.__ui.store.setCaps({ previous: '' }); return 1; })()");
+    await b.sleep(80);
+    ok(await E("document.querySelector('#topbar [data-act=\"bring-back\"]').hidden"), 'M9b an empty string hides it too');
+    await open('state=empty&previous=Last one');
+    const eb = await b.rect('#topbar [data-act="bring-back"]');
+    ok(eb && eb.w > 0 && await E("!!document.querySelector('#empty') && !document.querySelector('#empty').hidden"), 'M10 in the empty state (no document) the button is shown too', JSON.stringify(eb));
+    await b.screenshot(join(here, 'U2-topbar-empty-1440.png'));
+    await open('state=empty');
+    ok(await E("document.querySelector('#topbar [data-act=\"bring-back\"]').hidden"), 'M10b and in the empty state without caps.previous it is hidden');
+
+    // ---- the top bar: nothing overflows with every control present ----
+    const LONG = 'A very long document name that goes on and on about a harbour town at dusk with boats and lanterns and birds.nb3';
+    const barState = () => E(`(() => {
+      const bar = document.getElementById('topbar');
+      const br = bar.getBoundingClientRect();
+      const kids = [...bar.querySelectorAll('.brand, .docname, .docname__input, [data-act="bring-back"], [data-act="open"], [data-act="open-menu"], [data-act="generate"], [data-act="split"], [data-act="rebuild"], [data-act="export"], [data-act="undo"], [data-act="redo"], [data-act="key"], [data-act="spend"], [data-act="help"]')].filter((e) => !e.hidden && e.getClientRects().length);
+      const rs = kids.map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.act || e.className, l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+      const sorted = rs.slice().sort((a, c) => a.l - c.l);
+      let overlap = null;
+      for (let i = 1; i < sorted.length; i++) if (sorted[i].l < sorted[i - 1].r - 0.5 && !(sorted[i].n === 'open-menu' && sorted[i - 1].n === 'open')) overlap = sorted[i - 1].n + '/' + sorted[i].n;
+      const clipped = kids.filter((e) => e.scrollWidth > e.clientWidth + 1 && !e.classList.contains('docname')).map((e) => e.dataset.act);
+      const dn = document.querySelector('.docname');
+      return { count: kids.length, scrollW: bar.scrollWidth, clientW: bar.clientWidth, barRight: br.right, inside: rs.every((r) => r.l >= br.left - 0.5 && r.r <= br.right + 0.5 && r.t >= br.top - 0.5 && r.b <= br.bottom + 0.5), overlap, clipped, docW: Math.round(dn.getBoundingClientRect().width), docEllipsis: dn.scrollWidth > dn.clientWidth, docText: dn.textContent.length, barH: Math.round(br.height), centreSpread: Math.round((Math.max(...rs.map((r) => (r.t + r.b) / 2)) - Math.min(...rs.map((r) => (r.t + r.b) / 2))) * 10) / 10 };
+    })()`);
+    for (const [w, h2, query, name, label] of [
+      [1440, 900, 'previous=Paper theatre before&haskey=1', null, '1440x900 with a key'],
+      [1280, 720, 'previous=Paper theatre before&haskey=1', null, '1280x720 with a key'],
+      [1280, 720, 'previous=Paper theatre before&nokey=1', null, '1280x720 without a key'],
+      [1280, 720, 'previous=Paper theatre before&haskey=1', LONG, '1280x720 with a key and a long name'],
+      [1280, 720, 'previous=Paper theatre before&nokey=1', LONG, '1280x720 without a key and a long name'],
+      [1280, 720, 'previous=Paper theatre before&haskey=1&spend=123.45', LONG, '1280x720 with a key, a long name and a large spend'],
+    ]) {
+      await viewport(w, h2);
+      await open(query);
+      if (name) {
+        await E(`(() => { window.__ui.store.state.doc.name = ${JSON.stringify(name)}; window.__ui.store.setCaps({}); return 1; })()`);
+        await b.sleep(120);
+      }
+      const bs = await barState();
+      ok(bs.count === 14 && bs.scrollW <= bs.clientW && bs.inside && !bs.overlap && bs.clipped.length === 0 && bs.centreSpread <= 4 && (!name || bs.docEllipsis),
+        'M11 top bar at ' + label + ': all 14 controls present (brand, title, way back, Open + chevron, Generate, Split, Rebuild, Export, undo, redo, Key, spend, help), nothing overflows, overlaps or wraps' + (name ? ', the name is cut with an ellipsis' : ''), JSON.stringify(bs));
+      const tag = w + (query.includes('nokey') ? '-nokey' : '') + (name ? '-long' : '') + (query.includes('123') ? '-spend' : '');
+      await b.screenshot(join(here, 'U2-topbar-' + tag + '.png'));
+    }
+    // renaming with the long name: the input replaces the name without pushing the bar out
+    await viewport(1280, 720);
+    await open('previous=x&haskey=1');
+    await E(`(() => { window.__ui.store.state.doc.name = ${JSON.stringify(LONG)}; window.__ui.store.setCaps({}); return 1; })()`);
+    await b.clickOn('#topbar [data-act="rename"]');
+    await b.sleep(100);
+    const rbar = await E("(() => { const bar = document.getElementById('topbar'); return { scroll: bar.scrollWidth, client: bar.clientWidth, input: !!document.querySelector('.docname__input') }; })()");
+    ok(rbar.input && rbar.scroll <= rbar.client, 'M12 renaming the long name at 1280x720 does not push the bar out', JSON.stringify(rbar));
+    await b.key('Escape');
+    await viewport(1440, 900);
+
+    // ---- I + H3: the Split dialog when something fails ----
+    const openSplit = async (query) => {
+      await open(query);
+      await b.clickOn('#topbar [data-act="split"]');
+      await b.sleep(200);
+      await b.clickOn('.modal [data-act="detect"]');
+      await b.waitFor("document.querySelectorAll('.modal .part').length === 5", 6000);
+      await b.clickOn('.modal [data-act="submit"]');
+    };
+    const rowState = (i) => E(`(() => { const r = document.querySelectorAll('.modal .prow')[${i}]; return r ? r.querySelector('.prow__state').textContent : null; })()`);
+    const states = () => E("[...document.querySelectorAll('.modal .prow')].map((r) => r.querySelector('.prow__state').textContent)");
+
+    // partial: the second part fails
+    await openSplit('phase=partial');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);
+    ok((await states()).join() === 'Done,Failed,Done,Done,Done,Done', 'M13 a part that failed reads Failed, the others Done, the list stays', (await states()).join());
+    ok((await rows())[1].includes('The picture came back without a cut-out.'), 'M13b the failed row carries its reason');
+    const pi = await infoText();
+    ok(pi.includes('Failed parts are missing from the layers until they are cut out.') && pi.includes('1 call, about $0.05.') && !pi.some((t) => /finished parts were kept/.test(t)),
+      'M14 under the list: the note about failed parts and the price line for exactly 1 piece; no "finished parts" banner', JSON.stringify(pi));
+    ok((await btns()).join() === 'Close,Try the failed parts again' && (await E("document.querySelector('.modal [data-act=\"retry-failed\"]').classList.contains('btn--primary')")), 'M15 buttons are Close and the primary "Try the failed parts again"', (await btns()).join());
+    const ptoast = await E("[...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent).join(' || ')");
+    ok(/Split into 5 layers · \$0\.30 · 1 failed/.test(ptoast), 'M16 the toast of a partial result reads "Split into 5 layers · $0.30 · 1 failed" (6 calls were made and billed)', ptoast);
+    await b.screenshot(join(here, 'U2-split-partial.png'));
+    // retry: progress on that row, Stop, then the dialog closes
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.sleep(150);
+    const rr = await states();
+    ok(rr[1] === 'Cutting out…' && rr[0] === 'Done' && (await btns()).join() === 'Stop' && (await modalText('.status')) === 'Cutting out 0 of 1…', 'M17 retry: only the failed row works, the others stay Done, the footer holds Stop, the status reads "Cutting out 0 of 1…"', rr.join() + ' | ' + (await modalText('.status')));
+    await b.screenshot(join(here, 'U2-split-retry-running.png'));
+    await b.waitFor("!document.querySelector('.modal__sheet')", 5000);
+    const rcalls = await calls('splitRetry');
+    ok(rcalls.length === 1, 'M18 when the retry made everything the dialog closes (splitRetry called once)', 'calls ' + rcalls.length);
+    ok(/Added 1 layer · \$0\.05/.test(await E("[...document.querySelectorAll('#toasts .toast__msg')].map((t) => t.textContent).join(' || ')")), 'M18b and a toast "Added 1 layer · $0.05" says what the retry did');
+
+    // retry that fails again: partial state again, can be pressed again
+    await openSplit('phase=partial&retry=again');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.sleep(1200);
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 5000);
+    ok((await states()).join() === 'Done,Failed,Done,Done,Done,Done' && (await infoText()).includes('1 call, about $0.05.'), 'M19 a retry that fails again returns to the partial state with the same button and price', (await states()).join());
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.waitFor("!document.querySelector('.modal__sheet')", 5000);
+    ok((await calls('splitRetry')).length === 2, 'M20 pressed a second time it asks again and the dialog closes when nothing is left (2 calls)');
+
+    // Stop during a retry
+    await openSplit('phase=partial&retry=slow');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"stop\"]')", 3000);
+    await b.sleep(150);
+    await b.clickOn('.modal [data-act="stop"]');
+    await b.sleep(300);
+    ok((await states()).join() === 'Done,Failed,Done,Done,Done,Done' && (await btns()).join() === 'Close,Try the failed parts again' && !(await has('.modal .msg')), 'M21 Stop during a retry returns to the partial state, rows as before, no error', (await states()).join() + ' | ' + (await btns()).join());
+    await b.key('Escape');
+
+    // nothing to try again
+    await openSplit('phase=partial&retry=nothing');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.sleep(300);
+    ok((await infoText()).includes('Nothing to try again.') && (await btns()).join() === 'Close', 'M22 "Nothing to try again." shows as a banner and only Close is left', (await infoText()).join(' | ') + ' | ' + (await btns()).join());
+    await b.key('Escape');
+
+    // B1: two parts typed with the same name, one fails: exactly that row reads Failed, and the retry asks for exactly one piece
+    await open('phase=partial&retry=slow');
+    await b.clickOn('#topbar [data-act="split"]');
+    await b.sleep(200);
+    await b.clickOn('.modal [data-act="detect"]');
+    await b.waitFor("document.querySelectorAll('.modal .part').length === 5", 6000);
+    await E(`(() => { const n = document.querySelectorAll('.modal .part__name'); n[1].value = n[0].value; n[1].dispatchEvent(new Event('input', { bubbles: true })); return n[0].value + '|' + n[1].value; })()`);
+    await b.clickOn('.modal [data-act="submit"]');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);
+    ok((await states()).join() === 'Done,Failed,Done,Done,Done,Done', 'M16b two parts with the same name, the second fails: exactly one row reads Failed (the second), the twin stays Done', (await states()).join());
+    ok((await infoText()).some((t) => t.includes('1 call, about $0.05.')), 'M16c the price line is for exactly 1 piece', JSON.stringify(await infoText()));
+    await b.clickOn('.modal [data-act="retry-failed"]');
+    await b.sleep(900);
+    ok((await states()).join() === 'Done,Cutting out…,Done,Done,Done,Done' && (await modalText('.status')) === 'Cutting out 0 of 1…', 'M16d the retry works on exactly one row (the failed second one) and counts "Cutting out 0 of 1…", not two', (await states()).join() + ' | ' + (await modalText('.status')));
+    await b.key('Escape');
+
+    // stopped by a fatal error
+    await openSplit('phase=stopfatal');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry-failed\"]')", 9000);
+    ok((await states()).join() === 'Done,Done,Stopped,Stopped,Stopped,Stopped', 'M23 a run stopped by the service: finished parts Done, the rest Stopped', (await states()).join());
+    const sp = await infoText();
+    ok(sp.includes('OpenRouter says the credits are used up. The finished parts were kept.') && sp.includes('4 calls, about $0.20.'), 'M24 the banner is the service sentence followed by "The finished parts were kept."; the price line counts the 4 pieces left', JSON.stringify(sp));
+    ok((await btns()).join() === 'Close,Try the failed parts again', 'M24b buttons are Close and "Try the failed parts again"');
+    const col = await E(`(() => { const r = document.querySelectorAll('.modal .prow'); return [getComputedStyle(r[2].querySelector('.prow__state')).color, getComputedStyle(r[0].querySelector('.prow__state')).color, getComputedStyle(r[2].querySelector('.prow__name')).color, r[2].classList.contains('is-stopped')]; })()`);
+    ok(col[3] === true && col[0] !== 'rgb(224, 82, 82)', 'M25 the Stopped state is grey, not the red of Failed', JSON.stringify(col));
+    await b.screenshot(join(here, 'U2-split-stopped.png'));
+    await b.key('Escape');
+
+    // nothing made at all: the old banner with Close and Try again
+    await openSplit('phase=error');
+    await b.waitFor("!!document.querySelector('.modal [data-act=\"retry\"]')", 6000);
+    ok((await btns()).join() === 'Close,Try again' && (await has('.modal .msg')), 'M26 when split rejects the banner with Close and Try again stays as it was', (await btns()).join());
+    await b.key('Escape');
+  }
+
+  // ======================= N. FIX-C: huge typed numbers, a very long layer name =======================
+  if (wanted('N')) {
+    const HUGE = '9'.repeat(400);
+    const typeInto = async (sel, text) => {
+      await b.clickOn(sel);
+      await b.sleep(80);
+      await b.type(text);
+      await b.key('Enter');
+      await b.sleep(120);
+    };
+    // C1 (QA-A 1): the three View fields
+    for (const [i, axis] of [[1, 'x'], [2, 'y'], [3, 'z']]) {
+      await open('select=5');
+      const fBefore = (await fieldTexts('#viewPanel'))[i - 1];
+      const vBefore = await store('s.state.view.rot.' + axis);
+      await typeInto('#viewPanel .scrub:nth-child(' + i + ') .scrub__value', HUGE);
+      const fAfter = (await fieldTexts('#viewPanel'))[i - 1];
+      const vAfter = await store('s.state.view.rot.' + axis);
+      ok(fAfter === fBefore && vAfter === vBefore && Number.isFinite(vAfter) && !/NaN|Infinity/.test(fAfter),
+        'N1' + axis + ' View ' + axis.toUpperCase() + ': 9 x 400 and Enter is refused; the field and the store keep their number',
+        'field ' + fBefore + ' -> ' + fAfter + ', store ' + vBefore + ' -> ' + vAfter);
+    }
+    // C1 (QA-A 2): Inspector Position X, and nothing written, so the undo stack did not grow
+    await open('select=5');
+    const ix0 = await store('s.layer(s.state.selection).t.x');
+    const ifield0 = (await fieldTexts('#inspector'))[0];
+    const undo0 = await store('s.canUndo()');
+    await typeInto('#inspector .scrub .scrub__value', HUGE);
+    const ix1 = await store('s.layer(s.state.selection).t.x');
+    const ifield1 = (await fieldTexts('#inspector'))[0];
+    const undo1 = await store('s.canUndo()');
+    ok(ifield1 === ifield0 && ix1 === ix0 && Number.isFinite(ix1) && undo1 === undo0 && undo0 === false,
+      'N1p Inspector Position X: 9 x 400 and Enter is refused; field, store and undo stack unchanged',
+      'field ' + ifield0 + ' -> ' + ifield1 + ', t.x ' + ix0 + ' -> ' + ix1 + ', canUndo ' + undo0 + ' -> ' + undo1);
+
+    // C3 (QA-A 4): a 100000-character layer name leaves the stage tag one short line
+    await open('stage=real&select=5');
+    await b.sleep(800);
+    const ids = await store('s.layers().map((l) => l.id)');
+    const tagBox = (id) => E(`(() => { const t = document.querySelector('#labels .sheet-tag[data-id="${id}"]'); if (!t) return null; const r = t.getBoundingClientRect(); return { w: r.width, h: r.height, title: t.title, len: t.textContent.length }; })()`);
+    const one = await tagBox(ids[0]);
+    const LONG = 'W'.repeat(100000);
+    await E(`(() => { const s = window.__ui.store; s.updateLayer(${JSON.stringify(ids[1])}, { name: ${JSON.stringify(LONG)} }); return 1; })()`);
+    await b.sleep(400);
+    const long = await tagBox(ids[1]);
+    ok(long && one && long.len === 100000 && long.w <= 240 && long.h <= one.h + 1 && long.title === LONG,
+      'N3 a 100000-character name: the stage tag is at most 240 px wide, one line high, and its title holds the full name',
+      long ? 'w ' + long.w + ', h ' + long.h + ' (one-word tag h ' + (one && one.h) + '), title length ' + long.title.length + ', text length ' + long.len : 'no tag');
+    ok((await store('s.layer(' + JSON.stringify(ids[1]) + ').name.length')) === 100000, 'N3b the stored name is not changed');
+
+    // C4 (QA-A 11): the Generate dialog opened by the action: the stage behind it does not zoom (wheel in the same frame, and 50 ms later)
+    await open('stage=real&select=5');
+    await b.sleep(800);
+    const z0 = await store('s.state.view.zoom');
+    const sr = await b.rect('#stageMount canvas');
+    await E('(() => { window.__ui.actions.showGenerate(); return 1; })()');
+    await b.wheel(sr.cx, sr.cy, -600);
+    const zEarly = await store('s.state.view.zoom');
+    await b.sleep(50);
+    await b.wheel(sr.cx, sr.cy, -600);
+    await b.sleep(200);
+    const zLate = await store('s.state.view.zoom');
+    const modalOn = await E("document.body.classList.contains('has-modal')");
+    ok(modalOn && zEarly === z0 && zLate === z0, 'N4 Generate opened by actions.showGenerate(): a wheel on the stage in the same frame and one 50 ms later leave the zoom alone',
+      'zoom ' + z0 + ' -> ' + zEarly + ' -> ' + zLate + ', has-modal ' + modalOn);
+    await b.key('Escape');
+  }
+
+  // FIX-D (15 Dec 2026): sentences by mode, the Move tool's tip, the toast's width, the stage tag's direction
+  if (wanted('O')) {
+    const tipOfVideo = async (query) => {
+      await open(query);
+      await b.clickOn('[data-act="export"]');
+      await b.sleep(150);
+      return E(`(() => { const it = [...document.querySelectorAll('#popRoot .pop [role="menuitem"]')].find((e) => e.textContent.trim().startsWith('Video of a move')); return it ? { tip: it.dataset.tip || null, dis: it.getAttribute('aria-disabled') } : null; })()`);
+    };
+    const VIDEO_WEB = 'Video needs the studio running on your computer (node server.js).';
+    const vWeb = await tipOfVideo('direct=1&noffmpeg=1');
+    ok(vWeb && vWeb.tip === VIDEO_WEB, 'O1 D2 no-server mode: the greyed video item says "' + VIDEO_WEB + '"', JSON.stringify(vWeb));
+    ok(vWeb && !/this PC|ffmpeg|Windows|\\/.test(vWeb.tip || ''), 'O1b D2 no-server mode: the video tip has no "this PC", "ffmpeg" or Windows path', JSON.stringify(vWeb));
+    const vSrv = await tipOfVideo('noffmpeg=1');
+    ok(vSrv && vSrv.tip === 'ffmpeg was not found on this PC, so video is off.', 'O2 D2 server mode: the video tip keeps its wording', JSON.stringify(vSrv));
+
+    const foot = async (query) => {
+      await open(query);
+      await E("document.getElementById('spendBtn').click()");
+      await b.sleep(500);
+      return E("(() => { const f = document.querySelector('#popRoot .pop--log .log__foot'); return f ? f.textContent : null; })()");
+    };
+    const fSrv = await foot('');
+    ok(fSrv === 'All time $1.14. Full records: logs/calls.jsonl in the studio folder.', 'O3 D3 server mode: the Spent footer reads "All time $1.14. Full records: logs/calls.jsonl in the studio folder."', JSON.stringify(fSrv));
+    const fWeb = await foot('direct=1');
+    ok(fWeb === 'All time $1.14. Calls made from this page are kept in this browser (the last 200).', 'O4 D3 no-server mode: the Spent footer says the calls are kept in this browser (the last 200)', JSON.stringify(fWeb));
+    ok(fWeb && !/\\|jsonl|studio folder/.test(fWeb), 'O4b D3 no-server mode: no Windows path, no jsonl file name', JSON.stringify(fWeb));
+
+    await open('');
+    const moveTip = await E(`(() => { const b = document.querySelector('#toolRail [data-tool="move"]'); return b ? { tip: b.dataset.tip, label: b.getAttribute('aria-label') } : null; })()`);
+    ok(moveTip && moveTip.tip === 'Move a layer (M). Drag a part or an arrow to move it. Drag empty space to turn the picture.' && moveTip.label === 'Move a layer',
+      'O5 D7 the Move tool tip says "Move a layer (M). Drag a part or an arrow to move it. Drag empty space to turn the picture."', JSON.stringify(moveTip));
+
+    // D7 behaviour behind the tip (ENGINE.md section 9): with the Move tool, a drag that starts on an opaque pixel of a layer moves that layer and does not turn the deck
+    await open('stage=real&tool=move&stretch=0.6&rot=-6,-32,0');
+    await b.sleep(1200);
+    const sr7 = await b.rect('#stageMount canvas');
+    const hit = await E(`(() => { const st = window.__ui.stage; const c = document.querySelector('#stageMount canvas').getBoundingClientRect(); for (let y = 40; y < c.height - 40; y += 12) for (let x = 40; x < c.width - 40; x += 12) { const id = st._pickAt(x, y); if (id) return { x, y, id }; } return null; })()`);
+    if (!hit) ok(false, 'O8 D7 a drag on an opaque pixel of a layer moves it (no pixel found to start on)');
+    else {
+      const rotA = await rot();
+      const tA = await store('({ ...s.layer(' + JSON.stringify(hit.id) + ').t })');
+      await b.drag(sr7.x + hit.x, sr7.y + hit.y, sr7.x + hit.x + 40, sr7.y + hit.y + 10);
+      await b.sleep(200);
+      const rotB = await rot();
+      const tB = await store('({ ...s.layer(' + JSON.stringify(hit.id) + ').t })');
+      ok(Math.abs(tB.x - tA.x) + Math.abs(tB.y - tA.y) > 1 && JSON.stringify(rotA) === JSON.stringify(rotB),
+        'O8 D7 Move tool: a drag that starts on an opaque pixel of a layer moves that layer and does not turn the deck', 'position ' + JSON.stringify(tA) + ' -> ' + JSON.stringify(tB) + ', rot ' + JSON.stringify(rotA) + ' -> ' + JSON.stringify(rotB));
+    }
+
+    // D6: a toast with a 100000-character message is no wider than 640 px and the window
+    await open('');
+    await E(`(() => { window.__ui.shell.toast('Opened ' + 'W'.repeat(100000), { kind: 'info' }); return 1; })()`);
+    await b.sleep(400);
+    const tw = await E(`(() => { const t = document.querySelector('#toasts .toast'); if (!t) return null; return { w: t.getBoundingClientRect().width, win: window.innerWidth, scroll: document.documentElement.scrollWidth }; })()`);
+    ok(tw && tw.w <= 640 && tw.w <= tw.win && tw.scroll <= tw.win, 'O6 D6 a toast with a 100000-character message is at most 640 px and at most the window wide', JSON.stringify(tw));
+
+    // D5: a 200-character Hebrew name keeps its start in the stage tag (dir="auto": the start side is the right, the cut falls at the left end)
+    await open('stage=real&select=5');
+    await b.sleep(800);
+    const hid = await store('s.layers()[1].id');
+    const HEB = ('סירה קטנה מאוד עם שם ארוך מאוד ').repeat(8).slice(0, 200);
+    await E(`(() => { window.__ui.store.updateLayer(${JSON.stringify(hid)}, { name: ${JSON.stringify(HEB)} }); return 1; })()`);
+    await b.sleep(400);
+    const hv = await E(`(() => {
+      const t = document.querySelector('#labels .sheet-tag[data-id="${hid}"]'); if (!t) return null;
+      const node = t.firstChild; const r = document.createRange(); r.setStart(node, 0); r.setEnd(node, 1);
+      const first = r.getBoundingClientRect(); const box = t.getBoundingClientRect(); const cs = getComputedStyle(t);
+      return { dir: t.getAttribute('dir'), firstLeft: first.left, firstRight: first.right, boxLeft: box.left, boxRight: box.right, padR: parseFloat(cs.paddingRight), textLen: t.textContent.length };
+    })()`);
+    ok(hv && hv.textLen === 200 && hv.dir === 'auto' && hv.firstRight > hv.boxRight - hv.padR - 4 && hv.firstRight <= hv.boxRight + 0.5,
+      'O7 D5 a 200-character Hebrew name: the tag has dir="auto" and its first letter sits at the right edge of the tag (the name\'s start is kept, the cut is at its end)', JSON.stringify(hv));
   }
 
   const pageErrors = b.errors.length;

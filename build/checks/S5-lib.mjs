@@ -273,7 +273,7 @@ export function panesUnderInterface(d, canvasRect, over) {
  * 200 characters of the upstream message.
  */
 export const SENTENCES = {
-  401: 'OpenRouter refused the key (401). Check OPENROUTER_API_KEY in Claude Movies\\.env.',
+  401: 'OpenRouter refused the key (401). Check it with the Key button.',
   402: 'OpenRouter says the balance is too low for this call (402).',
   403: 'Nano Banana 3 refused this request (403). This model is not available for the account.',
   429: 'Nano Banana 3 is busy (429). Wait a moment and try again.',
@@ -298,7 +298,7 @@ function fakeSource(opts) {
   const log = [];
   const T0 = Date.now();
   window.__fake = { calls, log, rules: [], opts: o };
-  const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13 };
+  const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135 };
   const PARTS = [
     { name: 'Sun', description: 'the round sun in the sky at the top right' },
     { name: 'House', description: 'the red house on the left' },
@@ -404,7 +404,7 @@ function fakeSource(opts) {
       }
     }
     const cost = PRICE[body.size] ?? PRICE['1K'];
-    calls.push({ route: '/api/image', purpose, prompt: prompt.slice(0, 80), background: body.background || null, images: (body.images || []).length, size: body.size || null, cost });
+    calls.push({ route: '/api/image', purpose, prompt: prompt.slice(0, 80), promptFull: prompt, background: body.background || null, images: (body.images || []).length, size: body.size || null, cost });
     return json({ image: canvas.toDataURL('image/png'), mediaType: 'image/png', cost, usage: {}, ms: 5 });
   }
   // A request arrives: it is logged, and a rule that matches it answers with the server's error body (null: no rule, answer normally).
@@ -429,11 +429,19 @@ function fakeSource(opts) {
     if (method === 'POST' && url.pathname === '/api/image') {
       const body = JSON.parse(init.body);
       const purpose = body.purpose || 'generate';
-      const failed = await arrive({ route: '/api/image', purpose, part: purpose === 'cutout' ? partOf(String(body.prompt || '')) : null, size: body.size || null, background: body.background || null });
-      return failed || answerImage(body);
+      const keyHeader = (init.headers && init.headers['X-OpenRouter-Key']) || null; // docs/KEY.md section 3: what the page sends
+      // an aborted fetch rejects at once (like the real one); the fake still finishes the call, as a real server would bill it
+      const run = (async () => {
+        const failed = await arrive({ route: '/api/image', keyHeader, purpose, part: purpose === 'cutout' ? partOf(String(body.prompt || '')) : null, size: body.size || null, background: body.background || null });
+        return failed || answerImage(body);
+      })();
+      const sig = init.signal;
+      if (!sig) return run;
+      if (sig.aborted) { run.catch(() => {}); throw new DOMException('Aborted', 'AbortError'); }
+      return Promise.race([run, new Promise((_, rej) => sig.addEventListener('abort', () => { run.catch(() => {}); rej(new DOMException('Aborted', 'AbortError')); }, { once: true }))]);
     }
     if (method === 'POST' && url.pathname === '/api/detect') {
-      const failed = await arrive({ route: '/api/detect', purpose: 'detect', part: null, size: null, background: null });
+      const failed = await arrive({ route: '/api/detect', keyHeader: (init.headers && init.headers['X-OpenRouter-Key']) || null, purpose: 'detect', part: null, size: null, background: null });
       if (failed) return failed;
       calls.push({ route: '/api/detect', cost: 0.002 });
       return json({ parts: PARTS, background: 'sky and hills', cost: 0.002 });
@@ -445,10 +453,13 @@ function fakeSource(opts) {
     if ((window.__fake.opts.failDemo || /nodemo/.test(location.hash)) && /\/demo\/paper-theatre\.svg$/.test(url.pathname)) {
       return new Response('', { status: 404 });
     }
-    if (o.statusKey && url.pathname === '/api/status') {
+    // statusKey true: the server reports a key in its .env (openrouter and openrouterEnv). statusKey 'none': it reports none.
+    // (opts is window.__fake.opts, so a section may change it for the pages it loads next.)
+    if (window.__fake.opts.statusKey && url.pathname === '/api/status') {
       const real = await realFetch(input, init);
       const body = await real.json();
-      return json({ ...body, openrouter: true });
+      const has = window.__fake.opts.statusKey !== 'none';
+      return json({ ...body, openrouter: has, openrouterEnv: has });
     }
     return realFetch(input, init);
   };
@@ -488,7 +499,7 @@ function downloadSource() {
 /**
  * Installs the fake and the download recorder before any page script runs.
  * @param {object} b a cdp.mjs browser.
- * @param {{statusKey?: boolean, delay?: number}} [o] statusKey: report an OpenRouter key even when the server has none.
+ * @param {{statusKey?: boolean|string, delay?: number}} [o] statusKey: true reports an OpenRouter key in the server's .env even when it has none; 'none' reports no key.
  */
 export async function installHooks(b, o = {}) {
   const src = `(${fakeSource.toString()})(${JSON.stringify(JSON.stringify(o))});(${downloadSource.toString()})();`;

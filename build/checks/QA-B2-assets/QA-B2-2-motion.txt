@@ -1,0 +1,177 @@
+start: {"stretch":0,"rot":{"x":0,"y":0,"z":0}}
+## 01-opening
+   frame 0: {"stretch":0,"rot":{"x":0,"y":0,"z":0}}
+   frame 1: {"stretch":0.002,"rot":{"x":-0.1,"y":-0.3,"z":0}}
+   frame 2: {"stretch":0.006,"rot":{"x":-0.3,"y":-0.9,"z":0.1}}
+   frame 3: {"stretch":0.015,"rot":{"x":-0.7,"y":-2,"z":0.2}}
+   frame 4: {"stretch":0.028,"rot":{"x":-1.4,"y":-4,"z":0.4}}
+   frame 5: {"stretch":0.049,"rot":{"x":-2.4,"y":-6.9,"z":0.7}}
+   frame 6: {"stretch":0.078,"rot":{"x":-3.8,"y":-11,"z":1}}
+   frame 7: {"stretch":0.117,"rot":{"x":-5.7,"y":-16.4,"z":1.2}}
+   frame 8: {"stretch":0.162,"rot":{"x":-7.9,"y":-22.8,"z":1.2}}
+   frame 9: {"stretch":0.199,"rot":{"x":-9.9,"y":-27.9,"z":1}}
+   frame 10: {"stretch":0.226,"rot":{"x":-11.3,"y":-31.8,"z":0.8}}
+   frame 11: {"stretch":0.245,"rot":{"x":-12.5,"y":-34.5,"z":0.5}}
+   frame 12: {"stretch":0.258,"rot":{"x":-13.2,"y":-36.2,"z":0.3}}
+   frame 13: {"stretch":0.265,"rot":{"x":-13.7,"y":-37.3,"z":0.1}}
+   frame 14: {"stretch":0.269,"rot":{"x":-13.9,"y":-37.8,"z":0}}
+   frame 15: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 16: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 17: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 18: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 19: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 20: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 21: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   strip: /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/motion-01-opening.png
+end: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+slider start: {"stretch":0,"rot":{"x":-14,"y":-38,"z":0}}
+## 02-slider-0-100
+   frame 0: {"stretch":0,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 1: {"stretch":0.04,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 2: {"stretch":0.08,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 3: {"stretch":0.12,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 4: {"stretch":0.16,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 5: {"stretch":0.2,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 6: {"stretch":0.24,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 7: {"stretch":0.28,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 8: {"stretch":0.32,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 9: {"stretch":0.36,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 10: {"stretch":0.4,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 11: {"stretch":0.44,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 12: {"stretch":0.48,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 13: {"stretch":0.52,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 14: {"stretch":0.56,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 15: {"stretch":0.6,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 16: {"stretch":0.64,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 17: {"stretch":0.68,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 18: {"stretch":0.72,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 19: {"stretch":0.76,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 20: {"stretch":0.8,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 21: {"stretch":0.84,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 22: {"stretch":0.88,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 23: {"stretch":0.92,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 24: {"stretch":0.96,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 25: {"stretch":1,"rot":{"x":-14,"y":-38,"z":0}}
+   strip: /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/motion-02-slider-0-100.png
+## 03-handover-50-70
+   frame 0: {"stretch":0.5,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 1: {"stretch":0.51,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 2: {"stretch":0.52,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 3: {"stretch":0.53,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 4: {"stretch":0.54,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 5: {"stretch":0.55,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 6: {"stretch":0.56,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 7: {"stretch":0.57,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 8: {"stretch":0.58,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 9: {"stretch":0.59,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 10: {"stretch":0.6,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 11: {"stretch":0.61,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 12: {"stretch":0.62,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 13: {"stretch":0.63,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 14: {"stretch":0.64,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 15: {"stretch":0.65,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 16: {"stretch":0.66,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 17: {"stretch":0.67,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 18: {"stretch":0.68,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 19: {"stretch":0.69,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 20: {"stretch":0.7,"rot":{"x":-14,"y":-38,"z":0}}
+   strip: /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/motion-03-handover-50-70.png
+## 04-preset-1-front
+   frame 0: {"stretch":0.27,"rot":{"x":-5.7,"y":-16.5,"z":1.2}}
+   frame 1: {"stretch":0.27,"rot":{"x":-2.5,"y":-7.2,"z":0.7}}
+   frame 2: {"stretch":0.27,"rot":{"x":-1.1,"y":-3.1,"z":0.4}}
+   frame 3: {"stretch":0.27,"rot":{"x":-0.5,"y":-1.3,"z":0.2}}
+   frame 4: {"stretch":0.27,"rot":{"x":-0.2,"y":-0.6,"z":0.1}}
+   frame 5: {"stretch":0.27,"rot":{"x":-0.1,"y":-0.3,"z":0}}
+   frame 6: {"stretch":0.27,"rot":{"x":0,"y":-0.1,"z":0}}
+   frame 7: {"stretch":0.27,"rot":{"x":0,"y":0,"z":0}}
+   frame 8: {"stretch":0.27,"rot":{"x":0,"y":0,"z":0}}
+   frame 9: {"stretch":0.27,"rot":{"x":0,"y":0,"z":0}}
+   frame 10: {"stretch":0.27,"rot":{"x":0,"y":0,"z":0}}
+   frame 11: {"stretch":0.27,"rot":{"x":0,"y":0,"z":0}}
+   frame 12: {"stretch":0.27,"rot":{"x":0,"y":0,"z":0}}
+   frame 13: {"stretch":0.27,"rot":{"x":0,"y":0,"z":0}}
+   strip: /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/motion-04-preset-1-front.png
+## 04-preset-2-threeQuarter
+   frame 0: {"stretch":0.27,"rot":{"x":-7.5,"y":-21.5,"z":1.2}}
+   frame 1: {"stretch":0.27,"rot":{"x":-11,"y":-30.8,"z":0.8}}
+   frame 2: {"stretch":0.27,"rot":{"x":-12.6,"y":-34.9,"z":0.4}}
+   frame 3: {"stretch":0.27,"rot":{"x":-13.4,"y":-36.7,"z":0.2}}
+   frame 4: {"stretch":0.27,"rot":{"x":-13.7,"y":-37.4,"z":0.1}}
+   frame 5: {"stretch":0.27,"rot":{"x":-13.9,"y":-37.7,"z":0}}
+   frame 6: {"stretch":0.27,"rot":{"x":-13.9,"y":-37.9,"z":0}}
+   frame 7: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 8: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 9: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 10: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 11: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 12: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   frame 13: {"stretch":0.27,"rot":{"x":-14,"y":-38,"z":0}}
+   strip: /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/motion-04-preset-2-threeQuarter.png
+## 04-preset-3-right
+   frame 0: {"stretch":0.27,"rot":{"x":-9.9,"y":-67.4,"z":-4.1}}
+   frame 1: {"stretch":0.27,"rot":{"x":-8.2,"y":-80.2,"z":-5.8}}
+   frame 2: {"stretch":0.27,"rot":{"x":-7.5,"y":-85.7,"z":-6.5}}
+   frame 3: {"stretch":0.27,"rot":{"x":-7.2,"y":-88.1,"z":-6.8}}
+   frame 4: {"stretch":0.27,"rot":{"x":-7.1,"y":-89.2,"z":-6.9}}
+   frame 5: {"stretch":0.27,"rot":{"x":-7,"y":-89.6,"z":-7}}
+   frame 6: {"stretch":0.27,"rot":{"x":-7,"y":-89.8,"z":-7}}
+   frame 7: {"stretch":0.27,"rot":{"x":-7,"y":-89.9,"z":-7}}
+   frame 8: {"stretch":0.27,"rot":{"x":-7,"y":-90,"z":-7}}
+   frame 9: {"stretch":0.27,"rot":{"x":0,"y":-90,"z":0}}
+   frame 10: {"stretch":0.27,"rot":{"x":0,"y":-90,"z":0}}
+   frame 11: {"stretch":0.27,"rot":{"x":0,"y":-90,"z":0}}
+   frame 12: {"stretch":0.27,"rot":{"x":0,"y":-90,"z":0}}
+   frame 13: {"stretch":0.27,"rot":{"x":0,"y":-90,"z":0}}
+   strip: /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/motion-04-preset-3-right.png
+## 04-preset-4-top
+   frame 0: {"stretch":0.27,"rot":{"x":-66.2,"y":-35.8,"z":-23.8}}
+   frame 1: {"stretch":0.27,"rot":{"x":-78.3,"y":-14.4,"z":-11.7}}
+   frame 2: {"stretch":0.27,"rot":{"x":-84.6,"y":-6,"z":-5.4}}
+   frame 3: {"stretch":0.27,"rot":{"x":-87.6,"y":-2.5,"z":-2.4}}
+   frame 4: {"stretch":0.27,"rot":{"x":-88.9,"y":-1.1,"z":-1.1}}
+   frame 5: {"stretch":0.27,"rot":{"x":-89.5,"y":-0.5,"z":-0.5}}
+   frame 6: {"stretch":0.27,"rot":{"x":-89.8,"y":-0.2,"z":-0.2}}
+   frame 7: {"stretch":0.27,"rot":{"x":-89.9,"y":-0.1,"z":-0.1}}
+   frame 8: {"stretch":0.27,"rot":{"x":-90,"y":0,"z":0}}
+   frame 9: {"stretch":0.27,"rot":{"x":-90,"y":0,"z":0}}
+   frame 10: {"stretch":0.27,"rot":{"x":-90,"y":0,"z":0}}
+   frame 11: {"stretch":0.27,"rot":{"x":-90,"y":0,"z":0}}
+   frame 12: {"stretch":0.27,"rot":{"x":-90,"y":0,"z":0}}
+   frame 13: {"stretch":0.27,"rot":{"x":-90,"y":0,"z":0}}
+   strip: /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/motion-04-preset-4-top.png
+## 04-preset-5-back
+   frame 0: {"stretch":0.27,"rot":{"x":-146.5,"y":43.8,"z":106.4}}
+   frame 1: {"stretch":0.27,"rot":{"x":-174.7,"y":23.3,"z":154.5}}
+   frame 2: {"stretch":0.27,"rot":{"x":-179,"y":10.4,"z":169.4}}
+   frame 3: {"stretch":0.27,"rot":{"x":-179.8,"y":4.5,"z":175.4}}
+   frame 4: {"stretch":0.27,"rot":{"x":-180,"y":2,"z":178}}
+   frame 5: {"stretch":0.27,"rot":{"x":-180,"y":0.9,"z":179.1}}
+   frame 6: {"stretch":0.27,"rot":{"x":-180,"y":0.4,"z":179.6}}
+   frame 7: {"stretch":0.27,"rot":{"x":-180,"y":0.2,"z":179.8}}
+   frame 8: {"stretch":0.27,"rot":{"x":-180,"y":0.1,"z":179.9}}
+   frame 9: {"stretch":0.27,"rot":{"x":-180,"y":0,"z":180}}
+   frame 10: {"stretch":0.27,"rot":{"x":0,"y":180,"z":0}}
+   frame 11: {"stretch":0.27,"rot":{"x":0,"y":180,"z":0}}
+   frame 12: {"stretch":0.27,"rot":{"x":0,"y":180,"z":0}}
+   frame 13: {"stretch":0.27,"rot":{"x":0,"y":180,"z":0}}
+   strip: /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/motion-04-preset-5-back.png
+## 04-preset-6-front
+   frame 0: {"stretch":0.27,"rot":{"x":0,"y":78.2,"z":0}}
+   frame 1: {"stretch":0.27,"rot":{"x":0,"y":34,"z":0}}
+   frame 2: {"stretch":0.27,"rot":{"x":0,"y":14.8,"z":0}}
+   frame 3: {"stretch":0.27,"rot":{"x":0,"y":6.4,"z":0}}
+   frame 4: {"stretch":0.27,"rot":{"x":0,"y":2.8,"z":0}}
+   frame 5: {"stretch":0.27,"rot":{"x":0,"y":1.2,"z":0}}
+   frame 6: {"stretch":0.27,"rot":{"x":0,"y":0.5,"z":0}}
+   frame 7: {"stretch":0.27,"rot":{"x":0,"y":0.2,"z":0}}
+   frame 8: {"stretch":0.27,"rot":{"x":0,"y":0.1,"z":0}}
+   frame 9: {"stretch":0.27,"rot":{"x":0,"y":0,"z":0}}
+   frame 10: {"stretch":0.27,"rot":{"x":0,"y":0,"z":0}}
+   frame 11: {"stretch":0.27,"rot":{"x":0,"y":0,"z":0}}
+   frame 12: {"stretch":0.27,"rot":{"x":0,"y":0,"z":0}}
+   frame 13: {"stretch":0.27,"rot":{"x":0,"y":0,"z":0}}
+   strip: /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/motion-04-preset-6-front.png
+console errors: []
+GUARD motion: {"paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0}
+calls.jsonl before 14 after 14

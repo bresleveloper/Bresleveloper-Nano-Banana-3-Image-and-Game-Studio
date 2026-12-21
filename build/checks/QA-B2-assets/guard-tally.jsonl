@@ -1,0 +1,14 @@
+{"script":"QA-B2-probe.mjs","page":"probe","paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0,"hosts":["127.0.0.1:4584",""]}
+{"script":"QA-B2-1-story.mjs","page":"pages-1440","paidPostsRefusedInPage":0,"heldInPage":4,"openrouterRefusedInPage":0,"openrouterAllowedOnce":1,"cdpBlocked":0,"cdpAllowed":1,"hosts":["127.0.0.1:4584","","openrouter.ai"]}
+{"script":"QA-B2-1-story.mjs","page":"pages-1920","paidPostsRefusedInPage":0,"heldInPage":4,"openrouterRefusedInPage":0,"openrouterAllowedOnce":1,"cdpBlocked":0,"cdpAllowed":1,"hosts":["127.0.0.1:4584","","openrouter.ai"]}
+{"script":"QA-B2-1-story.mjs","page":"server-1440","paidPostsRefusedInPage":0,"heldInPage":4,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0,"hosts":["127.0.0.1:4587",""]}
+{"script":"QA-B2-2-motion.mjs","page":"motion","paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0,"hosts":["127.0.0.1:4584",""]}
+{"script":"QA-B2-probe.mjs","page":"probe","paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0,"hosts":["127.0.0.1:4584",""]}
+{"script":"QA-B2-2-motion.mjs","page":"motion","paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0,"hosts":["127.0.0.1:4584",""]}
+{"script":"QA-B2-3-hebrew.mjs","page":"hebrew","paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0,"hosts":["127.0.0.1:4584",""]}
+{"script":"QA-B2-3-hebrew.mjs","page":"hebrew","paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0,"hosts":["127.0.0.1:4584",""]}
+{"script":"QA-B2-4-white.mjs","page":"white","paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0,"hosts":["127.0.0.1:4584",""]}
+{"script":"QA-B2-4-white.mjs","page":"white","paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0,"hosts":["127.0.0.1:4584",""]}
+{"script":"QA-B2-5-sentences.mjs","page":"sent-pages","paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0,"hosts":["127.0.0.1:4584",""]}
+{"script":"QA-B2-5-sentences.mjs","page":"sent-server","paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0,"hosts":["127.0.0.1:4587",""]}
+{"script":"QA-B2-6-reference.mjs","page":"ref","paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0,"hosts":["127.0.0.1:4584",""]}

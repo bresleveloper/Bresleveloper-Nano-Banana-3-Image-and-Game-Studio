@@ -57,6 +57,7 @@ export class Labels {
       if (!tag) tag = this._make(l.id);
       if (tag.textContent !== l.name) {
         tag.textContent = l.name;
+        tag.title = l.name; // the tag shows one short line (app.css); the full name is in the tooltip
         this.sizes.delete(l.id);
       }
       this.el.appendChild(tag);
@@ -176,6 +177,7 @@ export class Labels {
     const tag = document.createElement('button');
     tag.type = 'button';
     tag.className = 'sheet-tag';
+    tag.dir = 'auto'; // a long Hebrew name keeps its start and is cut at its own end, like the layers row
     tag.dataset.id = id;
     tag.style.position = 'absolute';
     tag.style.left = '0';

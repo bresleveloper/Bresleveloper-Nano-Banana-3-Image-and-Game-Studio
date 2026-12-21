@@ -1,17 +1,18 @@
-tag states measured 135; with a tag outside the canvas or under the rail/dock: 0
-states where two shown name tags overlap: 61 of 135
-  {"win":"1040x700","shape":"16:9","n":5,"stretch":0.3,"rot":"0,0,0","shown":3,"out":0,"onFloat":0,"overlapTags":1}
-  {"win":"1040x700","shape":"16:9","n":13,"stretch":0.6,"rot":"0,0,0","shown":7,"out":0,"onFloat":0,"overlapTags":3}
-  {"win":"1040x700","shape":"16:9","n":13,"stretch":0.6,"rot":"-14,-38,0","shown":10,"out":0,"onFloat":0,"overlapTags":1}
-  {"win":"1040x700","shape":"16:9","n":13,"stretch":0.3,"rot":"0,0,0","shown":8,"out":0,"onFloat":0,"overlapTags":11}
-  {"win":"1040x700","shape":"16:9","n":30,"stretch":0.6,"rot":"0,0,0","shown":12,"out":0,"onFloat":0,"overlapTags":21}
-  {"win":"1040x700","shape":"16:9","n":30,"stretch":0.6,"rot":"-14,-38,0","shown":13,"out":0,"onFloat":0,"overlapTags":8}
-  {"win":"1040x700","shape":"16:9","n":30,"stretch":0.3,"rot":"0,0,0","shown":22,"out":0,"onFloat":0,"overlapTags":113}
-  {"win":"1040x700","shape":"9:16","n":5,"stretch":0.6,"rot":"0,0,0","shown":5,"out":0,"onFloat":0,"overlapTags":1}
-  {"win":"1040x700","shape":"9:16","n":13,"stretch":0.6,"rot":"0,0,0","shown":7,"out":0,"onFloat":0,"overlapTags":2}
-  {"win":"1040x700","shape":"9:16","n":13,"stretch":0.6,"rot":"-14,-38,0","shown":11,"out":0,"onFloat":0,"overlapTags":3}
-  {"win":"1040x700","shape":"9:16","n":13,"stretch":0.3,"rot":"0,0,0","shown":5,"out":0,"onFloat":0,"overlapTags":1}
-  {"win":"1040x700","shape":"9:16","n":30,"stretch":0.6,"rot":"0,0,0","shown":19,"out":0,"onFloat":0,"overlapTags":68}
+tag states measured 135; with a tag outside the canvas or under the rail/dock: 1
+  {"win":"1040x700","shape":"9:16","n":30,"stretch":0.6,"rot":"-14,-38,0","shown":15,"out":1,"onFloat":0,"overlapTags":11}
+states where two shown name tags overlap: 58 of 135
+  {"win":"1040x700","shape":"16:9","n":5,"stretch":0.6,"rot":"0,0,0","shown":3,"out":0,"onFloat":0,"overlapTags":1}
+  {"win":"1040x700","shape":"16:9","n":5,"stretch":0.3,"rot":"0,0,0","shown":2,"out":0,"onFloat":0,"overlapTags":1}
+  {"win":"1040x700","shape":"16:9","n":13,"stretch":0.6,"rot":"0,0,0","shown":6,"out":0,"onFloat":0,"overlapTags":4}
+  {"win":"1040x700","shape":"16:9","n":13,"stretch":0.6,"rot":"-14,-38,0","shown":11,"out":0,"onFloat":0,"overlapTags":6}
+  {"win":"1040x700","shape":"16:9","n":13,"stretch":0.3,"rot":"0,0,0","shown":7,"out":0,"onFloat":0,"overlapTags":12}
+  {"win":"1040x700","shape":"16:9","n":30,"stretch":0.6,"rot":"0,0,0","shown":14,"out":0,"onFloat":0,"overlapTags":34}
+  {"win":"1040x700","shape":"16:9","n":30,"stretch":0.6,"rot":"-14,-38,0","shown":14,"out":0,"onFloat":0,"overlapTags":9}
+  {"win":"1040x700","shape":"16:9","n":30,"stretch":0.3,"rot":"0,0,0","shown":7,"out":0,"onFloat":0,"overlapTags":8}
+  {"win":"1040x700","shape":"9:16","n":13,"stretch":0.6,"rot":"0,0,0","shown":7,"out":0,"onFloat":0,"overlapTags":1}
+  {"win":"1040x700","shape":"9:16","n":13,"stretch":0.6,"rot":"-14,-38,0","shown":12,"out":0,"onFloat":0,"overlapTags":4}
+  {"win":"1040x700","shape":"9:16","n":13,"stretch":0.3,"rot":"0,0,0","shown":5,"out":0,"onFloat":0,"overlapTags":3}
+  {"win":"1040x700","shape":"9:16","n":30,"stretch":0.6,"rot":"-14,-38,0","shown":15,"out":1,"onFloat":0,"overlapTags":11}
 tags shown per state, min/max by stretch=1 front: ["5:5","13:13","30:30","5:5","13:13","30:30","5:5","13:13","30:30","5:5","13:13","30:30","5:5","13:13","30:30","5:5","13:13","30:30","5:5","13:13","30:30","5:5","13:13","30:30","5:5","13:13","30:30"]
 console errors: []
 guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

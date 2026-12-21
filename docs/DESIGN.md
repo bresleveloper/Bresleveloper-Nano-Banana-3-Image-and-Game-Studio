@@ -129,7 +129,8 @@ inline SVG favicon (the logo mark).
   label on the left (`--c-text-3`, or the axis colour for X/Y/Z), the value right-aligned
   with tabular numbers, the unit in `--c-text-3`. Drag anywhere on it sideways to scrub
   (`ew-resize`, 4 px threshold, then 1 step per px; Shift ×10, Alt ×0.1); click to type;
-  Enter commits, Esc cancels; ↑ ↓ step; double-click the label resets to its default.
+  Enter commits, Esc cancels; ↑ ↓ step; double-click the label resets to its default. Typed text that has no
+  number, or whose number is not finite (400 digits read as Infinity), is refused like Esc: the field keeps its value.
   API: `createScrub({ label, unit, value, min, max, step, decimals, wrap, color, reset, onInput, onChange })`
   → `{ el, set(value), setDisabled(bool) }`. `onInput` fires live, `onChange` once at the end.
 - **Stretch slider** `.stretch` (`role="slider"`, `aria-valuemin 0`, `max 100`, keyboard ← →
@@ -152,7 +153,7 @@ inline SVG favicon (the logo mark).
   padding `4px 8px`; below by default, `data-tip-side="right"` on the tool rail.
 - **Sheet tag** `.sheet-tag` (the stage's layer names; S1 creates the elements, you style):
   11.5 px, weight 600, width 92%, padding `2px 7px`, radius 5, nowrap, max 160 px with
-  ellipsis. Light stage: `rgba(255,255,255,.85)`, text `#3A3E47`, border `#D5D7DD`. Dark:
+  ellipsis; its `title` holds the full name. Light stage: `rgba(255,255,255,.85)`, text `#3A3E47`, border `#D5D7DD`. Dark:
   `rgba(22,23,26,.85)`, `#C9CDD6`, `#3A3E46`. `.is-hover`: border one step stronger.
   `.is-selected`: `--c-accent` / `--c-on-accent`, no border.
 - **Focus**: `:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }`.
@@ -168,13 +169,15 @@ back two stroked `#6F7582`, the front one filled `--c-accent`.
 
 ## 5. Panels
 
-**Top bar** (`ui/topbar.js`): logo + brand · document name (click → inline rename) · spacer ·
-`Open` (ghost) · `Generate` · `Split into layers` · `Rebuild` · `Export ▾` · undo, redo ·
-spend (`$0.00`, ghost, opens the call log) · `?`.
+**Top bar** (`ui/topbar.js`): logo + brand · document name (click → inline rename; it shrinks with an ellipsis when the bar is full) ·
+the way-back icon button (15 Dec: right after the name, 28 px, hidden unless `caps.previous` is a non-empty string, also shown in the empty state,
+tip `Bring back "{previous name}"` → `actions.bringBack()`) · spacer · `Open` (split control with a chevron) · `Generate` · `Split into layers` ·
+`Rebuild` · `Export ▾` · undo, redo · `Key` · spend (`$0.00`, ghost, opens the call log) · `?`.
+At 1280×720 nothing overflows with all of them present, with or without a key, with a long document name (check U2-bar in S2-behaviour).
 - Which is primary: exactly 1 layer → Split; ≥ 2 layers and any layer moved (`!isIdentity(t)`)
   or hidden → Rebuild; otherwise none.
 - Generate / Split / Rebuild are disabled while `state.busy`, and when `!caps.openrouter`
-  (tip "No OpenRouter key in .env"). Split / Rebuild / Export also need a document.
+  (tip "Add your OpenRouter key first: the Key button in the top bar."). Split / Rebuild / Export also need a document.
 - Export menu → §8 words; items call `actions.exportView({scale:2,transparent:false})`,
   `exportView({scale:2,transparent:true})`, `exportFlat()`, `exportSvg()`, `exportProject()`,
   `showVideo()` (disabled without `caps.ffmpeg`, tip from §8).
@@ -225,7 +228,8 @@ contained) · name · lock · more.
 - Keyboard in the list: ↑ ↓ select, Delete removes.
 
 **Inspector** (`ui/inspector.js`), with a layer selected — title = "Layer", then rows
-(label column 64 px, three field columns): Position `X` `Y` px + `Depth` px (step 1) ·
+(label column 64 px; below 1040 px window width the label sits above its fields): Position `X` `Y` px (two half-width fields) ·
+`Depth` px on a row of its own (step 1; 14 Dec amendment: three fields in one row clipped `170` to `17(px`) ·
 Rotation `X` `Y` `Z` ° (axis colours, step 1, wrap −180…180) · Scale `W` `H` % (1–1000, a
 link toggle between them, linked by default) · Opacity % (0–100) · buttons `Reset`, `Centre`.
 Scrubbing = `updateLayer(id,{t},{live:true})`; end = `{live:false,label:'Edit layer'}`.
@@ -245,7 +249,14 @@ stage stays usable.
 **Drop veil** (`#dropVeil`): while files are dragged over the window — an accent dashed
 outline inset 10 px, radius 12, words "Drop to open". Drop → `actions.openFiles(files)`.
 
-## 6. Dialogs (`ui/dialogs.js`) — `createDialogs(ctx)` → `{ generate, split, rebuild, video, shortcuts, log }`
+## 6. Dialogs (`ui/dialogs.js`) — `createDialogs(ctx)` → `{ generate, split, rebuild, video, shortcuts, log, key, samples }`
+
+- **Key** (`ui/dialog-key.js`, 15 Dec; law: docs/KEY.md §6): 520 px modal. Intro line, the saved key (masked) with `Forget the key`,
+  the `.env` note (server mode only), the password field `Paste a key` with `Show`/`Hide`, `Check the key` with its free note under it,
+  one result line (error banner or a green `Key works · …` line), the link to openrouter.ai/keys; footer `Cancel` / primary `Save`.
+  Enter in the field saves. `actions.saveKey` rejecting keeps the dialog open with its sentence. The top bar's `Key` button is primary
+  while `caps.openrouter` is false. The top bar's `Open` is a split control: the chevron opens a menu `Open a file…` / `Samples…`.
+- **Samples** (`ui/dialog-samples.js`, owner SAMPLES): grid of cards, a card calls `actions.openSample(id)`.
 
 - **Generate**: textarea (5 rows) · Shape segmented · Size segmented · cost note
   (`actions.estimate('generate', {size})`) · Cancel / Generate → `actions.generate(...)`,
@@ -311,12 +322,13 @@ Archivo (not a fallback), yellow only where §1 allows.
 
 ## 8. Words (exact)
 
-**Top bar** — `NB3 Studio` · `Open` · `Generate` · `Split into layers` · `Rebuild` · `Export` ·
-tips: `Undo (Ctrl+Z)` · `Redo (Ctrl+Shift+Z)` · `Spent on Nano Banana 3 this session. Click for the calls.` ·
-`Shortcuts (?)` · `No OpenRouter key in .env`.
+**Top bar** — `NB3 Studio` · `Open` · `Generate` · `Split into layers` · `Rebuild` · `Export` · `Key` ·
+tips: `Bring back "{previous name}"` · `OpenRouter key` · `Open a file or a sample` · `Undo (Ctrl+Z)` · `Redo (Ctrl+Shift+Z)` · `Spent on Nano Banana 3 this session. Click for the calls.` ·
+`Shortcuts (?)` · `Add your OpenRouter key first: the Key button in the top bar.`
+**Open menu** (the chevron beside `Open`) — `Open a file…` (Ctrl+O) · `Samples…`.
 **Export menu** — `View as PNG` (Ctrl+E) · `View as PNG, no background` · `Flat picture as PNG` ·
-`Layered SVG` · `Project file` (Ctrl+S) · `Video of a move…` · tip without ffmpeg: `ffmpeg was not found on this PC, so video is off.`
-**Tools** — `Turn the view (O)` · `Move a layer (M)` · `Rotate a layer (R)` · `Scale a layer (S)`.
+`Layered SVG` · `Project file` (Ctrl+S) · `Video of a move…` · tip without ffmpeg: `ffmpeg was not found on this PC, so video is off.` (no-server mode: `Video needs the studio running on your computer (node server.js).`)
+**Tools** — `Turn the view (O)` · `Move a layer (M). Drag a part or an arrow to move it. Drag empty space to turn the picture.` · `Rotate a layer (R)` · `Scale a layer (S)`.
 **Orientation** — tip on the cube: `Drag to turn. Click an axis to look down it.`
 **View** — `View` · `X` `Y` `Z` · reset tip: `Straight on (1)`. (No `Angle` label.)
 The dock's percent always shows a whole number (`27%`, never `27.0%`).
@@ -332,7 +344,7 @@ tip `Keep proportions` · `Opacity` · `Reset` · `Centre` · `Locked. Unlock it
 none selected: `Picture` · `Size` · `{w} × {h} px` · `Layers` · `On the stage` · `Drag: turn the deck` ·
 `Shift + drag: roll it` · `Right-drag: slide the view` · `Scroll: zoom` · `Click a part: select its layer`.
 **Empty** — `Drop a picture or a layered SVG` · `PNG, JPG, WebP, SVG or a saved project.` ·
-`Open a file` · `Load the demo` · `Generate a picture` · veil: `Drop to open`.
+`Open a file` · `Load the demo` · `Open a sample` · `Generate a picture` · `Add your OpenRouter key` (only while no key is usable) · veil: `Drop to open`.
 **Generate** — `Generate a picture` · placeholder `Describe the picture. Separate things at different distances split best.` ·
 `Shape`: `Square` `Portrait` `Landscape` `Wide` `Tall` (1:1, 3:4, 4:3, 16:9, 9:16) · `Size`: `1K` `2K` `4K` ·
 `One Nano Banana 3 call, about {cost}.` · `Cancel` · `Generate` · busy `Generating the picture…`.
@@ -340,7 +352,7 @@ none selected: `Picture` · `Size` · `{w} × {h} px` · `Layers` · `On the sta
 `Parts, nearest first` · placeholders `Name` / `What it looks like and where it is` ·
 `Find the parts for me` · `Add a part` · `Size` · `Cut-out`: `Automatic` `Green screen` `Magenta screen` `Blue screen` ·
 `{n} calls, about {cost}.` · `Cancel` · `Split into {n} layers` · states `Waiting` `Cutting out…` `Done` `Failed` ·
-`Try again` · `Stopped` · `Try the failed parts again` · `The finished parts were kept.` ·
+`Try again` · `Stopped` · `Try the failed parts again` · toast after a retry `Added {n} layers · {cost}` (plus ` · {k} failed`) · · `The finished parts were kept.` ·
 `Failed parts are missing from the layers until they are cut out.` ·
 toast after a partial result `Split into {n} layers · {cost} · {k} failed` ·
 `Background` · `Stop` · `Add at least one part.` · busy `Looking for the parts…` /
@@ -350,24 +362,31 @@ placeholder `Optional. For example: make it evening.` · `Size`: `1K` `2K` `4K` 
 `1 call, about {cost}. The result opens as a new picture.` (As built, 14 Dec: Generate,
 Split and Rebuild share ONE remembered size — default `1K`, stored in `localStorage`
 `nb3.size` when picked — and each price line is computed from the size that is sent.) ·
-`Nothing has moved yet. Rebuild will only redraw the picture.` · `Cancel` · `Rebuild` · busy `Rebuilding the picture…` ·
+`Nothing has moved yet. Rebuild will only redraw the picture.` · `Nano Banana 3 gets this picture and is told to keep every part where it is.` · `Cancel` · `Rebuild` · busy `Rebuilding the picture…` ·
 result: `Rebuilt` · `Before` · `After` · `Open the result` · `Save PNG` · `Close`.
 **After the real test (14 Dec amendments)** —
 - Top bar: while `caps.previous` is set, a small icon button sits right after the document
   title (icon: a counter-clockwise arrow around a small picture frame, or the nearest in
-  `icons.js` style), tip `Bring back the last picture` → `actions.bringBack()`. It is the
+  `icons.js` style), tip `Bring back "{previous name}"` → `actions.bringBack()`. It is the
   permanent home of what used to live only in a 4-second toast.
 - Generate and Rebuild while running: the dialog shows `Stop` (as Split does) instead of
   being locked; `Stop` aborts the action's `signal` and returns to the form with the prompt
-  kept. Toast after any Stop: `Stopped. The call that was running may still be charged.`
+  kept. Toast after a Stop in Generate or Rebuild: `Stopped. The call that was running may still be charged.`
+  Toast after a Stop in Split (the parts already made are not kept): `Stopped. Parts already made were not kept, and the call that was running may still be charged.`
 - The Rebuild dialog's "What changed" list also shows `added` layers (NB3.md §3.3).
+**Key** (docs/KEY.md §6) — `OpenRouter key` · `For testing. The key stays in this browser and goes only to the studio server on this computer.` ·
+`For testing. The key stays in this browser and goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it.` · `Saved key: {masked}` · `Forget the key` ·
+`The studio server also has a key in .env. The key saved here is used first.` · `Paste a key` · `Show` · `Hide` · `Check the key` ·
+`Free: it asks OpenRouter about the key, it makes no picture.` · `Checking the key…` · `Key works · {label} · {$0.00} left` (or `no limit`) ·
+`Save` · `Cancel` · `Get a key at openrouter.ai/keys`.
+**Samples** (docs/SAMPLES.md) — `Samples` · `Free: samples open on this computer, no call to Nano Banana 3.` · busy label (main.js): Opening the sample…
 **Video** — `Record a move` · `Move` · `Turntable: one full turn as it stands` ·
 `Open up: from flat to the view you have now` · `Open up, then turn` · `Length`: `4 s` `6 s` `8 s` `12 s` ·
 `Size`: `1280 × 720` `1920 × 1080` `1080 × 1920` `1080 × 1080` ·
 `30 frames a second, MP4. Saved in Nano Banana 3 Studio\exports.` · `Cancel` · `Record` · `Frame {i} of {n}` · `Stop` ·
 `Saved {file}` · `Copy path` · `Close`.
 **Log** — `Nano Banana 3 calls` · `When` `What` `Seconds` `Cost` · `No calls yet.` ·
-`All time {total}. Full records: Nano Banana 3 Studio\logs\calls.jsonl`.
+`All time {total}. Full records: logs/calls.jsonl in the studio folder.` (no-server mode: `Calls made from this page are kept in this browser (the last 200).`).
 **Shortcuts** — `Shortcuts` · O M R S tools · F fit · 1 front · 2 three-quarter · 3 side · 4 top ·
 5 back · T spin · `,` `.` stretch less / more · `[` `]` send back / bring forward · H hide or show ·
 L lock · Delete remove · Ctrl+D duplicate · arrows nudge 1 px (Shift 10) · Ctrl+Z undo ·

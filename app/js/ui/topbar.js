@@ -4,8 +4,9 @@ import { icon, logoMark } from './icons.js';
 import { openMenu, isPopoverOpen, closePopover } from './menus.js';
 import { isIdentity } from '../model.js';
 
-const NO_KEY = 'No OpenRouter key in .env';
+const NO_KEY = 'Add your OpenRouter key first: the Key button in the top bar.';
 const NO_FFMPEG = 'ffmpeg was not found on this PC, so video is off.';
+const NO_VIDEO_WEB = 'Video needs the studio running on your computer (node server.js).'; // no-server mode: a web page cannot record video
 
 /**
  * Builds the top bar into its container and keeps it in step with the store.
@@ -23,7 +24,16 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
   const nameInput = h('input', {
     class: 'docname__input', type: 'text', 'aria-label': 'Picture name', spellcheck: 'false', autocomplete: 'off', dir: 'auto',
   });
+  const btnBack = h('button', {
+    class: 'iconbtn iconbtn--back', type: 'button', 'data-act': 'bring-back', 'aria-label': 'Bring back the last picture',
+    tip: 'Bring back the last picture', html: icon('bringBack'),
+  });
+  btnBack.hidden = true;
   const btnOpen = h('button', { class: 'btn btn--ghost', type: 'button', 'data-act': 'open' }, 'Open');
+  const btnOpenMenu = h('button', {
+    class: 'btn btn--ghost btn--chev', type: 'button', 'data-act': 'open-menu', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+    'aria-label': 'Open a file or a sample', tip: 'Open a file or a sample', html: icon('chevronDown'),
+  });
   const btnGenerate = h('button', { class: 'btn', type: 'button', 'data-act': 'generate' }, 'Generate');
   const btnSplit = h('button', { class: 'btn', type: 'button', 'data-act': 'split' }, 'Split into layers');
   const btnRebuild = h('button', { class: 'btn', type: 'button', 'data-act': 'rebuild' }, 'Rebuild');
@@ -36,6 +46,9 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
   const btnRedo = h('button', {
     class: 'iconbtn', type: 'button', 'data-act': 'redo', 'aria-label': 'Redo', tip: 'Redo (Ctrl+Shift+Z)', html: icon('redo'),
   });
+  const btnKey = h('button', {
+    class: 'btn', type: 'button', 'data-act': 'key', 'aria-haspopup': 'dialog', 'aria-label': 'OpenRouter key', tip: 'OpenRouter key',
+  }, h('span', { class: 'btn__ico', html: icon('key'), 'aria-hidden': 'true' }), 'Key');
   const btnSpend = h('button', {
     class: 'btn btn--ghost btn--spend', type: 'button', id: 'spendBtn', 'data-act': 'spend', 'aria-haspopup': 'dialog',
     'aria-expanded': 'false', 'aria-label': 'Spent on Nano Banana 3 this session. Click for the calls.',
@@ -49,13 +62,13 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
   root.replaceChildren(
     h('div', { class: 'brand' }, h('span', { class: 'brand__mark', html: logoMark(22) }), h('span', { class: 'brand__name' }, 'NB3 Studio')),
     nameDivider,
-    h('div', { class: 'docname-wrap' }, docName),
+    h('div', { class: 'docname-wrap' }, docName, btnBack),
     h('span', { class: 'tb-spacer' }),
-    h('div', { class: 'tb-group' }, btnOpen, btnGenerate, btnSplit, btnRebuild, btnExport),
+    h('div', { class: 'tb-group' }, h('div', { class: 'split-btn' }, btnOpen, btnOpenMenu), btnGenerate, btnSplit, btnRebuild, btnExport),
     h('span', { class: 'tb-vr', 'aria-hidden': 'true' }),
     h('div', { class: 'tb-group tb-group--tight' }, btnUndo, btnRedo),
     h('span', { class: 'tb-vr', 'aria-hidden': 'true' }),
-    h('div', { class: 'tb-group tb-group--tight' }, btnSpend, btnHelp),
+    h('div', { class: 'tb-group tb-group--tight' }, btnKey, btnSpend, btnHelp),
   );
 
   // ---- document name: click to rename ----
@@ -109,6 +122,23 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
   // ---- actions ----
 
   onPress(btnOpen, () => actions.openFilePicker());
+  onPress(btnOpenMenu, () => {
+    if (isPopoverOpen(btnOpenMenu)) {
+      closePopover('toggle');
+      return;
+    }
+    openMenu({
+      anchor: btnOpenMenu,
+      placement: 'bottom-start',
+      label: 'Open',
+      items: [
+        { label: 'Open a file…', shortcut: 'Ctrl+O', onSelect: () => actions.openFilePicker() },
+        { label: 'Samples…', disabled: Boolean(store.state.busy), onSelect: () => actions.showSamples() },
+      ],
+    });
+  });
+  onPress(btnBack, () => actions.bringBack());
+  onPress(btnKey, () => actions.showKey());
   onPress(btnGenerate, () => actions.showGenerate());
   onPress(btnSplit, () => actions.showSplit());
   onPress(btnRebuild, () => actions.showRebuild());
@@ -137,7 +167,7 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
         { label: 'Layered SVG', onSelect: () => actions.exportSvg() },
         { label: 'Project file', shortcut: 'Ctrl+S', onSelect: () => actions.exportProject() },
         { separator: true },
-        { label: 'Video of a move…', disabled: !ffmpeg, tip: ffmpeg ? undefined : NO_FFMPEG, onSelect: () => actions.showVideo() },
+        { label: 'Video of a move…', disabled: !ffmpeg, tip: ffmpeg ? undefined : (store.state.caps.direct ? NO_VIDEO_WEB : NO_FFMPEG), onSelect: () => actions.showVideo() },
       ],
     });
   });
@@ -167,12 +197,21 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
     setDisabled(btnRebuild, lock || noKey || !hasDoc);
     setDisabled(btnExport, !hasDoc);
     for (const b of [btnGenerate, btnSplit, btnRebuild]) setTip(b, noKey ? NO_KEY : null);
-    btnSplit.classList.toggle('btn--primary', primary === 'split');
-    btnRebuild.classList.toggle('btn--primary', primary === 'rebuild');
+    btnKey.classList.toggle('btn--primary', noKey);
+    // While no key is usable the Key button is the one primary button: the next step is to add the key.
+    btnSplit.classList.toggle('btn--primary', !noKey && primary === 'split');
+    btnRebuild.classList.toggle('btn--primary', !noKey && primary === 'rebuild');
     setDisabled(btnUndo, !store.canUndo());
     setDisabled(btnRedo, !store.canRedo());
     const cost = money(spend);
     if (btnSpend.textContent !== cost) btnSpend.textContent = cost;
+    const hasBack = typeof caps.previous === 'string' && caps.previous.length > 0;
+    btnBack.hidden = !hasBack;
+    if (hasBack) { // the tip names the picture it brings back; the name changes after each press
+      const back = 'Bring back "' + caps.previous + '"';
+      btnBack.dataset.tip = back;
+      btnBack.setAttribute('aria-label', back);
+    }
     showName();
   }
 

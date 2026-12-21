@@ -14,7 +14,7 @@ on 11 Dec 2026 (`_v1/build/reports/W4.md`, `W5.md`); do not change them.
   out locally, proven on 11 Dec. The pipeline tries alpha first and falls back by itself.
 - Detect model (lists the parts of a picture, JSON out): `google/gemini-3.5-flash-lite`
   ($0.30 in / $2.50 out per 1M tokens — about a fifth of a cent per call).
-- The key lives in `Claude Movies\.env` (`OPENROUTER_API_KEY`). The server uses the first `.env` it
+- The key: the page may send its own in the header `X-OpenRouter-Key` (docs/KEY.md; `pickKey` in `server.js`; the page's key wins), else the one in `Claude Movies\.env` (`OPENROUTER_API_KEY`). The server uses the first `.env` it
   finds in the studio folder, one folder above it, or in `..\Claude Movies\` (the studio has sat next
   to that folder since 14 Dec 2026). It never reaches the browser, a log line, or stdout.
 - `GEMINI_API_KEY` is absent. The layered-SVG route stays in the server but nothing in the
@@ -50,7 +50,8 @@ be able to spend money through this server):
 
 | route | body | answer |
 |---|---|---|
-| `GET /api/status` | — | `{ ok:true, version:2, openrouter:bool, gemini:bool, ffmpeg:bool, imageModel, detectModel }` |
+| `GET /api/status` | — | `{ ok:true, version:2, openrouter:bool, openrouterEnv:bool, keyHeader:'X-OpenRouter-Key', gemini:bool, ffmpeg:bool, imageModel, detectModel }` (`openrouter` = `openrouterEnv`: a `.env` key exists) |
+| `GET /api/key` | header `X-OpenRouter-Key` or `.env` | `{ ok:true, source:'page'\|'env', label, limit, limitRemaining, usage, isFreeTier }` (free; not logged; docs/KEY.md §2) |
 | `POST /api/image` | `{ prompt, aspect?, size?, images?, background?, purpose? }` | `{ image, mediaType, cost, usage, ms }` |
 | `POST /api/detect` | `{ image, max? }` | `{ parts:[{name, description}], background, cost, usage, ms }` |
 | `POST /api/svg-layers` | `{ prompt, image?, aspect?, size? }` | `{ svg, preview, previewType, cost, usage, ms }` (v1's Gemini call, unchanged) |
@@ -108,8 +109,10 @@ Error sentences (exact). `{who}` = `Nano Banana 3` for `/api/image`, `The part f
 `/api/detect`. The answer's own HTTP status is the upstream one for 401, 402, 403 and 429 —
 the studio stops a many-call job at once on 401 / 402 / 403 (`isFatal` in `pipeline.js`) —
 and 502 for every other upstream failure:
-- no key → 503 `No OpenRouter key. Add OPENROUTER_API_KEY to Claude Movies\.env, then try again.`
-- upstream 401 → 401 `OpenRouter refused the key (401). Check OPENROUTER_API_KEY in Claude Movies\.env.`
+- no key (no header, no `.env`) → 503 `No OpenRouter key. Add yours with the Key button in the top bar.`
+- malformed `X-OpenRouter-Key` header → 400 `That OpenRouter key does not look right. Paste it again.`
+- upstream 401 → 401 `OpenRouter refused the key (401). Check it with the Key button.`
+- `/api/key`: upstream 401/403 → 401 `OpenRouter refused this key.`; unreachable → 502 `OpenRouter could not be reached. Try again.`; 10 s → 504
 - upstream 402 → 402 `OpenRouter says the balance is too low for this call (402).`
 - upstream 403 → 403 `{who} refused this request (403). {first 200 chars of its message}`
 - upstream 429 → 429 `{who} is busy (429). Wait a moment and try again.`
@@ -173,16 +176,18 @@ prompt to `/api/image` or `/api/detect`.
 
 ```js
 export const ASPECTS = ['1:1', '1:4', '1:8', '2:3', '3:2', '3:4', '4:1', '4:3', '4:5', '5:4', '8:1', '9:16', '16:9', '21:9'];
-export const PRICE = { '1K': 0.045, '2K': 0.065, '4K': 0.13, detect: 0.002 };   // $ per call, for estimates only
+export const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135, detect: 0.002 };   // $ per call, for estimates only
 export const AUTO_TRIES_ALPHA = true;                                // 'auto' cut-out asks for real transparency first
 export function closestAspect(w, h)             // nearest ASPECTS entry in log-ratio
 export function estimate(kind, { size = '1K', parts = 0 } = {})   // generate|rebuild: PRICE[size]; split: (parts+1)·PRICE[size]; detect: PRICE.detect
-export function changeSheet(doc)                // §3.3
-export async function generateDoc({ prompt, aspect, size })               // → { doc, cost }
+export function changeSheet(doc)                // §3.3 amendment: [{ id, name, what }], for the user's eyes only
+export function promptSheet(doc)                // §3.3 amendment: names only, for the model
+export function rebuildPrompt(doc, extra)       // §3.3 amendment
+export async function generateDoc({ prompt, aspect, size, signal })       // → { doc, cost }
 export async function detectParts(pictureCanvas)                           // → { parts, background, cost }
-export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', cutout = 'auto', onProgress, signal })
-                                                                           // → { layers, cost, failed }
-export async function rebuildPicture(flatCanvas, { sheet, extra = '', size = '1K' })   // → { image, cost }
+export async function splitPicture(pictureCanvas, frame, { parts, size = '1K', cutout = 'auto', onProgress, signal, only })
+                                                                           // → { layers, pieces, cost, failed, failedIdx, plateFailed, mode, stopped }  (§3.2 items 9–13)
+export async function rebuildPicture(flatCanvas, { doc, extra = '', size = '1K', signal })   // → { image, cost }
 ```
 
 (These signatures replace the looser ones in CONTRACT §7.3: the pipeline works on canvases
@@ -244,7 +249,7 @@ middle discarded three finished, paid cut-outs.)
     Without `only`, every piece is made, as before.
 11. **The result is by piece:**
     `{ pieces: { plate: layer | null, cuts: [layer | null, …] }, layers, cost, failed: [names],
-       plateFailed: boolean, mode, stopped: sentence | null }` — `cuts` has one slot per entry
+       failedIdx: [indexes of `parts` not made — the dialog and `splitRetry` use these, never the names; two parts can share a name], plateFailed: boolean, mode, stopped: sentence | null }` — `cuts` has one slot per entry
     of `parts`. `layers` is what it was (`[background, …cut-outs farthest first]`; the
     background is the plate, or the original picture when the plate failed or never
     finished) and is meant for a full run. In an `only` run `pieces.plate` is a layer only if
@@ -279,6 +284,8 @@ Change nothing else: same framing, same style, same colours, same light. Add not
 ```
 
 ### 3.3 Rebuild
+
+(The first half of this section, up to "Amendment, 14 Dec, after the real test", is the OLD wording and is replaced by that amendment: `changeSheet` returns an array, `rebuildPrompt(doc, extra)` sends names only.)
 
 `changeSheet(doc)` — one line per changed layer, in plain words, thresholds: move under
 0.5% of the frame, turn under 1°, scale within ±1%, opacity ≥ 0.98 are "unchanged".
@@ -321,13 +328,16 @@ So there are two texts now:
   layer that was also moved reads `added`). No header line, no footer line. Nothing changed
   → `[]`.
 - `promptSheet(doc)` — for the model: names only, no directions, no amounts. Each line
-  appears only if it has names; nothing changed → an empty string.
+  appears only if it has names; nothing changed → an empty string. Every name is printed in double quotes
+  (`"Left tree"`): line breaks and tabs become spaces, inner double quotes become single quotes, trimmed,
+  cut to 60 characters; a layer whose name is empty after that is left out of its line, and a line with no
+  name left is not written (FIX-B, B3: a name such as `Moved 15%` or `Boat, 10% right` stays inside its quotes).
 
 ```
-Parts placed by hand — they are already at their final place, size and angle; leave them exactly there and only blend them in: {name}, {name}.
-Parts added by hand — they belong in the picture exactly where they are; blend them in: {name}.
-Parts taken out — they are already gone; do not bring them back: {name}.
-Parts made partly see-through on purpose — keep them see-through: {name}.
+Parts placed by hand — they are already at their final place, size and angle; leave them exactly there and only blend them in: "{name}", "{name}".
+Parts added by hand — they belong in the picture exactly where they are; blend them in: "{name}".
+Parts taken out — they are already gone; do not bring them back: "{name}".
+Parts made partly see-through on purpose — keep them see-through: "{name}".
 ```
 
   "Placed" = moved, rotated, scaled or tilted beyond the thresholds above. "Taken out" =
@@ -353,6 +363,8 @@ invites a new composition.)
 `rebuildPicture` and every call inside `splitPicture` hand theirs on, so Stop frees the user
 at once (rejecting with `Stopped.`). The server finishes the upstream call anyway and logs
 its cost, so after any Stop the studio says: `Stopped. The call that was running may still be charged.`
+A Stop during Split (and the retry) also drops the parts already made (rule 7), so its toast is
+`Stopped. Parts already made were not kept, and the call that was running may still be charged.` (FIX-B, B4).
 
 **Prices after the real test:** `PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135, detect: 0.002 }`.
 Eight real 1K calls cost $0.041–0.046, one cost $0.069 (the model thought for 43 s); their
@@ -473,7 +485,8 @@ a screenshot is readable:
 9. `hasRealAlpha`: opaque → false; with a transparent hole → true.
 10. `closestAspect`: 1600×1000 → `16:9` or `4:3` per §3 (state which and why), 864×1152 → `3:4`, 1080×1920 → `9:16`.
 11. `changeSheet`: a doc with one moved, one hidden, one tilted, one untouched layer → the
-    exact §3.3 lines.
+    exact §3.3 array entries; `rebuildPrompt(doc, '')` starts with `Edit this picture.`, holds
+    no `%` and no direction word, names each changed layer in its line and no unchanged one.
 12. `splitPicture` with `requestImage` stubbed (`?stub=1` swaps `fetch` for a local fake that
     answers each prompt with a canvas-drawn cut-out on the asked key colour, and the plate
     with a clean background): 3 parts → 4 layers in the right order, boxes right ±3 px,
@@ -501,3 +514,10 @@ a screenshot is readable:
 - Detect: cheapest Gemini chat models with image in and JSON out — `gemini-2.5-flash-lite`
   $0.10/$0.40 (older generation, access caveats), `gemini-3.5-flash-lite` $0.30/$2.50
   (current, chosen).
+
+## Test-only environment variables (server.js, read once at start; added 15 Dec 2026 by KEY-S)
+- `NB3_OPENROUTER_BASE`: replaces `https://openrouter.ai/api/v1` (the images, chat and key URLs are built from it). Only an
+  `http://127.0.0.1…` or `http://localhost…` address is accepted; anything else is ignored. For a check's fake upstream. Not for use.
+- `NB3_LOG_FILE`: replaces `logs/calls.jsonl` as the call log. For a check that must not touch the real log. Not for use.
+- `NB3_PORT` (already there): the port.
+`require('./server.js')` now exports `{ upstreamFailure, pickKey }`.

@@ -1,0 +1,111 @@
+SELFTEST page: ready=1 error=""
+PASS 1 orbit
+     got:  angle error 0 rad
+     want: < 0.001 rad vs qY(200*ORBIT_SPEED)*Q0
+PASS 2 no clamp
+     got:  angle error 0 rad, 2.10085 turns about y
+     want: < 0.001 rad vs qX(9*200s)*qY(12*200s)*Q0, well over 360 deg
+PASS 3 roll
+     got:  angle error 0 rad, rot.z 90
+     want: 90 deg about Z (rot.z = +90), error < 0.001 rad
+PASS 4 zoom
+     got:  zoom 1.82212, point moved 0 px
+     want: zoom = exp(0.6) = 1.82212, point under cursor moved < 1 px
+PASS 5 pan
+     got:  pan -0.09698, 0.04849
+     want: pan (-0.09698, 0.04849) = (-100*wpp, +50*wpp)
+PASS 6 click selects
+     got:  {"grid 1 layer 3":true,"grid 1 empty":true,"depth 0 layer 3":true,"depth 0 empty":true}
+     want: layer 3 content centre selects layer 3 and an empty click selects null, in grid at 1 and depth at 0
+PASS 7 click-through
+     got:  hole -> Lharness0, stroke -> Lharness2
+     want: ring hole -> Lharness0 (background), ring stroke -> Lharness2 (ring)
+PASS 8 move tool
+     got:  t (93.1, 46.5), on-screen follow error 0.03847 px, after one undo (0, 0), canUndo false
+     want: t = (93.09872, 46.54936) +-1 picture px, layer follows the cursor < 1 px, one undo restores
+PASS 9 continuous stretch layout
+     got:  {"s 0":{"zGapMin":0.0006,"zGapMax":0.0006,"maxAbsXY":0,"worstVsFormula":0},"s 0.3":{"zGapMin":0.16988,"zGapMax":0.16988,"maxAbsXY":0,"worstVsFormula":0},"s 0.6":{"zGapMin":0.5506,"zGapMax":0.5506,"maxAbsXY":0,"worstVsFormula":0},"s 0.8":{"zGapMin":0.31935,"zGapMax":0.31935,"maxAbsXY":0.49949,"worstVsFormula":0},"s 1":{"zGapMin":0.0006,"zGapMax":0.0006,"maxAbsXY":1.188,"worstVsFormula":0}}
+     want: s 0: z gap = GAP_EPS (0.0006); s 0.6: z gap = GAP_EPS + GAP_FAN (0.5506) and every x = y = 0; s 1: every target = its grid cell and z gap = GAP_EPS; s 0.3 and 0.8: targets match the formula (FAN_END 0.6, GAP_FAN 0.55, pow 1.7 / 1.25), all within 1e-6
+PASS 10 all parts visible
+     got:  {"depth 1 front":{"cornersInsideCanvas":true,"worstSeparationPx":33.56106,"n":8},"depth 1 threeQuarter":{"cornersInsideCanvas":true,"worstSeparationPx":20.2421,"n":8},"depth 1 rot 20,200,35":{"cornersInsideCanvas":true,"worstSeparationPx":19.75859,"n":8},"grid 1 front":{"cornersInsideCanvas":true,"worstSeparationPx":33.56106,"n":8}}
+     want: stretch 1: every pane corner inside the canvas and every pair separated by > 0 px (SAT), front, threeQuarter, rot 20,200,35, and grid front
+PASS 11 draw order
+     got:  {"front 0":"0,1,2,3,4,5,6,7","front 0.5":"0,1,2,3,4,5,6,7","back 0.5":"7,6,5,4,3,2,1,0","back 0":"7,6,5,4,3,2,1,0"}
+     want: front view: rank rises with layer index; back view: it falls
+PASS 12 captureFlat
+     got:  600x400, centre pixel [201,184,245] vs background [201,184,244], max diff 1
+     want: size ratio 1.5, long side 600, centre pixel within 2 per channel of the background centre
+PASS 13 fit
+     got:  {"front 0":{"n":8,"widthOfSafe":0.81992,"heightOfSafe":0.9434,"limitingSide":"height","centreOffPx":[0,0],"cornersInsideSafe3px":true,"closedFormOnlyCentreOffPx":[0,0]},"threeQuarter 0.3":{"n":8,"widthOfSafe":0.82605,"heightOfSafe":0.9434,"limitingSide":"height","centreOffPx":[0,0],"cornersInsideSafe3px":true,"closedFormOnlyCentreOffPx":[4.46568,0]},"threeQuarter 0.6":{"n":8,"widthOfSafe":0.9434,"heightOfSafe":0.78886,"limitingSide":"width","centreOffPx":[0,0],"cornersInsideSafe3px":true,"closedFormOnlyCentreOffPx":[0,-28.67322]},"rot 0,-90,0 at 0.6":{"n":8,"widthOfSafe":0.9434,"heightOfSafe":0.30416,"limitingSide":"width","centreOffPx":[0,0],"cornersInsideSafe3px":true,"closedFormOnlyCentreOffPx":[0,0]},"threeQuarter 1":{"n":8,"widthOfSafe":0.58673,"heightOfSafe":0.9434,"limitingSide":"height","centreOffPx":[0,0],"cornersInsideSafe3px":true,"closedFormOnlyCentreOffPx":[-45.10842,0]},"rot 20,200,35 at 0.5":{"n":8,"widthOfSafe":0.60061,"heightOfSafe":0.9434,"limitingSide":"height","centreOffPx":[0,0],"cornersInsideSafe3px":true,"closedFormOnlyCentreOffPx":[-56.66668,0]},"front 1 (extra)":{"n":8,"widthOfSafe":0.79046,"heightOfSafe":0.9434,"limitingSide":"height","centreOffPx":[0,0],"cornersInsideSafe3px":true,"closedFormOnlyCentreOffPx":[0.01156,0]},"threeQuarter 0.3, 13 layers (extra)":{"n":13,"widthOfSafe":0.9434,"heightOfSafe":0.93533,"limitingSide":"width","centreOffPx":[0,0],"cornersInsideSafe3px":true,"closedFormOnlyCentreOffPx":[0,-1.30011]}}
+     want: 1440x900 with the default insets: the pane corners' bounding box fills 1/FIT_MARGIN = 0.9434 of the safe area on its limiting side (within 0.0015) in every state, straight on or turned, 1 or 13 layers; its centre is within 4 px of the safe-area centre on both axes, every corner is inside the safe area (3 px allowed); eight states incl. 13 layers
+PASS 14 gizmo owns the drag
+     got:  t (89.4, 0, 0), deck turned false, after one undo x 0, canUndo false
+     want: dragging the X handle moves t.x only, the deck does not turn, one undo restores
+PASS 15 rotation is unbounded
+     got:  handle turned 6.75165 turns, stored angles (0, -89.4, 0) match the pivot within 0 rad; over 91 live updates the largest step of any angle was 27.1 deg and rx, rz never left 0 by more than 0 deg; deck turned false, after one undo (0, 0, 0)
+     want: one drag of the Y ring through more than two full turns keeps turning; stored angles equal the pivot and read on continuously (no 180 degree flips of rx, rz while passing 90 on Y); one undo restores
+PASS 16 fitDistance / renderStill
+     got:  fitDistance 3.83017 vs stage 3.83017, turn 4.77536, still.fitD 4.77536 vs 4.77536, fitD override 3
+     want: fitDistance (insets 0) equals the stage fit, turn >= still, pure, renderStill reports the distance it used
+PASS 17 presets and nav cube
+     got:  setViewPreset("right") error 0 rad, nav cube +X click error 0 rad
+     want: preset jumps to rot 0,-90,0 in instant mode, and a click on the +X disc does the same
+PASS 18 layers reconcile
+     got:  8,7,8,7,7,8
+     want: 8, 7 after delete, 8 after undo, background index 7 after reorder, 7 with a layer hidden, 8 shown again
+PASS 19 labels
+     got:  8 tags, 8 shown at stretch 0.5, click selected Lharness3; front tag opacity at stretch 0.06 / 0.12 / 0.18: 0 / 0.5 / 1; shown with showLabels off: 0
+     want: 8 tags, all visible at stretch 0.5 (3/4 view), a click selects, aria-pressed and is-selected follow; opacity 0 / 0.5 / 1 at stretch 0.06 / 0.12 / 0.18; none shown when showLabels is off
+PASS 20 capture orientation
+     got:  distance to the star gold at its up-tip, its mirror below, and the two mirrors across the frame: 0, 198, 275, 263
+     want: gold at the star's up-pointing tip (330,110) only; not at (330,350) (vertical mirror), (870,110) or (870,350) (horizontal mirrors)
+PASS 21 dispose
+     got:  second stage built and disposed
+     want: no exception, its canvas removed
+PASS 22 tags make room
+     got:  0.18: 6 shown, worst overlap 0.00456; 0.22: 8 shown, worst overlap 0; 0.3: 8 shown, worst overlap 0; 0.4: 8 shown, worst overlap 0; 0.6: 8 shown, worst overlap 0; 1: 8 shown, worst overlap 0; selected back layer at 0.18: opacity 1
+     want: the nearest tag is always there, no two shown tags cover more than 15% of the larger one, the count only grows with stretch and reaches 8, the selected tag is never faded
+PASS 23 API surface and captureView
+     got:  all 14 methods present; captureView 1x 1440x900, 2x 2880x1800; corner pixels transparent [0,0,0,0], #ff0000 [255,0,0,255], stage [255,255,255,255]; deck box covers 0.94167 x 0.86889 of the capture, nearest edge gap 0.02917, 0 edge pixels, 0 gizmo-coloured pixels with the rotate gizmo selected
+     want: every CONTRACT 7.1 method exists; sizes are scale x the stage; backgrounds are honoured; the deck is fitted (its nearest edge within 10% of the capture, nothing clipped); no gizmo in it
+PASS 24 published angles are continuous
+     got:  60 updates over a 227 degree turn about Y: largest step 3.8 deg, rx and rz never left 0 by more than 0, ended at y -133.1 (want -133.10871); typed (0, 120, 0) reads back {"x":0,"y":120,"z":0} and a 30 px orbit then gives (0, 129.5, 0) (want y 129.4538)
+     want: a turn about Y read as y only, no 180 degree flips of x and z while passing 90; a typed triple is read back as typed and the next orbit carries on from it
+PASS 25 presets report their own angles
+     got:  40 ordered pairs of the five presets (front, threeQuarter, right, top, back) in instant mode and as glides (1626 glide steps): all ended on the second preset's own triple; typed (180,0,180), (0,180,0), (0,95,0) kept after a wheel zoom [true,true,true]; orbit 30 px from back reads (0, -170.5, 0) (want y -170.5462)
+     want: every ordered pair of the five presets ends on the second one's exact triple (front 0,0,0 · threeQuarter -14,-38,0 · right 0,-90,0 · top -90,0,0 · back 0,180,0), glided or instant; typed triples stay as typed; a hand turn carries on from them
+PASS 26 stills ignore the window size
+     got:  the same 480x270 still drawn with the live view at 1440x900 and at 900x520: largest channel difference 0
+     want: identical pixels (line weight is live line px x still height / 800, not tied to the window)
+PASS 27 edge-on outlines (640x360 stills)
+     got:  one about Y: 84 deg 818 px / paint 416.22 (max 0.9 out), 87 deg 932 px / paint 343.53 (max 0.92 out), 88.5 deg 1034 px / paint 125.87 (max 0.93 out), 89.5 deg 58 px / paint 13.29 (max 0.57 out), 90 deg 0 px / paint 0 (max 0 out), 90.5 deg 192 px / paint 17.29 (max 0.61 out), 93 deg 935 px / paint 348.87 (max 0.92 out) | one about X: 84 deg 2275 px / paint 656.19 (max 0.87 out), 87 deg 1945 px / paint 512.37 (max 0.91 out), 88.5 deg 1830 px / paint 194.05 (max 0.88 out), 89.5 deg 293 px / paint 25.51 (max 0.53 out), 90 deg 0 px / paint 0 (max 0 out), 90.5 deg 619 px / paint 36.24 (max 0.6 out), 93 deg 2105 px / paint 521.45 (max 0.91 out) | wall about Y: 84 deg 2234 px / paint 933.12 (max 0.91 out), 87 deg 2097 px / paint 688.18 (max 0.89 out), 88.5 deg 1568 px / paint 288.39 (max 0.92 out), 89.5 deg 464 px / paint 29.1 (max 0.66 out), 90 deg 0 px / paint 0 (max 0 out), 90.5 deg 757 px / paint 44.09 (max 0.75 out), 93 deg 2145 px / paint 708.92 (max 0.9 out) | wall about X: 84 deg 5009 px / paint 1889.42 (max 0.92 out), 87 deg 4222 px / paint 1551.48 (max 0.89 out), 88.5 deg 3666 px / paint 532.29 (max 0.88 out), 89.5 deg 406 px / paint 50.08 (max 0.53 out), 90 deg 0 px / paint 0 (max 0 out), 90.5 deg 1436 px / paint 79.05 (max 0.51 out), 93 deg 4479 px / paint 1376.2 (max 0.92 out)
+     want: one pane and the 8-layer wall about Y and about X at 84, 87, 88.5, 89.5, 90, 90.5, 93 degrees: no painted pixel farther than 1.5 px from the pane's projected quad, the amount of outline paint never grows toward 90 (from either side), none at exactly 90
+SELFTEST SUMMARY: 27/27 pass
+
+OK   flat-front ready=1 error="" n=8 stretch=0 rot={"x":0,"y":0,"z":0} fitD=1.6975 gizmo={"visible":false,"mode":null}
+OK   threeQuarter-0.3 ready=1 error="" n=8 stretch=0.3 rot={"x":-14,"y":-38,"z":0} fitD=2.5577 gizmo={"visible":false,"mode":null}
+OK   threeQuarter-0.6 ready=1 error="" n=8 stretch=0.6 rot={"x":-14,"y":-38,"z":0} fitD=3.7540 gizmo={"visible":false,"mode":null}
+OK   threeQuarter-0.8 ready=1 error="" n=8 stretch=0.8 rot={"x":-14,"y":-38,"z":0} fitD=3.5569 gizmo={"visible":false,"mode":null}
+OK   threeQuarter-1.0 ready=1 error="" n=8 stretch=1 rot={"x":-14,"y":-38,"z":0} fitD=5.1802 gizmo={"visible":false,"mode":null}
+OK   front-1.0 ready=1 error="" n=8 stretch=1 rot={"x":0,"y":0,"z":0} fitD=4.7292 gizmo={"visible":false,"mode":null}
+OK   side-0.6 ready=1 error="" n=8 stretch=0.6 rot={"x":0,"y":-90,"z":0} fitD=4.4639 gizmo={"visible":false,"mode":null}
+OK   top-0.6 ready=1 error="" n=8 stretch=0.6 rot={"x":-90,"y":0,"z":0} fitD=9.4357 gizmo={"visible":false,"mode":null}
+OK   tumbled-0.5 ready=1 error="" n=8 stretch=0.5 rot={"x":20,"y":-160,"z":35} fitD=4.6861 gizmo={"visible":false,"mode":null}
+OK   back-0.3 ready=1 error="" n=8 stretch=0.3 rot={"x":0,"y":180,"z":0} fitD=2.2900 gizmo={"visible":false,"mode":null}
+OK   grid-1.0 ready=1 error="" n=8 stretch=1 rot={"x":0,"y":0,"z":0} fitD=4.7292 gizmo={"visible":false,"mode":null}
+OK   select-rotate ready=1 error="" n=8 stretch=0.3 rot={"x":-14,"y":-38,"z":0} fitD=2.5577 gizmo={"visible":true,"mode":"rotate"}
+OK   select-move ready=1 error="" n=8 stretch=0.3 rot={"x":-14,"y":-38,"z":0} fitD=2.5577 gizmo={"visible":true,"mode":"translate"}
+OK   select-scale ready=1 error="" n=8 stretch=0.3 rot={"x":-14,"y":-38,"z":0} fitD=2.5577 gizmo={"visible":true,"mode":"scale"}
+OK   dark ready=1 error="" n=8 stretch=0.5 rot={"x":-14,"y":-38,"z":0} fitD=3.2934 gizmo={"visible":false,"mode":null}
+OK   labels ready=1 error="" n=8 stretch=0.5 rot={"x":-14,"y":-38,"z":0} fitD=3.2934 gizmo={"visible":false,"mode":null}
+OK   threeQuarter-0.3-13layers ready=1 error="" n=13 stretch=0.3 rot={"x":-14,"y":-38,"z":0} fitD=2.9390 gizmo={"visible":false,"mode":null}
+OK   front-0.3-13layers ready=1 error="" n=13 stretch=0.3 rot={"x":0,"y":0,"z":0} fitD=2.7147 gizmo={"visible":false,"mode":null}
+OK   front-0.6-13layers ready=1 error="" n=13 stretch=0.6 rot={"x":0,"y":0,"z":0} fitD=4.9990 gizmo={"visible":false,"mode":null}
+OK   front-0.8-13layers ready=1 error="" n=13 stretch=0.8 rot={"x":0,"y":0,"z":0} fitD=4.4110 gizmo={"visible":false,"mode":null}
+OK   front-1.0-13layers ready=1 error="" n=13 stretch=1 rot={"x":0,"y":0,"z":0} fitD=5.9399 gizmo={"visible":false,"mode":null}
+
+FAILURES: 0
+
+real	0m47.841s
+user	0m9.896s
+sys	0m4.498s

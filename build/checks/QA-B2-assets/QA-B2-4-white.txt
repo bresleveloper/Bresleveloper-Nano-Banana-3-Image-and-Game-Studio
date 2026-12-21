@@ -1,0 +1,25 @@
+## demo-wall-light: demo, wall layout, straight on, Light table
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/white-demo-wall-light.png
+   quad {"tl":[614.6921169912476,457.60425424323313],"br":[823.854031632048,588.3304508937334],"tr":[823.854031632048,457.60425424323313],"bl":[614.6921169912476,588.3304508937334]}
+## demo-wall-light-nosheets: same with Sheets switched off in View options
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/white-demo-wall-light-nosheets.png
+   quad {"tl":[614.6921169912476,457.60425424323313],"br":[823.854031632048,588.3304508937334],"tr":[823.854031632048,457.60425424323313],"bl":[614.6921169912476,588.3304508937334]}
+## demo-wall-dark: same on the Darkroom stage
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/white-demo-wall-dark.png
+   quad {"tl":[614.6921169912476,457.60425424323313],"br":[823.854031632048,588.3304508937334],"tr":[823.854031632048,457.60425424323313],"bl":[614.6921169912476,588.3304508937334]}
+## lh-wall-light: Lighthouse bay layers, wall layout, Light table; white Clouds and Lighthouse parts
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/white-lh-wall-light.png
+   quad {"tl":[162.07182935283234,478.5444986585235],"br":[557.8178755017068,775.3540332701792],"tr":[557.8178755017068,478.5444986585235],"bl":[162.07182935283234,775.3540332701792]}
+layer names: ["Background","Clouds","Lighthouse","Sailboat"]
+## lh-wall-light-nosheets: Lighthouse bay layers, Sheets off
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/white-lh-wall-light-nosheets.png
+   quad {"tl":[162.07182935283234,478.5444986585235],"br":[557.8178755017068,775.3540332701792],"tr":[557.8178755017068,478.5444986585235],"bl":[162.07182935283234,775.3540332701792]}
+## lh-3q-light: Lighthouse bay layers, 60 % three-quarter (the white parts over the blue background sheet)
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/white-lh-3q-light.png
+   quad null
+## lh-wall-dark: Lighthouse bay layers, wall, Darkroom
+   /home/user/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/build/checks/QA-B2-assets/shots/white-lh-wall-dark.png
+   quad {"tl":[162.07182935283234,478.5444986585235],"br":[557.8178755017068,775.3540332701792],"tr":[557.8178755017068,478.5444986585235],"bl":[162.07182935283234,775.3540332701792]}
+stage bg css: rgba(0, 0, 0, 0)
+GUARD white: {"paidPostsRefusedInPage":0,"heldInPage":0,"openrouterRefusedInPage":0,"openrouterAllowedOnce":0,"cdpBlocked":0,"cdpAllowed":0}
+calls.jsonl before 14 after 14

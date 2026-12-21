@@ -1,0 +1,31 @@
+ok   1. server mode: getStatus().direct is false, mode() is "server", the server fields are there
+ok   2. server mode: with a stored key, requestImage reaches the fake upstream as "Bearer <key>" on /images and answers the server shape
+ok   3. server mode: checkKey() answers the KEY.md section 2 shape (stored key sent as Bearer to /key)
+ok   4. server mode: checkKey(key) uses the given key, not the stored one
+ok   5. server mode: an already-aborted signal rejects "Stopped." with no status and sends nothing
+ok   6. server mode: an abort during a slow answer rejects "Stopped." with no status
+ok   7. A3: on 127.0.0.1 a first /api/status that fails is asked again (2 asks, 800 ms apart or more) and the page stays in server mode
+ok   8. A3: off localhost (user.github.io) a failed /api/status is asked once, at once, and means no-server mode
+ok   9. A1: the probe URL is relative to the page: https://user.github.io/Repo/app/api/status
+ok   10. no-server mode: getStatus().direct is true, mode() is "direct", everything else off, no error toast
+ok   11. no-server mode, no key: requestImage and requestDetect reject with the no-key sentence and the browser makes NO request to openrouter.ai
+ok   12. no-server mode, stored key: requestImage posts to /api/v1/images with "Authorization: Bearer <key>"
+ok   13. no-server mode: the body has the server's payload fields (model, prompt, resolution, aspect_ratio, input_references, background)
+ok   14. no-server mode: the answer comes back in the server's shape ({image, mediaType, cost, usage, ms})
+ok   15. no-server mode: one entry lands in localStorage["nb3.directLog"] with { ts, what, model, ms, cost, ok }
+ok   16. no-server mode: requestLog() reads it in the server's shape (entries newest first, total)
+ok   17. no-server mode: requestDetect posts the server's chat payload to /api/v1/chat/completions and returns {parts, background, cost}
+ok   18. no-server mode: checkKey() GETs /api/v1/key with Bearer and answers the section 2 shape (missing values null)
+ok   19. no-server mode: requestSvgLayers rejects "Layered SVG straight from Google needs the studio server."
+ok   20. no-server mode: a request failed with Fetch.failRequest → the "could not reach" sentence (status 0)
+ok   21. no-server mode: an already-aborted signal rejects "Stopped." with no status and makes no request
+ok   22. no-server mode: an abort while the request is pending rejects "Stopped." with no status
+ok   23. A6: (AbortSignal.any removed from the page) the Stop cancels the pending request at once (under 5 s, not at the 330 s timeout)
+ok   24. A6: a stopped call writes exactly one log entry with ok:false
+ok   25. key.js: getKey / setKey (trims, empty clears) / looksLikeKey / maskKey
+ok   26. logs/calls.jsonl has the same number of lines as at the start (14 expected)
+RESULT: 26 passed, 0 failed
+
+real	0m8.902s
+user	0m0.745s
+sys	0m0.282s

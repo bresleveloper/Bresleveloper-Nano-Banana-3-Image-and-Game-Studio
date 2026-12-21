@@ -21,9 +21,9 @@ Then, in this order:
 
 1. `const P = new URLSearchParams(location.search)`; `debug` = any CONTRACT §9 key is present.
    `debug` → `stage.setInstant(true)`.
-2. Status, not awaited: `getStatus()` → `store.setCaps({ openrouter, gemini, ffmpeg })`; on a
-   throw → `actions.toast(error.message, { kind: 'error' })` (the studio still works for
-   everything local).
+2. Status, not awaited: `getStatus()` → `store.setCaps({ envKey: openrouterEnv, browserKey: !!getKey(), direct, openrouter: openrouterEnv || browserKey, gemini, ffmpeg })`
+   (docs/KEY.md §5); on a throw → `actions.toast(error.message, { kind: 'error' })` (the studio still works for
+   everything local). No-server mode (`direct`) is a mode, not a fault: no toast.
 3. The document:
    - `demo=1` → the demo. Else, unless `fresh=1`, `await loadSession()`; a session →
      `store.setDoc(doc)` then `store.setView(view, { source: 'restore' })`; no session → the demo.
@@ -82,8 +82,8 @@ away to a dropped file (`dragover` + `drop` `preventDefault` on `window`).
   interface could reach the stashed picture):** whenever a `'previous'` slot exists (also
   right after start, if one was saved in an earlier sitting) `store.setCaps({ previous:
   '<its name>' })`, else `previous: null`. The top bar shows a small icon button right after
-  the document title while `caps.previous` is set — tip `Bring back the last picture` — and
-  it calls `actions.bringBack()`, which does exactly what the toast's action does. Because
+  the document title while `caps.previous` is set — tip `Bring back "<previous name>"` (the name changes after each press) — and
+  it calls `actions.bringBack()`, which does what the toast's action does, but its own toast reads `Brought back "<name>".` with the action `Undo` (it presses the way back again). Because
   bringing back stashes the current picture in turn, the button swaps the two pictures.
 - `stamp()` → `yyyymmdd-hhmmss`; file names: `slug(doc.name) + '-' + stamp() + ext`.
 - Money text is the shell's job; actions return numbers.
@@ -98,11 +98,18 @@ away to a dropped file (`dragover` + `drop` `preventDefault` on `window`).
 | `loadDemo()` | the demo of §1.3 through `replaceDocument(doc, 'Opened Paper theatre')`, with the intro. |
 | `newFromDataURL(dataURL, name)` | `docFromImageDataURL` → `replaceDocument(doc, 'Opened {name}')`. |
 | `showGenerate/Split/Rebuild/Video/Shortcuts()` | `shell.dialogs.<name>.open()` |
-| `generate({ prompt, aspect, size, signal })` | `run('Generating the picture…')`: `generateDoc` → `store.addSpend(cost)` → `replaceDocument(doc, 'Picture ready · {cost}')`. Rethrows. `signal` (14 Dec): the dialog's `Stop`; a stopped call rejects with `Stopped.` and the action toasts `Stopped. The call that was running may still be charged.` The same holds for `rebuild` and for `split` / `splitRetry` when Stop is pressed. |
-| `bringBack()` | the `replaceDocument` swap with the `'previous'` slot (see §2); no slot → nothing. |
+| `showKey()` | `shell.dialogs.key.open()` (docs/KEY.md §6) |
+| `keyInfo()` | sync `{ stored: maskKey(getKey()), envKey, direct }` |
+| `saveKey(key)` | `looksLikeKey` else rejects `That OpenRouter key does not look right. Paste it again.`; `setKey`; `syncKeyCaps()` (`browserKey`, `openrouter = envKey \|\| browserKey`); toast `Key saved in this browser.` (ok); resolves `{ stored: mask }` |
+| `forgetKey()` | `clearKey()`; `syncKeyCaps()`; toast `Key removed from this browser.` |
+| `checkKey(key?)` | `api.checkKey(key)`; stores nothing, no toast |
+| `showSamples()` / `listSamples()` | `shell.dialogs.samples.open()` / `SAMPLES` (docs/SAMPLES.md §2) |
+| `openSample(id)` | `run('Opening the sample…')`: `fetchSample(id)` → `docFromFiles([file])` → `showDocument(doc, 'Opened {name}')` (what `openFiles` does) |
+| `generate({ prompt, aspect, size, signal })` | `run('Generating the picture…')`: `generateDoc` → `store.addSpend(cost)` → `replaceDocument(doc, 'Picture ready · {cost}')`. Rethrows. `signal` (14 Dec): the dialog's `Stop`; a stopped call rejects with `Stopped.` and the action toasts `Stopped. The call that was running may still be charged.` The same holds for `rebuild`. `split` / `splitRetry` toast `Stopped. Parts already made were not kept, and the call that was running may still be charged.` (a user Stop discards the parts already made; FIX-B, B4). |
+| `bringBack()` | the `replaceDocument` swap with the `'previous'` slot (see §2); the picture in front is always stashed in turn (even a one-layer one), so the button toggles; no slot → toast `The last picture is no longer saved.` and `caps.previous = null`. |
 | `detectParts()` | `run('Looking for the parts…')`: `pipeline.detectParts(pictureCanvas())` → `addSpend` → returns `parts`. Rethrows. |
-| `split({ parts, size, cutout, onProgress, signal })` | `store.setBusy({ label: 'Cutting out…', done: 0, total: parts.length + 1 })`, updated from the progress events (count `done` + `failed`); `splitPicture(pictureCanvas(), frame, {...})`; `addSpend(cost)` (also what was spent when it throws — the pipeline reports `{ spent }` through `onProgress` before rejecting); `store.replaceLayers(layers, { label: 'Split into layers' })`; then `stage.playOpen({ stretch: openStretch(n) })`; toast `Split into {n} layers · {cost}`; resolves `{ layers: n, cost, failed }`. Rethrows. **14 Dec amendment:** resolves `{ layers: n, cost, failed: [names], plateFailed, stopped }` (NB3.md §3.2 items 11–12; toast `… · {k} failed` when some did) and keeps `lastSplit = { picture, frame, parts, size, cutout: what the user chose, cutIds: [layer id or null per part], plateId, plateFailed }` until a new document takes the table or a new split starts (`PLAN.md` features H and I have the code and the exact steps). |
-| `splitRetry({ onProgress, signal })` | Only while `lastSplit` has failed pieces and its layers are still in the document; otherwise throws `Nothing to try again.` Busy as in `split`; `splitPicture(lastSplit.picture, lastSplit.frame, { parts, size, cutout, only: { parts: <failed indexes>, plate: plateFailed }, onProgress, signal })`; `addSpend`; then ONE undo step `Add the missing parts`: each new cut-out goes just in front of the nearest existing layer behind it in the part order (the first existing `cutIds[j]`, j > i; else the Background; else the very back), and a new plate replaces the Background layer's picture; update `lastSplit`. Resolves the same shape as `split`. |
+| `split({ parts, size, cutout, onProgress, signal })` | `store.setBusy({ label: 'Cutting out…', done: 0, total: parts.length + 1 })`, updated from the progress events (count `done` + `failed`); `splitPicture(pictureCanvas(), frame, {...})`; `addSpend(cost)` (also what was spent when it throws — the pipeline reports `{ spent }` through `onProgress` before rejecting); `store.replaceLayers(layers, { label: 'Split into layers' })`; then `stage.playOpen({ stretch: openStretch(n) })`; toast `Split into {n} layers · {cost}`; resolves `{ layers: n, cost, failed }`. Rethrows. **14 Dec amendment:** resolves `{ layers: n, cost, failed: [names], failedIdx: [indexes of `parts`], plateFailed, stopped }` (the dialog marks rows from `failedIdx`, never from names) (NB3.md §3.2 items 11–12; toast `… · {k} failed` when some did) and keeps `lastSplit = { picture, frame, parts, size, cutout: what the user chose, cutIds: [layer id or null per part], plateId, plateFailed }` until a new document takes the table or a new split starts (`PLAN.md` features H and I have the code and the exact steps). |
+| `splitRetry({ onProgress, signal })` | Only while `lastSplit` has failed pieces and its layers are still in the document; otherwise throws `Nothing to try again.` Busy as in `split`; `splitPicture(lastSplit.picture, lastSplit.frame, { parts, size, cutout, only: { parts: <failed indexes>, plate: plateFailed }, onProgress, signal })`; `addSpend`; then ONE undo step `Add the missing parts`: each new cut-out goes just in front of the nearest existing layer behind it in the part order (the first existing `cutIds[j]`, j > i; else the Background; else the very back), and a new plate replaces the Background layer's picture; update `lastSplit`. Resolves the same shape as `split` (with `failedIdx`), but `layers` is the number of layers added (cut-outs plus a new plate). It raises no success toast (the Split dialog raises `Added {n} layer(s) · {cost}`); a Stop toasts like `split` does. The new ids are added to `doc.meta.baseIds` (feature K). `lastSplit` is also dropped when a document takes the table. |
 | `changeSheet()` | `pipeline.changeSheet(store.state.doc)` |
 | `flatPreview(maxSide = 640)` | `stage.captureFlat({ maxSide, background: '#FFFFFF' })` → data URL (JPEG 0.9) |
 | `rebuild({ extra, size, signal })` | (14 Dec: the words for the model are built by the pipeline from the document — `rebuildPicture(flat, { doc, extra, size, signal })`, NB3.md §3.3 amendment; the dialog's "What changed" list stays `changeSheet()` and is never sent.) `run('Rebuilding the picture…')`: `flat = pictureCanvas()`; `rebuildPicture(flat, { doc: store.state.doc, extra, size, signal })`; `addSpend`; resolves `{ before: flat as data URL, after: image, cost }`. Rethrows. Does not touch the document — the dialog offers `Open the result`. |

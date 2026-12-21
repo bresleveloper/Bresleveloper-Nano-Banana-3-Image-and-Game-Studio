@@ -23,8 +23,9 @@ Pictures and measurements: `build\checks\SMOKE-report.html`. What it found:
 - One real fault: Rebuild pushed a part I had moved a further 8.8% of the width, because the
   words sent with the picture described the move and the model did it again. The words are
   rewritten (they now only name the parts and say "already in place").
-*Not run, and it waits for your word:* the rewritten Rebuild words are designed but not
-built yet (`PLAN.md`, feature C), and they have never met the real model. Proving them is
+*Not run, and it waits for your word:* the rewritten Rebuild words are built (15 Dec, feature C:
+the names of changed parts in quotes, no direction, no amount) and proven against a fake only; they have never met the real
+model. Proving them is
 one real call, about $0.05, two at most (`PLAN.md`, step 7). *Default:* nobody runs it
 until you say so.
 
@@ -53,3 +54,28 @@ and the slider ends at the fan.
 the front ones, as in the reference picture. The comparison is
 `build\checks\Q1-lens-grid.png` (12°, 16°, 22°, 30°); the lens is a slider in the view
 options.
+
+**8. Stop during a split.** (FIX-B, 15 Dec)
+When you press Stop during a split, should the parts already made (and paid for) be kept?
+*Default now:* not kept. The plan says a Stop discards them, because you asked to stop; the toast says so:
+`Stopped. Parts already made were not kept, and the call that was running may still be charged.`
+If you want them kept, a Stop would behave like the service running out of credit (finished parts stay, the rest read Stopped).
+
+**9. GitHub Pages and OpenRouter from a web page.** (15 Dec)
+On Pages there is no server, so the page calls openrouter.ai itself with the key saved in your browser. Whether OpenRouter accepts
+calls from a web page (CORS) could not be tested: openrouter.ai is blocked from the build container. The only hint found is
+indirect (OpenRouter's PKCE sign-in guide has the web page call its API). If the Key dialog's `Check the key` says the browser could
+not reach openrouter.ai, run `node server.js` on your computer and use http://localhost:4577; everything else is the same.
+*Spend while building 15 Dec:* $0.00. `logs/calls.jsonl` is still 14 lines, $0.5878 in all.
+
+**10. Four design calls from the fresh-eyes pass** (`build/reports/QA-B2.md`; not changed, they are yours):
+- White parts on the Light table nearly vanish (lighthouse tower contrast 1.18, clouds 1.15; 3 is the usual floor). The Darkroom
+  fixes white and loses the dark parts. A faint tint or outline behind cut-outs? *Default:* as is.
+- One thing has three names in the interface: layer, part, sheet. *Default:* as is; a wording pass would pick one.
+- Greyed buttons (Generate, Split, Rebuild with no key; the slider with one layer) say why only on hover. *Default:* as is.
+- The same action has different words in places (Forget/removed, Save PNG/Save as PNG, Flat/Stretch). *Default:* as is.
+
+**11. The key, for the login you plan.** (15 Dec)
+For testing the key sits in the browser's localStorage. OpenRouter's own OAuth page says not to keep a key there for real users,
+but on a server or in the OS keychain. When the login comes, the key should live on a server. *Default:* testing only, as now.
+

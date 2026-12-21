@@ -1,0 +1,378 @@
+S5-sizes: server http://127.0.0.1:4577, calls.jsonl lines before: 14
+
+== 1280x720 ==
+PASS 1280x720: no page scroll in 1280x720
+     got:  {"doc":{"w":1280,"h":720},"body":{"w":1280,"h":720},"window":[1280,720]}
+     want: the page is no larger than the window
+PASS 1280x720: top bar, stage and side panel sit side by side and inside the window in 1280x720
+     got:  {"topbar":[0,48],"stageArea":[0,976],"side":[976,1280,720]}
+     want: top bar above both; stage left of the panel; both inside the window
+PASS 1280x720: nothing floats over the stage except the tool rail and the dock in 1280x720
+     got:  ["dock","toolRail"]
+     want: ["dock","toolRail"]
+PASS 1280x720: the tool rail and the dock stay inside the stage, and do not overlap each other, in 1280x720
+     got:  {"outside":[],"overlap":false}
+     want: both inside the stage, no overlap
+PASS 1280x720: the orientation cube sits in the View panel (side panel, off the stage) with the X, Y, Z fields in a column to its right, nothing overlapping and no "Angle" label, in 1280x720
+     got:  {"orient":[993,92,1089,188],"fields":[[1101,92,1268,120],[1101,126,1268,154],[1101,160,1268,188]],"viewPanel":[977,48,1280,203],"inViewPanel":true,"inStage":false,"angleLabel":false}
+     want: cube in the View panel, fields right of it, stacked X Y Z, reset in the panel, no "Angle"
+PASS 1280x720: the view, layers and layer panels stack inside the side panel without overlapping in 1280x720
+     got:  [["viewPanel",48,203],["layersPanel",203,481],["inspector",481,720]]
+     want: each inside the panel, one below the other
+PASS 1280x720: no text is cut off in 1280x720
+     got:  none
+     want: none
+PASS 1280x720: only names (layer rows, the document name) are ever shortened with an ellipsis in 1280x720
+     got:  none shortened
+     want: only names
+PASS 1280x720: every button and field is inside the window in 1280x720
+     got:  all inside
+     want: all inside
+PASS 1280x720: the demo opens up to its stretch in 1280x720
+     got:  {"n":13,"stretch":0.2701623164834718}
+     want: 13 layers, stretch 0.270
+PASS 1280x720: opened fan, three-quarter: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1280x720: opened fan, three-quarter: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (stretch 0.27, a fan or a flat stack): max 114324.23 px2
+     (info) panes: 13; stretch 0.270; rot {"x":-14,"y":-38,"z":0}; elements over the stage: toolRail, dock
+     screenshot S5-27-1280x720.png
+PASS 1280x720: all the way, three-quarter: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1280x720: all the way, three-quarter: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+PASS 1280x720: all the way, three-quarter: no pane overlaps another
+     got:  {"maxOverlap":0,"worst":""}
+     want: no overlap
+     (info) panes: 13; stretch 1.000; rot {"x":-14,"y":-38,"z":0}; elements over the stage: toolRail, dock
+     screenshot S5-28-1280x720-all-the-way.png
+PASS 1280x720: all the way, front: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1280x720: all the way, front: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+PASS 1280x720: all the way, front: no pane overlaps another
+     got:  {"maxOverlap":0,"worst":""}
+     want: no overlap
+     (info) panes: 13; stretch 1.000; rot {"x":0,"y":0,"z":0}; elements over the stage: toolRail, dock
+PASS 1280x720: all the way, turned 20, 200, 35: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1280x720: all the way, turned 20, 200, 35: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+PASS 1280x720: all the way, turned 20, 200, 35: no pane overlaps another
+     got:  {"maxOverlap":0,"worst":""}
+     want: no overlap
+     (info) panes: 13; stretch 1.000; rot {"x":20,"y":-160,"z":35}; elements over the stage: toolRail, dock
+PASS 1280x720: all the way, side view: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1280x720: all the way, side view: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (seen edge on): max 2.5 px2
+     (info) panes: 13; stretch 1.000; rot {"x":0,"y":-90,"z":0}; elements over the stage: toolRail, dock
+PASS 1280x720: all the way, top view: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1280x720: all the way, top view: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (seen edge on): max 0 px2
+     (info) panes: 13; stretch 1.000; rot {"x":-90,"y":0,"z":0}; elements over the stage: toolRail, dock
+PASS 1280x720: flat, three-quarter: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1280x720: flat, three-quarter: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (stretch 0.00, a fan or a flat stack): max 236900.2 px2
+     (info) panes: 13; stretch 0.000; rot {"x":-14,"y":-38,"z":0}; elements over the stage: toolRail, dock
+PASS 1280x720: flat, front: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1280x720: flat, front: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (stretch 0.00, a fan or a flat stack): max 420708.54 px2
+     (info) panes: 13; stretch 0.000; rot {"x":0,"y":0,"z":0}; elements over the stage: toolRail, dock
+PASS 1280x720: (Town selected) no page scroll in 1280x720
+     got:  {"doc":{"w":1280,"h":720},"body":{"w":1280,"h":720},"window":[1280,720]}
+     want: the page is no larger than the window
+PASS 1280x720: (Town selected) top bar, stage and side panel sit side by side and inside the window in 1280x720
+     got:  {"topbar":[0,48],"stageArea":[0,976],"side":[976,1280,720]}
+     want: top bar above both; stage left of the panel; both inside the window
+PASS 1280x720: (Town selected) nothing floats over the stage except the tool rail and the dock in 1280x720
+     got:  ["dock","toolRail"]
+     want: ["dock","toolRail"]
+PASS 1280x720: (Town selected) the tool rail and the dock stay inside the stage, and do not overlap each other, in 1280x720
+     got:  {"outside":[],"overlap":false}
+     want: both inside the stage, no overlap
+PASS 1280x720: (Town selected) the orientation cube sits in the View panel (side panel, off the stage) with the X, Y, Z fields in a column to its right, nothing overlapping and no "Angle" label, in 1280x720
+     got:  {"orient":[993,92,1089,188],"fields":[[1101,92,1268,120],[1101,126,1268,154],[1101,160,1268,188]],"viewPanel":[977,48,1280,203],"inViewPanel":true,"inStage":false,"angleLabel":false}
+     want: cube in the View panel, fields right of it, stacked X Y Z, reset in the panel, no "Angle"
+PASS 1280x720: (Town selected) the view, layers and layer panels stack inside the side panel without overlapping in 1280x720
+     got:  [["viewPanel",48,203],["layersPanel",203,483],["inspector",483,720]]
+     want: each inside the panel, one below the other
+PASS 1280x720: (Town selected) no text is cut off in 1280x720
+     got:  none
+     want: none
+PASS 1280x720: (Town selected) only names (layer rows, the document name) are ever shortened with an ellipsis in 1280x720
+     got:  none shortened
+     want: only names
+PASS 1280x720: (Town selected) every button and field is inside the window in 1280x720
+     got:  all inside
+     want: all inside
+PASS 1280x720: with a layer selected the whole inspector (fields, Reset, Centre) is inside the window in 1280x720
+     got:  {"inspectorBottom":720,"lastButton":704,"lastField":662,"sideBottom":720,"window":720}
+     want: everything above the bottom of the side panel
+     (info) layers list with the inspector open: {"listH":236,"rowH":44,"scrolls":true,"rowsShown":5}
+PASS 1280x720: Town selected, rotate gizmo shown: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1280x720: Town selected, rotate gizmo shown: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (stretch 0.27, a fan or a flat stack): max 114463.13 px2
+     (info) panes: 13; stretch 0.270; rot {"x":-14,"y":-38,"z":0}; elements over the stage: toolRail, dock
+PASS 1280x720: the Shortcuts dialog fits the window in 1280x720 (its buttons are in view)
+     got:  {"sheet":[370,158,910,562],"window":[1280,720],"bodyScrolls":false}
+     want: inside the window, buttons visible
+PASS 1280x720: the Generate dialog fits the window in 1280x720 (its buttons are in view)
+     got:  {"sheet":[370,165,910,555],"window":[1280,720],"bodyScrolls":false}
+     want: inside the window, buttons visible
+PASS 1280x720: the Generate dialog has its Size control (1K, 2K, 4K) whole and inside the dialog in 1280x720
+     got:  {"items":["1K","2K","4K"],"seg":[390,429,505,459],"sheet":[370,165,910,555]}
+     want: three items, inside the dialog
+PASS 1280x720: the Split (three parts found) dialog fits the window in 1280x720 (its buttons are in view)
+     got:  {"sheet":[310,155,970,565],"window":[1280,720],"bodyScrolls":false}
+     want: inside the window, buttons visible
+PASS 1280x720: the Split (three parts found) dialog has its Size control (1K, 2K, 4K) whole and inside the dialog in 1280x720
+     got:  {"items":["1K","2K","4K"],"seg":[330,439,445,469],"sheet":[310,155,970,565]}
+     want: three items, inside the dialog
+     screenshot S5-29-1280x720-split-dialog.png
+PASS 1280x720: the split deck (4 layers) is framed in 1280x720
+     got:  4
+     want: 4 layers
+PASS 1280x720: split deck, opened: every pane stands inside the free area
+     got:  {"n":4,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1280x720: split deck, opened: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (stretch 0.60, a fan or a flat stack): max 51568.64 px2
+     (info) panes: 4; stretch 0.600; rot {"x":-14,"y":-38,"z":0}; elements over the stage: toolRail, dock
+PASS 1280x720: the Rebuild (form) dialog fits the window in 1280x720 (its buttons are in view)
+     got:  {"sheet":[280,127,1000,593],"window":[1280,720],"bodyScrolls":false}
+     want: inside the window, buttons visible
+PASS 1280x720: the Rebuild (form) dialog has its Size control (1K, 2K, 4K) whole and inside the dialog in 1280x720
+     got:  {"items":["1K","2K","4K"],"seg":[627,467,742,497],"sheet":[280,127,1000,593]}
+     want: three items, inside the dialog
+PASS 1280x720: the Rebuild (Before and After) dialog fits the window in 1280x720 (its buttons are in view)
+     got:  {"sheet":[280,195,1000,526],"window":[1280,720],"bodyScrolls":false}
+     want: inside the window, buttons visible
+     screenshot S5-30-1280x720-rebuild-result.png
+PASS 1280x720: the Video of a move dialog fits the window in 1280x720 (its buttons are in view)
+     got:  {"sheet":[370,150,910,570],"window":[1280,720],"bodyScrolls":false}
+     want: inside the window, buttons visible
+PASS 1280x720: no console error in 1280x720
+     got:  []
+     want: []
+
+== 1440x900 ==
+PASS 1440x900: no page scroll in 1440x900
+     got:  {"doc":{"w":1440,"h":900},"body":{"w":1440,"h":900},"window":[1440,900]}
+     want: the page is no larger than the window
+PASS 1440x900: top bar, stage and side panel sit side by side and inside the window in 1440x900
+     got:  {"topbar":[0,48],"stageArea":[0,1136],"side":[1136,1440,900]}
+     want: top bar above both; stage left of the panel; both inside the window
+PASS 1440x900: nothing floats over the stage except the tool rail and the dock in 1440x900
+     got:  ["dock","toolRail"]
+     want: ["dock","toolRail"]
+PASS 1440x900: the tool rail and the dock stay inside the stage, and do not overlap each other, in 1440x900
+     got:  {"outside":[],"overlap":false}
+     want: both inside the stage, no overlap
+PASS 1440x900: the orientation cube sits in the View panel (side panel, off the stage) with the X, Y, Z fields in a column to its right, nothing overlapping and no "Angle" label, in 1440x900
+     got:  {"orient":[1153,92,1249,188],"fields":[[1261,92,1428,120],[1261,126,1428,154],[1261,160,1428,188]],"viewPanel":[1137,48,1440,203],"inViewPanel":true,"inStage":false,"angleLabel":false}
+     want: cube in the View panel, fields right of it, stacked X Y Z, reset in the panel, no "Angle"
+PASS 1440x900: the view, layers and layer panels stack inside the side panel without overlapping in 1440x900
+     got:  [["viewPanel",48,203],["layersPanel",203,661],["inspector",661,900]]
+     want: each inside the panel, one below the other
+PASS 1440x900: no text is cut off in 1440x900
+     got:  none
+     want: none
+PASS 1440x900: only names (layer rows, the document name) are ever shortened with an ellipsis in 1440x900
+     got:  none shortened
+     want: only names
+PASS 1440x900: every button and field is inside the window in 1440x900
+     got:  all inside
+     want: all inside
+PASS 1440x900: the demo opens up to its stretch in 1440x900
+     got:  {"n":13,"stretch":0.2701623164834718}
+     want: 13 layers, stretch 0.270
+PASS 1440x900: opened fan, three-quarter: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1440x900: opened fan, three-quarter: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (stretch 0.27, a fan or a flat stack): max 155289.39 px2
+     (info) panes: 13; stretch 0.270; rot {"x":-14,"y":-38,"z":0}; elements over the stage: toolRail, dock
+PASS 1440x900: all the way, three-quarter: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1440x900: all the way, three-quarter: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+PASS 1440x900: all the way, three-quarter: no pane overlaps another
+     got:  {"maxOverlap":0,"worst":""}
+     want: no overlap
+     (info) panes: 13; stretch 1.000; rot {"x":-14,"y":-38,"z":0}; elements over the stage: toolRail, dock
+PASS 1440x900: all the way, front: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1440x900: all the way, front: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+PASS 1440x900: all the way, front: no pane overlaps another
+     got:  {"maxOverlap":0,"worst":""}
+     want: no overlap
+     (info) panes: 13; stretch 1.000; rot {"x":0,"y":0,"z":0}; elements over the stage: toolRail, dock
+PASS 1440x900: all the way, turned 20, 200, 35: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1440x900: all the way, turned 20, 200, 35: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+PASS 1440x900: all the way, turned 20, 200, 35: no pane overlaps another
+     got:  {"maxOverlap":0,"worst":""}
+     want: no overlap
+     (info) panes: 13; stretch 1.000; rot {"x":20,"y":-160,"z":35}; elements over the stage: toolRail, dock
+PASS 1440x900: all the way, side view: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1440x900: all the way, side view: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (seen edge on): max 5.24 px2
+     (info) panes: 13; stretch 1.000; rot {"x":0,"y":-90,"z":0}; elements over the stage: toolRail, dock
+PASS 1440x900: all the way, top view: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1440x900: all the way, top view: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (seen edge on): max 0 px2
+     (info) panes: 13; stretch 1.000; rot {"x":-90,"y":0,"z":0}; elements over the stage: toolRail, dock
+PASS 1440x900: flat, three-quarter: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1440x900: flat, three-quarter: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (stretch 0.00, a fan or a flat stack): max 417098.39 px2
+     (info) panes: 13; stretch 0.000; rot {"x":-14,"y":-38,"z":0}; elements over the stage: toolRail, dock
+PASS 1440x900: flat, front: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1440x900: flat, front: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (stretch 0.00, a fan or a flat stack): max 589713.09 px2
+     (info) panes: 13; stretch 0.000; rot {"x":0,"y":0,"z":0}; elements over the stage: toolRail, dock
+PASS 1440x900: (Town selected) no page scroll in 1440x900
+     got:  {"doc":{"w":1440,"h":900},"body":{"w":1440,"h":900},"window":[1440,900]}
+     want: the page is no larger than the window
+PASS 1440x900: (Town selected) top bar, stage and side panel sit side by side and inside the window in 1440x900
+     got:  {"topbar":[0,48],"stageArea":[0,1136],"side":[1136,1440,900]}
+     want: top bar above both; stage left of the panel; both inside the window
+PASS 1440x900: (Town selected) nothing floats over the stage except the tool rail and the dock in 1440x900
+     got:  ["dock","toolRail"]
+     want: ["dock","toolRail"]
+PASS 1440x900: (Town selected) the tool rail and the dock stay inside the stage, and do not overlap each other, in 1440x900
+     got:  {"outside":[],"overlap":false}
+     want: both inside the stage, no overlap
+PASS 1440x900: (Town selected) the orientation cube sits in the View panel (side panel, off the stage) with the X, Y, Z fields in a column to its right, nothing overlapping and no "Angle" label, in 1440x900
+     got:  {"orient":[1153,92,1249,188],"fields":[[1261,92,1428,120],[1261,126,1428,154],[1261,160,1428,188]],"viewPanel":[1137,48,1440,203],"inViewPanel":true,"inStage":false,"angleLabel":false}
+     want: cube in the View panel, fields right of it, stacked X Y Z, reset in the panel, no "Angle"
+PASS 1440x900: (Town selected) the view, layers and layer panels stack inside the side panel without overlapping in 1440x900
+     got:  [["viewPanel",48,203],["layersPanel",203,663],["inspector",663,900]]
+     want: each inside the panel, one below the other
+PASS 1440x900: (Town selected) no text is cut off in 1440x900
+     got:  none
+     want: none
+PASS 1440x900: (Town selected) only names (layer rows, the document name) are ever shortened with an ellipsis in 1440x900
+     got:  none shortened
+     want: only names
+PASS 1440x900: (Town selected) every button and field is inside the window in 1440x900
+     got:  all inside
+     want: all inside
+PASS 1440x900: with a layer selected the whole inspector (fields, Reset, Centre) is inside the window in 1440x900
+     got:  {"inspectorBottom":900,"lastButton":884,"lastField":842,"sideBottom":900,"window":900}
+     want: everything above the bottom of the side panel
+     (info) layers list with the inspector open: {"listH":416,"rowH":44,"scrolls":true,"rowsShown":9}
+PASS 1440x900: Town selected, rotate gizmo shown: every pane stands inside the free area
+     got:  {"n":13,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1440x900: Town selected, rotate gizmo shown: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (stretch 0.27, a fan or a flat stack): max 155480.15 px2
+     (info) panes: 13; stretch 0.270; rot {"x":-14,"y":-38,"z":0}; elements over the stage: toolRail, dock
+PASS 1440x900: the Shortcuts dialog fits the window in 1440x900 (its buttons are in view)
+     got:  {"sheet":[450,248,990,652],"window":[1440,900],"bodyScrolls":false}
+     want: inside the window, buttons visible
+PASS 1440x900: the Generate dialog fits the window in 1440x900 (its buttons are in view)
+     got:  {"sheet":[450,255,990,645],"window":[1440,900],"bodyScrolls":false}
+     want: inside the window, buttons visible
+PASS 1440x900: the Generate dialog has its Size control (1K, 2K, 4K) whole and inside the dialog in 1440x900
+     got:  {"items":["1K","2K","4K"],"seg":[470,519,585,549],"sheet":[450,255,990,645]}
+     want: three items, inside the dialog
+PASS 1440x900: the Split (three parts found) dialog fits the window in 1440x900 (its buttons are in view)
+     got:  {"sheet":[390,245,1050,655],"window":[1440,900],"bodyScrolls":false}
+     want: inside the window, buttons visible
+PASS 1440x900: the Split (three parts found) dialog has its Size control (1K, 2K, 4K) whole and inside the dialog in 1440x900
+     got:  {"items":["1K","2K","4K"],"seg":[410,529,525,559],"sheet":[390,245,1050,655]}
+     want: three items, inside the dialog
+PASS 1440x900: the split deck (4 layers) is framed in 1440x900
+     got:  4
+     want: 4 layers
+PASS 1440x900: split deck, opened: every pane stands inside the free area
+     got:  {"n":4,"outsideFree":[],"behind":[],"insets":{"top":16,"right":16,"bottom":82,"left":70}}
+     want: no pane outside the insets, none behind the camera
+PASS 1440x900: split deck, opened: no pane lies under any interface element over the stage (toolRail, dock)
+     got:  {"checked":["toolRail","dock"],"hits":[]}
+     want: no pane under the tool rail, the dock or anything else over the stage
+     (info) overlap among panes is not judged here (stretch 0.60, a fan or a flat stack): max 70047.25 px2
+     (info) panes: 4; stretch 0.600; rot {"x":-14,"y":-38,"z":0}; elements over the stage: toolRail, dock
+PASS 1440x900: the Rebuild (form) dialog fits the window in 1440x900 (its buttons are in view)
+     got:  {"sheet":[360,217,1080,683],"window":[1440,900],"bodyScrolls":false}
+     want: inside the window, buttons visible
+PASS 1440x900: the Rebuild (form) dialog has its Size control (1K, 2K, 4K) whole and inside the dialog in 1440x900
+     got:  {"items":["1K","2K","4K"],"seg":[707,557,822,587],"sheet":[360,217,1080,683]}
+     want: three items, inside the dialog
+PASS 1440x900: the Rebuild (Before and After) dialog fits the window in 1440x900 (its buttons are in view)
+     got:  {"sheet":[360,285,1080,616],"window":[1440,900],"bodyScrolls":false}
+     want: inside the window, buttons visible
+PASS 1440x900: the Video of a move dialog fits the window in 1440x900 (its buttons are in view)
+     got:  {"sheet":[450,240,990,660],"window":[1440,900],"bodyScrolls":false}
+     want: inside the window, buttons visible
+PASS 1440x900: no console error in 1440x900
+     got:  []
+     want: []
+PASS no paid call reached the server (logs/calls.jsonl did not grow)
+     got:  14 lines
+     want: 14 lines
+
+RESULT (sizes): 109 passed, 0 failed
+
+real	0m55.040s
+user	0m2.635s
+sys	0m0.879s

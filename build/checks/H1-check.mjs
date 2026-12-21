@@ -28,7 +28,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // the sentences docs/NB3.md section 2 lists
 const SENTENCE = {
-  key401: 'OpenRouter refused the key (401). Check OPENROUTER_API_KEY in Claude Movies\\.env.',
+  key401: 'OpenRouter refused the key (401). Check it with the Key button.',
+  noKey: 'No OpenRouter key. Add yours with the Key button in the top bar.',
+  badKey: 'That OpenRouter key does not look right. Paste it again.',
+  keyRefused: 'OpenRouter refused this key.',
   money402: 'OpenRouter says the balance is too low for this call (402).',
   tooLarge: 'That is too large to send. Try a smaller picture.',
   cutOff: 'The request was cut off. Try again.',
@@ -317,9 +320,9 @@ function checkRequireIsSafe() {
   const r = spawnSync(process.execPath, ['-e', "const m = require('./server.js'); console.log(Object.keys(m).join(','));"],
     { cwd: ROOT, env: { ...process.env, NB3_PORT: String(PORT) }, windowsHide: true, encoding: 'utf8', timeout: 20000 });
   const out = String(r.stdout || '').trim();
-  expect('require("./server.js") opens no port: the process ends by itself, and exports only upstreamFailure',
-    r.status === 0 && !r.error && out === 'upstreamFailure',
-    { status: r.status, signal: r.signal, error: r.error && r.error.code, out }, { status: 0, out: 'upstreamFailure' });
+  expect('require("./server.js") opens no port: the process ends by itself, and exports only upstreamFailure and pickKey',
+    r.status === 0 && !r.error && out === 'upstreamFailure,pickKey',
+    { status: r.status, signal: r.signal, error: r.error && r.error.code, out }, { status: 0, out: 'upstreamFailure,pickKey' });
 }
 
 // --- the pure function: status and sentence for an upstream failure ---
@@ -554,6 +557,9 @@ async function runChecks(child) {
   const sj = jsonOf(st.text);
   const flagsOk = sj !== null && typeof sj.openrouter === 'boolean' && typeof sj.gemini === 'boolean'
     && typeof sj.ffmpeg === 'boolean';
+  const keyFieldsOk = sj !== null && typeof sj.openrouterEnv === 'boolean' && sj.keyHeader === 'X-OpenRouter-Key' && sj.openrouter === sj.openrouterEnv;
+  expect('GET /api/status: openrouterEnv (bool), keyHeader "X-OpenRouter-Key", openrouter equals openrouterEnv', keyFieldsOk,
+    sj && { openrouter: sj.openrouter, openrouterEnv: sj.openrouterEnv, keyHeader: sj.keyHeader }, { openrouterEnv: 'bool', keyHeader: 'X-OpenRouter-Key' });
   const statusOk = st.status === 200 && sj !== null && sj.ok === true && sj.version === 2 && flagsOk
     && typeof sj.imageModel === 'string' && typeof sj.detectModel === 'string';
   expect('GET /api/status', statusOk,
@@ -642,6 +648,231 @@ async function runChecks(child) {
     `${apiHeaders.length} answers checked`);
 }
 
+// --- the key in the page (docs/KEY.md section 2): pickKey, the 400 / 503 / 401 sentences, /api/key, scrubbing ---
+const PAGE_KEY = 'sk-or-v1-PAGEKEY0123456789abcdef0123456789';
+const ENV_KEY = 'sk-or-v1-ENVKEY00123456789abcdef0123456789';
+
+function checkPickKey() {
+  const { pickKey } = createRequire(import.meta.url)(path.join(ROOT, 'server.js'));
+  const reqWith = (v) => ({ headers: v === undefined ? {} : { 'x-openrouter-key': v } });
+  const envKeys = { OPENROUTER_API_KEY: ENV_KEY };
+  const t = (name, fn, want) => {
+    let got;
+    try { got = fn(); } catch (e) { got = { status: e.status, error: e.message }; }
+    expect(`pickKey: ${name}`, JSON.stringify(got) === JSON.stringify(want), got, want);
+  };
+  t('a header and a .env key → the header wins', () => pickKey(reqWith(PAGE_KEY), envKeys), { key: PAGE_KEY, source: 'page' });
+  t('a header with spaces around it is trimmed', () => pickKey(reqWith('  ' + PAGE_KEY + '  '), envKeys), { key: PAGE_KEY, source: 'page' });
+  t('no header, a .env key → the .env key', () => pickKey(reqWith(undefined), envKeys), { key: ENV_KEY, source: 'env' });
+  t('an empty header, a .env key → the .env key', () => pickKey(reqWith('   '), envKeys), { key: ENV_KEY, source: 'env' });
+  t('no header, no .env key → none', () => pickKey(reqWith(undefined), {}), { key: '', source: null });
+  t('a header and no .env key → the header', () => pickKey(reqWith(PAGE_KEY), {}), { key: PAGE_KEY, source: 'page' });
+  t('a request with no headers object (a test stub) → the .env key', () => pickKey({}, envKeys), { key: ENV_KEY, source: 'env' });
+  for (const [name, v] of [['too short (19)', 'x'.repeat(19)], ['too long (301)', 'x'.repeat(301)], ['a space inside', 'sk-or-v1-abc def0123456789abcdef'], ['a non-ASCII letter', 'sk-or-v1-abcdéf0123456789abcdef']]) {
+    t(`a malformed header (${name}) → 400 with the sentence`, () => pickKey(reqWith(v), envKeys), { status: 400, error: SENTENCE.badKey });
+  }
+  t('20 and 300 characters are accepted', () => [pickKey(reqWith('k'.repeat(20)), {}).key.length, pickKey(reqWith('k'.repeat(300)), {}).key.length], [20, 300]);
+}
+
+// server.js in a vm sandbox with NO .env anywhere: no key at all, and the page key
+async function checkKeySandbox() {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'h1-nokey-'));
+  try {
+    const calls = [];
+    let script = { status: 200, body: '{}' };
+    const stubFetch = async (url, init) => {
+      calls.push({ url, auth: init && init.headers && init.headers.Authorization });
+      return { ok: script.status >= 200 && script.status < 300, status: script.status, text: async () => script.body };
+    };
+    const file = path.join(ROOT, 'server.js');
+    const sandbox = {
+      require: createRequire(file), module: { exports: {} }, process, console, Buffer, URLSearchParams,
+      AbortController, setTimeout, clearTimeout, __dirname: path.join(temp, 'nb3-studio'), fetch: stubFetch,
+    };
+    vm.createContext(sandbox);
+    vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
+    const run = async (route, body, headers) => {
+      const req = new EventEmitter();
+      req.headers = headers || {};
+      setImmediate(() => { req.emit('data', Buffer.from(JSON.stringify(body || {}))); req.emit('end'); });
+      const res = { headersSent: false, status: null, body: null, setHeader() {}, writeHead(s) { this.status = s; this.headersSent = true; }, end(t) { this.body = t; } };
+      try {
+        await sandbox[{ image: 'routeImage', detect: 'routeDetect', key: 'routeKey' }[route]](req, res);
+        return { status: res.status, json: jsonOf(res.body) };
+      } catch (e) {
+        return { status: e.status, error: e.message };
+      }
+    };
+    const IMG = { prompt: 'sandbox check: this request never leaves the process' };
+    const DET = { image: 'data:image/png;base64,AAAA' };
+    for (const [route, body] of [['image', IMG], ['detect', DET], ['key', {}]]) {
+      const before = calls.length;
+      const got = await run(route, body);
+      expect(`no .env and no header: ${route} → 503 "No OpenRouter key. Add yours with the Key button in the top bar." and no upstream call`,
+        got.status === 503 && got.error === SENTENCE.noKey && calls.length === before, { ...got, calls: calls.length - before }, { status: 503, error: SENTENCE.noKey });
+    }
+    // with no .env the page's key is used (the only way to test "header with .env absent")
+    script = { status: 200, body: JSON.stringify({ data: [{ b64_json: 'QUJD', media_type: 'image/png' }], usage: { cost: 0.04 } }) };
+    let got = await run('image', IMG, { 'x-openrouter-key': PAGE_KEY });
+    let last = calls[calls.length - 1];
+    expect('no .env, a header key → the call goes out with Authorization "Bearer <page key>"',
+      got.status === 200 && last && last.auth === 'Bearer ' + PAGE_KEY && last.url === 'https://openrouter.ai/api/v1/images', { got: got.status, last }, { status: 200, auth: 'Bearer <page key>' });
+    // upstream 401 with the page key echoed in its message: the sentence only, the key nowhere
+    script = { status: 403, body: JSON.stringify({ error: { message: 'Blocked for ' + PAGE_KEY + ' policy' } }) };
+    got = await run('image', IMG, { 'x-openrouter-key': PAGE_KEY });
+    expect('upstream 403 echoing the page key → the key is blanked in the answer',
+      got.status === 403 && !String(got.error).includes(PAGE_KEY) && String(got.error).includes('[key removed]'), got, 'no key in the sentence');
+    const logFile = path.join(temp, 'nb3-studio', 'logs', 'calls.jsonl');
+    const logText = fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8') : '';
+    expect('the (temporary) call log holds no Authorization header and no copy of the page key in a request', !logText.includes('Bearer') && !JSON.stringify(logText.split('\n').filter(Boolean).map((l) => jsonOf(l).request)).includes(PAGE_KEY), logText.length, 'no key in request');
+    expect('the call log lines carry no page key at all', !logText.includes(PAGE_KEY), logText.includes(PAGE_KEY), false);
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+// the real server on its own port, talking to a fake upstream on 127.0.0.1 (NB3_OPENROUTER_BASE) and logging to a temp file (NB3_LOG_FILE)
+async function checkKeyRoutes() {
+  const KPORT = 4581;
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'h1-key-'));
+  const logFile = path.join(temp, 'calls.jsonl');
+  const seen = [];
+  let script = null;
+  const fake = http.createServer((rq, rs) => {
+    const chunks = [];
+    rq.on('data', (c) => chunks.push(c));
+    rq.on('end', () => {
+      seen.push({ method: rq.method, url: rq.url, auth: rq.headers.authorization, body: Buffer.concat(chunks).toString('utf8') });
+      if (script.destroy) { rq.socket.destroy(); return; }
+      rs.writeHead(script.status, { 'Content-Type': 'application/json' });
+      rs.end(script.body);
+    });
+  });
+  await new Promise((r) => fake.listen(0, '127.0.0.1', r));
+  const fakePort = fake.address().port;
+  const child = await new Promise((resolve, reject) => {
+    const c = spawn(process.execPath, ['server.js'], {
+      cwd: ROOT, windowsHide: true,
+      env: { ...process.env, NB3_PORT: String(KPORT), NB3_OPENROUTER_BASE: `http://127.0.0.1:${fakePort}`, NB3_LOG_FILE: logFile },
+    });
+    let out = '';
+    const timer = setTimeout(() => reject(new Error('key server: no start line within 20 s: ' + out.slice(-200))), 20000);
+    c.stdout.on('data', (d) => { out += d; if (out.includes('NB3 Studio on')) { clearTimeout(timer); resolve(c); } });
+    c.stderr.on('data', (d) => { out += d; });
+    c.on('exit', (code) => { clearTimeout(timer); reject(new Error('key server exited ' + code + ': ' + out.slice(-200))); });
+  });
+  const at = async (method, p, { headers = {}, body } = {}) => {
+    const res = await fetch(`http://127.0.0.1:${KPORT}${p}`, { method, headers, body });
+    const text = await res.text();
+    return { status: res.status, text, json: jsonOf(text), error: (jsonOf(text) || {}).error };
+  };
+  const rawAt = (p, headers) => new Promise((resolve, reject) => {
+    const rq = http.request({ host: '127.0.0.1', port: KPORT, method: 'GET', path: p, headers }, (rs) => {
+      const chunks = [];
+      rs.on('data', (c) => chunks.push(c));
+      rs.on('end', () => { const text = Buffer.concat(chunks).toString('utf8'); resolve({ status: rs.statusCode, error: (jsonOf(text) || {}).error }); });
+    });
+    rq.on('error', reject);
+    rq.end();
+  });
+  const IMG = JSON.stringify({ prompt: 'fake upstream check' });
+  const DET = JSON.stringify({ image: 'data:image/png;base64,AAAA' });
+  const KEYH = (k) => ({ ...JSON_HEADERS, 'X-OpenRouter-Key': k });
+  try {
+    const st = await at('GET', '/api/status');
+    expect('key server: /api/status has openrouterEnv and keyHeader', typeof st.json.openrouterEnv === 'boolean' && st.json.keyHeader === 'X-OpenRouter-Key' && st.json.openrouter === st.json.openrouterEnv, st.json, 'fields');
+
+    // malformed header: 400 on all three routes, nothing reaches the upstream
+    for (const [route, method, body] of [['/api/image', 'POST', IMG], ['/api/detect', 'POST', DET], ['/api/key', 'GET', undefined]]) {
+      const r = await at(method, route, { headers: KEYH('has a space inside the key 123456'), body });
+      expect(`${route} with a malformed X-OpenRouter-Key → 400 "That OpenRouter key does not look right. Paste it again."`, r.status === 400 && r.error === SENTENCE.badKey, { status: r.status, error: r.error }, { status: 400, error: SENTENCE.badKey });
+    }
+    expect('the malformed key reached no upstream', seen.length === 0, seen.length, 0);
+
+    // the page key reaches the fake upstream as a Bearer token (the .env key, if one exists here, loses to it)
+    script = { status: 200, body: JSON.stringify({ data: [{ b64_json: 'QUJD', media_type: 'image/png' }], usage: { cost: 0.04 } }) };
+    let r = await at('POST', '/api/image', { headers: KEYH(PAGE_KEY), body: IMG });
+    let last = seen[seen.length - 1];
+    expect('/api/image with a header key → upstream POST /images with Authorization "Bearer <page key>", answer 200',
+      r.status === 200 && r.json.image === 'data:image/png;base64,QUJD' && last && last.method === 'POST' && last.url === '/images' && last.auth === 'Bearer ' + PAGE_KEY,
+      { status: r.status, last: last && { url: last.url, auth: last.auth } }, { status: 200, url: '/images' });
+    expect('the payload sent upstream is the server\'s own (model, prompt, resolution, aspect_ratio)',
+      jsonOf(last.body) && jsonOf(last.body).model === 'google/gemini-nano-banana-3' && jsonOf(last.body).prompt === 'fake upstream check' && jsonOf(last.body).resolution === '1K' && jsonOf(last.body).aspect_ratio === '1:1', last.body.slice(0, 120), 'model/prompt/resolution/aspect_ratio');
+    r = await at('POST', '/api/image', { headers: KEYH('  ' + PAGE_KEY + '  '), body: IMG });
+    last = seen[seen.length - 1];
+    expect('a header key with spaces around it is trimmed before it goes upstream', r.status === 200 && last.auth === 'Bearer ' + PAGE_KEY, last.auth, 'Bearer <page key>');
+
+    script = { status: 200, body: JSON.stringify({ choices: [{ message: { content: '{"parts":[{"name":"Boat","description":"a boat"}],"background":"sea"}' } }], usage: { cost: 0.002 } }) };
+    r = await at('POST', '/api/detect', { headers: KEYH(PAGE_KEY), body: DET });
+    last = seen[seen.length - 1];
+    expect('/api/detect with a header key → upstream POST /chat/completions with "Bearer <page key>", answer 200',
+      r.status === 200 && r.json.parts.length === 1 && last.url === '/chat/completions' && last.auth === 'Bearer ' + PAGE_KEY, { status: r.status, url: last.url, auth: last.auth }, { status: 200, url: '/chat/completions' });
+
+    // /api/key: the free key check, mapped to the KEY.md shape, never logged
+    const logLines = () => (fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8').split('\n').filter(Boolean).length : 0);
+    const linesBefore = logLines();
+    script = { status: 200, body: JSON.stringify({ data: { label: 'sk-or-v1-abc…xyz', limit: 10, limit_remaining: 7.5, usage: 2.5, is_free_tier: false } }) };
+    r = await at('GET', '/api/key', { headers: { 'X-OpenRouter-Key': PAGE_KEY } });
+    last = seen[seen.length - 1];
+    const wantKey = { ok: true, source: 'page', label: 'sk-or-v1-abc…xyz', limit: 10, limitRemaining: 7.5, usage: 2.5, isFreeTier: false };
+    expect('GET /api/key with a header key → upstream GET /key with "Bearer <page key>", the KEY.md §2 shape',
+      r.status === 200 && JSON.stringify(r.json) === JSON.stringify(wantKey) && last.method === 'GET' && last.url === '/key' && last.auth === 'Bearer ' + PAGE_KEY, { status: r.status, json: r.json, url: last.url }, wantKey);
+    script = { status: 200, body: JSON.stringify({ data: { label: 'only a label' } }) };
+    r = await at('GET', '/api/key', { headers: { 'X-OpenRouter-Key': PAGE_KEY } });
+    expect('GET /api/key: every value OpenRouter leaves out is null', r.status === 200 && r.json.limit === null && r.json.limitRemaining === null && r.json.usage === null && r.json.isFreeTier === null && r.json.label === 'only a label', r.json, 'nulls');
+    script = { status: 401, body: JSON.stringify({ error: { message: 'User not found. ' + PAGE_KEY } }) };
+    r = await at('GET', '/api/key', { headers: { 'X-OpenRouter-Key': PAGE_KEY } });
+    expect('GET /api/key, upstream 401 → 401 "OpenRouter refused this key." and no key in the answer', r.status === 401 && r.error === SENTENCE.keyRefused && !r.text.includes(PAGE_KEY), { status: r.status, error: r.error }, { status: 401, error: SENTENCE.keyRefused });
+    script = { destroy: true };
+    r = await at('GET', '/api/key', { headers: { 'X-OpenRouter-Key': PAGE_KEY } });
+    expect('GET /api/key, upstream connection cut → 502 "OpenRouter could not be reached. Try again."', r.status === 502 && r.error === 'OpenRouter could not be reached. Try again.', { status: r.status, error: r.error }, 502);
+    expect('/api/key wrote nothing to the call log', logLines() === linesBefore, logLines() - linesBefore, 0);
+    const guard1 = await rawAt('/api/key', { 'X-OpenRouter-Key': PAGE_KEY, Origin: 'http://evil.example' });
+    const guard2 = await rawAt('/api/key', { 'X-OpenRouter-Key': PAGE_KEY, Host: 'evil.example' });
+    const beforeGuard = seen.length;
+    expect('the Origin guard refuses /api/key from a foreign page (403)', guard1.status === 403 && guard1.error === 'This page is not allowed to use the studio.', guard1, 403);
+    expect('the Host guard refuses /api/key for a foreign host (403)', guard2.status === 403 && guard2.error === 'This address is not allowed.', guard2, 403);
+    expect('a refused /api/key request reached no upstream', seen.length === beforeGuard, seen.length, beforeGuard);
+
+    // upstream failures with the page key: the sentence, the status, the key nowhere in the answer
+    script = { status: 401, body: JSON.stringify({ error: { message: 'No auth credentials found ' + PAGE_KEY } }) };
+    r = await at('POST', '/api/image', { headers: KEYH(PAGE_KEY), body: IMG });
+    expect('/api/image, upstream 401 → 401 "OpenRouter refused the key (401). Check it with the Key button." and no key in the answer', r.status === 401 && r.error === SENTENCE.key401 && !r.text.includes(PAGE_KEY), { status: r.status, error: r.error }, { status: 401, error: SENTENCE.key401 });
+    script = { status: 403, body: JSON.stringify({ error: { message: 'Blocked for ' + PAGE_KEY + ' policy' } }) };
+    r = await at('POST', '/api/detect', { headers: KEYH(PAGE_KEY), body: DET });
+    expect('/api/detect, upstream 403 echoing the page key → the key is blanked', r.status === 403 && !r.text.includes(PAGE_KEY) && r.error.includes('[key removed]'), r.error, 'no key');
+
+    // the log file the server wrote: only its own calls, never a key
+    const logText = fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8') : '';
+    const lines = logText.split('\n').filter(Boolean);
+    expect('the temp call log has one new line for each of the 2 failed upstream calls, and none for /api/key', lines.length === linesBefore + 2, lines.length, linesBefore + 2);
+    expect('the temp call log never holds the page key or an Authorization header', !logText.includes(PAGE_KEY) && !logText.includes('Authorization'), logText.includes(PAGE_KEY), false);
+    const viaLog = await at('GET', '/api/log?tail=200');
+    expect('/api/log (read from NB3_LOG_FILE) shows those calls and no key', viaLog.status === 200 && viaLog.json.entries.length === lines.length && !viaLog.text.includes(PAGE_KEY), viaLog.json && viaLog.json.entries.length, lines.length);
+
+    // FIX-A2 A4: a key that straddles the 4000-character cut of a non-JSON upstream answer is scrubbed BEFORE the cut
+    const readLog = () => (fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8').split('\n').filter(Boolean) : []);
+    let before = readLog().length;
+    script = { status: 500, body: 'x'.repeat(3990) + PAGE_KEY + ' tail' };
+    r = await at('POST', '/api/image', { headers: KEYH(PAGE_KEY), body: IMG });
+    let fresh = readLog().slice(before).join('\n');
+    expect('A4: a non-JSON upstream answer with the key across the 4000-character cut: no part of the key reaches the call log',
+      r.status === 502 && fresh.length > 0 && !fresh.includes(PAGE_KEY.slice(0, 10)) && fresh.includes('[key rem'), { status: r.status, leaked: fresh.includes(PAGE_KEY.slice(0, 10)), lines: fresh.length }, 'no key fragment');
+    // FIX-A2 A5: a key typed into a prompt is not written to the call log (the request payload is scrubbed too)
+    before = readLog().length;
+    script = { status: 200, body: JSON.stringify({ data: [{ b64_json: 'QUJD', media_type: 'image/png' }], usage: { cost: 0.04 } }) };
+    r = await at('POST', '/api/image', { headers: KEYH(PAGE_KEY), body: JSON.stringify({ prompt: 'draw ' + PAGE_KEY + ' please' }) });
+    fresh = readLog().slice(before).join('\n');
+    expect('A5: a prompt that holds the key is sent upstream as typed, but the call log line holds no key',
+      r.status === 200 && fresh.length > 0 && !fresh.includes(PAGE_KEY) && fresh.includes('draw [key removed] please') && (jsonOf(seen[seen.length - 1].body) || {}).prompt === 'draw ' + PAGE_KEY + ' please',
+      { status: r.status, leaked: fresh.includes(PAGE_KEY) }, 'no key in the log');
+  } finally {
+    await stopServer(child);
+    await new Promise((r) => fake.close(r));
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   const exportsBefore = listExports();
   const logBefore = hashFile(CALL_LOG);
@@ -652,6 +883,17 @@ async function main() {
   // offline: before the server exists
   checkRequireIsSafe();
   checkUpstreamFailure();
+  checkPickKey();
+  try {
+    await checkKeySandbox();
+  } catch (err) {
+    bad('key sandbox run', String(err && err.stack || err).slice(0, 400), 'every key sandbox check run');
+  }
+  try {
+    await checkKeyRoutes();
+  } catch (err) {
+    bad('key routes run', String(err && err.stack || err).slice(0, 400), 'every key route check run');
+  }
   try {
     await checkInProcess();
   } catch (err) {

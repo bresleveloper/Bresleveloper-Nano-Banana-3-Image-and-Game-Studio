@@ -1,0 +1,8 @@
+demo-wall-light            layer Clouds      bg rgb(254, 254, 254) content px 2559  ratio min 1.015 p10 1.050 median 1.632  share<1.1: 19%  share<1.5: 37%
+demo-wall-light-nosheets   layer Clouds      bg rgb(254, 254, 254) content px 2559  ratio min 1.015 p10 1.050 median 1.632  share<1.1: 19%  share<1.5: 37%
+demo-wall-dark             layer Clouds      bg rgb(23, 24, 29) content px 2685  ratio min 1.032 p10 1.143 median 6.482  share<1.1: 7%  share<1.5: 17%
+lh-wall-light              layer Clouds      bg rgb(252, 252, 253) content px 5294  ratio min 1.021 p10 1.122 median 1.154  share<1.1: 6%  share<1.5: 100%
+lh-wall-light              layer Lighthouse  bg rgb(253, 253, 253) content px 4935  ratio min 1.027 p10 1.044 median 1.182  share<1.1: 29%  share<1.5: 91%
+lh-wall-light-nosheets     layer Clouds      bg rgb(252, 252, 253) content px 5294  ratio min 1.021 p10 1.122 median 1.154  share<1.1: 6%  share<1.5: 100%
+lh-wall-light-nosheets     layer Lighthouse  bg rgb(252, 252, 253) content px 1835  ratio min 1.019 p10 1.083 median 1.264  share<1.1: 15%  share<1.5: 78%
+lh-wall-dark               layer Clouds      bg rgb(20, 21, 25) content px 27536  ratio min 1.027 p10 1.029 median 1.038  share<1.1: 80%  share<1.5: 81%

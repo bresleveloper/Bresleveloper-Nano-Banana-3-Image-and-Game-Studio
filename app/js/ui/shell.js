@@ -20,7 +20,7 @@ function need(id) {
  * Builds the whole interface around the stage and wires it to the store and to `ctx.actions`.
  * @param {{store: object, actions: object, stage: object|null}} ctx the shared context; `stage` is null while mounting.
  * @returns {{stageMount: HTMLElement, navCanvas: HTMLCanvasElement, labelsEl: HTMLElement,
- *   dialogs: {generate: object, split: object, rebuild: object, video: object, shortcuts: object, log: object},
+ *   dialogs: {generate: object, split: object, rebuild: object, video: object, shortcuts: object, log: object, key: object, samples: object},
  *   toast: Function, openMenu: Function}} where the stage goes, what it draws into, the dialogs (each `{ open(), close() }`),
  *   toast(), and openMenu(name) for the debug parameter `menu=` (CONTRACT section 9).
  */
@@ -54,12 +54,13 @@ export function mountShell(ctx) {
 
   /**
    * Opens one of the menus as if its button were pressed, for debug links and checks.
-   * @param {string} name 'export', 'views', 'options', 'more', 'log' (the spend button) or 'layer' (the selected row's menu).
+   * @param {string} name 'export', 'views', 'options', 'more', 'open' (the chevron beside Open), 'log' (the spend button) or 'layer' (the selected row's menu).
    * @returns {boolean} true when the menu is open afterwards; false when there is no such menu or its button is off.
    */
   function openMenu(name) {
     let button = null;
     if (name === 'log') button = document.getElementById('spendBtn');
+    else if (name === 'open') button = document.querySelector('[data-act="open-menu"]');
     else if (name === 'layer') {
       const row = document.querySelector('.lrow.is-selected') || document.querySelector('.lrow');
       button = row ? row.querySelector('.lrow__more') : null;

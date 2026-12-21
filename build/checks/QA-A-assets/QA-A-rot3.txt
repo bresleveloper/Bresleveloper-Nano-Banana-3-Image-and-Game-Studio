@@ -1,0 +1,12 @@
+FAIL R1 3000 px horizontal drag: rotated 0 deg in total over 169 frames (>= 360 means it passed +-180 and went on), biggest step 0 deg (median 0), NaN 0; fields ["0","0","0"]
+PASS R2 3000 px vertical drag: rotated 945.4 deg in total, biggest step 6.3 deg (median 6.3), NaN 0; fields ["134.6","0","0"]
+PASS R3 Shift + drag, two roll revolutions in one stroke: rotated 720 deg (about 720 expected), biggest step 3 deg, NaN 0; fields ["0","0","0"]
+PASS R4 typed X 270, Y -450, Z 1080: fields show ["−90","−90","0"] store rot {"x":-90,"y":-90,"z":0}; same angles through the store give a view 0 deg apart, largest corner difference 0 px; the picture is in build/checks/QA-A-assets/shots/QA-A-rot3-typed.png
+PASS R5 keys 1-5: fields after each key: ["1->0,0,0","2->−14,−38,0","3->0,−90,0","4->−90,0,0","5->0,180,0"]; wanted {"1":[0,0,0],"2":[-14,-38,0],"3":[0,-90,0],"4":[-90,0,0],"5":[0,180,0]}
+PASS R6 ten random drags, then reset: before ["3.5","−129.6","132.6"], after: store rot {"x":0,"y":0,"z":0}, fields ["0","0","0"], angle to identity 0 deg
+PASS R7 turntable, two full turns: 764.2 deg in 38.2 s over 2163 frames = 20.01 deg/s, biggest frame step 1 deg against median 0.33, NaN 0
+   after 400 nines in X: fields ["NaN","0","0"] store rot {"x":null,"y":0,"z":0}
+FAIL R8 a 400-digit number typed into X: fields ["NaN","0","0"], store view.rot.x = {"x":null,"y":0,"z":0} (a field must never read NaN, and the store must never hold null)
+
+RESULT: 6 passed, 2 failed; console errors []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

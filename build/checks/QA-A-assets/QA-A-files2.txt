@@ -1,0 +1,28 @@
+inline non-module scripts in the page before any file: 1
+   {"i":0,"name":"Sky","srcType":"svg","srcTypeAfter":"svg","meanAbs":0,"max":0,"bytesOver8":0,"of":10485760}
+   {"i":1,"name":"Sun","srcType":"svg","srcTypeAfter":"svg","meanAbs":0.041,"max":255,"bytesOver8":284,"of":3411408}
+   {"i":2,"name":"Clouds","srcType":"svg","srcTypeAfter":"svg","meanAbs":0.002,"max":255,"bytesOver8":74,"of":2892192}
+   {"i":3,"name":"Far hills","srcType":"svg","srcTypeAfter":"svg","meanAbs":0.197,"max":26,"bytesOver8":52,"of":2007040}
+   {"i":4,"name":"Sea","srcType":"svg","srcTypeAfter":"svg","meanAbs":0.406,"max":12,"bytesOver8":104,"of":3686400}
+   {"i":5,"name":"Boat","srcType":"svg","srcTypeAfter":"svg","meanAbs":0.39,"max":255,"bytesOver8":411,"of":125160}
+   {"i":6,"name":"Town","srcType":"svg","srcTypeAfter":"svg","meanAbs":0.133,"max":85,"bytesOver8":446,"of":1835512}
+   {"i":7,"name":"Palms","srcType":"svg","srcTypeAfter":"svg","meanAbs":0.016,"max":255,"bytesOver8":908,"of":4108824}
+   {"i":8,"name":"Wall","srcType":"svg","srcTypeAfter":"svg","meanAbs":0.343,"max":1,"bytesOver8":0,"of":1720320}
+   {"i":9,"name":"Bougainvillea","srcType":"svg","srcTypeAfter":"svg","meanAbs":0.003,"max":255,"bytesOver8":125,"of":2670592}
+   {"i":10,"name":"Cat","srcType":"svg","srcTypeAfter":"svg","meanAbs":0.032,"max":255,"bytesOver8":28,"of":95956}
+   {"i":11,"name":"Birds","srcType":"svg","srcTypeAfter":"svg","meanAbs":0.001,"max":64,"bytesOver8":7,"of":1079520}
+   {"i":12,"name":"Title","srcType":"svg","srcTypeAfter":"svg","meanAbs":0.078,"max":128,"bytesOver8":540,"of":291456}
+PNG cut in half: {"doc":"Cut","nameLen":3,"layers":[{"name":"Cut","t":{"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}}],"frame":{"w":600,"h":400},"corners":[true],"toast":["Opened Paper theatreBring back the last picture","Opened CutBring back the last picture"]}; new console errors []
+   after save and reload: {"ready":"1","doc":"Cut","layers":1,"t":[0]}
+hostile transforms: {"doc":"hostile","nameLen":7,"layers":[{"name":"h0","t":{"x":null,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}},{"name":"h1","t":{"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":0,"sy":0,"opacity":1}},{"name":"h2","t":{"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":-1,"sy":1,"opacity":1}},{"name":"h3","t":{"x":null,"y":0,"z":0,"rx":"abc","ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}},{"name":"h4","t":{"x":0,"y":0,"z":1e+300,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":5}}],"frame":{"w":100,"h":100},"corners":[true,true,true,true,true],"toast":["Opened Paper theatre","Opened hostileBring back the last picture"]}; new console errors []
+   after save and reload: {"ready":"1","doc":"hostile","layers":5,"t":[null,0,0,null,0]}
+name of 100000 characters: {"doc":"xxxxxxxxxxxxxxxxxxxx","nameLen":100000,"layers":[{"name":"nnnnnnnn..(100000)","t":{"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}}],"frame":{"w":100,"h":100},"corners":[true],"toast":["Opened Paper theatreBring back the last picture","Opened xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]}; new console errors []
+   after save and reload: {"ready":"1","doc":"xxxxxxxxxxxxxxxxxxxx","layers":1,"t":[0]}
+project with no layers: {"doc":"empty","nameLen":5,"layers":[],"frame":{"w":100,"h":100},"corners":[],"toast":["Opened Paper theatre","Opened emptyBring back the last picture"]}; new console errors []
+   after save and reload: {"ready":"1","doc":"empty","layers":0,"t":[]}
+SVG without size: {"doc":"Nosize","nameLen":6,"layers":[{"name":"Layer 1","t":{"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}}],"frame":{"w":1024,"h":1024},"corners":[true],"toast":["Opened Paper theatre","Opened NosizeBring back the last picture"]}; new console errors []
+   after save and reload: {"ready":"1","doc":"Nosize","layers":1,"t":[0]}
+SVG zero viewBox: {"doc":"Zero","nameLen":4,"layers":[{"name":"Layer 1","t":{"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}}],"frame":{"w":1024,"h":1024},"corners":[true],"toast":["Opened Paper theatre","Opened ZeroBring back the last picture"]}; new console errors []
+   after save and reload: {"ready":"1","doc":"Zero","layers":1,"t":[0]}
+script SVG: {"pwned":"undefined","scriptsNow":1,"layers":3,"toast":["Opened Paper theatre","Opened ScriptBring back the last picture"]} baseline scripts 1 requests to the outside []
+guard tally {"seen":0,"answeredByFake":0,"reachedSentinel":0,"pausedByCdp":0,"letThrough":0}

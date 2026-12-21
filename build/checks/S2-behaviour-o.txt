@@ -1,0 +1,12 @@
+FAIL O1 D2 no-server mode: the greyed video item says "Video needs the studio running on your computer (node server.js)."  [{"tip":"ffmpeg was not found on this PC, so video is off.","dis":"true"}]
+FAIL O1b D2 no-server mode: the video tip has no "this PC", "ffmpeg" or Windows path  [{"tip":"ffmpeg was not found on this PC, so video is off.","dis":"true"}]
+PASS O2 D2 server mode: the video tip keeps its wording  [{"tip":"ffmpeg was not found on this PC, so video is off.","dis":"true"}]
+FAIL O3 D3 server mode: the Spent footer reads "All time $1.14. Full records: logs/calls.jsonl in the studio folder."  ["All time $1.14. Full records: Nano Banana 3 Studio\\logs\\calls.jsonl"]
+FAIL O4 D3 no-server mode: the Spent footer says the calls are kept in this browser (the last 200)  ["All time $1.14. Full records: Nano Banana 3 Studio\\logs\\calls.jsonl"]
+FAIL O4b D3 no-server mode: no Windows path, no jsonl file name  ["All time $1.14. Full records: Nano Banana 3 Studio\\logs\\calls.jsonl"]
+FAIL O5 D7 the Move tool tip says "Move a layer (M). Drag a part or an arrow to move it. Drag empty space to turn the picture."  [{"tip":"Move a layer (M)","label":"Move a layer"}]
+PASS O8 D7 Move tool: a drag that starts on an opaque pixel of a layer moves that layer and does not turn the deck  [position {"x":0,"y":0,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1} -> {"x":167.3,"y":31.2,"z":0,"rx":0,"ry":0,"rz":0,"sx":1,"sy":1,"opacity":1}, rot {"x":-6,"y":-32,"z":0} -> {"x":-6,"y":-32,"z":0}]
+FAIL O6 D6 a toast with a 100000-character message is at most 640 px and at most the window wide  [{"w":1206449.125,"win":1440,"scroll":1440}]
+FAIL O7 D5 a 200-character Hebrew name: the tag has dir="auto" and its first letter sits at the right edge of the tag (the name's start is kept, the cut is at its end)  [{"dir":null,"firstLeft":1314.418701171875,"firstRight":1322.465576171875,"boxLeft":157.6999969482422,"boxRight":317.70001220703125,"padR":7,"textLen":200}]
+PASS Z the browser logged no console errors during all of the above  [0 errors]
+8 of 11 checks FAILED
