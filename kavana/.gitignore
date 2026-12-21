@@ -1,0 +1,9 @@
+# >>> kavana   (the Kavana tool writes the lines down to the closing mark; the rest of this file is yours)
+# The working files of one machine stay out of the repository. The review and the notes go in, with the Kavana files.
+/.kavana/*
+!/.kavana/review.json
+!/.kavana/notes.json
+# What installing and bundling make is not part of the project.
+node_modules/
+dist/
+# <<< kavana

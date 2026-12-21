@@ -1,0 +1,7 @@
+{
+  "kavana": "0.1",
+  "source": "src",
+  "output": "app",
+  "repository": "everything",
+  "compare": "content"
+}

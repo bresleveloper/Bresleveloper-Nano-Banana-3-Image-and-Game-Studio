@@ -1,0 +1,31 @@
+webpart GenerateDialog(stage: I_StageCommands) {
+    var dialog = new webpart("the Generate a picture dialog, 540 pixels wide, over a dimmed page: a field to describe the picture, its placeholder reading Describe the picture. Separate things at different distances split best., a Shape row of five drawn shapes — Square 1:1, Portrait 3:4, Landscape 4:3, Wide 16:9 and Tall 9:16 —, a Size row of 1K, 2K and 4K that remembers the last size, and a note of what the one Nano Banana 3 call costs at that size; Generate sends the words through OpenRouter with the key saved in this browser, and Cancel closes; Ctrl+Enter sends from the words; while it runs the status says Generating the picture… and the only button is Stop, which returns to the words and says the running call may still be charged")
+    when "the finished picture opens as the studio's picture; name is the name made from the words" => stage.opened(name)
+    return dialog
+}
+
+webpart SplitDialog() {
+    webpart("the Split into layers dialog, 660 pixels wide, over a dimmed page, working on the picture on the stage: the note Nano Banana 3 cuts each part out and repaints the background behind it.; the list Parts, nearest first, its rows dragged by a grip, each holding a name and a line about what the part looks like and where it is, Enter in the last row adding a part and Alt with the arrows moving one; the two buttons Find the parts for me — which asks a small text-and-vision model to list the distinct things in the picture, nearest first, at most ten, with what stays behind named apart — and Add a part; then a Size row of 1K, 2K and 4K, a Cut-out row of Automatic, Green screen, Magenta screen and Blue screen for what the cut-outs are laid on, the info line that counts the calls and their dollars, and a send button whose label grows to Split into N layers; each part is cut out in its own call to Nano Banana 3 and the background is repainted in one more, three calls running side by side; while it runs, one progress row per part and one for Background walk Waiting, Cutting out…, Done, Failed and Stopped, the foot counts Cutting out X of Y… and the only way out is Stop; what succeeded lands on the stage as a locked Background layer and cut-out layers, farthest first, each cropped to its own paint with its edges bled inward; failed parts stay missing and say so until the dialog tries them again")
+}
+
+webpart RebuildDialog(stage: I_StageCommands) {
+    var dialog = new webpart("the Rebuild with Nano Banana 3 dialog, 720 pixels wide, over a dimmed page: What it will see, a live flat preview of the picture as it stands; What changed, the list naming every hand change — placed by hand, added, taken out, made see-through — with the layer it touched, or the line Nothing has moved yet. Rebuild will only redraw the picture., and with it the line telling that Nano Banana 3 gets this picture and must keep every part where it is; Anything else? as a free field for extra wishes, for example make it evening; a Size row of 1K, 2K and 4K; the note that the one call costs about the price of its size and that the result opens as a new picture; Rebuild sends the flat picture and the changes through OpenRouter, Cancel closes, and while it runs the status says Rebuilding the picture… with Stop; the answer arrives under the title Rebuilt as Before and After beside each other, with Close, Save PNG, which appends rebuilt to the picture's name, and Open the result, which opens the rebuilt picture on the stage")
+    when "the rebuilt picture opens as the studio's picture; name is its name" => stage.opened(name)
+    return dialog
+}
+
+webpart KeyDialog() {
+    webpart("the OpenRouter key dialog, 520 pixels wide, over a dimmed page: the intro of where the key goes — it stays in this browser and, in the studio at work, goes only to the studio server on this computer, while from a shared address such as github.io it goes straight to openrouter.ai and other pages of the same site can read it —, the field Paste a key with Show and Hide, the Check the key button whose free call answers with the key's label and what is left on it, or says it does not look right, the saved line holding the key shown only by its first and last characters with a Forget the key button, the link Get a key at openrouter.ai/keys, and the buttons Cancel and Save; the saved key is shape-checked, the Key button in the top bar follows its state, and saving says Key saved in this browser.")
+}
+
+webpart SamplesDialog() {
+    webpart("the Samples dialog, 760 pixels wide, over a dimmed page: the title Samples, a grid of the studio's six samples, {samples}, each on a card with its thumbnail, its name and its note, the cards asleep while a job runs, and under them the line Free: samples open on this computer, no call to Nano Banana 3.; pressing a card closes the dialog and opens that sample as the picture on the stage")
+}
+
+webpart VideoDialog() {
+    webpart("the Record a move dialog, 540 pixels wide, over a dimmed page, remembering its last choices: the field Move with three choices — Turntable: one full turn as it stands, Open up: from flat to the view you have now, and Open up, then turn —, the field Length with 4 s, 6 s, 8 s and 12 s, the field Size with 1280 × 720, 1920 × 1080, 1080 × 1920 and 1080 × 1080, and the note 30 frames a second, MP4. Saved in Nano Banana 3 Studio\exports.; the buttons Cancel and Record; while it runs the line Frame n of total with a bar and the only button Stop, and the dialog cannot be closed; the answer shows as a video player with the line Saved and the path, and the buttons Copy path and Close; the move is planned frame by frame and rendered still by still, and the studio server on this computer assembles the MP4 — without it, the menu item sleeps and says so")
+}
+
+webpart ShortcutsDialog() {
+    webpart("the Shortcuts dialog, 540 pixels wide in two columns, listing the studio's keys with what each does: the tools O M R S, F fit, 1 to 5 the views, T spin, comma and dot the stretch, [ and ] reorder, H hide or show, L lock, Delete remove, Ctrl D duplicate, the arrows to nudge 1 pixel and 10 with Shift, Ctrl Z and Ctrl Shift Z undo and redo, Ctrl O, Ctrl S and Ctrl E, and Esc to clear the choice")
+}

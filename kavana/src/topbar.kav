@@ -1,0 +1,66 @@
+webpart Topbar(stage: I_StageCommands) {
+    var bar = new webpart("the thin top bar across the top of the studio, 48 pixels tall, running left to right: {brand}, then {nameBox}, then {openButton}, {generateButton}, {splitButton}, {rebuildButton} and {exportMenu}, then {undoRedo}, then {keyButton}, {spendButton} and {helpButton}; its buttons wake the dialogs and menus of the page")
+    var brand = BrandMark()
+    var nameBox = PictureNameBox()
+    var openButton = OpenButton()
+    var generateButton = GenerateButton()
+    var splitButton = SplitIntoLayersButton()
+    var rebuildButton = RebuildButton()
+    var exportMenu = ExportMenu()
+    var undoRedo = UndoRedoPair()
+    var keyButton = KeyButton()
+    var spendButton = SpendButton()
+    var helpButton = HelpButton()
+    when "a picture finishes opening from a file, a sample or the demo and replaces the whole picture; name is its name" => stage.opened(name)
+    return bar
+}
+
+webpart BrandMark() {
+    webpart("the studio's mark: two small squares with a yellow front one, beside the name NB3 Studio")
+}
+
+webpart PictureNameBox() {
+    webpart("the picture's name as a button in the top bar: pressing it opens the name for editing, at most 60 characters, and the Bring back the last picture button shows in its place while a replaced picture worth keeping waits, handing the kept picture back to the stage and keeping the current one for the next press")
+}
+
+webpart OpenButton() {
+    webpart("the Open button with its chevron: the menu items Open a file… with Ctrl+O and Samples…; a project file, a layered SVG or a picture opens as the picture on the stage, and Samples… opens the Samples dialog")
+}
+
+webpart GenerateButton() {
+    webpart("the Generate button in the top bar; it opens the Generate dialog")
+}
+
+webpart SplitIntoLayersButton() {
+    webpart("the Split into layers button in the top bar; it opens the Split dialog, and while the picture has exactly one layer it is the primary button, because splitting is the next thing to do")
+}
+
+webpart RebuildButton() {
+    webpart("the Rebuild button in the top bar; it opens the Rebuild dialog, and from two layers on, once a layer is hidden or moved off its first place, it becomes the primary button, because rebuilding is the next thing to do")
+}
+
+webpart ExportMenu() {
+    webpart("the Export ▾ menu in the top bar: View as PNG with Ctrl+E, View as PNG, no background, and Flat picture as PNG save the view or the picture without its depth, then Layered SVG writes one SVG whose groups are the layers back to front with their names, then Project file with Ctrl+S writes the whole picture as a saved project, and Video of a move… opens the record dialog; while the studio server is not at work the video item sleeps with the tip that video needs the studio on this computer")
+}
+
+webpart UndoRedoPair() {
+    webpart("the Undo and Redo buttons in the top bar, asleep while there is nothing to undo or redo; they hold the last hundred layer changes — moves, hides, locks, names, adds, removals, reorders, duplicates and settled edits — and the stage and every panel follow")
+}
+
+webpart KeyButton() {
+    webpart("the Key button in the top bar, with the tip OpenRouter key: it opens the key dialog, and it shows in yellow while no usable key is saved")
+}
+
+webpart SpendButton() {
+    var spend = new webpart("the Spend button in the top bar: this session's spending on Nano Banana 3 as $0.00, with the tip Spent on Nano Banana 3 this session. Click for the calls.; pressing it opens the call log, {callLog}")
+    var callLog = CallLogPanel()
+    return spend
+}
+
+webpart CallLogPanel() {
+    webpart("the Nano Banana 3 calls popover under the Spend button: a small table of When, What, Seconds and Cost for the last 20 calls, newest first, failed calls greyed and marked Failed, or the line No calls yet.; its foot sums all time in dollars and says where the records live — in this browser, the last 200, when the page calls straight to openrouter.ai, or the studio's own log beside it")
+}
+
+webpart HelpButton() {
+    webpart("the Help button in the top bar with the tip Shortcuts (?); it opens the shortcuts dialog")
+}

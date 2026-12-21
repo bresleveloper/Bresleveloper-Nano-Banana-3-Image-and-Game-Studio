@@ -1,0 +1,33 @@
+webpart StageSurface() {
+    webpart("the rounded light table that fills the studio under the top bar: a soft radial glow, or a dark darkroom, as the Stage switch in the dock options chooses; the rail floats on its left middle and the dock on its bottom centre, and its corner is ringed like a physical surface")
+}
+
+webpart BusyChip() {
+    webpart("the small chip over the stage while a job runs: a spinner, the job's name and how far it has come, with names like Opening…, Opening the sample…, Adding layers…, Generating the picture…, Cutting out…, Rebuilding the picture…, Recording… and Looking for the parts…; a newer job takes the chip over, and while it shows the notes below stand a step lower")
+}
+
+webpart Toasts() {
+    webpart("short pill notes at the top centre of the stage, at most three at once: an ok note fades after four seconds, an error note after eight with a Close button, an ok dot is green and an error dot red, hovering a note holds it, and a note can carry one action button such as Undo or Bring back the last picture; the studio speaks here when a picture opens by name, when a call is done and what it cost, when layers are added or a file is saved, when a key is saved or forgotten, when a video is not installed, when nothing is open, and when a stop left a call that may still be charged")
+}
+
+webpart EmptyState() {
+    webpart("the welcome over the empty stage: the studio's big mark, the title Drop a picture or a layered SVG, the line PNG, JPG, WebP, SVG or a saved project., and the buttons Open a file, Load the demo, Open a sample and Generate a picture, with Add your OpenRouter key hidden once a key is saved; while no usable key is saved the Generate a picture button is honest with the tip Add your OpenRouter key first: the Key button in the top bar.; the first visit ends with the demo's flat stack fanning itself apart to three quarters")
+}
+
+webpart SessionKeeper() {
+    webpart("the studio keeps what you have, without a server and inside this browser: every change to the picture, its layers or the view schedules a save a moment later, 800 milliseconds, and the last one is flushed when the page hides or closes; opening the studio brings the saved session back first, its view with it, and when nothing is saved opens the Paper theatre demo; a replaced picture worth keeping waits in its own slot for the Bring back button, and a saved project from a newer studio is refused with the words that say so")
+}
+
+webpart DropVeil() {
+    webpart("the whole window receives dropped files: dragging raises the veil Drop to open over the stage, letting go opens them — a saved project wins over everything else, one layered SVG becomes many layers by its top groups with their names, capped at 64 layers, one picture becomes a picture, several pictures become one picture beside each other, and nothing beyond 4096 pixels on the long side arrives bigger — and with a picture already open the dropped pictures join as new layers instead; while a dialog is open, drops are refused")
+}
+
+webpart GlobalKeys(stage: I_StageCommands) {
+    var keys = new webpart("the studio's keyboard, heard whenever nobody is typing and no dialog or menu is open: O M R S pick the tools, 1 to 5 the named views, F fits the stage, T spins, comma and dot tighten or spread the stretch a notch and hold to repeat, [ and ] send a layer back or bring it forward, H hides or shows the chosen layer, L locks it, Delete or Backspace removes an unlocked layer, the arrows nudge the chosen layer 1 pixel or 10 with Shift as one settled move, Esc clears the choice, Ctrl Z undoes, Ctrl Shift Z or Ctrl Y redoes, Ctrl D duplicates, Ctrl O opens a file, Ctrl S saves the project file, Ctrl E saves the view as PNG, and ? opens the shortcuts dialog; the keys follow the physical key, so a Hebrew layout works the same")
+    when "a tool key O, M, R or S is pressed; name is that key's tool" => stage.setTool(name)
+    when "a view key from 1 to 5 is pressed; preset is the view it names" => stage.moveCamera(preset)
+    when "F is pressed" => stage.fit()
+    when "T is pressed; spinning is whether the spin should start" => stage.setSpinning(spinning)
+    when "comma or dot is pressed; tightness is the stretch after the notch" => stage.spread(tightness)
+    return keys
+}

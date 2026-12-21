@@ -1,0 +1,47 @@
+@html
+@static
+@css
+@lang("en")
+website NB3Studio {
+
+    theme {
+        primary:     #FFD23F
+        background:  #16171A
+        surface:     #1E2024
+        text:        #ECEDEF
+        muted:       #A8ADB7
+        font:        "Archivo"
+        headingFont: "Archivo"
+        radius:      6
+        mood:        "a dark, quiet workbench for one person: near-black panels, small precise text, thin light lines, rounded corners, and one yellow signal colour that marks what can be pressed and what is awake"
+    }
+
+    layout {
+        body
+    }
+
+    @title("NB3 Studio")
+    page Studio at "/" {
+        var deck = StageView()
+        Topbar(stage: deck)
+        StageSurface()
+        ToolRail(stage: deck)
+        ViewDock(stage: deck)
+        BusyChip()
+        Toasts()
+        EmptyState()
+        SessionKeeper()
+        DropVeil()
+        GlobalKeys(stage: deck)
+        ViewPanel(stage: deck)
+        LayersPanel(stage: deck)
+        InspectorPanel()
+        GenerateDialog(stage: deck)
+        SplitDialog()
+        RebuildDialog(stage: deck)
+        KeyDialog()
+        SamplesDialog()
+        VideoDialog()
+        ShortcutsDialog()
+    }
+}
