@@ -146,10 +146,23 @@ Routes: `#/` projects, `#/p/<id>` a user project, `#/p/sample-01`. Unknown id go
 Max width 1080 px, centred, 40 px top padding, 24 px side padding. `Projects`, 28 px, weight 700. Grid
 `repeat(auto-fill, minmax(300px, 1fr))`, gap 20 px.
 
+**The idea box** stands above `Projects`: at most 720 px wide, centred, 48 px of space under it.
+
+- Title `What do you want to play?`, centred, 32 px on a 38 px line, weight 700 (on a phone 26 on 32).
+- A text box of three lines (two under 700 px): 16 px type on a 24 px line, `dir="auto"`, label and placeholder
+  `Describe your game idea...`, at most 10,000 characters, not resizable.
+- The three idea chips of 2.3, centred. A chip fills the box, wakes the button and gives the box the focus.
+- A large plain button `Start project` (not yellow: `Play` stays the first thing to press). It sleeps while the trimmed box
+  is empty. Enter in the box makes a new line. The button makes a new project with the text as its first note and opens it,
+  with the focus in the chat box.
+- Under it, always shown, 13 px, `--c-text-2`: `Building from chat is not ready yet. Your idea is saved in this browser.`
+
+A change in another tab repaints the grid only, so that what is being written stays.
+
 | Card | Look | Words |
 |---|---|---|
-| Sample 01 (first: it is the one thing to play) | 16:10 picture `card-sample-01.webp`, radius 14; under it name, tag `Sample`, line, and a yellow `Play` button | `Sample 01` / `Nuts for Michael: turn the tiles, open the trail.` / `Free: no key, no calls.` |
-| New project | same size, dashed `--c-line-strong` border, a 5x3 grid of empty rounded squares as drawing, a 40 px plus | `New project` / `Start with an empty game.` |
+| Sample 01 (first: it is the one thing to play) | 16:10 picture `card-sample-01.webp`, radius 14; under it name, tag `Sample`, line, and a yellow `Play` button. Where the grid is 620 px wide or more, the card takes two columns: the picture at the left (three parts of five), the words at the right with `Play` at the bottom | `Sample 01` / `Nuts for Michael: turn the tiles, open the trail.` / `Free: no key, no calls.` |
+| New project | one column, dashed `--c-line-strong` border, a 5x3 grid of empty rounded squares as drawing, a 40 px plus | `New project` / `Start with an empty game.` |
 | Own project | the same empty 5x3 drawing in the card's own hue (from the id), name, date | `Today`, `Yesterday` or `12 Dec`; a `Remove` button |
 
 - The Sample card is the only one with life: on hover its picture scales to 1.03 in 200 ms (clip on the picture box).
@@ -198,8 +211,9 @@ Sample 01 notes are kept too, under the id `sample-01`.
 **Assets tab**
 
 - Own project: `No assets yet.` and `Pictures made for this game will be listed here.`
-- Sample 01: dark pane, groups with 13 px headings `Tiles`, `Michael`, `Things`, `Forest`. Cards
+- Sample 01: dark pane, groups with 13 px headings `Michael`, `Things`, `Forest`, `Tiles`. Cards
   `minmax(150px, 1fr)`, square picture area on a checkerboard of `#23262B` and `#1C1E22`, name 13 px, `512 x 512` 12 px.
+  In a group 312 px wide or more, a `Forest` card takes two columns and its picture area is 3:2.
 - Show single pieces and the painted sheets, never a solved level. (The sheets are safe: no level uses their trail.)
 - Click opens the modal: picture up to 70vh, name, size, `Painted by Nano Banana 3` and, under `Prompt`, the exact words
   (from `S1/art/manifest.json`). Code-drawn pieces say `Drawn in code`.
@@ -243,7 +257,7 @@ row, goal pad at column 5 in the end row.
 **Tray.** One rounded slab under the 5x3 board, 5.24 x 3.24, height 0.10, top at y = -0.22, theme tray colour. The dark gaps
 between tiles come from it. Under it one soft shadow plane (canvas-drawn blurred rectangle), 6.0 x 4.0, black .35.
 
-**Pads.** The same block at 0.10 height, top at y = -0.12, radius 0.16, straight tile picture, always lit, no bevel, own soft
+**Pads.** The same block at 0.19 height, top at y = -0.03, radius 0.16, straight tile picture, always lit, no bevel, own soft
 shadow. Lower and rounder, so they do not look turnable.
 
 | Theme | Levels | Grass lip | Soil | Tray | Sprite tint | Backdrop | Specks |
@@ -252,12 +266,16 @@ shadow. Lower and rounder, so they do not look turnable.
 | Autumn | 4-6 | `#C98A3A` | `#6A4128` | `#3E2817` | `#FFF4E2` | `bg-autumn` | 6 falling leaves `#D9772B`, `#E8B23C` |
 | Night | 7-8 | `#3F6B78` | `#2C3350` | `#141C33` | `#C4CFF2` | `bg-night` | 8 fireflies `#FFE27A` |
 
-Specks: small DOM elements with a CSS transform and opacity animation, 9 to 16 s each, never over the middle 60% of the board.
-Theme change: backdrops cross-fade over 700 ms.
+Specks: small DOM elements with a CSS transform and opacity animation, 9 to 16 s each. They fly only in the top 22% of the
+screen and the outer 8% at each side, never over the middle of the board. A firefly is a 5 px core in an 18 px halo. No specks
+under reduced motion, at `?anim=0` or at low quality; they stand still while the game is paused. Theme change: backdrops
+cross-fade over 700 ms.
 
 **Backdrop.** A clearing seen from straight above, tree crowns round the edge. It covers the stage. To keep the crowns in
 view, stretch it up to 12% on one axis before cropping. In the tall layout it is turned a quarter, like the board. A radial
-gradient on top darkens the corners by .22 (night .40).
+gradient on top darkens the corners by .22 (night .40). At night a soft pool of moonlight lies at the top of the clearing, over
+that darkening (`radial-gradient(60% 55% at 50% 18%, rgba(190,215,255,.24), transparent)`); it is still light, so it stays
+under reduced motion.
 
 ### 3.2 Fit, and the phone decision
 
@@ -293,9 +311,12 @@ Mirror by a second texture with `repeat.x = -1, offset.x = 1`. Each stands on a 
 | Trail grows | one hop, 0.12 high, 240 ms. From half of the shortest solution on he uses `eager` |
 | Trail breaks | back to `sit`, squash 0.94 for 300 ms. Never sadder than that |
 | Tapped | hop 0.25, 320 ms, and the short chatter. Each third tap: a full flip (360 degrees, 450 ms) |
-| Run | `run-a` / `run-b` swap every 90 ms; hops `0.14 * abs(sin)`, two per tile; leans 8 degrees into corners; faces the screen direction he moves in, keeps the last one when moving straight up or down |
+| Run | one hop a tile, `0.16 * abs(cos(PI * d))` high, `d` being the place on the path in tiles (0 at the near edge of the first tile), so that he lands in the middle of each tile; `run-a` from a landing to the top of the hop, then `run-b`; leans 8 degrees into corners; faces the screen direction he moves in, keeps the last one when moving straight up or down |
 
-**Tree.** Sways 1 degree at every win and every hint. Tapped: shakes 3 degrees for 300 ms and one nut drops: a toy.
+**Tree.** Sways 1 degree at every win and every hint. Tapped: shakes 3 degrees for 300 ms and one nut drops: a toy. In autumn
+(levels 4 to 6) the green parts of the picture are recoloured amber, once, on a copy, so that the painted shading stays: per
+pixel `k = clamp((g - r + 6) / 22, 0, 1)`, mixed by `k` toward `(min(255, 1.22 g), 0.86 r, 0.55 b)`, alpha kept. Levels 1 to 3, 7,
+8 and the title keep the painted tree; so does any level when the copy cannot be made.
 
 ### 3.4 Tiles: angles, trace, win
 
@@ -314,10 +335,16 @@ compare angles with a stored answer. The stored solution serves hints, best turn
 | Turn | 90 degrees in 190 ms, ease-out-back with about 6 degrees of overshoot, lift `0.34 * sin(pi*k)` so its corners pass over its neighbours |
 | More taps during a turn | add 90 degrees to the target; move from where it is now, 150 ms each. Never drop a tap |
 | Landing | 5 blades and leaves puff out, 300 ms |
+| Fit | after a tap or the second hint press that does not win, when all of its turns have ended: a spark on each seam where a turned tile now meets a neighbouring tile that opens toward it and is not on the trail, and one soft tick (3.10) however many seams. Pads do not count; rooted tiles and the bridge do. Spark: 0.22, `#FFF6E0`, on the seam, 250 ms, opacity `sin(PI * k)`, scale .7 to 1; under reduced motion it only fades. `Start again`, the wind and the rising of a new board make none |
 
 **Gold line.** A strip along the middle of the trail, 0.01 above the tile, built in travel order so that `setDrawRange`
 reveals it. Core width 0.20, soft edges to 0.32 (vertex alpha), colour `#FFC928`, opacity .62 (night `#FFE27A`, .75).
 
+- Seams: within 0.035 of every seam between two tiles, and over the whole gap to each pad, the line is almost solid (alpha
+  .95, `#F5C94B`, night `#F0D882`), with the same soft side edges, so that the path reads as one ribbon across the gaps.
+- Ends: it fades in over its first 0.3 of a tile (less where the start pad is nearer). Once won it also fades out over its last
+  0.3; an open head is not faded, the paw mark stands there.
+- A thin light line runs along its middle: 0.05 wide, `#FFF1B8`, opacity .35, edge about 0.01.
 - Grows 60 ms per tile, with a small star at its head. Growth waits until the tiles on it have stopped turning.
 - Breaks: the lost part fades in 180 ms. No red, no shake.
 - At rest: still. At its head stays a small paw mark (0.22), so progress does not rest on colour alone.
@@ -326,10 +353,10 @@ reveals it. Core width 0.20, soft edges to 0.32 (vertex alpha), colour `#FFC928`
 
 | Tile | Look | Tapped |
 |---|---|---|
-| Ground (levels 1, 2) | `ground` picture, block 0.10 high like the pads | a puff of leaves, soft rustle. Not a turn |
-| Rooted (level 6) | roots and stones (`roots.webp`, 0.30) over all four corners, block 0.06 lower | wobble 3 degrees twice in 220 ms, dull knock. Not a turn |
+| Ground (levels 1, 2) | `ground` picture, block 0.10 high | a puff of leaves, soft rustle. Not a turn |
+| Rooted (level 6) | two clumps of roots and stones (`roots.webp`, 0.30 each, centres 0.31 from the middle) on opposite corners, never over the path: a corner tile takes the two corners its arc does not touch, a straight either pair; bark-brown lip `#7A5A3C`; block 0.06 lower | wobble 3 degrees twice in 220 ms, dull knock. Not a turn |
 | Bridge (level 7) | a straight tile top to bottom, with `bridge.webp` (1.0 x 0.40) lying across it from left to right | same as rooted |
-| Linked pair (level 8) | both carry the same inset ring, 0.05 wide, and one corner badge (0.2): pair A blue `#7CC4F5` with a circle, pair B coral `#FF9E7A` with a diamond | both turn together, second one 40 ms later; counts as 1 turn; rings flash white 150 ms |
+| Linked pair (level 8) | both carry the same thin inset ring, 0.025 wide, white at .85 before its tint, and one small corner badge (0.15 to 0.18) with a dark outline `#1C3347`: pair A blue `#7CC4F5` with a circle, pair B coral `#FF9E7A` with a diamond | both turn together, second one 40 ms later; counts as 1 turn; rings flash white 150 ms |
 
 On the bridge Michael goes under first (deck drawn over him), then across the top (he is drawn over the deck).
 
@@ -442,12 +469,14 @@ error is ignored.
 | 0 | last tile lands. Input stops. The last piece of gold runs to the tree | scale notes end |
 | +150 ms | quiet | silence |
 | +0 (call it T) | **Ding.** A white band runs along the whole gold line, start to tree, 350 ms; tiles on the trail bob 0.06 in a wave; view zooms to 104% over 400 ms | bell |
-| T + 350 | he crouches (scale y 0.85, 120 ms), then runs along the player's own trail through the tile middles, 140 ms per tile. A puff every half tile. Acorns he passes fly to the acorn counter in 350 ms | feet, chatter, one note per acorn |
-| arrival | he jumps onto the goal pad (0.5 high, 300 ms), the tree shakes 4 degrees, 9 hazelnuts fall, bounce once and roll; he shows `cheer` and hops 3 times | grab, chatter, chord |
-| + 500 | the win card slides up from the bottom, 260 ms. Stars land one by one, 180 ms apart, from 1.6 to 1.0 | one note per star |
+| T + 350 | he crouches (scale y 0.85, 120 ms), then runs along the player's own trail through the tile middles, one hop a tile, 2700 ms shared by the tiles but never under 180 ms or over 260 ms a tile. Where he lands: a small puff, and the tile dips 0.04 for 120 ms (reduced motion: neither). Acorns he passes fly to the acorn counter in 350 ms | at each landing feet, and the tile's note of the trail scale (the note no more than once in 90 ms on a slow machine); chatter, one note per acorn |
+| arrival | he jumps onto the goal pad (0.5 high, 300 ms), the tree shakes 4 degrees and 18 leaves (9 at low quality) burst from its crown, fall turning and fade, 900 ms, in the colour of the theme's lip (autumn `#D9772B` and `#E8B23C`; reduced motion: none); 9 hazelnuts (sizes .30, .22, .26, .20, .28, .24, .21, .27, .23) fall, bounce once and roll, three of them out onto the grass; he shows `cheer` and hops 3 times | grab, chatter, chord; the nuts knock 400 ms after the arrival (reduced motion: at once), also when a tap skips on before that |
+| + 900 | the win card comes, 260 ms. Stars land one by one, 180 ms apart, from 1.6 to 1.0 | one note per star |
 
 A tap anywhere from T + 350 on skips to the win card. The scene stays in view: the card is 360 px wide (tall: width minus 24 px),
-bottom centre, 16 px from the edge, never over Michael and the tree.
+never over Michael and the tree. In the wide layout, on a window 480 px high or more with room between the top buttons and the
+first row of tiles for the card and 12 px to spare, it drops in from above and stands in the middle of that room, centred. Else
+it slides up and sits at the bottom centre, 16 px from the edge.
 
 Win card: big line by stars: three `Perfect trail!`, two `Lovely trail!`, one `He made it!`. Under it `22 turns. Best: 18.`
 When level 4 was won the short way: `He made it, but the acorns are still out there.` Buttons: main `Next level`, pill
@@ -471,6 +500,8 @@ exponential fall to 0.0001. Sound and music are both on after `Play`, muted sepa
 | Turn | triangle from 420 to 260 Hz in 60 ms, gain .25, plus 18 ms of noise through a band-pass at 2.2 kHz, gain .15. Pitch varies by up to 4% |
 | Trail grows | the note of the new length: triangle + sine one octave up at .3, 220 ms, gain .22. When several tiles join at once: only the last three notes, 60 ms apart |
 | Trail breaks | sine 196 to 165 Hz, 180 ms, gain .10 |
+| Fit (a turned tile meets a neighbour off the trail) | triangle 480 Hz, no glide, 45 ms, gain .10 |
+| Passed tile (Michael lands on it) | the note of its step: triangle, gain .11, + sine one octave up at .3, 220 ms |
 | Knock (rooted) | sine 140 to 90 Hz, 90 ms, gain .35 |
 | Rustle (ground, gust) | noise, band-pass 900 Hz to 2.5 kHz, 180 ms, gain .10; the gust 900 ms, swelling |
 | Acorn joined | sine E6 then G6 (1568), 70 ms apart, 160 ms each, gain .14 |
@@ -495,7 +526,8 @@ bass (beats 1 and 3)  C3 G3 | A2 E3 | F2 C3 | G2 D3 | C3 G3 | A2 E3 | F2 C3 | G2
 
 Melody voice: marimba = sine + sine at 4 times the pitch (gain .25, 60 ms), fall 350 ms. Bass: sine, 500 ms, gain .8.
 Shaker: noise tick 25 ms, high-pass 6 kHz, gain .06, on every second eighth. Every second time round the melody rests in bars
-1 to 4 so the ear gets a break. Night: 80 bpm, low-pass 1.8 kHz, no shaker. On a win the music dips to 30% for 3 s.
+1 to 4 so the ear gets a break. Night: 80 bpm, low-pass 1.8 kHz, no shaker. On a win the music dips to 30% and stays there
+until the win card comes (or another level opens), then returns with a time constant of 0.2 s.
 
 ### 3.11 Keyboard, screen reader, reduced motion
 
@@ -561,7 +593,7 @@ Look at each answer before the next call. After any call: one retry at most, exc
 
 | # | Label and output | Size, aspect, background | References | Est. |
 |---|---|---|---|---|
-| 1 | `michael-poses` -> `michael-run-a, -run-b, -cheer, -eager.webp`, up to 512 high | 1K, 4:1, transparent | `squirrel-alpha.png`; guide A | $0.046 |
+| 1 | `michael-poses` -> `michael-run-a, -run-b, -cheer, -eager.webp`, up to 512 high (`eager` stands taller: up to 560) | 1K, 4:1, transparent | `squirrel-alpha.png`; guide A | $0.046 |
 | 2 | `tree` -> `tree.webp`, 768 high | 1K, 3:4, transparent | `squirrel-alpha.png` | $0.044 |
 | 3 | `props` -> `acorn, hazelnut, roots.webp` (256), `bridge.webp` (512x205) | 1K, 1:1, transparent | `squirrel-alpha.png`; guide B | $0.046 |
 | 4 | `ground` -> `meadow-g1..g4.webp`, 512x512 (four quarters) | 1K, 1:1, opaque | `level-v3.jpg` | $0.042 |

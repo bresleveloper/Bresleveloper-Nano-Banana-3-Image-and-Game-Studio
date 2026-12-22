@@ -147,13 +147,14 @@ point is proven. `DESIGN.md` holds the exact look, words and numbers; this file 
 | PRJ 3 | Renaming saves on Enter and on leaving, at most 60 characters; empty becomes `Untitled game` | auto |
 | PRJ 4 | Remove asks first; Cancel keeps; Remove deletes only that project. Sample 01 has no Remove | auto |
 | PRJ 5 | Storage blocked, or broken data in it: the page still works, and says the sentence of DESIGN 2.2 when blocked | auto |
+| PRJ 6 | The idea box of DESIGN 2.2 with its words; `Start project` sleeps while the box is empty; a chip fills the box and does not start; `Start project` opens `Untitled game` with the text as its first note, which is answered; `New project` has no note; the Sample 01 card is two columns wide at 1440, one at 390 | auto |
 
 ## AST: assets
 
 | Id | Must be true | How |
 |---|---|---|
 | AST 1 | Own project: the two lines of DESIGN 2.3 | auto |
-| AST 2 | Sample 01: every item of the manifest once, in the groups Tiles, Michael, Things, Forest, and every picture loads | auto |
+| AST 2 | Sample 01: every item of the manifest once, in the groups Michael, Things, Forest, Tiles, in this order, and every picture loads; a `Forest` card is two `Tiles` cards wide, the gap between them included | auto |
 | AST 3 | A click opens name, size, `Painted by Nano Banana 3` and the prompt; code-made pieces say `Drawn in code` | auto |
 
 ---
@@ -201,10 +202,10 @@ One run of level 2 with animations on, at its own speed.
 
 | Id | Must be true | How |
 |---|---|---|
-| WIN 1 | Order: last tile lands, quiet, ding, run, arrival, card. Ding no earlier than 150 ms after the landing; run no earlier than 350 ms after the ding | auto |
+| WIN 1 | Order: last tile lands, quiet, ding, run, arrival, card. Ding no earlier than 150 ms after the landing; run no earlier than 350 ms after the ding; the arrival no earlier than 2.3 s after the run starts (level 2); the card no earlier than 900 ms after the arrival | auto |
 | WIN 2 | Michael passes the middle of every tile of the player's own trail, in order, and ends at the tree | auto |
 | WIN 3 | During the run he shows running pictures, at the tree the happy one with a nut; nuts fall; chatter is heard | auto, LOOK 7 |
-| WIN 4 | The card shows the right words, turns, best and stars. It covers neither Michael nor the tree (wide, phone, low) | auto, LOOK 7, 10 |
+| WIN 4 | The card shows the right words, turns, best and stars. It covers neither Michael nor the tree (wide, phone, low). Wide (level 2) it stands above the board and under the buttons at the top; phone and low, 16 px from the bottom | auto, LOOK 7, 10 |
 | WIN 5 | A tap after the ding goes straight to the card, with the same result | auto |
 | WIN 6 | Tile clicks after the last tile change nothing | auto |
 | WIN 7 | `Next level` has the focus; Enter goes on | auto |
@@ -245,6 +246,7 @@ One run of level 2 with animations on, at its own speed.
 | FEEL 7 | Michael and the tree answer a tap; every third tap on Michael is a flip | auto |
 | FEEL 8 | Rooted and bridge tiles wobble with a knock; ground rustles | auto |
 | FEEL 9 | Three moods: levels 1 to 3, 4 to 6, 7 and 8 have different backdrop and tile pictures (or the tints of DESIGN 4.4) | auto, LOOK 5 to 8 |
+| FEEL 10 | A tap after which the turned tile fits a neighbour that is not on the trail plays the fit tick exactly once; a tap that fits none, or only the trail, plays none | auto |
 
 ## ACC: keyboard, screen reader, reduced motion
 

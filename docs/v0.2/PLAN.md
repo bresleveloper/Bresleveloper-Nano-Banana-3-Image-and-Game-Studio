@@ -146,6 +146,7 @@ body[data-ready="1"][data-screen="projects" | "project"]
 #gsTop  #gsHome (to the chooser)  #gsTitle (to #/)  #gsBack (Projects)  #gsName (name, or its input)
 #keyBtn[data-state="none" | "saved"]
 .pcard[data-id="sample-01" | "new" | <id>]   .pcard__open  .pcard__remove   #noneYet
+#ideaBox  #ideaStart  #ideaNote   (the idea box of the projects screen; its chips are .chip)
 #chat  #chatLog[role=log]  .msg-row[data-from="studio" | "me"]  .chip  #chatBox  #chatSend
 #tabPreview #tabAssets (wide)    #barChat #barPreview #barAssets (phone)
 #paneChat #panePreview #paneAssets (hidden when not shown)
