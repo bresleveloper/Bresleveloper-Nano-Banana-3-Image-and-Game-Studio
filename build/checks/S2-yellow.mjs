@@ -78,6 +78,10 @@ const lines = [];
 const say = (s) => { console.log(s); lines.push(s); };
 try {
   for (const [title, query] of STATES) {
+    if (query.startsWith('dialog=video')) { // the video dialog is gone: nothing to look at, and not a pass
+      say('--- ' + title + ': NOT RUN: removed in V0.1 (decision 4)');
+      continue;
+    }
     await b.goto(BASE + '?' + query, { waitFor: 'document.body.dataset.ready === "1"', timeout: 20000 });
     await b.sleep(250);
     const found = await b.eval(SCAN);

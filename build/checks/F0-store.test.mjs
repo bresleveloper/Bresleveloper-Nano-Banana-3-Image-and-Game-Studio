@@ -119,14 +119,14 @@ t('a new edit clears redo; a throwing listener does not break others', () => {
 t('busy / spend / caps', () => {
   const { store, log } = fresh();
   store.setBusy({ label: 'x', done: 1, total: 3 }); store.addSpend(0.04); store.addSpend(NaN); store.addSpend(0.01); store.setCaps({ openrouter: true });
-  assert.ok(Math.abs(store.state.spend - 0.05) < 1e-9); assert.equal(store.state.caps.openrouter, true); assert.equal(store.state.caps.gemini, false);
+  assert.ok(Math.abs(store.state.spend - 0.05) < 1e-9); assert.equal(store.state.caps.openrouter, true); assert.equal('gemini' in store.state.caps, false);
   assert.equal(store.state.busy.total, 3); assert.ok(log.some((e) => e[0] === 'spend')); assert.ok(log.some((e) => e[0] === 'caps'));
 });
 t('caps: the key flags default to false and merge (docs/KEY.md section 5)', () => {
   const { store } = fresh();
-  assert.deepEqual(store.state.caps, { openrouter: false, gemini: false, ffmpeg: false, envKey: false, browserKey: false, direct: false, previous: null });
+  assert.deepEqual(store.state.caps, { openrouter: false, browserKey: false, previous: null });
   store.setCaps({ browserKey: true, openrouter: true });
-  assert.equal(store.state.caps.browserKey, true); assert.equal(store.state.caps.envKey, false); assert.equal(store.state.caps.direct, false);
+  assert.equal(store.state.caps.browserKey, true); assert.equal('envKey' in store.state.caps, false); assert.equal('direct' in store.state.caps, false);
   assert.equal(store.state.caps.openrouter, true);
 });
 t('view: a new store opens with a 16 degree lens (L1, feature A)', () => {

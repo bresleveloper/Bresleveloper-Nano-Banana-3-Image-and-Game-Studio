@@ -1,7 +1,10 @@
 // S4 generator: writes app/demo/paper-theatre.svg (plain SVG 1.1, 13 layers)
 import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const OUT = 'C:/Users/Ariel/source/GENERAL/Nano Banana 3 Studio/app/demo/paper-theatre.svg';
+const HERE = dirname(fileURLToPath(import.meta.url));
+const OUT = join(HERE, '..', '..', 'app', 'demo', 'paper-theatre.svg');
 
 // ---------- number / element helpers (every number ends up with at most one decimal) ----------
 const R = (v) => { const x = Math.round(v * 10) / 10; return Object.is(x, -0) ? 0 : x; };

@@ -5,21 +5,21 @@ import { createStore } from './store.js';
 import { isIdentity, slug } from './model.js';
 import { mountShell } from './ui/shell.js';
 import { Stage } from './stage/stage.js';
+import { PRESETS } from './stage/rig.js';
 import { isTyping, money, sentence } from './ui/dom.js';
-import { docFromFiles, docFromSvgText, docFromImageDataURL, layersFromFiles } from './io/import.js';
+import { docFromFiles, docFromImageDataURL, layersFromFiles } from './io/import.js';
 import { download, canvasToBlob, layeredSvgText, projectText, layerPngBlob } from './io/export.js';
 import { saveSession, loadSession, clearSession } from './io/persist.js';
-import { getStatus, requestLog, checkKey } from './nb3/api.js';
+import { requestLog, checkKey } from './nb3/api.js';
 import { getKey, setKey, clearKey, looksLikeKey, maskKey } from './nb3/key.js';
 import { SAMPLES, fetchSample } from './io/samples.js';
 import * as pipeline from './nb3/pipeline.js';
 
-const DEMO_URL = './demo/paper-theatre.svg';
-const DEMO_NAME = 'Paper theatre';
+const DEMO = SAMPLES[0]; // the demo is the Paper theatre, the first of the samples (shell.kav, SessionKeeper)
+const DEMO_NAME = DEMO.name;
 const SAVE_DELAY_MS = 800;
 const INTRO_DELAY_MS = 350;
 const READY_LIMIT_MS = 6000;
-const VIDEO_MISSING = 'Video recording is not installed yet.';
 const NEEDS_PICTURE = 'Open a picture first.';
 const BAD_KEY = 'That OpenRouter key does not look right. Paste it again.';
 const STATE_PARAMS = ['stretch', 'arr', 'rot', 'zoom', 'fov', 'select', 'tool', 'theme', 'sheets', 'labels', 'dialog', 'menu', 't', 'spin'];
@@ -200,6 +200,7 @@ async function replaceDocument(doc, message, kind = 'info', { keepOld = false, a
   markBase(doc);
   flatView(); // before the document: the new sheets then appear at once, flat, and do not glide in from the old stretch
   store.setDoc(doc);
+  takeStart(doc, FLAT_START); // R2: an opening comes to rest straight on; showDocument sets the open-up's view
   if (message) actions.toast(message, stashed ? { kind, action: { label: actionLabel, run: bringBack } } : { kind });
 }
 
@@ -240,23 +241,52 @@ function addBase(doc, ids) {
 /** What a retry needs from the last split (feature I). Dropped when a new document takes the table or a new split starts. */
 let lastSplit = null;
 
+// ---------------------------------------------------------------- the start (Centre and Reset, R2)
+
+/** The view and the layers of the picture as it was opened in this visit: Centre and Reset go back to them. */
+const start = { view: null, layers: new Map() };
+
+/** Where an opening with one visible layer comes to rest (flatView): straight on, zoom 1, no slide. */
+const FLAT_START = Object.freeze({ rot: { x: 0, y: 0, z: 0 }, zoom: 1, pan: { x: 0, y: 0 } });
+
+/** Where the open-up comes to rest (stage.playOpen): the three-quarter angle, zoom 1, no slide. */
+function openedView() {
+  const [x, y, z] = PRESETS.threeQuarter;
+  return { rot: { x, y, z }, zoom: 1, pan: { x: 0, y: 0 } };
+}
+
+/** The start of a picture that has just taken the table: the view it aims at, and every layer as it lands. */
+function takeStart(doc, view) {
+  start.view = { rot: { ...view.rot }, zoom: view.zoom, pan: { ...view.pan } };
+  start.layers = new Map(doc.layers.map((l) => [l.id, { t: { ...l.t }, visible: l.visible }]));
+}
+
+/** Gives a start to the layers a split or a retry makes, as they land; a layer that has one keeps it. */
+function addStart(ids) {
+  for (const id of ids) {
+    const l = store.layer(id);
+    if (l && !start.layers.has(id)) start.layers.set(id, { t: { ...l.t }, visible: l.visible });
+  }
+}
+
 /** replaceDocument, then the deck opens up when there is more than one layer to see. */
 async function showDocument(doc, message, kind, opts) {
   await replaceDocument(doc, message, kind, opts);
   const n = visibleCount();
-  if (n >= 2) stage.playOpen({ stretch: openStretch(n) }).catch(() => {});
+  if (n >= 2) {
+    start.view = openedView(); // R2: the open-up comes to rest at three-quarter
+    stage.playOpen({ stretch: openStretch(n) }).catch(() => {});
+  }
 }
 
 async function fetchDemo() {
-  let text;
+  let file;
   try {
-    const res = await fetch(DEMO_URL);
-    if (!res.ok) throw new Error('bad status');
-    text = await res.text();
+    file = await fetchSample(DEMO.id);
   } catch {
     throw new Error('The demo picture could not be loaded.');
   }
-  const doc = await docFromSvgText(text, DEMO_NAME);
+  const doc = await docFromFiles([file]);
   doc.meta.source = 'demo';
   return doc;
 }
@@ -307,10 +337,10 @@ function installAutosave() {
   });
 }
 
-/** Recomputes the key flags of the capabilities: `openrouter` is true when the server's .env or this browser has a key. */
+/** Recomputes the key flags of the capabilities: `openrouter` is true when this browser holds a usable key. */
 function syncKeyCaps() {
   const browserKey = looksLikeKey(getKey());
-  store.setCaps({ browserKey, openrouter: Boolean(store.state.caps.envKey) || browserKey });
+  store.setCaps({ browserKey, openrouter: browserKey });
 }
 
 // ---------------------------------------------------------------- actions (MAIN.md section 3)
@@ -345,8 +375,8 @@ Object.assign(actions, {
       return;
     }
     await run('Opening the sample…', async () => {
-      const file = await fetchSample(id);
-      const doc = await docFromFiles([file]);
+      const doc = await docFromFiles([await fetchSample(id)]);
+      doc.name = SAMPLES.find((s) => s.id === id).name; // as in the list: a saved project brings a name of its own
       await showDocument(doc, 'Opened ' + doc.name);
     });
   },
@@ -364,8 +394,7 @@ Object.assign(actions, {
   },
 
   keyInfo() {
-    const caps = store.state.caps;
-    return { stored: maskKey(getKey()), envKey: Boolean(caps.envKey), direct: Boolean(caps.direct) };
+    return { stored: maskKey(getKey()) };
   },
 
   async saveKey(key) {
@@ -422,9 +451,6 @@ Object.assign(actions, {
   showRebuild() {
     if (store.state.doc) shell.dialogs.rebuild.open();
   },
-  showVideo() {
-    if (store.state.doc) shell.dialogs.video.open();
-  },
   showShortcuts() {
     shell.dialogs.shortcuts.open();
   },
@@ -475,6 +501,7 @@ Object.assign(actions, {
       if (store.state.doc !== doc) throw new Error('The picture was replaced while it was being split, so the layers were not used.');
       store.replaceLayers(result.layers, { label: 'Split into layers' });
       addBase(doc, result.layers.map((l) => l.id));
+      addStart(result.layers.map((l) => l.id)); // the layers a split makes get their start as they land
       lastSplit = {
         picture, frame: doc.frame, size, cutout,
         parts: (parts || []).filter((p) => p && String(p.name ?? '').replace(/\s+/g, ' ').trim()),
@@ -554,6 +581,7 @@ Object.assign(actions, {
       if (added) {
         store.replaceLayers(arr, { label: 'Add the missing parts' });
         addBase(doc, newIds);
+        addStart(newIds);
         stage.playOpen({ stretch: openStretch(visibleCount()) }).catch(() => {});
       }
       ls.cutIds = cutIds;
@@ -639,34 +667,6 @@ Object.assign(actions, {
     });
   },
 
-  async exportVideo(opts = {}) {
-    needDoc();
-    let recordVideo;
-    try {
-      ({ recordVideo } = await import('./video.js'));
-    } catch {
-      throw new Error(VIDEO_MISSING);
-    }
-    if (typeof recordVideo !== 'function') throw new Error(VIDEO_MISSING);
-    const job = beginBusy('Recording…');
-    try {
-      return await recordVideo({
-        stage,
-        store,
-        ...opts,
-        onProgress: (e) => {
-          if (e && Number.isFinite(e.total)) job.update(e.frame, e.total);
-          if (typeof opts.onProgress === 'function') opts.onProgress(e);
-        },
-      });
-    } catch (e) {
-      if (!dialogOpen()) actions.toast(sentence(e), { kind: 'error' });
-      throw e;
-    } finally {
-      job.end();
-    }
-  },
-
   callLog() {
     return requestLog(30);
   },
@@ -684,6 +684,28 @@ Object.assign(actions, {
 
   frame() {
     stage.frame();
+  },
+  /** Centre (R3): the view glides back to the start; no layer moves, and it is no undo step. */
+  centre() {
+    if (!store.state.doc || !start.view) return;
+    if (store.state.view.spin) store.setView({ spin: false });
+    stage.glideTo(start.view);
+  },
+  /** Reset (R4): Centre, then every layer that has a start goes back to it, in one undo step named Reset. */
+  reset() {
+    const doc = store.state.doc;
+    if (!doc || !start.view) return;
+    endNudge();
+    actions.centre();
+    const back = doc.layers.filter((l) => {
+      const s = start.layers.get(l.id);
+      return s && (l.visible !== s.visible || Object.keys(s.t).some((k) => l.t[k] !== s.t[k]));
+    });
+    back.forEach((l, i) => {
+      const s = start.layers.get(l.id);
+      const opts = i === back.length - 1 ? { label: 'Reset' } : { live: true };
+      store.updateLayer(l.id, { t: { ...s.t }, visible: s.visible }, opts);
+    });
   },
   setViewPreset(name) {
     stage.setViewPreset(name);
@@ -895,6 +917,7 @@ async function openFirstDocument() {
       store.setView(cleanView(session.view), { source: 'restore' });
       markBase(session.doc);
       store.setDoc(session.doc);
+      takeStart(session.doc, store.state.view); // R2: the work this browser brings back starts as it came back
       return true;
     }
   }
@@ -902,6 +925,7 @@ async function openFirstDocument() {
     const demo = await fetchDemo();
     markBase(demo);
     store.setDoc(demo);
+    takeStart(demo, FLAT_START);
   } catch (e) {
     actions.toast(sentence(e), { kind: 'error' });
   }
@@ -912,6 +936,7 @@ async function openFirstDocument() {
 async function playIntro() {
   const doc = store.state.doc;
   if (!doc || visibleCount() < 2) return;
+  start.view = openedView(); // R2: the intro's open-up is where this picture comes to rest
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const was = stage.instant;
     stage.setInstant(true);
@@ -981,15 +1006,7 @@ async function boot() {
     document.documentElement.dataset.motion = 'off'; // CSS animations and transitions off: a still can be taken at once
     stage.setInstant(true);
   }
-  getStatus()
-    .then((s) => {
-      const browserKey = looksLikeKey(getKey());
-      store.setCaps({
-        envKey: Boolean(s.openrouterEnv), browserKey, direct: Boolean(s.direct),
-        openrouter: Boolean(s.openrouterEnv) || browserKey, gemini: s.gemini, ffmpeg: s.ffmpeg,
-      });
-    })
-    .catch((e) => actions.toast(sentence(e), { kind: 'error' })); // no-server mode is not an error: getStatus answers it itself
+  syncKeyCaps(); // browser only (decision 5): the key flags come from this browser
 
   let restored = false;
   try {

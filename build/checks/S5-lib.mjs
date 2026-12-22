@@ -1,6 +1,6 @@
-// S5-lib.mjs — what the S5 checks share: a hidden studio server, the in-page fake for the two paid routes,
-// download capture, geometry helpers and a tiny report writer. Nothing here talks to a paid service:
-// POST /api/image and POST /api/detect are answered inside the page before fetch can reach the server.
+// S5-lib.mjs — what the S5 checks share: a hidden studio server, the in-page fake of OpenRouter (the page calls it
+// itself), download capture, geometry helpers and a tiny report writer. Nothing here talks to a paid service:
+// every request to openrouter.ai is answered inside the page before fetch can reach the network.
 import { spawn } from 'node:child_process';
 import { createConnection } from 'node:net';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -283,21 +283,39 @@ export const SENTENCES = {
 
 // ---------------------------------------------------------------- what the page gets before it loads
 
+/** The made-up key a page seems to hold with statusKey true (installHooks). It passes the page's shape test. */
+export const FAKE_KEY = 'sk-or-v1-S5FAKEKEY0123456789abcdef0123';
+
 /**
- * The in-page fake for the two paid routes (installed with Page.addScriptToEvaluateOnNewDocument).
- * window.__fake.calls: every request answered with a picture (what the real server would have billed).
- * window.__fake.log: EVERY request that arrived, in order, with its size, part and the status it was answered with.
- * window.__fake.rules: [{ route, purpose, part, status, error, delay, times }]: a request that matches a rule is answered with
- *   that status and the server's own body shape { "error": "<sentence>" } (docs/NB3.md, "Error sentences") instead of a picture.
- *   `delay` (ms) holds the answer back; `times` limits how many requests the rule takes. Nothing here reaches a server.
+ * The in-page fake of OpenRouter (installed with Page.addScriptToEvaluateOnNewDocument).
+ * window.__fake.calls: every request answered with a picture or a list of parts (what OpenRouter would have billed).
+ * window.__fake.log: EVERY picture or part request that arrived, in order: its address, key, size, part and status.
+ *   `route` is the name of the call's kind: /api/image for a picture, /api/detect for the part finder.
+ * window.__fake.rules: [{ route, purpose, part, status, error, delay, times }]: a request that matches a rule gets no picture.
+ *   `status` is the status the studio is to see; the fake answers with OpenRouter's status and message that make
+ *   direct.js produce the studio's sentence for it (docs/NB3.md, "Error sentences").
+ *   `delay` (ms) holds the answer back; `times` limits how many requests the rule takes.
+ * window.__fake.refused: every other request to openrouter.ai, and every POST to the old paid routes of the page's own
+ *   origin. They are answered 500, go nowhere and are written to console.error.
  */
-function fakeSource(opts) {
+function fakeSource(opts, fakeKey) {
   const o = JSON.parse(opts);
   const realFetch = window.fetch.bind(window);
   const calls = [];
   const log = [];
+  const refused = [];
   const T0 = Date.now();
-  window.__fake = { calls, log, rules: [], opts: o };
+  window.__fake = { calls, log, refused, rules: [], opts: o };
+  // statusKey true: this browser seems to hold a key (FAKE_KEY) while none is stored. It is read at every call, so a section
+  // that sets opts.statusKey to 'none' or false for the pages it loads next gets no key. The wrapper goes on once.
+  if (!Storage.prototype.getItem.nb3Fake) {
+    const getItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      const v = getItem.call(this, key);
+      return v === null && key === 'nb3.openrouterKey' && window.__fake.opts.statusKey === true ? fakeKey : v;
+    };
+    Storage.prototype.getItem.nb3Fake = true;
+  }
   const PRICE = { '1K': 0.05, '2K': 0.07, '4K': 0.135 };
   const PARTS = [
     { name: 'Sun', description: 'the round sun in the sky at the top right' },
@@ -367,10 +385,9 @@ function fakeSource(opts) {
     return m ? m[1] : 'part';
   };
   async function answerImage(body) {
-    const purpose = body.purpose || 'generate';
-    const prompt = String(body.prompt || '');
+    const { purpose, prompt } = body;
     let canvas;
-    if (purpose === 'generate' || !body.images || !body.images.length) {
+    if (purpose === 'generate') {
       const [w, h] = sizeFor(body.aspect);
       canvas = scene(w, h, false);
     } else {
@@ -404,10 +421,19 @@ function fakeSource(opts) {
       }
     }
     const cost = PRICE[body.size] ?? PRICE['1K'];
-    calls.push({ route: '/api/image', purpose, prompt: prompt.slice(0, 80), promptFull: prompt, background: body.background || null, images: (body.images || []).length, size: body.size || null, cost });
-    return json({ image: canvas.toDataURL('image/png'), mediaType: 'image/png', cost, usage: {}, ms: 5 });
+    calls.push({ route: '/api/image', url: body.url, purpose, prompt: prompt.slice(0, 80), promptFull: prompt, background: body.background, images: body.images.length, size: body.size, cost });
+    return json({ data: [{ b64_json: canvas.toDataURL('image/png').split(',')[1], media_type: 'image/png' }], usage: { cost } });
   }
-  // A request arrives: it is logged, and a rule that matches it answers with the server's error body (null: no rule, answer normally).
+  // what OpenRouter answers for each status a rule asks for: [its status, its message]
+  const UPSTREAM = {
+    401: [401, ''], 402: [402, ''], 403: [403, 'This model is not available for the account.'], 429: [429, ''],
+    502: [500, 'Provider returned error'],
+  };
+  const bearer = (headers) => {
+    const m = /^Bearer (.+)$/.exec(new Headers(headers || {}).get('Authorization') || '');
+    return m ? m[1] : null;
+  };
+  // A request arrives: it is logged, and a rule that matches it answers with OpenRouter's error body (null: no rule, answer normally).
   async function arrive(info) {
     const entry = { ...info, t: Date.now() - T0, status: null };
     log.push(entry);
@@ -417,22 +443,29 @@ function fakeSource(opts) {
     const wait = rule && rule.delay !== undefined ? rule.delay : window.__fake.opts.delay;
     if (wait) await new Promise((r) => setTimeout(r, wait));
     if (rule) {
-      entry.status = rule.status;
-      return json({ error: rule.error }, rule.status);
+      entry.status = rule.status; // the status the studio sees, which the sections count by
+      const [status, message] = UPSTREAM[rule.status] || [rule.status, rule.error || ''];
+      return json({ error: { message } }, status);
     }
     entry.status = 200;
     return null;
   }
   window.fetch = async (input, init = {}) => {
-    const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+    const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url, location.href);
     const method = String(init.method || (typeof input !== 'string' && input.method) || 'GET').toUpperCase();
-    if (method === 'POST' && url.pathname === '/api/image') {
-      const body = JSON.parse(init.body);
-      const purpose = body.purpose || 'generate';
-      const keyHeader = (init.headers && init.headers['X-OpenRouter-Key']) || null; // docs/KEY.md section 3: what the page sends
-      // an aborted fetch rejects at once (like the real one); the fake still finishes the call, as a real server would bill it
+    const openrouter = url.hostname === 'openrouter.ai';
+    const api = openrouter ? method + ' ' + url.origin + url.pathname : '';
+    if (api === 'POST https://openrouter.ai/api/v1/images') {
+      const sent = JSON.parse(init.body);
+      const images = (sent.input_references || []).map((r) => r.image_url.url);
+      const prompt = String(sent.prompt || '');
+      // direct.js sends no purpose: it is read from the request, by the words of pipeline.js's prompts
+      const purpose = !images.length ? 'generate' : prompt.includes('Keep only one thing: ') ? 'cutout'
+        : prompt.includes('Remove these things completely: ') ? 'plate' : 'rebuild';
+      const body = { url: url.href, purpose, prompt, images, aspect: sent.aspect_ratio, size: sent.resolution || null, background: sent.background || null };
+      // an aborted fetch rejects at once (like the real one); the fake still finishes the call, as OpenRouter would bill it
       const run = (async () => {
-        const failed = await arrive({ route: '/api/image', keyHeader, purpose, part: purpose === 'cutout' ? partOf(String(body.prompt || '')) : null, size: body.size || null, background: body.background || null });
+        const failed = await arrive({ route: '/api/image', url: url.href, keyHeader: bearer(init.headers), purpose, part: purpose === 'cutout' ? partOf(prompt) : null, size: body.size, background: body.background });
         return failed || answerImage(body);
       })();
       const sig = init.signal;
@@ -440,26 +473,24 @@ function fakeSource(opts) {
       if (sig.aborted) { run.catch(() => {}); throw new DOMException('Aborted', 'AbortError'); }
       return Promise.race([run, new Promise((_, rej) => sig.addEventListener('abort', () => { run.catch(() => {}); rej(new DOMException('Aborted', 'AbortError')); }, { once: true }))]);
     }
-    if (method === 'POST' && url.pathname === '/api/detect') {
-      const failed = await arrive({ route: '/api/detect', keyHeader: (init.headers && init.headers['X-OpenRouter-Key']) || null, purpose: 'detect', part: null, size: null, background: null });
+    if (api === 'POST https://openrouter.ai/api/v1/chat/completions') {
+      const failed = await arrive({ route: '/api/detect', url: url.href, keyHeader: bearer(init.headers), purpose: 'detect', part: null, size: null, background: null });
       if (failed) return failed;
-      calls.push({ route: '/api/detect', cost: 0.002 });
-      return json({ parts: PARTS, background: 'sky and hills', cost: 0.002 });
+      calls.push({ route: '/api/detect', url: url.href, cost: 0.002 });
+      return json({ choices: [{ message: { content: JSON.stringify({ parts: PARTS, background: 'sky and hills' }) } }], usage: { cost: 0.002 } });
     }
-    if (method === 'POST' && url.pathname === '/api/svg-layers') {
-      calls.push({ route: '/api/svg-layers', cost: 0 });
-      return json({ error: 'The check refuses this route.' }, 500);
+    if (api === 'GET https://openrouter.ai/api/v1/key') {
+      return json({ data: { label: 'S5 fake key', limit: null, limit_remaining: null, usage: 0, is_free_tier: false } });
+    }
+    const oldRoute = method === 'POST' && url.origin === location.origin && ['/api/image', '/api/detect', '/api/svg-layers'].includes(url.pathname);
+    if (openrouter || oldRoute) {
+      refused.push({ method, url: url.href });
+      console.error('S5 fake refused ' + method + ' ' + url.href); // so a section's "no console error" point fails on it
+      const message = 'The check refuses this route.';
+      return json({ error: openrouter ? { message } : message }, 500); // each in its own side's error shape
     }
     if ((window.__fake.opts.failDemo || /nodemo/.test(location.hash)) && /\/demo\/paper-theatre\.svg$/.test(url.pathname)) {
       return new Response('', { status: 404 });
-    }
-    // statusKey true: the server reports a key in its .env (openrouter and openrouterEnv). statusKey 'none': it reports none.
-    // (opts is window.__fake.opts, so a section may change it for the pages it loads next.)
-    if (window.__fake.opts.statusKey && url.pathname === '/api/status') {
-      const real = await realFetch(input, init);
-      const body = await real.json();
-      const has = window.__fake.opts.statusKey !== 'none';
-      return json({ ...body, openrouter: has, openrouterEnv: has });
     }
     return realFetch(input, init);
   };
@@ -499,10 +530,11 @@ function downloadSource() {
 /**
  * Installs the fake and the download recorder before any page script runs.
  * @param {object} b a cdp.mjs browser.
- * @param {{statusKey?: boolean|string, delay?: number}} [o] statusKey: true reports an OpenRouter key in the server's .env even when it has none; 'none' reports no key.
+ * @param {{statusKey?: boolean|string, delay?: number}} [o] statusKey true: the page seems to hold a saved key (FAKE_KEY) while
+ *   none is stored; 'none' or false: only what is really stored.
  */
 export async function installHooks(b, o = {}) {
-  const src = `(${fakeSource.toString()})(${JSON.stringify(JSON.stringify(o))});(${downloadSource.toString()})();`;
+  const src = `(${fakeSource.toString()})(${JSON.stringify(JSON.stringify(o))}, ${JSON.stringify(FAKE_KEY)});(${downloadSource.toString()})();`;
   await b.send('Page.addScriptToEvaluateOnNewDocument', { source: src });
 }
 

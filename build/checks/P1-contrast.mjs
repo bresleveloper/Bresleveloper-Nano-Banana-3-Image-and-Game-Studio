@@ -8,6 +8,7 @@
 //                EDGE_LIMIT (the outline of the part nearly vanishes, so the shape is lost)
 // The faint edge pixels are clustered on a 20 px grid and printed as boxes, so each box can be found in the SVG.
 import { launch } from '../tools/cdp.mjs';
+import { injectFixture } from './fixture-lib.mjs';
 
 const AREA_LIMIT = 1.25;
 const EDGE_LIMIT = 1.5;
@@ -15,10 +16,11 @@ const BASE = 'http://127.0.0.1:4578';
 
 const b = await launch({ width: 1600, height: 1000 });
 try {
+  await injectFixture(b); // the page and the measurement both take the picture from window.__FIXTURE_SVG
   await b.goto(`${BASE}/dev/demo-sheet.html?only=none`, { waitFor: 'document.body.dataset.ready === "1"' });
   const rows = await b.eval(`(async () => {
     const AREA_LIMIT = ${AREA_LIMIT}, EDGE_LIMIT = ${EDGE_LIMIT}, W = 1600, H = 1000, CELL = 20;
-    const text = await (await fetch('/demo/paper-theatre.svg', { cache: 'no-store' })).text();
+    const text = window.__FIXTURE_SVG;
     const root = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
     const ser = new XMLSerializer();
     const kids = [...root.children];

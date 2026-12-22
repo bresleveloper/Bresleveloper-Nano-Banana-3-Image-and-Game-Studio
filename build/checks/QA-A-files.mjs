@@ -1,17 +1,22 @@
-// QA-A group 4: files in and out (and the six samples).
-//   N1 good files open: PNG, JPG, WebP, flat SVG, layered SVG (the demo), .nb3.json, three pictures at once
+// QA-A group 4: files in and out (and the samples).
+// The page starts on the 13-layer test picture (app/demo/paper-theatre.svg), and the resets open it again.
+//   N1 good files open: PNG, JPG, WebP, flat SVG, layered SVG (the test picture), .nb3.json, three pictures at once
 //   N2 bad files give a sentence and no crash: 0 bytes, text named .png/.jpg/.webp/.svg/.json, very large images,
 //      an SVG with scripts and outside links, damaged and hostile projects
 //   N3 every export opens again and equals what was saved: project, layered SVG, flat PNG, one-layer PNG, view PNG
-//   N4 every sample: opens, survives a reload, exports as a project, opens again equal
+//   N4 every entry of the samples list: opens, survives a reload, exports as a project, opens again equal
 //   node build/checks/QA-A-files.mjs [N1 N2 N3 N4]
 import { ensureServer, openPage, openOut, say, j, SHOTS, join, round, sleep, urlInventory } from './QA-A-lib.mjs';
+import { injectFixture, openFixtureFile } from './fixture-lib.mjs';
 
 const ONLY = process.argv.slice(2).length ? process.argv.slice(2) : ['N1', 'N2', 'N3', 'N4'];
 openOut('files' + (process.argv.slice(2).length ? '-' + process.argv.slice(2).join('') : ''));
 await ensureServer();
-const page = await openPage({ width: 1440, height: 900, path: '/?nointro=1' });
+const page = await openPage({ width: 1440, height: 900, path: '/?fresh=1&nointro=1' });
 const { b } = page;
+await injectFixture(b); // window.__FIXTURE_SVG, from the next document on
+await page.goto('/?nointro=1'); // the same picture again, brought back as saved work
+const reset = async () => { await openFixtureFile(b); await b.eval('window.__idle()'); };
 const results = [];
 const verdict = (id, ok, text) => { results.push({ id, ok }); say(`${ok ? 'PASS' : 'FAIL'} ${id}: ${text}`); };
 
@@ -58,7 +63,7 @@ if (ONLY.includes('N1')) {
     ['JPG 640x360', `(async () => { const bl = await window.__mkImg(640, 360, 'image/jpeg', 0.9); return window.__open(new File([bl], 'good.jpg', { type: 'image/jpeg' })); })()`, (r) => r.layers >= 1 && r.frame.w === 640 && r.frame.h === 360],
     ['WebP 500x500', `(async () => { const bl = await window.__mkImg(500, 500, 'image/webp', 0.9); return window.__open(new File([bl], 'good.webp', { type: 'image/webp' })); })()`, (r) => r.layers >= 1 && r.frame.w === 500 && r.frame.h === 500],
     ['flat SVG (one rect, one circle)', openText('flat.svg', 'image/svg+xml', `'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300"><rect width="400" height="300" fill="#def"/><circle cx="200" cy="150" r="80" fill="#c33"/></svg>'`), (r) => r.layers >= 1 && r.frame.w > 0],
-    ['layered SVG (the demo, 13 layers)', `(async () => { const t = await (await fetch('./demo/paper-theatre.svg')).text(); return window.__open(new File([t], 'layered.svg', { type: 'image/svg+xml' })); })()`, (r) => r.layers === 13],
+    ['layered SVG (the test picture, 13 layers)', openText('layered.svg', 'image/svg+xml', 'window.__FIXTURE_SVG'), (r) => r.layers === 13],
     ['three PNG files at once', `(async () => { window.__toasts.length = 0; const fs = []; for (let i = 0; i < 3; i++) fs.push(new File([await window.__mkImg(300 + i * 10, 200, 'image/png')], 'p' + (3 - i) + '.png', { type: 'image/png' })); await window.__nb3.actions.openFiles(fs); await window.__idle(); const d = window.__nb3.store.state.doc; return { layers: d.layers.length, frame: d.frame, toasts: window.__toasts }; })()`, (r) => r.layers === 3],
   ];
   for (const [name, expr, ok] of cases) {
@@ -74,8 +79,7 @@ if (ONLY.includes('N1')) {
 // ================================================================ N2
 if (ONLY.includes('N2')) {
   say('\n== N2: bad files');
-  await b.eval(`window.__nb3.actions.loadDemo()`);
-  await b.eval('window.__idle()');
+  await reset();
   const BADS = [
     ['0 bytes, a.png', `new File([], 'a.png', { type: 'image/png' })`],
     ['0 bytes, a.svg', `new File([], 'a.svg', { type: 'image/svg+xml' })`],
@@ -122,7 +126,7 @@ if (ONLY.includes('N2')) {
     const MAY_OPEN = ['PNG cut in half', 'JPG with a PNG name', 'SVG with no size and no viewBox', 'SVG with a zero viewBox', 'project: no layers', 'project: hostile transform values (1e999, null, strings, 0 and negative scale)', 'project: layer name that is 100000 characters'];
     const ok = alive && !r.threw && errs.length === 0 && r.busy == null && (MAY_OPEN.includes(name) ? (opened || okSentence) : (okSentence ? !opened : false));
     verdict('N2 ' + name + (['PNG cut in half', 'JPG with a PNG name', 'SVG with no size and no viewBox', 'SVG with a zero viewBox', 'project: no layers', 'project: hostile transform values (1e999, null, strings, 0 and negative scale)', 'project: layer name that is 100000 characters'].includes(name) ? ' [may open: judged on no crash]' : ''), ok, j({ sentence, opened, busy: r.busy, uncaught: errs.slice(0, 2), alive }) + (r.threw ? ' THREW ' + r.threw : ''));
-    if (!alive || !alive.doc) { await b.eval(`window.__nb3.actions.loadDemo()`); await b.eval('window.__idle()'); }
+    if (!alive || !alive.doc) await reset();
   }
   // SVG with scripts and outside links: it must not run, must not call out
   {
@@ -148,7 +152,7 @@ if (ONLY.includes('N2')) {
     const errs = b.errors.filter((e) => !/Failed to load resource/.test(e));
     const mem1 = await b.eval(`performance.memory ? performance.memory.usedJSHeapSize : 0`).catch(() => 0);
     verdict('N2 ' + label, alive === 2 && (r.layers >= 1 || (r.toasts || []).some((t) => t.kind === 'error')) && errs.length === 0, j({ fileBytes: r.fileBytes, layers: r.layers, frame: r.frame, toasts: (r.toasts || []).map((t) => t.text), seconds: secs, jsHeapMB: Math.round(mem1 / 1048576), errors: errs.slice(0, 2) }));
-    await b.eval(`window.__nb3.actions.loadDemo()`); await b.eval('window.__idle()');
+    await reset();
   }
   await b.screenshot(join(SHOTS, 'QA-A-files-bad.png'));
 }
@@ -156,7 +160,8 @@ if (ONLY.includes('N2')) {
 // ================================================================ N3
 if (ONLY.includes('N3')) {
   say('\n== N3: exports open again and equal what was saved');
-  await b.eval(`(async () => { await window.__nb3.actions.loadDemo(); await window.__idle(); const { store } = window.__nb3; const L = store.layers(); store.updateLayer(L[2].id, { t: { x: 41, y: -17, rz: 12, sx: 1.2 } }); store.updateLayer(L[3].id, { name: 'שכבה בעברית' }); store.updateLayer(L[4].id, { visible: false }); store.updateLayer(L[5].id, { locked: true }); return true; })()`);
+  await reset();
+  await b.eval(`(() => { const { store } = window.__nb3; const L = store.layers(); store.updateLayer(L[2].id, { t: { x: 41, y: -17, rz: 12, sx: 1.2 } }); store.updateLayer(L[3].id, { name: 'שכבה בעברית' }); store.updateLayer(L[4].id, { visible: false }); store.updateLayer(L[5].id, { locked: true }); return true; })()`);
   const orig = await b.eval('window.__sig()');
   say('opened for the export tests: ' + orig.layers.length + ' layers, frame ' + j(orig.frame));
   // project
@@ -165,7 +170,7 @@ if (ONLY.includes('N3')) {
   let d = sigDiff(orig, await b.eval('window.__sig()'));
   verdict('N3 project .nb3.json reopened', d.length === 0 && !(r.toasts || []).some((t) => t.kind === 'error'), `${orig.layers.length} layers; ${d.length} differences (names, kinds, visible, locked, box, all nine transform numbers, every layer's pixels)${d.length ? ': ' + d.slice(0, 3).join(' | ') : ''}`);
   // layered SVG
-  await b.eval(`window.__nb3.actions.loadDemo()`); await b.eval('window.__idle()');
+  await reset();
   await b.eval(`(() => { const { store } = window.__nb3; const L = store.layers(); store.updateLayer(L[2].id, { t: { x: 41, y: -17, rz: 12, sx: 1.2 } }); store.updateLayer(L[3].id, { name: 'שכבה בעברית' }); store.updateLayer(L[4].id, { visible: false }); return true; })()`);
   const origS = await b.eval('window.__sig()');
   const flatBefore = await b.eval(`(async () => { const u = await window.__nb3.actions.flatPreview(512); const im = new Image(); im.src = u; await im.decode(); return window.__hash(im); })()`);
@@ -185,16 +190,16 @@ if (ONLY.includes('N3')) {
   const flatAfter = await b.eval(`(async () => { const u = await window.__nb3.actions.flatPreview(512); const im = new Image(); im.src = u; await im.decode(); return window.__hash(im); })()`);
   verdict('N3 layered SVG export reopened', dS.length === 0, `${svgFile.name} ${svgFile.size} bytes; layers ${origS.layers.length} -> ${reS.layers.length}; ${dS.length} differences${dS.length ? ': ' + dS.slice(0, 6).join(' | ') : ''}; flat preview hash before ${flatBefore} after ${flatAfter} (${flatBefore === flatAfter ? 'identical' : 'differs'})`);
   // flat PNG
-  await b.eval(`window.__nb3.actions.loadDemo()`); await b.eval('window.__idle()');
+  await reset();
   await b.eval(`window.__nb3.actions.exportFlat()`); await sleep(1200);
   const flatInfo = await b.eval(`(async () => { const f = window.__lastDownload(); if (!f) return null; const im = await createImageBitmap(f); const h1 = window.__hash(im); const r = await window.__open(f); const d = window.__nb3.store.state.doc; return { name: f.name, size: f.size, w: im.width, h: im.height, layers: d.layers.length, frame: d.frame, sameHash: window.__hash(d.layers[0].bitmap) === h1, toasts: r.toasts }; })()`);
   verdict('N3 flat PNG export reopened', flatInfo && flatInfo.layers === 1 && flatInfo.frame.w === flatInfo.w && flatInfo.sameHash, j(flatInfo));
   // one layer PNG
-  await b.eval(`window.__nb3.actions.loadDemo()`); await b.eval('window.__idle()');
+  await reset();
   const lp = await b.eval(`(async () => { const L = window.__nb3.store.layers()[3]; const want = window.__hash(L.bitmap); await window.__nb3.actions.exportLayer(L.id); await new Promise((r) => setTimeout(r, 600)); const f = window.__lastDownload(); const im = await createImageBitmap(f); const got = window.__hash(im); await window.__open(f); const d = window.__nb3.store.state.doc; return { name: f.name, size: f.size, want, got, same: want === got, layers: d.layers.length, frame: d.frame }; })()`);
   verdict('N3 one-layer PNG export equals the layer', lp.same && lp.layers === 1, j(lp));
   // view PNG
-  await b.eval(`window.__nb3.actions.loadDemo()`); await b.eval('window.__idle()');
+  await reset();
   await b.eval(`window.__nb3.actions.exportView({ scale: 2, transparent: false })`); await sleep(1500);
   const vp = await b.eval(`(async () => { const f = window.__lastDownload(); if (!f) return null; const im = await createImageBitmap(f); const cv = window.__nb3.stage.canvas; return { name: f.name, size: f.size, w: im.width, h: im.height, canvasCss: [cv.clientWidth, cv.clientHeight] }; })()`);
   const cvw = vp ? vp.canvasCss : [0, 0];

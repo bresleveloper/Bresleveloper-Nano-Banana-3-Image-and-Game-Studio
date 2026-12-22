@@ -1,15 +1,19 @@
 // QA-A-lib.mjs — what the QA-A checks share: my own hidden studio server on port 4586, a hidden browser with a
 // three-layer guard on the paid routes (a counter, the builders' fake, a sentinel) and a CDP backstop, a URL
 // inventory, in-page helpers and a tiny report writer. NOTHING here may reach a paid service:
-//   POST /api/image, /api/detect and /api/svg-layers are answered inside the page, and anything that gets past the
-//   fake is refused by the sentinel, and anything that gets past that is failed by the browser's Fetch domain.
+//   POST /api/image, /api/detect and /api/svg-layers, and any request to https://openrouter.ai/*, are answered or
+//   refused inside the page, and anything that gets past that is failed by the browser's Fetch domain. (With
+//   fake:false nothing answers: an openrouter.ai fetch leaves the page, and the Fetch domain fails it.)
+// openPage: a path with `fresh` or `demo` opens through openFixture (the 13-layer test picture, as saved work), and
+// statusKey:true is the made-up browser key of S5-lib (FAKE_KEY), which needs the fake.
 import { spawn } from 'node:child_process';
 import { createConnection } from 'node:net';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { installHooks, takeDownload, writePng, pngInfo, OVER_STAGE, panesUnderInterface, overlapArea, rectPoly, SENTENCES, ROOT } from './S5-lib.mjs';
+import { installHooks, takeDownload, writePng, pngInfo, OVER_STAGE, panesUnderInterface, overlapArea, rectPoly, SENTENCES, ROOT, FAKE_KEY } from './S5-lib.mjs';
+import { openFixture } from './fixture-lib.mjs';
 
 // The WebSocket the browser driver opens is wrapped BEFORE the driver is loaded, so every protocol event can be read here.
 const NativeWS = globalThis.WebSocket;
@@ -19,7 +23,7 @@ globalThis.WebSocket = class TapWS extends NativeWS {
 };
 const { launch } = await import('../tools/cdp.mjs');
 
-export { installHooks, takeDownload, writePng, pngInfo, OVER_STAGE, panesUnderInterface, overlapArea, rectPoly, SENTENCES, ROOT, launch };
+export { installHooks, takeDownload, writePng, pngInfo, OVER_STAGE, panesUnderInterface, overlapArea, rectPoly, SENTENCES, ROOT, FAKE_KEY, launch };
 export const HERE = dirname(fileURLToPath(import.meta.url));
 export const ASSETS = join(HERE, 'QA-A-assets');
 export const SHOTS = join(ASSETS, 'shots');
@@ -93,41 +97,49 @@ export function stopServer() {
 // ---------------------------------------------------------------- the guard (in-page scripts)
 
 const PAID_PATHS = ['/api/image', '/api/detect', '/api/svg-layers'];
+// Since V0.1 the page's paid calls go to openrouter.ai itself, so every request there is guarded too (its free /key
+// with them). Only its source text is used, in the two in-page scripts.
+const isOpenRouter = (u) => { try { return /(^|\.)openrouter\.ai$/.test(new URL(u, location.href).hostname); } catch { return false; } };
 
-// Innermost: the real fetch. Anything that arrives here would have gone to the server, so it is refused and counted.
-const SENTINEL = `(() => {
+// Innermost: the real fetch. Anything that arrives here would have left the page, so it is refused and counted. The one
+// thing let out is an openrouter.ai fetch of a fake:false page, so that its headers can be read (QA-A-nosrv V5); the
+// browser's Fetch domain fails it.
+const sentinel = (faked) => `(() => {
   const PAID = ${JSON.stringify(PAID_PATHS)};
   const isPaid = (u) => { try { const p = new URL(u, location.href).pathname; return PAID.some((x) => p === x || p.startsWith(x + '/')); } catch { return false; } };
+  const isOr = ${isOpenRouter.toString()};
   const qa = window.__qa = { reached: 0, blocked: [], seen: 0, seenLog: [] };
   const nativeFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
     const u = typeof input === 'string' ? input : (input && input.url) || String(input);
-    if (isPaid(u)) { qa.reached++; qa.blocked.push({ via: 'fetch', url: String(u).slice(0, 100) }); return Promise.reject(new TypeError('Failed to fetch')); }
+    if (isPaid(u) || (${Boolean(faked)} && isOr(u))) { qa.reached++; qa.blocked.push({ via: 'fetch', url: String(u).slice(0, 100) }); return Promise.reject(new TypeError('Failed to fetch')); }
     return nativeFetch(input, init);
   };
   const xo = XMLHttpRequest.prototype.open;
   XMLHttpRequest.prototype.open = function (m, u) {
-    if (isPaid(u)) { qa.reached++; qa.blocked.push({ via: 'xhr', url: String(u).slice(0, 100) }); throw new Error('blocked'); }
+    if (isPaid(u) || isOr(u)) { qa.reached++; qa.blocked.push({ via: 'xhr', url: String(u).slice(0, 100) }); throw new Error('blocked'); }
     return xo.apply(this, arguments);
   };
   if (navigator.sendBeacon) {
     const sb = navigator.sendBeacon.bind(navigator);
-    navigator.sendBeacon = (u, d) => { if (isPaid(u)) { qa.reached++; qa.blocked.push({ via: 'beacon', url: String(u).slice(0, 100) }); return false; } return sb(u, d); };
+    navigator.sendBeacon = (u, d) => { if (isPaid(u) || isOr(u)) { qa.reached++; qa.blocked.push({ via: 'beacon', url: String(u).slice(0, 100) }); return false; } return sb(u, d); };
   }
 })();`;
 
-// Outermost: counts every request the app makes to a paid route, whoever answers it.
+// Outermost: counts every request the app makes to a paid route or to openrouter.ai, whoever answers it.
 const COUNTER = `(() => {
   const PAID = ${JSON.stringify(PAID_PATHS)};
+  const isOr = ${isOpenRouter.toString()};
   const inner = window.fetch.bind(window);
   window.fetch = function (input, init) {
     try {
       const u = new URL(typeof input === 'string' ? input : input.url, location.href);
-      if (PAID.some((x) => u.pathname === x || u.pathname.startsWith(x + '/'))) {
+      const or = isOr(u.href);
+      if (or || PAID.some((x) => u.pathname === x || u.pathname.startsWith(x + '/'))) {
         window.__qa.seen++;
         let purpose = null;
         try { purpose = JSON.parse(init && init.body).purpose || null; } catch { /* not json */ }
-        window.__qa.seenLog.push({ path: u.pathname, method: String((init && init.method) || 'GET'), purpose });
+        window.__qa.seenLog.push({ path: or ? u.host + u.pathname : u.pathname, method: String((init && init.method) || 'GET'), purpose });
       }
     } catch { /* not a url */ }
     return inner(input, init);
@@ -136,7 +148,9 @@ const COUNTER = `(() => {
 
 /**
  * Launches one hidden browser and puts the guard in before any page script runs.
- * @param {object} [o] width, height, scale, path (URL path and query), fake (install the builders' fake), statusKey, delay, ready (wait for the ready marker).
+ * @param {object} [o] width, height, scale, path (URL path and query; with `fresh` or `demo` the test picture opens through
+ *   openFixture, which always waits for the ready marker), fake (install the builders' fake), statusKey (true: a made-up
+ *   browser key, only with fake), delay, ready (wait for the ready marker).
  * @returns {Promise<object>} the page object: { b, requests, tally(), sync(), goto(), close(), ... }
  */
 export async function openPage({ width = 1440, height = 900, scale = 1, path = '/?fresh=1&nointro=1', fake = true, statusKey = true, delay = 0, ready = true, name = 'page' } = {}) {
@@ -167,8 +181,8 @@ export async function openPage({ width = 1440, height = 900, scale = 1, path = '
     }
   });
   await b.send('Network.enable');
-  await b.send('Fetch.enable', { patterns: PAID_PATHS.map((p) => ({ urlPattern: '*' + p + '*' })) });
-  await b.send('Page.addScriptToEvaluateOnNewDocument', { source: SENTINEL });
+  await b.send('Fetch.enable', { patterns: [...PAID_PATHS.map((p) => ({ urlPattern: '*' + p + '*' })), { urlPattern: '*openrouter.ai*' }] });
+  await b.send('Page.addScriptToEvaluateOnNewDocument', { source: sentinel(fake) });
   if (fake) await installHooks(b, { statusKey, delay });
   await b.send('Page.addScriptToEvaluateOnNewDocument', { source: COUNTER });
 
@@ -202,7 +216,12 @@ export async function openPage({ width = 1440, height = 900, scale = 1, path = '
     await b.close();
     return t;
   };
-  await page.goto(path);
+  // The first picture: a path with `fresh` or `demo` opens through openFixture, which puts the 13-layer test picture
+  // into the saved session and then loads the path without those two parameters.
+  const url = path.startsWith('http') ? path : BASE + path;
+  const query = new URL(url).searchParams;
+  if (query.has('fresh') || query.has('demo')) await openFixture(b, url);
+  else await page.goto(path);
   return page;
 }
 

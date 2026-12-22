@@ -2930,6 +2930,520 @@ Not changed: `server.js` still serves the page on this computer.
    `NOT FOUND` count grows. Each new entry must be a text of the removed list in Part 4. J10 lists them, and the main
    session reads them.
 
+### 8.13 The results (J8 to J13)
+
+Time: 2026-12-22. Model: Sonnet 5.6 (this subagent, job J13). Written from J10's report (`build/reports/V01-J10.md`)
+and the main session's report of what came after it. This subagent read files and git, and ran no check, server or
+browser.
+
+**J8 and J9** (the code and the checks) were done on 22 Dec. Nothing is committed or pushed.
+
+**J10** ran on a 2-core Linux VPS without a GPU, under a CPU cap: 20 checks matched their expected line, and 6 did not.
+S6-run was not run (removed in V0.1). `review status` was not run either: the review files are per machine. No paid
+call (`logs/calls.jsonl` had 14 lines before and after).
+
+**The diagnoses found no product bug.** K1-key matched in J10, and is here for its restored assertion.
+
+| Check | Cause | Change | Now |
+|---|---|---|---|
+| `V01-ctrl-pan` | it clicked frame point 330,230, where only the locked Sky is (the plan's own point, 8.12 Part 2) | point moved to 1255,345 | 6 passed |
+| `V01-centre-reset` | the 15 s wait was too short here | 60 s | 13 passed |
+| `V01-tutorial` | no point failed. The copy's README already linked the tutorial, by J13's uncommitted edit (not by `c4c4a2c`, as J10's report says) | none | 14 passed |
+| `K1-key` | the static-host assertion "openrouter false" had been dropped | restored | 26 passed |
+| `S5-run` | timing, at points 8.2, 8.3, 10.9 and 12.6, then 4.12 and 21.10 | waits and held toasts; no assertion, expected value or tolerance changed | 374 passed, 0 failed, 4 not run |
+| `S1-assert` | the 120 s limit of `build/tools/shot.mjs` is too short on this machine | none in the tool | 27/27 pass with the limit raised in a scratch copy |
+| `S1-real` | slowness: the same five points fail on the code before V0.1 under the same cap | none | as in J10 |
+
+final S5-run: 374 passed, 0 failed, 4 not run (the removed recording points). 4.12 now waits for the glide to end
+before `settle()`. 21.10 keeps its read at its original place, and each "Added" toast is held (`pointerenter`) so that
+it cannot expire; 10.9 gets the same if it needs it. That full run came before this last form of 21.10: the rerun of
+sections 10 and 21 is not reported here.
+
+**J11 and J12.** `CODE-MAP.md` is brought to V0.1. Its checks 1 to 6 pass, with one difference from the plan: seven QA
+scripts that the plan listed (`QA-A-dbg1`, `keys`, `keys2`, `keys3`, `rot`, `rot2` and `smoke`) needed no edit, so 33
+existing check files were edited, not 40.
+
+**Screenshots.** On a desktop screen all is good. At phone width (390x844) the page is unusable, as before V0.1. The
+cards of the Samples dialog sit slightly inset (new in V0.1).
+
+**The tutorial review.** Two sentences that the plan dictated are worth a second look:
+- the key step does not name openrouter.ai or give the shared-address warning (the Key dialog does both);
+- the Centre sentence does not say that Stretch stays. Centre does not restore it, by design.
+
+**J13.** The README has the title `NB3 Studio V0.1` and the tutorial button. `HANDOFF-V0.1.md` is brought up to date.
+
+**Open.** A copy (`app/` only) is served for Ariel's final test before any push, and his approval is still open. The git
+end state he asked for is in the handoff, section 5; it waits for his "go".
+
+### 8.14 The samples come back: the approval and the plan (22 Dec 2026)
+
+Time: 2026-12-22. Model: Opus 5.6 (this subagent). It read files and git, ran the Kavana tool, and wrote this section
+and one intent line (through `review apply`). It ran no check, server or browser, and changed no code.
+
+The owner tested V0.1 and asked for the removed sample pictures back: "should have multiple test images", layered ones.
+This replaces decision 6 of round 3 for the samples and the first load. Every other V0.1 change stays.
+
+**The Kavana review.** Verdict: ready, no findings. One description waited, the Samples dialog; its intent line is
+written and its agent line (three columns) kept. `review status`: passed (the review files stay on the machine that ran it; git ignores them). `check`: 52 units, 0 errors, 0 warnings, 0
+waiting. `map` and `units` ran without an error.
+
+**The approval: approved,** with the plan below. Held against the code:
+
+1. The six earlier samples are files of commit `9400483`. They come back byte for byte, with their thumbnails.
+2. `main.js` takes the demo from `SAMPLES[0]`, so the Paper theatre is the first load as soon as it is first in the list.
+   The intro (`playIntro`), its start for Centre and Reset, and **Load the demo** need no edit: with 13 layers they open up.
+3. One real gap. `topbar.kav` (`opened`) says a sample gives its name in the list. A saved project brings its own name, so
+   `lighthouse-layers` would open as `Lighthouse bay`. One line in `openSample` closes it (job S1, step 6).
+4. The paper theatre has one copy, in `app/demo/`. The checks' fixture points there, and
+   `build/checks/fixtures/paper-theatre.svg` (the same bytes) goes. Two copies could drift apart.
+5. The checks that load the 13 layers through `fixture-lib.mjs` stay as they are: they are right with any first load.
+6. The note of `lighthouse-flat` is `1 layer, ready for Split` again, as the Kavana source has it.
+
+**Rules for every job.** Edit only the files the job owns. `git show <commit>:<path> > <path>` and plain `rm` are the only
+restores: no `git checkout`, `restore`, `reset`, `stash`, `add` or `commit`. Replace exactly the text quoted; if it is not
+there exactly once, stop and report. The code blocks below are indented by their list; in the file, the indentation of the
+place counts. No assertion is dropped or widened beyond what is written here. The index still
+holds V0.1's staged deletions and one staged rename; whoever commits later, on the owner's word, uses `git add -A`.
+
+S1 runs first. S2 and S3 may then run side by side, then S4, then S5.
+
+#### Job S1 (Haiku): the product
+
+Owns: `app/demo/`, `app/samples/`, `app/js/io/samples.js`, `app/js/ui/dialog-samples.js`, `app/css/app.css`,
+`app/js/main.js`, `app/tutorial.html`.
+
+1. From the repository root:
+   ```bash
+   mkdir -p app/demo app/samples/thumbs
+   for f in app/demo/paper-theatre.svg app/samples/lighthouse-layers.nb3.json app/samples/night-city.svg \
+     app/samples/under-the-sea.svg app/samples/desert-caravan.svg app/samples/thumbs/paper-theatre.webp \
+     app/samples/thumbs/lighthouse-layers.webp app/samples/thumbs/lighthouse-flat.webp app/samples/thumbs/night-city.webp \
+     app/samples/thumbs/under-the-sea.webp app/samples/thumbs/desert-caravan.webp app/js/ui/dialog-samples.js; do
+     git show "9400483:$f" > "$f"
+   done
+   ```
+   `lighthouse-flat.jpg` and `example-2.jpg` are in place and are not touched. `dialog-samples.js` differs from
+   `9400483` in one line only (the thumbnail), so the whole file is restored.
+2. `app/js/io/samples.js`: replace from the line `/** @type` to the `];` of the list with the lines below. `TYPES` and
+   `fetchSample` stay.
+   ```js
+   /** @type {{id: string, name: string, note: string, file: string, thumb: string}[]} */
+   export const SAMPLES = [
+     { id: 'paper-theatre', name: 'Paper theatre', note: '13 layers', file: './demo/paper-theatre.svg', thumb: './samples/thumbs/paper-theatre.webp' },
+     { id: 'lighthouse-layers', name: 'Lighthouse bay, split by Nano Banana 3', note: '4 layers, a real split', file: './samples/lighthouse-layers.nb3.json', thumb: './samples/thumbs/lighthouse-layers.webp' },
+     { id: 'lighthouse-flat', name: 'Lighthouse bay, one picture', note: '1 layer, ready for Split', file: './samples/lighthouse-flat.jpg', thumb: './samples/thumbs/lighthouse-flat.webp' },
+     { id: 'night-city', name: 'Night city', note: '11 layers', file: './samples/night-city.svg', thumb: './samples/thumbs/night-city.webp' },
+     { id: 'under-the-sea', name: 'Under the sea', note: '11 layers', file: './samples/under-the-sea.svg', thumb: './samples/thumbs/under-the-sea.webp' },
+     { id: 'desert-caravan', name: 'Desert caravan', note: '11 layers', file: './samples/desert-caravan.svg', thumb: './samples/thumbs/desert-caravan.webp' },
+     { id: 'example-2', name: 'Jazz poster with a saxophone', note: 'A saxophone, the Eiffel Tower and the title Paris Jazz 2026; one layer, ready for Split', file: './samples/example-2.jpg', thumb: './samples/example-2.jpg' },
+   ];
+   ```
+3. `app/css/app.css`, the samples block only (lines 425 to 436). Its comment and its `.samples` rule (four lines) become:
+   ```css
+   /* samples dialog (ui/dialog-samples.js, docs/SAMPLES.md); the thumbnail has a whole-pixel height so the sheet stays on whole pixels */
+   .samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+   ```
+4. In the same block, in `.samples .samples__thumb`: `height: 180px` becomes `height: 134px`, and `object-fit: contain`
+   becomes `object-fit: cover`. After the line `.samples__free { … }` add:
+   ```css
+   @media (max-width: 760px) { .samples { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+   @media (max-width: 520px) { .samples { grid-template-columns: minmax(0, 1fr); } }
+   ```
+   The block is then the one of `9400483`.
+
+   Step 4b, added after the approval: directly after the `(max-width: 520px)` line, one new line, comment included:
+   ```css
+   .samples .samples__card[data-sample="example-2"] .samples__thumb { object-fit: contain; } /* the upright poster, shown whole */
+   ```
+   The Jazz poster is upright (864 x 1152) and its card would show only its middle. The rule is approved: Kavana has it as an
+   agent line of the Samples dialog, written first with `kavana decide`. After it: `review status` passed, `review request`
+   lists nothing changed or waiting, `check` 0 errors. The lines of `app.css` after this one move down by one.
+5. `app/js/main.js`, line 18, the comment only:
+   `// the demo is the first example of the samples (shell.kav, SessionKeeper)` becomes
+   `// the demo is the Paper theatre, the first of the samples (shell.kav, SessionKeeper)`.
+6. `app/js/main.js`, in `openSample`, two lines become two lines, so nothing below moves:
+   ```js
+         const file = await fetchSample(id);
+         const doc = await docFromFiles([file]);
+   ```
+   becomes
+   ```js
+         const doc = await docFromFiles([await fetchSample(id)]);
+         doc.name = SAMPLES.find((s) => s.id === id).name; // as in the list: a saved project brings a name of its own
+   ```
+7. `app/tutorial.html`, two texts:
+   - `The first visit shows a flat Nano Banana 3 picture, and later visits bring back what this browser kept.` becomes
+     `The first visit shows the Paper theatre demo, and later visits bring back what this browser kept.`
+   - `It opens as a new project with one layer, ready for Split.` becomes
+     `It opens as a new project, and a one-layer picture is ready for Split.`
+
+Proof, from the root. Expected: `same` only, then one added line (`> .samples .samples__card[data-sample="example-2"] …`) and the last
+line of the range pushed out (`< …`), then `52` files and 0 failures.
+```bash
+for f in $(git ls-tree -r --name-only 9400483 app/demo app/samples) app/js/ui/dialog-samples.js; do
+  git show "9400483:$f" | cmp -s - "$f" && echo same || echo "DIFFERENT $f"; done | sort -u
+diff <(git show 9400483:app/css/app.css | sed -n 420,440p) <(sed -n 420,440p app/css/app.css)
+node build/tools/syntax-check.mjs
+```
+
+#### Job S2 (Haiku): the fixture, S5, K2 and the harness
+
+Owns: `build/checks/fixture-lib.mjs`, `build/checks/fixtures/`, `build/checks/S4-gen.mjs`, `build/checks/P1-import.mjs`,
+`build/checks/QA-A-files.mjs`, `build/checks/QA-A-nosrv.mjs`, `build/checks/K2-subpath.mjs`, `build/checks/S5-lib.mjs`,
+`build/checks/S5-run.mjs`, `app/dev/demo-sheet.html`, `app/dev/ui-test.js`.
+
+1. `cmp app/demo/paper-theatre.svg build/checks/fixtures/paper-theatre.svg && rm -r build/checks/fixtures`. If `cmp`
+   finds a difference, stop.
+2. `fixture-lib.mjs`: `new URL('./fixtures/paper-theatre.svg', import.meta.url)` becomes
+   `new URL('../../app/demo/paper-theatre.svg', import.meta.url)`. The first two comment lines become:
+   ```js
+   // fixture-lib.mjs — the paper theatre of the checks: the 13-layer picture they work on, whatever the first load is. It is
+   // the product's own demo file, app/demo/paper-theatre.svg. It imports no product code: the pages do that themselves.
+   ```
+3. `S4-gen.mjs`: `join(HERE, 'fixtures', 'paper-theatre.svg')` becomes
+   `join(HERE, '..', '..', 'app', 'demo', 'paper-theatre.svg')`. In its first comment line, and in the comments of
+   `P1-import.mjs`, `QA-A-files.mjs` and `demo-sheet.html`, `build/checks/fixtures/paper-theatre.svg` becomes
+   `app/demo/paper-theatre.svg`. Comments only; nothing else in those files changes. `S4-gen.mjs` is not run.
+4. `app/dev/ui-test.js`, the stub list (two entries, as the 347 points of S2-behaviour expect):
+   ```js
+       { id: 'paper-theatre', name: 'Paper theatre', note: '13 layers', file: '../demo/paper-theatre.svg', thumb: '../samples/thumbs/paper-theatre.webp' },
+       { id: 'lighthouse-layers', name: 'Lighthouse bay, split by Nano Banana 3', note: '4 layers', file: '../samples/lighthouse-layers.nb3.json', thumb: '../samples/thumbs/lighthouse-layers.webp' },
+   ```
+5. `S5-lib.mjs`: `/\/samples\/lighthouse-flat\.jpg$/` becomes `/\/demo\/paper-theatre\.svg$/` (the demo that `#nodemo` hides).
+6. `K2-subpath.mjs`:
+   - after `const REPO = …` (or beside the other constants at the top) add
+     `const EXPECT = { 'paper-theatre': 13, 'lighthouse-layers': 4, 'lighthouse-flat': 1, 'night-city': 11, 'under-the-sea': 11, 'desert-caravan': 11, 'example-2': 1 };`
+   - in the line `const entries = …`, `file: s.file }` becomes `file: s.file, thumb: s.thumb }`;
+   - before the point of the cards add
+     `check('the list holds the seven samples, in order', JSON.stringify(entries.map((s) => s.id)) === JSON.stringify(Object.keys(EXPECT)), entries.map((s) => s.id));`
+   - in the point of the cards, `a picture of its file` becomes `its thumbnail`, and `s.file.replace(` becomes `s.thumb.replace(`;
+   - in the loop, the comment line about `"fresh"` becomes
+     `// "fresh": another picture took the table, so a failed open cannot pass on the count of the one before it.`;
+     the check becomes
+     ``check(`sample ${s.id} opens with ${EXPECT[s.id]} layer(s) under the sub-path`, got.fresh && got.layers === EXPECT[s.id], got);``
+7. `QA-A-nosrv.mjs`: in V1, `boot.doc === 1` becomes `boot.doc === 13`. In the header, `(the first sample, one layer)`
+   becomes `(the first sample, 13 layers)`.
+8. `S5-run.mjs`. Section 1 tests the first load again, and what V0.1 tested on an opened file is on it. Replace the
+   whole of `async function s1() { … }` with:
+   ```js
+   async function s1() {
+     await navigate(base + '/?fresh=1');
+     const t0 = Date.now();
+     const series = await sampleOpening(t0, (s) => s.ready);
+     const last = series[series.length - 1];
+     check('1.1 the page reached ready', Boolean(last && last.ready), J(last), 'ready: true (' + (Date.now() - t0) + ' ms)');
+     await b.waitFor('!window.__nb3.stage.rig.busy', 60000); // ready comes after 6 s at most: a slow machine is still opening up
+     await settle();
+     const st = await state();
+     const d = await dbg();
+     check('1.2 the demo is open', st.n === 13 && st.name === 'Paper theatre', st.n + ' layers, "' + st.name + '"', '13 layers, "Paper theatre"');
+     const source = await NB('store.state.doc.meta.source');
+     check('1.2b the picture on the table is the demo', source === 'demo', String(source), 'source demo');
+     const want = openStretchRef(13);
+   ```
+   and then, unchanged from `9400483`, everything from its point 1.3 to the end of its `s1`. To print it:
+   ```bash
+   git show 9400483:build/checks/S5-run.mjs | sed -n '/^async function s1()/,/^}/p' | sed -n "/check('1.3 /,\$p"
+   ```
+   `sampleOpening` stays as it is. The shot `01b-open-up` goes, because `01-first-screen` shows the same thing again.
+9. `S5-run.mjs`, back to the assertions of `9400483`. Each line is copied from
+   `git show 9400483:build/checks/S5-run.mjs`, found by its number:
+   - 11.7: the whole `check('11.7 …')` line. Just before it, above `const stD`, `await settle();` becomes
+     `await b.waitFor('!window.__nb3.stage.rig.busy', 60000);` and `await settle();` on two lines.
+   - 14.10: the two lines `const untouched = …` and `const demo = …` become the line `const birds = …`, and the
+     `check('14.10 …')` line is copied.
+   - 14.11a: replaced by the `check('14.11 …')` line, with `14.11 ` written `14.11a `. It reads the same `rm`. 14.11b
+     stays. The comment above becomes
+     `// ---- reduced motion: the first load, and then an opened file, appear opened up at once (no tween)`.
+   - 18.2: the whole line (at least 4 cards).
+   - 18.3: the click on `[data-sample="lighthouse-flat"]` in section 18 becomes `[data-sample="paper-theatre"]`; the
+     lines `const n1 = …` and `check('18.3 …')` become the `const n13 = …` and `check('18.3 …')` lines.
+   - Section 19: `openSample('example-2')` and `[data-sample="example-2"]` become `lighthouse-layers`, whose card is in
+     the first row, so the click of 19.3 lands on it. The assertion of 19.3 stays V0.1's: one card per listed sample.
+   - The title of section 1 in the list `sections` becomes `'Fresh start (?fresh=1)'`.
+
+Proof: `node --check` on each `.mjs` file it owns; `grep -rn "checks/fixtures\|'fixtures'\|\./fixtures" build/checks/*.mjs app/dev | grep -v V01-samples`
+(job S3 edits that one) and `grep -n "Lighthouse bay, one picture" build/checks/S5-run.mjs` print nothing.
+
+#### Job S3 (Haiku): the V01 checks, SA and the QA-B2 records
+
+Owns: `build/checks/V01-samples.mjs`, `V01-centre-reset.mjs`, `V01-tutorial.mjs`, `V01-browser-only.mjs`,
+`SA-samples.mjs`, `QA-B2-1-story.mjs`, `QA-B2-2-motion.mjs`, `QA-B2-3-hebrew.mjs`, `QA-B2-4-white.mjs` and
+`QA-B2-6-reference.mjs`, all in `build/checks/`.
+
+1. The five QA-B2 records. V0.1 changed them only because the first load had become flat, so they go back:
+   ```bash
+   for f in 1-story 2-motion 3-hebrew 4-white 6-reference; do
+     git show "9400483:build/checks/QA-B2-$f.mjs" > "build/checks/QA-B2-$f.mjs"; done
+   ```
+   Then in `QA-B2-1-story.mjs`: the line `const SAMPLES = [ … ];` becomes
+   `const SAMPLES = await ev('window.__nb3.actions.listSamples().map((s) => s.id)');`, and `after opening six pictures`
+   becomes `after opening seven pictures`.
+2. `V01-tutorial.mjs`: the texts of steps 1 and 3 in `STEPS` become the two new texts of job S1, step 7 (step 3 whole:
+   `Open ▾, then Samples…, then a card. It opens as a new project, and a one-layer picture is ready for Split.`).
+3. `V01-browser-only.mjs`: before `await b.clickOn('[data-sample="example-2"]');` add
+   `await b.eval(`document.querySelector('[data-sample="example-2"]').scrollIntoView({ block: 'nearest' })`);`
+   The card is now in the third row.
+4. `V01-centre-reset.mjs`:
+   - `const FIRST_SAMPLE = 'actions.listSamples()[0].id';` becomes
+     `const ONE_LAYER_SAMPLE = J('lighthouse-flat'); // points 6 and 12 need a one-layer opening`, and the two uses of
+     `FIRST_SAMPLE` follow.
+   - `NAMES` gains a 14th entry: `'the first load opens up by itself, and Reset goes back to where it came to rest',`
+   - at the end of `startPoints`, after point 13:
+     ```js
+       await point(14, async () => {
+         await navigateFresh(b, BASE + '/?fresh=1');
+         const opened = await idle();
+         const start = await table();
+         const first = start.layers[1];
+         await move(first.id, 'x', 40);
+         await changeView();
+         const before = await table();
+         await press(RESET);
+         const settled = await idle();
+         const after = await table();
+         const back = byId(after, first.id);
+         const ok = opened && start.layers.length === 13 && sameView(start.view, OPENED) && changedFrom(before.view, OPENED)
+           && !sameT(byId(before, first.id).t, first.t) && settled && sameView(after.view, OPENED) && sameT(back.t, first.t);
+         return { ok, got: { opened, layers: start.layers.length, start: start.view, before: before.view, settled, after: after.view, layer: [first.t, back.t] } };
+       });
+     ```
+   In V0.1 no first load ever opened up, so this path of `playIntro` was never checked.
+5. `SA-samples.mjs`. Start from the current file:
+   - The header sentence about `1 layer`, the `thumb` field and the NOT RUN placement becomes: `builds a document with the
+     expected layer count and frame, every layer has a picture, and the entry has its thumbnail. The real split is
+     flattened in the page and compared with 01-generate.jpg.`
+   - `EXPECT` becomes, in this order:
+     ```js
+     const EXPECT = {
+       'paper-theatre': { layers: 13, w: 1600, h: 1000 },
+       'lighthouse-layers': { layers: 4, w: 1152, h: 864 },
+       'lighthouse-flat': { layers: 1, w: 1152, h: 864 },
+       'night-city': { layers: 11, w: 1600, h: 1000 },
+       'under-the-sea': { layers: 11, w: 1600, h: 1000 },
+       'desert-caravan': { layers: 11, w: 1600, h: 1000 },
+       'example-2': { layers: 1, w: 864, h: 1152, ownThumb: true }, // its card shows the picture itself
+     };
+     ```
+   - In `PAGE`: the lines `const res = …` and `const bmp = …` become
+     `const thumb = await fetch(s.thumb || '/nope');` and `const thumbBytes = thumb.ok ? (await thumb.blob()).size : 0;`;
+     the line `own: … thumbField: …` becomes `thumbBytes, thumbIsFile: s.thumb === s.file,`.
+   - The first check goes back to `r.ids[0] === 'paper-theatre'`, named `'SAMPLES lists the seven ids, the demo first'`.
+   - The lines `const sized = …` and the check after it become
+     ``check(s.layers.length === e.layers && s.frame.w === e.w && s.frame.h === e.h, `${id}: ${e.layers} layer(s) at ${e.w}x${e.h}`, `${s.layers.length} layers, ${s.frame.w}x${s.frame.h}`);``
+   - The `thumbField` check becomes
+     ``check(e.ownThumb ? s.thumbIsFile && s.thumbBytes === s.bytes : !s.thumbIsFile && s.thumbBytes > 1000 && s.thumbBytes < 60000, `${id}: thumbnail present (${s.thumbBytes} bytes)`);``
+   - The placement: `if (p) {` and its `} else { … }` go, and the three points always run, as in `9400483`. The helper
+     `skip`, the counter `notRun` and `, ${notRun} not run` in the last line go with them.
+   - The check of a failed open (`store.state.doc !== before`) stays; its comment ends at `took the table`.
+6. `V01-samples.mjs`:
+   - The first two comment lines say: `the seven samples: each opens with its own layers and its name in the list, the first
+     visit opens the first of them, the Paper theatre, and the six earlier ones are the files they were.`
+   - `SLOT1`, `FIELDS` and `GONE` become:
+     ```js
+     const BEFORE = '9400483'; // the commit before V0.1's code; the six earlier samples are its files
+     const FIELDS = ['file', 'id', 'name', 'note', 'thumb'];
+     const EXPECT = {
+       'paper-theatre': { layers: 13, w: 1600, h: 1000 },
+       'lighthouse-layers': { layers: 4, w: 1152, h: 864 },
+       'lighthouse-flat': { layers: 1, w: 1152, h: 864 },
+       'night-city': { layers: 11, w: 1600, h: 1000 },
+       'under-the-sea': { layers: 11, w: 1600, h: 1000 },
+       'desert-caravan': { layers: 11, w: 1600, h: 1000 },
+       'example-2': { layers: 1, w: 864, h: 1152 },
+     };
+     const appPath = (address) => path.join(APP, address.replace(/^\.\//, ''));
+     /** What a file is, by its content: 'jpg', 'webp', 'svg', 'json' (a saved project) or null. */
+     function kindOf(bytes) {
+       if (bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return 'jpg';
+       if (bytes.toString('latin1', 0, 4) === 'RIFF' && bytes.toString('latin1', 8, 12) === 'WEBP') return 'webp';
+       const text = bytes.toString('utf8');
+       if (/<svg[\s>]/.test(text)) return 'svg';
+       try { return JSON.parse(text).app === 'nb3-studio' ? 'json' : null; } catch { return null; }
+     }
+     ```
+   - In `kavanaSamples`, the line `if (entry.file) …` becomes
+     `for (const k of ['file', 'thumb']) if (entry[k]) entry[k] = entry[k].replace(/^app\//, './');`
+   - The step `first load`:
+     ```js
+       // 9: the first load, once its open-up is over
+       await step('first load', async () => {
+         await b.goto(ORIGIN + '/?fresh=1', { waitFor: ready, timeout: 30000 });
+         await b.waitFor('!window.__nb3.stage.rig.busy && !window.__nb3.stage._tween', 60000);
+         facts.first = await E('(() => { const { store, stage } = window.__nb3; const d = store.state.doc; return { layers: d.layers.length, name: d.name, source: d.meta.source, stretch: store.state.view.stretch, rot: stage.debugState().rot }; })()');
+       });
+     ```
+   - The step `the key` starts with `await E(`window.__nb3.actions.openSample('lighthouse-flat')`);`: Split is the primary
+     button only for a one-layer picture, and the first load has 13.
+   - The step `open`: the lines `const entry = …` and `const bitmap = …` go, and so does `picture: …,` in the result.
+   - The step `the dialog`: each card's result also gets `x: Math.round(c.getBoundingClientRect().x),`.
+   - Point 2: `'the list is the seven samples in order, the Paper theatre first'`, for
+     `j(entries.map((s) => s.id)) === j(Object.keys(EXPECT))`, got `entries.map((s) => s.id)`. The same name goes in its
+     NOT RUN line.
+   - Point 3, one line for each sample:
+     ```js
+     for (const s of list) {
+       filePoint(3, `${s.id}: its file and its thumbnail are there, each of the kind its name says`, () => {
+         const kind = (address) => kindOf(fs.readFileSync(appPath(address)));
+         const says = (address) => address.split('.').pop();
+         return [kind(s.file) === says(s.file) && kind(s.thumb) === says(s.thumb), { file: [s.file, kind(s.file)], thumb: [s.thumb, kind(s.thumb)] }];
+       });
+     }
+     ```
+   - Point 4, one line for each sample:
+     ```js
+     for (const s of list) {
+       const e = EXPECT[s.id] || {};
+       const name = `${s.id}: opens as a new project with ${e.layers} layer(s) at ${e.w}x${e.h}, named "${s.name}"`;
+       const o = facts.opened[s.id];
+       if (!o) point(4, name, 'NOT RUN', why);
+       else point(4, name, o.fresh && o.layers === e.layers && o.frame.w === e.w && o.frame.h === e.h && o.name === s.name && (e.layers > 1 || o.layer === s.name), o);
+     }
+     ```
+   - Point 5: `its own picture` becomes `its thumbnail`, and `String(c.src).endsWith(entries[i].file)` becomes
+     `c.src === entries[i].thumb`.
+   - Point 6: `'the paper theatre has one copy, app/demo/paper-theatre.svg'`, which passes when that file exists and
+     `build/checks/fixtures` does not.
+   - Point 8, in place of the one for `lighthouse-flat.jpg`:
+     ```js
+     filePoint(8, `the files of the six earlier samples are the ones of ${BEFORE} (sha256)`, () => {
+       const git = (...args) => execFileSync('git', args, { cwd: ROOT, windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+       const files = git('ls-tree', '-r', '--name-only', BEFORE, 'app/demo', 'app/samples').toString().split('\n').filter(Boolean);
+       // a text file may have CRLF line ends in a Windows checkout
+       const sha = (f, bytes) => createHash('sha256').update(/\.(svg|json)$/.test(f) ? bytes.toString('utf8').replace(/\r\n/g, '\n') : bytes).digest('hex');
+       const wrong = files.filter((f) => !fs.existsSync(path.join(ROOT, f)) || sha(f, fs.readFileSync(path.join(ROOT, f))) !== sha(f, git('show', `${BEFORE}:${f}`)));
+       return [files.length === 12 && wrong.length === 0, { files: files.length, wrong }];
+     });
+     ```
+   - Point 9: `'the first load is the Paper theatre, 13 layers, opened up by itself to three-quarter'`; it passes when
+     `f.layers === 13 && f.name === 'Paper theatre' && f.source === 'demo' && Math.abs(f.stretch - 0.27016) < 0.002 &&
+     Math.abs(f.rot.x + 14) < 0.05 && Math.abs(f.rot.y + 38) < 0.05 && Math.abs(f.rot.z) < 0.05`, got `f`.
+   - Point 10's name starts `on a one-layer picture, with a key saved, …`. Points 1, 7, 11 and 12 stay.
+   - A new point 14, `'every thumbnail fills its frame, and the upright Jazz poster is shown whole'`: each card's result also
+     gets `fit: img && getComputedStyle(img).objectFit,`, and the point passes when
+     `facts.cards.length === entries.length && facts.cards.every((c) => c.fit === (c.id === 'example-2' ? 'contain' : 'cover'))`,
+     got `facts.cards.map((c) => [c.id, c.fit])`; NOT RUN with `why` when there are no cards.
+   - A new point 13, `'at 1440 px the cards stand in three columns'`: `new Set(facts.cards.map((c) => c.x)).size === 3`, or
+     NOT RUN with `why` when there are no cards.
+
+Proof: `node --check` on each file it owns.
+
+#### Job S4 (Haiku): the documents
+
+Owns: `docs/SAMPLES.md`, `HANDOFF-V0.1.md`, `kavana/CODE-MAP.md`, `kavana/README.md`. It starts when S1 is done. The root
+`README.md` names no sample and no first picture, so it does not change. `docs/CONTRACT.md` 212, `docs/PLAN.md` 53 and
+`docs/DEMO-ART.md` are right again as they stand. `kavana-ide-nb3.html` is a dated snapshot and stays.
+
+1. `docs/SAMPLES.md` becomes:
+   ```markdown
+   # SAMPLES — pictures to play with, free (22 Dec 2026)
+
+   A sample is a file the studio opens like a dropped file: a layered SVG, a saved project or a flat picture. Opening one
+   makes no model call. V0.1 first cut the list to two flat pictures; after his test the owner asked for the others back
+   ("should have multiple test images"), so there are seven.
+
+   ## 1. What ships
+
+   | id | name | note | file | where it came from |
+   |---|---|---|---|---|
+   | `paper-theatre` | Paper theatre | 13 layers | `app/demo/paper-theatre.svg` | drawn for the studio (`docs/DEMO-ART.md`) |
+   | `lighthouse-layers` | Lighthouse bay, split by Nano Banana 3 | 4 layers, a real split | `app/samples/lighthouse-layers.nb3.json` | the real answers of the paid test of 14 Dec |
+   | `lighthouse-flat` | Lighthouse bay, one picture | 1 layer, ready for Split | `app/samples/lighthouse-flat.jpg` | the same picture before the split |
+   | `night-city` | Night city | 11 layers | `app/samples/night-city.svg` | drawn by `build/tools/make-samples.mjs` |
+   | `under-the-sea` | Under the sea | 11 layers | `app/samples/under-the-sea.svg` | the same script |
+   | `desert-caravan` | Desert caravan | 11 layers | `app/samples/desert-caravan.svg` | the same script |
+   | `example-2` | Jazz poster with a saxophone | A saxophone, the Eiffel Tower and the title Paris Jazz 2026; one layer, ready for Split | `app/samples/example-2.jpg` | copied from `_v1/sample/presets/poster.png`, bytes unchanged |
+
+   The first entry is the demo: the first visit opens it, and its layers then fan apart. The checks use the same file.
+
+   ## 2. The list and the code
+
+   The list lives in `app/js/io/samples.js` (`SAMPLES`) and in `kavana/src/studio-sample.kav` (`var samples`), and the two
+   stay the same. The script names a file `./samples/…` and the Kavana source names it `app/samples/…`.
+
+   - `SAMPLES`: `{ id, name, note, file, thumb }` for each sample.
+   - `fetchSample(id)`: the sample as a `File` named after its entry. It rejects with `That sample could not be loaded.`
+   - `app/js/ui/dialog-samples.js`: the Samples dialog, three columns of cards, each with its thumbnail, name and note.
+   - `actions.showSamples()` opens the dialog, `actions.listSamples()` gives the list and `actions.openSample(id)` opens
+     one as a new project under its name in the list. While a job runs, `openSample` only says
+     `Wait for the running job to finish.`
+
+   ## 3. Rules
+
+   - Each sample has a thumbnail, `app/samples/thumbs/<id>.webp`. The Jazz poster's card shows the picture itself.
+   - All of `app/samples/` together stays under 4 MB.
+   - A picture is copied, never re-encoded.
+   - A new Nano Banana 3 picture is a paid call and needs Ariel's word.
+   ```
+2. `HANDOFF-V0.1.md`:
+   - Section 0, a new bullet after **The run**: `- **After Ariel's test (22 Dec):** the five removed samples and the paper-theatre first load are back, beside the Jazz poster (log 8.14).`
+   - Section 1: `The studio ships two Nano Banana 3 pictures to start from.` becomes
+     `The studio ships seven samples to start from, five of them layered.`
+   - Section 2, a new first bullet of the dated list:
+     `- **22 Dec 2026, after testing V0.1:** "should have multiple test images". The removed samples come back (log 8.14).`
+   - Section 3: item 3 becomes `3. **The note of the flat lighthouse:** "1 layer, ready for Split", as it was before V0.1.`
+     In item 4, `**Examples:** two pictures.` becomes `**Nano Banana 3 pictures among the samples:** the lighthouse bay (flat, and split into layers) and the Jazz poster.`,
+     and `Slot 1 is` becomes `The flat one is`. Item 8 becomes `8. **The samples in S5-run** are the ones it used before V0.1 (log 8.14).`
+     Item 11 becomes `11. **The paper theatre** is the demo again, in app/demo/. The checks' fixture is that same file.`
+   - Section 4, a new row after `The run (J10)`: `| The samples restored (log 8.14) | See that section for the result. | app/demo/, app/samples/ |`
+   - Section 7, item 6 becomes the text of item 6 in **For the owner's test** below. In **Removed**, the two lines about
+     the samples and the paper-theatre first load go.
+   - Section 8, question 19 becomes `19. **Samples dialog:** closed. The three-column grid from before V0.1 is back.`
+   - Section 10: the `app/samples/` line becomes `- app/demo/, app/samples/: the seven samples and their thumbnails (docs/SAMPLES.md).`
+3. `kavana/README.md`: `the six samples` becomes `the seven samples`.
+4. `kavana/CODE-MAP.md`:
+   - line 19: after `app/samples/` in backticks add `app/demo/` in backticks;
+   - row 36: `app/js/io/samples.js:23-37` becomes `app/js/io/samples.js:21-35`; the evidence becomes
+     app/js/ui/dialog-samples.js:15-15 with the quote `src: s.thumb`;
+   - row 39: `app/js/io/samples.js:4-14` becomes `app/js/io/samples.js:4-12`; the evidence becomes
+     app/js/io/samples.js:5-5 with the quote `note: '13 layers'`;
+   - row 36 also: `app/css/app.css:425-436` becomes `app/css/app.css:425-437`; row 37: `app/css/app.css:451-451` becomes
+     `app/css/app.css:452-452` (S1, step 4b, adds one line);
+   - rows 7, 8, 38 and C1 hold, because S1 moves no line of `main.js`.
+
+Proof: checks 1 to 5 of step 5 print nothing.
+
+#### Job S5 (Haiku): the run
+
+As J10 ran (8.12 Part 3, with the changes its report lists): a keyless copy with `.git`, one check at a time, hidden, no
+paid call. The commit `9400483` must be in the copy. The step-14 static server serves SA-samples and P1-import, and is
+stopped before the `V01-*` checks. Every check runs; one that fails is reported, not fixed. `logs/calls.jsonl` has 14
+lines before and after. The report is `build/reports/V01-S5.md`.
+
+| Check | Expected |
+|---|---|
+| `kavana check`, `units` | 52 units, 0 errors, 0 waiting |
+| `build/tools/syntax-check.mjs` | `files checked: 52, failures: 0` |
+| `SA-samples.mjs` | `RESULT: 42 passed, 0 failed` |
+| `P1-import.mjs` | `13 passed, 0 failed` |
+| `S2-behaviour.mjs` | `all 347 checks passed` |
+| `S2-classes.mjs` | exit 0; `required files missing: none` |
+| `S6-app.mjs` | `FAILURES: 0` |
+| `S5-sizes.mjs` | `107 passed, 0 failed, 2 not run` |
+| `K1-key.mjs` | `26 passed, 0 failed` |
+| `K2-subpath.mjs` | `21 passed, 0 failed` |
+| `S5-run.mjs` (background) | `374 passed, 0 failed, 4 not run` |
+| `V01-samples.mjs` | `26 passed, 0 failed` |
+| `V01-centre-reset.mjs` | `14 passed, 0 failed` |
+| `V01-tutorial.mjs` | `14 passed, 0 failed` |
+| `V01-browser-only.mjs` | `32 passed, 0 failed` |
+| `V01-no-video.mjs` | `5 passed, 0 failed` |
+
+The counts follow from this plan: SA is 1 + 7 × 3 + 1 + 3 + 1 + 14 + 1; K2 is 15 + 5 samples + 1; V01-samples is 12 + 7 × 2.
+A count that differs is explained, never accepted as it is. `S1-*`, `F0`, `H1` and `S3` test code this round does not touch.
+The QA scripts record and are not run, as in J10.
+
+After the run the main session looks at screenshots of the first load, of the Samples dialog and of each opened sample,
+and then serves the final page for the owner's test. Nothing is pushed before it.
+
+#### For the owner's test (item 6 of the test list)
+
+6. **Open ▾ → Samples…** shows seven cards in three columns: `Paper theatre` (13 layers), `Lighthouse bay, split by Nano
+   Banana 3` (4 layers), `Lighthouse bay, one picture` (1 layer), `Night city`, `Under the sea` and `Desert caravan` (11
+   layers each) and `Jazz poster with a saxophone` (one layer). A layered one opens flat and then fans apart. A one-layer
+   one stays flat, ready for Split. Each is named as on its card. The first visit shows the Paper theatre, which opens up
+   by itself. A browser that already has saved work shows that work instead: use a private window to see the first visit.
+
 ## Not done in this job, and why
 
 - No Kavana command and no check was run: a Haiku agent runs them (`CLAUDE.md`).

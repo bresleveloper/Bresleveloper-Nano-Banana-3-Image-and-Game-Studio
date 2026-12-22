@@ -5,8 +5,6 @@ import { openMenu, isPopoverOpen, closePopover } from './menus.js';
 import { isIdentity } from '../model.js';
 
 const NO_KEY = 'Add your OpenRouter key first: the Key button in the top bar.';
-const NO_FFMPEG = 'ffmpeg was not found on this PC, so video is off.';
-const NO_VIDEO_WEB = 'Video needs the studio running on your computer (node server.js).'; // no-server mode: a web page cannot record video
 
 /**
  * Builds the top bar into its container and keeps it in step with the store.
@@ -154,7 +152,6 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
       closePopover('toggle');
       return;
     }
-    const ffmpeg = store.state.caps.ffmpeg;
     openMenu({
       anchor: btnExport,
       placement: 'bottom-end',
@@ -166,8 +163,6 @@ export function mountTopbar({ root, ctx, dialogs, toast }) {
         { separator: true },
         { label: 'Layered SVG', onSelect: () => actions.exportSvg() },
         { label: 'Project file', shortcut: 'Ctrl+S', onSelect: () => actions.exportProject() },
-        { separator: true },
-        { label: 'Video of a move…', disabled: !ffmpeg, tip: ffmpeg ? undefined : (store.state.caps.direct ? NO_VIDEO_WEB : NO_FFMPEG), onSelect: () => actions.showVideo() },
       ],
     });
   });

@@ -1,9 +1,11 @@
-// K1-key.mjs — the OpenRouter key in the page, server mode and no-server mode (docs/KEY.md sections 2 to 4).
+// K1-key.mjs — the OpenRouter key in the page (docs/KEY.md sections 2 to 4). The page is browser only (V0.1, decision 5):
+// served by server.js or by a static host, it talks to openrouter.ai itself and never calls the studio server.
 //   node build/checks/K1-key.mjs        (take the lock first: node build/tools/lock.mjs take KEY-S)
-// Starts, hidden: a fake OpenRouter on 127.0.0.1 (inside this script), the real server.js on port 4582 (NB3_OPENROUTER_BASE
-// = the fake, NB3_LOG_FILE = a temp file), build/tools/static.mjs on port 4583, and one hidden Chrome (build/tools/cdp.mjs).
-// Nothing reaches openrouter.ai: in no-server mode every https://openrouter.ai/* request is caught with CDP Fetch and
-// answered or failed by this script. No paid call, logs/calls.jsonl is not touched. Prints "RESULT: n passed, m failed".
+// Starts, hidden: a fake OpenRouter on 127.0.0.1 (inside this script, behind server.js: it must see nothing), the real
+// server.js on port 4582 (NB3_OPENROUTER_BASE = the fake, NB3_LOG_FILE = a temp file), build/tools/static.mjs on port 4583,
+// and one hidden Chrome (build/tools/cdp.mjs). Nothing reaches openrouter.ai: from before the first page every
+// https://openrouter.ai/* request is caught with CDP Fetch and answered, held or failed by this script. No paid call,
+// logs/calls.jsonl is not touched. Prints "RESULT: n passed, m failed".
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -18,8 +20,7 @@ const STATIC_PORT = 4583;
 const KEY = 'sk-or-v1-K1KEY0123456789abcdef0123456789';
 const OTHER_KEY = 'sk-or-v1-OTHERKEY123456789abcdef0123456';
 const NO_KEY = 'No OpenRouter key. Add yours with the Key button in the top bar.';
-const UNREACHABLE = 'The browser could not reach openrouter.ai. Check your connection. If it keeps failing, OpenRouter may not accept calls from a web page: run the studio on your computer with node server.js.';
-const NO_SVG = 'Layered SVG straight from Google needs the studio server.';
+const UNREACHABLE = 'The browser could not reach openrouter.ai. Check your connection.';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CALL_LOG = path.join(ROOT, 'logs', 'calls.jsonl');
 const logLinesBefore = fs.existsSync(CALL_LOG) ? fs.readFileSync(CALL_LOG, 'utf8').split('\n').filter(Boolean).length : 0;
@@ -34,20 +35,16 @@ function check(name, ok, got) {
 }
 const j = (v) => JSON.stringify(v);
 
-// ---- the fake OpenRouter (server mode: the real server.js talks to it) ----
+// ---- the fake OpenRouter behind server.js: the page no longer calls the server, so nothing may arrive here ----
 const seen = [];
-let slowMs = 0;
 const fake = http.createServer((rq, rs) => {
   const chunks = [];
   rq.on('data', (c) => chunks.push(c));
   rq.on('end', () => {
     seen.push({ method: rq.method, url: rq.url, auth: rq.headers.authorization, body: Buffer.concat(chunks).toString('utf8') });
-    const reply = () => {
-      rs.writeHead(200, { 'Content-Type': 'application/json' });
-      if (rq.url === '/key') rs.end(j({ data: { label: 'k1 test key', limit: 5, limit_remaining: 4.25, usage: 0.75, is_free_tier: false } }));
-      else rs.end(j({ data: [{ b64_json: 'QUJD', media_type: 'image/png' }], usage: { cost: 0.04 } }));
-    };
-    if (slowMs) setTimeout(reply, slowMs); else reply();
+    rs.writeHead(200, { 'Content-Type': 'application/json' });
+    if (rq.url === '/key') rs.end(j({ data: { label: 'k1 test key', limit: 5, limit_remaining: 4.25, usage: 0.75, is_free_tier: false } }));
+    else rs.end(j({ data: [{ b64_json: 'QUJD', media_type: 'image/png' }], usage: { cost: 0.04 } }));
   });
 });
 await new Promise((r) => fake.listen(0, '127.0.0.1', r));
@@ -74,90 +71,33 @@ try {
   browser = await launch({ width: 1280, height: 800 });
   const b = browser;
   const ev = (code) => b.eval(code);
-  // runs an async body in the page with the api and key modules of THIS page load (fresh instances, mode unknown)
+  // runs an async body in the page with the api and key modules of THIS page load (fresh api instance)
   const load = async (url) => {
     await b.goto(url, { timeout: 30000 });
     await ev(`localStorage.clear(); (async () => { window.__api = await import('./js/nb3/api.js?k1=' + Date.now()); window.__key = await import('./js/nb3/key.js'); })()`);
   };
   const attempt = (body) => ev(`(async () => { try { const v = await (${body}); return { ok: true, v }; } catch (e) { return { ok: false, message: e.message, status: e.status === undefined ? 'none' : e.status }; } })()`);
 
-  // ================= server mode =================
-  await load(`http://127.0.0.1:${SERVER_PORT}/index.html?nointro=1`);
-  const st = await ev(`__api.getStatus()`);
-  check('server mode: getStatus().direct is false, mode() is "server", the server fields are there',
-    st.direct === false && (await ev('__api.mode()')) === 'server' && typeof st.openrouterEnv === 'boolean' && st.imageModel === 'google/gemini-nano-banana-3', st);
-
-  await ev(`__key.setKey(${j(KEY)})`);
-  let r = await attempt(`__api.requestImage({ prompt: 'k1 server mode' })`);
-  let last = seen[seen.length - 1];
-  check('server mode: with a stored key, requestImage reaches the fake upstream as "Bearer <key>" on /images and answers the server shape',
-    r.ok && r.v.image === 'data:image/png;base64,QUJD' && r.v.cost === 0.04 && last && last.url === '/images' && last.auth === 'Bearer ' + KEY, { r, last });
-
-  r = await attempt(`__api.checkKey()`);
-  last = seen[seen.length - 1];
-  const want = { ok: true, source: 'page', label: 'k1 test key', limit: 5, limitRemaining: 4.25, usage: 0.75, isFreeTier: false };
-  check('server mode: checkKey() answers the KEY.md section 2 shape (stored key sent as Bearer to /key)', r.ok && j(r.v) === j(want) && last.url === '/key' && last.auth === 'Bearer ' + KEY, { r, last });
-  r = await attempt(`__api.checkKey(${j(OTHER_KEY)})`);
-  last = seen[seen.length - 1];
-  check('server mode: checkKey(key) uses the given key, not the stored one', r.ok && last.url === '/key' && last.auth === 'Bearer ' + OTHER_KEY, { r, last });
-
-  const before = seen.length;
-  r = await attempt(`__api.requestImage({ prompt: 'k1 aborted before', signal: AbortSignal.abort() })`);
-  check('server mode: an already-aborted signal rejects "Stopped." with no status and sends nothing', !r.ok && r.message === 'Stopped.' && r.status === 'none' && seen.length === before, { r, sent: seen.length - before });
-  slowMs = 1500;
-  r = await attempt(`(async () => { const c = new AbortController(); setTimeout(() => c.abort(), 300); return __api.requestImage({ prompt: 'k1 slow', signal: c.signal }); })()`);
-  slowMs = 0;
-  check('server mode: an abort during a slow answer rejects "Stopped." with no status', !r.ok && r.message === 'Stopped.' && r.status === 'none', r);
-  await sleep(1300);
-
-  // ================= FIX-A2 A3: on localhost a failed first /api/status is asked once more after 800 ms =================
-  {
-    const statusAsks = [];
-    let failFirst = false;
-    const off = b.on('Fetch.requestPaused', (p) => {
-      if (!new URL(p.request.url).pathname.endsWith('/api/status')) { b.send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {}); return; }
-      statusAsks.push(Date.now());
-      if (failFirst && statusAsks.length === 1) b.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'ConnectionRefused' }).catch(() => {});
-      else b.send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {});
-    });
-    await b.send('Fetch.enable', { patterns: [{ urlPattern: `http://127.0.0.1:${SERVER_PORT}/*api/status*` }] });
-    await b.goto(`http://127.0.0.1:${SERVER_PORT}/index.html?nointro=1`, { timeout: 30000 });
-    await ev(`localStorage.clear(); (async () => { window.__api = await import('./js/nb3/api.js?k1a3=' + Date.now()); })()`);
-    await sleep(300);
-    statusAsks.length = 0;
-    failFirst = true; // the page has booted: from now on the first ask fails
-    const s3 = await ev(`__api.getStatus()`);
-    check('A3: on 127.0.0.1 a first /api/status that fails is asked again (2 asks, 800 ms apart or more) and the page stays in server mode',
-      s3.direct === false && (await ev('__api.mode()')) === 'server' && statusAsks.length === 2 && statusAsks[1] - statusAsks[0] >= 750, { s3, asks: statusAsks.length, gap: statusAsks[1] - statusAsks[0] });
-    await b.send('Fetch.disable');
-    off();
-  }
-  // off localhost there is one probe only (api.js run in Node with a fake page: another host name, a counting fetch)
-  {
-    let asks = 0;
-    const seenUrls = [];
-    globalThis.location = { hostname: 'user.github.io' };
-    globalThis.document = { baseURI: 'https://user.github.io/Repo/app/' };
-    globalThis.fetch = async (u) => { asks++; seenUrls.push(String(u)); throw new TypeError('down'); };
-    const t0 = Date.now();
-    const apiOff = await import(pathToFileURL(path.join(ROOT, 'app', 'js', 'nb3', 'api.js')).href + '?k1off=' + Date.now());
-    const sOff = await apiOff.getStatus();
-    check('A3: off localhost (user.github.io) a failed /api/status is asked once, at once, and means no-server mode',
-      sOff.direct === true && asks === 1 && Date.now() - t0 < 700, { asks, ms: Date.now() - t0 });
-    check('A1: the probe URL is relative to the page: https://user.github.io/Repo/app/api/status', seenUrls[0] === 'https://user.github.io/Repo/app/api/status', seenUrls);
-    delete globalThis.location; delete globalThis.document;
-  }
-
-  // ================= no-server mode =================
+  // Recorded from before the first page: every URL the pages ask for, and every openrouter.ai request (caught).
+  const asked = [];
+  await b.send('Network.enable');
+  b.on('Network.requestWillBeSent', (p) => asked.push(p.request.url));
   const openrouterRequests = [];
-  let mode = 'fail'; // 'fail' | 'fulfill' | 'hold'
+  let mode = 'fulfill'; // 'fail' | 'fulfill' | 'hold'
   const held = [];
   const cors = [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Access-Control-Allow-Headers', value: '*' }, { name: 'Access-Control-Allow-Methods', value: '*' }, { name: 'Content-Type', value: 'application/json' }];
-  const answers = {
+  // the page server.js serves: the values of the Node fake above
+  const servedAnswers = {
+    '/api/v1/images': { data: [{ b64_json: 'QUJD', media_type: 'image/png' }], usage: { cost: 0.04 } },
+    '/api/v1/key': { data: { label: 'k1 test key', limit: 5, limit_remaining: 4.25, usage: 0.75, is_free_tier: false } },
+  };
+  // the page on the static host
+  const staticAnswers = {
     '/api/v1/images': { data: [{ b64_json: 'QUJD', media_type: 'image/png' }], usage: { cost: 0.04 } },
     '/api/v1/chat/completions': { choices: [{ message: { content: '{"parts":[{"name":"Boat","description":"a boat"}],"background":"sea"}' } }], usage: { cost: 0.002 } },
     '/api/v1/key': { data: { label: 'direct key', limit: null, limit_remaining: null, usage: 1.5, is_free_tier: true } },
   };
+  let answers = servedAnswers;
   b.on('Fetch.requestPaused', (p) => {
     const url = new URL(p.request.url);
     if (p.request.method === 'OPTIONS') { b.send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 204, responseHeaders: cors, body: '' }).catch(() => {}); return; }
@@ -171,11 +111,75 @@ try {
   });
   await b.send('Fetch.enable', { patterns: [{ urlPattern: 'https://openrouter.ai/*' }] });
 
+  // ================= the page server.js serves: browser only, so it never calls the studio server =================
+  const served = `http://127.0.0.1:${SERVER_PORT}`;
+  const toServer = () => asked.filter((u) => u.startsWith(served + '/') && new URL(u).pathname.includes('/api/'));
+  await load(`${served}/index.html?nointro=1`);
+  await sleep(1500); // the app boots
+  const exp = await ev(`({ getStatus: 'getStatus' in __api, mode: 'mode' in __api, requestImage: typeof __api.requestImage })`);
+  check('served by server.js: api.js exports no getStatus and no mode, the page asks the server nothing under api/, and the fake upstream sees 0 requests',
+    exp.requestImage === 'function' && !exp.getStatus && !exp.mode && asked.some((u) => u.startsWith(served + '/')) && toServer().length === 0 && seen.length === 0,
+    { exp, toServer: toServer(), upstream: seen.length });
+
+  await ev(`__key.setKey(${j(KEY)})`);
+  openrouterRequests.length = 0;
+  let r = await attempt(`__api.requestImage({ prompt: 'k1 server mode' })`);
+  let last = openrouterRequests[openrouterRequests.length - 1];
+  check('served by server.js: with a stored key, requestImage reaches openrouter.ai as "Bearer <key>" on /api/v1/images, not through the server, and answers the same shape',
+    r.ok && r.v.image === 'data:image/png;base64,QUJD' && r.v.cost === 0.04 && last && last.path === '/api/v1/images' && last.headers.Authorization === 'Bearer ' + KEY && seen.length === 0, { r, last, upstream: seen.length });
+
+  r = await attempt(`__api.checkKey()`);
+  last = openrouterRequests[openrouterRequests.length - 1];
+  const want = { ok: true, source: 'page', label: 'k1 test key', limit: 5, limitRemaining: 4.25, usage: 0.75, isFreeTier: false };
+  check('served by server.js: checkKey() answers the KEY.md section 2 shape (stored key sent as Bearer to /api/v1/key)', r.ok && j(r.v) === j(want) && last && last.path === '/api/v1/key' && last.headers.Authorization === 'Bearer ' + KEY && seen.length === 0, { r, last });
+  r = await attempt(`__api.checkKey(${j(OTHER_KEY)})`);
+  last = openrouterRequests[openrouterRequests.length - 1];
+  check('served by server.js: checkKey(key) uses the given key, not the stored one', r.ok && last && last.path === '/api/v1/key' && last.headers.Authorization === 'Bearer ' + OTHER_KEY && seen.length === 0, { r, last });
+
+  const before = openrouterRequests.length;
+  r = await attempt(`__api.requestImage({ prompt: 'k1 aborted before', signal: AbortSignal.abort() })`);
+  await sleep(200);
+  check('served by server.js: an already-aborted signal rejects "Stopped." with no status and sends nothing', !r.ok && r.message === 'Stopped.' && r.status === 'none' && openrouterRequests.length === before && seen.length === 0, { r, sent: openrouterRequests.length - before });
+  mode = 'hold'; // the slow answer: the request is held and never answered before the Stop
+  r = await attempt(`(async () => { const c = new AbortController(); setTimeout(() => c.abort(), 300); return __api.requestImage({ prompt: 'k1 slow', signal: c.signal }); })()`);
+  mode = 'fulfill';
+  check('served by server.js: an abort during a slow answer rejects "Stopped." with no status', !r.ok && r.message === 'Stopped.' && r.status === 'none' && held.length === 1, { r, held: held.length });
+  for (const id of held.splice(0)) await b.send('Fetch.failRequest', { requestId: id, errorReason: 'Aborted' }).catch(() => {});
+
+  // ================= no probe of the studio server =================
+  asked.length = 0;
+  await b.goto(`${served}/index.html?nointro=1`, { timeout: 30000 });
+  await sleep(2000);
+  const probes = asked.filter((u) => u.includes('api/status'));
+  check('served by server.js: no request for api/status in 2 s', asked.length > 0 && probes.length === 0, { probes, requests: asked.length });
+  // the module in Node, with a fake page on a static host: importing it asks nothing
+  {
+    let asks = 0;
+    const realFetch = globalThis.fetch;
+    globalThis.location = { hostname: 'user.github.io' };
+    globalThis.document = { baseURI: 'https://user.github.io/Repo/app/' };
+    globalThis.fetch = async () => { asks++; throw new TypeError('down'); };
+    const apiOff = await import(pathToFileURL(path.join(ROOT, 'app', 'js', 'nb3', 'api.js')).href + '?k1off=' + Date.now());
+    await sleep(100);
+    check('the Node import of api.js (a fake page on user.github.io) calls fetch 0 times and exports no getStatus',
+      typeof apiOff.requestImage === 'function' && asks === 0 && !('getStatus' in apiOff), { asks, exports: Object.keys(apiOff) });
+    globalThis.fetch = realFetch;
+    delete globalThis.location; delete globalThis.document;
+  }
+  const apiText = fs.readFileSync(path.join(ROOT, 'app', 'js', 'nb3', 'api.js'), 'utf8');
+  check('the text of api.js holds no api/status', !apiText.includes('api/status'), apiText.split('\n').filter((l) => l.includes('api/status')));
+
+  // ================= the page on a static host =================
+  answers = staticAnswers;
+  mode = 'fail';
+  openrouterRequests.length = 0;
   await load(`http://127.0.0.1:${STATIC_PORT}/index.html?nointro=1`);
-  await sleep(1500); // the app boots and asks for its status
-  const direct = await ev(`__api.getStatus()`);
+  await sleep(1500); // the app boots and reads the key flags from this browser
+  const capKeys = await ev(`Object.keys(window.__nb3.store.state.caps).sort()`);
+  const caps = await ev(`window.__nb3.store.state.caps`);
   const toasts = await ev(`document.querySelectorAll('.toast--error').length`);
-  check('no-server mode: getStatus().direct is true, mode() is "direct", everything else off, no error toast', direct.direct === true && (await ev('__api.mode()')) === 'direct' && direct.openrouter === false && direct.ffmpeg === false && toasts === 0, { direct, toasts });
+  check('static host: the caps keys are exactly browserKey, openrouter and previous, with no stored key openrouter and browserKey are false, and no error toast shows',
+    j(capKeys) === j(['browserKey', 'openrouter', 'previous']) && caps.openrouter === false && caps.browserKey === false && toasts === 0, { capKeys, caps, toasts });
 
   openrouterRequests.length = 0;
   r = await attempt(`__api.requestImage({ prompt: 'k1 no key' })`);
@@ -217,8 +221,8 @@ try {
   check('no-server mode: checkKey() GETs /api/v1/key with Bearer and answers the section 2 shape (missing values null)',
     r.ok && j(r.v) === j({ ok: true, source: 'page', label: 'direct key', limit: null, limitRemaining: null, usage: 1.5, isFreeTier: true }) && q && q.method === 'GET' && q.path === '/api/v1/key' && q.headers.Authorization === 'Bearer ' + KEY, { r, q });
 
-  r = await attempt(`__api.requestSvgLayers({ prompt: 'k1 svg' })`);
-  check('no-server mode: requestSvgLayers rejects "Layered SVG straight from Google needs the studio server."', !r.ok && r.message === NO_SVG, r);
+  const svg = await ev(`(async () => { const d = await import('./js/nb3/direct.js'); return { api: 'requestSvgLayers' in __api, direct: 'directSvgLayers' in d, loaded: typeof d.directImage }; })()`);
+  check('requestSvgLayers is not exported by api.js, and directSvgLayers not by direct.js (removed in V0.1, decision 5)', !svg.api && !svg.direct && svg.loaded === 'function', svg);
 
   mode = 'fail';
   r = await attempt(`__api.requestImage({ prompt: 'k1 unreachable' })`);

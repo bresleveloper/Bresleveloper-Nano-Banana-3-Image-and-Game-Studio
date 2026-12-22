@@ -1,5 +1,6 @@
-// QA-B2-5-sentences.mjs — PLAN §7 item 5, the screens a text scan cannot judge: the Spent dialog (both modes) and the disabled
-// "Video of a move…" item's tip in no-server mode. The full sentence list came from a scan of the source strings (QA-B2-assets/strings.txt).
+// QA-B2-5-sentences.mjs — PLAN §7 item 5, the screens a text scan cannot judge: the Spent dialog (both modes) and the Export
+// menu in no-server mode, which holds no video item (V0.1, decision 4). The full sentence list came from a scan of the source
+// strings (QA-B2-assets/strings.txt).
 import { startPagesServer, startStudio, openPage, openOut, sleep, callLines } from './QA-B2-lib.mjs';
 const say = openOut('5-sentences');
 const before = callLines();
@@ -15,9 +16,10 @@ for (const mode of ['pages', 'server']) {
   await b.key('Escape'); await sleep(300);
   if (mode === 'pages') {
     await b.clickOn('#topbar [data-act=export]'); await sleep(400);
-    const r = await b.eval(`(() => { const e = [...document.querySelectorAll('[role=menuitem], .menu__item')].find((x) => /Video of a move/.test(x.textContent)); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, tip: e.dataset.tip || e.title || e.getAttribute('aria-description') || '' }; })()`);
-    say('   video item: ' + JSON.stringify(r));
-    if (r) { await b.move(r.x, r.y); await sleep(1000); say('   ' + await p.shot('sent-video-tip-pages')); }
+    const items = await b.eval(`[...document.querySelectorAll('[role=menuitem], .menu__item')].map((e) => (e.querySelector('.menu__label') || e).textContent.trim().replace(/\\s+/g, ' '))`);
+    say('   export menu items: ' + JSON.stringify(items));
+    say('   video item: ' + (items.find((t) => /^Video/.test(t)) || 'absent'));
+    say('   ' + await p.shot('sent-export-menu-pages'));
     await b.key('Escape');
   }
   await p.sync(); say('GUARD ' + mode + ': ' + JSON.stringify(p.tally()));

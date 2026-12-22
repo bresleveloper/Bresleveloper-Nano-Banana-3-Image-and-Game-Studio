@@ -101,7 +101,7 @@ try {
     if (await ev('!!document.querySelector(".modal")')) { await click('.modal [data-act=cancel]'); await settle(300); }
   });
   await step('samples via empty', async () => { await click('#empty [data-act=open-sample]'); await settle(900); await moment('samples-dialog', 'clicked "Open a sample" on the empty state'); });
-  const SAMPLES = ['paper-theatre', 'lighthouse-layers', 'lighthouse-flat', 'night-city', 'under-the-sea', 'desert-caravan'];
+  const SAMPLES = await ev('window.__nb3.actions.listSamples().map((s) => s.id)');
   for (const [i, id] of SAMPLES.entries()) {
     await step('sample ' + id, async () => {
       if (!(await ev('!!document.querySelector(".samples")'))) {
@@ -116,7 +116,7 @@ try {
   await step('open menu', async () => { await click('#topbar [data-act=open-menu]'); await settle(500); await moment('open-split-menu', 'the chevron of the Open split button'); await b.key('Escape'); await settle(300); });
   await step('way back', async () => {
     say('   back button hidden? ' + await ev('document.querySelector("[data-act=bring-back]").hidden') + ' caps.previous ' + await ev('window.__nb3.store.state.caps.previous'));
-    await moment('way-back-visible', 'after opening six pictures: the back button next to the name');
+    await moment('way-back-visible', 'after opening seven pictures: the back button next to the name');
     const r = await b.rect('[data-act=bring-back]'); if (r) { await b.move(r.cx, r.cy); await settle(900); await moment('way-back-hover', 'hover on the back button'); await b.click(r.cx, r.cy); await settle(1800); await moment('way-back-pressed', 'back button pressed'); }
   });
 

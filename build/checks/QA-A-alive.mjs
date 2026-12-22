@@ -4,12 +4,13 @@
 //   A3 a lost WebGL context comes back and draws the same picture
 //   A4 a reload restores the session (document, edits, view)
 //   A5 a reload after a hostile typed value (400 digits in the X field) still opens and the view is finite
+// The page starts on the 13-layer test picture, brought back as saved work.
 //   node build/checks/QA-A-alive.mjs
 import { ensureServer, openPage, openOut, say, j, SHOTS, join, round, sleep } from './QA-A-lib.mjs';
 
 openOut('alive');
 await ensureServer();
-const page = await openPage({ width: 1440, height: 900, path: '/?nointro=1' });
+const page = await openPage({ width: 1440, height: 900, path: '/?fresh=1&nointro=1' });
 const { b } = page;
 const results = [];
 const verdict = (id, ok, text) => { results.push({ id, ok }); say(`${ok ? 'PASS' : 'FAIL'} ${id}: ${text}`); };

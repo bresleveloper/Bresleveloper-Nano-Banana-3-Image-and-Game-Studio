@@ -124,6 +124,18 @@ export class Stage {
   }
 
   /**
+   * Glides the view to an angle, a zoom and a slide, or jumps there under reduced motion (Centre and Reset).
+   * Inertia and every glide stop first; the stretch, the lens and the switches stay as they are.
+   * @param {{rot: {x: number, y: number, z: number}, zoom: number, pan: {x: number, y: number}}} v the view.
+   */
+  glideTo(v) {
+    this.rig.cancelMotion();
+    this.rig.toRot(v.rot, this.instant);
+    this.rig.frame(this.instant, { zoom: v.zoom, x: v.pan.x, y: v.pan.y });
+    this._rigChanged();
+  }
+
+  /**
    * Turns the deck to a view preset.
    * @param {string} name 'front'|'back'|'left'|'right'|'top'|'bottom'|'threeQuarter'.
    */
@@ -191,7 +203,7 @@ export class Stage {
   }
 
   /**
-   * One deterministic frame for video. Unspecified fields take the live value. Everything sized in screen
+   * One deterministic still frame (the stage tests use it). Unspecified fields take the live value. Everything sized in screen
    * pixels (line weight, the room around each outline) is the live look at a window 800 px tall, scaled to
    * the still's height, so the still does not depend on how big the window is.
    * @param {object} spec
@@ -833,7 +845,7 @@ export class Stage {
     const now = performance.now();
     const g = {
       id: e.pointerId, mode: 'none', button: e.button, x0: p.x, y0: p.y, lx: p.x, ly: p.y,
-      moved: false, pick: null, t0: now,
+      moved: false, pick: null, t0: now, ctrlClick: false,
     };
     if (e.button === 0 && this.gizmo.axis !== null) {
       g.mode = 'gizmo';
@@ -842,7 +854,10 @@ export class Stage {
     } else if (e.button === 0) {
       g.pick = this._pickAt(p.x, p.y);
       if (this._space) g.mode = 'pan';
-      else if (e.shiftKey) {
+      else if (e.ctrlKey) {
+        g.mode = 'pan'; // decision 1: Ctrl + drag slides the picture
+        g.ctrlClick = true; // and a Ctrl click with no drag still picks, where the drag ends
+      } else if (e.shiftKey) {
         g.mode = 'roll';
         g.angle = Math.atan2(p.y - this.size.h / 2, p.x - this.size.w / 2);
       } else if (e.altKey) g.mode = 'orbit';
@@ -950,7 +965,7 @@ export class Stage {
     this.rig.endGesture(performance.now(), this.instant);
     if (g.mode === 'layer' && g.moved && g.layer.last) {
       this.store.updateLayer(g.layer.id, { t: g.layer.last }, { live: false, label: 'Move layer' });
-    } else if (!g.moved && g.button === 0 && (g.mode === 'orbit' || g.mode === 'layer') && e && e.type !== 'pointercancel') {
+    } else if (!g.moved && g.button === 0 && (g.mode === 'orbit' || g.mode === 'layer' || g.ctrlClick) && e && e.type !== 'pointercancel') {
       this.store.select(g.pick);
     }
     if (e && e.type !== 'pointercancel') this._hoverPick = g.pick;

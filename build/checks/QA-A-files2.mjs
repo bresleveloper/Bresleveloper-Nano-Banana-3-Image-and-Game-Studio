@@ -1,9 +1,11 @@
 // QA-A group 4, follow-up probes: what the "bad" files that opened actually left behind, and why project round trips change pixels.
+// The page starts on the 13-layer test picture, and each file is opened over a fresh copy of it.
 //   node build/checks/QA-A-files2.mjs
 import { ensureServer, openPage, openOut, say, j, SHOTS, join, sleep } from './QA-A-lib.mjs';
+import { openFixtureFile } from './fixture-lib.mjs';
 openOut('files2');
 await ensureServer();
-const page = await openPage({ width: 1440, height: 900, path: '/?nointro=1' });
+const page = await openPage({ width: 1440, height: 900, path: '/?fresh=1&nointro=1' });
 const { b } = page;
 const HELP = `window.__hash = (src) => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; }; window.__idle = async () => { for (let i = 0; i < 300 && window.__nb3.store.state.busy; i++) await new Promise((r) => setTimeout(r, 100)); }; true`;
 await b.eval(HELP);
@@ -36,7 +38,7 @@ const OPEN = {
   'SVG zero viewBox': `new File(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 0 0"><rect width="10" height="10"/></svg>'], 'zero.svg', { type: 'image/svg+xml' })`,
 };
 for (const [name, expr] of Object.entries(OPEN)) {
-  await b.eval(`window.__nb3.actions.loadDemo()`); await b.eval('window.__idle()');
+  await openFixtureFile(b); await b.eval('window.__idle()');
   const e0 = b.errors.length;
   const r = await b.eval(`(async () => { const f = await (${expr}); await window.__nb3.actions.openFiles([f]); await window.__idle(); await new Promise((r) => setTimeout(r, 600)); const { store, stage } = window.__nb3; const d = store.state.doc; stage.renderNow(); const dbg = stage.debugState(); return { doc: d && d.name && d.name.slice(0, 20), nameLen: d ? d.name.length : 0, layers: d ? d.layers.map((l) => ({ name: l.name.length > 12 ? l.name.slice(0, 8) + '..(' + l.name.length + ')' : l.name, t: l.t })) : [], frame: d && d.frame, corners: dbg.sheets.filter((s) => s.corners).map((s) => s.corners.every((c) => Number.isFinite(c.x) && Number.isFinite(c.y))), toast: [...document.querySelectorAll('.toast')].map((e) => e.textContent.slice(0, 60)) }; })()`);
   say(`${name}: ${j(r).slice(0, 900)}; new console errors ${j(b.errors.slice(e0).filter((e) => !/Failed to load/.test(e)))}`);
@@ -49,7 +51,7 @@ for (const [name, expr] of Object.entries(OPEN)) {
   say('   after save and reload: ' + j(re));
 }
 // 3: script SVG, with a baseline
-await b.eval(`window.__nb3.actions.loadDemo()`); await b.eval('window.__idle()');
+await openFixtureFile(b); await b.eval('window.__idle()');
 const base = await b.eval(`document.querySelectorAll('script:not([type=module]):not([src])').length`);
 page.requests.length = 0;
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" onload="window.__pwned='onload'"><script>window.__pwned='script'</script><rect width="200" height="200" fill="#9cf"/><image href="http://127.0.0.1:9/qa-external.png" width="50" height="50"/><circle cx="100" cy="100" r="40" fill="#c33"/></svg>`;

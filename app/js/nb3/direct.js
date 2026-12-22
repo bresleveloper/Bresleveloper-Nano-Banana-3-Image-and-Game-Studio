@@ -1,6 +1,6 @@
-// direct.js — no-server mode (docs/KEY.md section 4): the page talks to openrouter.ai itself, with the key from key.js.
-// Used by api.js when /api/status does not answer (GitHub Pages, build/tools/static.mjs). Every payload, prompt and
-// sentence below is a copy of server.js; the comment on each names the server function it mirrors. Keep them in step.
+// direct.js — the page talks to openrouter.ai itself, with the key from key.js (docs/KEY.md section 4). It is the
+// only route: the page has no server mode. Every payload, prompt and sentence below is a copy of server.js, which
+// still serves the page; the comment on each names the server function it mirrors. Keep them in step.
 // Whether openrouter.ai accepts calls from a web page (CORS) was not verified when this was written.
 import { getKey, looksLikeKey } from './key.js';
 
@@ -18,8 +18,7 @@ const LOG_KEEP = 200;
 
 export const NO_KEY = 'No OpenRouter key. Add yours with the Key button in the top bar.'; // server.js NO_OPENROUTER_KEY
 export const BAD_KEY = 'That OpenRouter key does not look right. Paste it again.'; // server.js BAD_KEY_HEADER
-export const COULD_NOT_REACH = 'The browser could not reach openrouter.ai. Check your connection. If it keeps failing, OpenRouter may not accept calls from a web page: run the studio on your computer with node server.js.';
-export const NO_SVG = 'Layered SVG straight from Google needs the studio server.';
+export const COULD_NOT_REACH = 'The browser could not reach openrouter.ai. Check your connection.';
 const WHO_IMAGE = 'Nano Banana 3'; // server.js WHO_IMAGE
 const WHO_DETECT = 'The part finder'; // server.js WHO_DETECT
 const LOG_WHAT = { generate: 'Picture', cutout: 'Cut-out', plate: 'Background', rebuild: 'Rebuild', detect: 'Find parts' }; // server.js LOG_WHAT
@@ -232,12 +231,10 @@ export async function directDetect({ image, max, signal } = {}) {
   return { parts, background, cost: out.cost, usage: out.usage, ms };
 }
 
-/** Layered SVG needs Google's own API and a server-side key: not available here. */
-export async function directSvgLayers() {
-  throw fail(503, NO_SVG);
-}
-
-/** GET /key on OpenRouter (free). Answers the shape of the server's GET /api/key; `key` defaults to the stored one. */
+/**
+ * GET /key on OpenRouter (free). Answers { ok, source, label, limit, limitRemaining, usage, isFreeTier }, the shape
+ * that checkKey returns; `key` defaults to the stored one.
+ */
 export async function directKey(key) {
   const k = typeof key === 'string' && key.trim() ? key.trim() : getKey().trim();
   if (!k) throw fail(503, NO_KEY);

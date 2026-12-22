@@ -1283,9 +1283,9 @@ try {
       'K5 the first focus is the password field "Paste a key"');
     const f = await E("(() => { const i = document.querySelector('.modal input.keyfield'); return { type: i.type, ac: i.autocomplete, sp: i.spellcheck, dir: i.dir }; })()");
     ok(f.type === 'password' && f.ac === 'off' && f.sp === false && f.dir === 'ltr', 'K6 the field is type=password, autocomplete off, no spellcheck, dir ltr', JSON.stringify(f));
-    ok((await E("document.querySelector('.modal .dlg-intro').textContent")) === 'For testing. The key stays in this browser and goes only to the studio server on this computer.'
+    ok((await E("document.querySelector('.modal .dlg-intro').textContent")) === 'For testing. The key stays in this browser and goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it.'
       && !(await E("[...document.querySelectorAll('.modal .note')].some((n) => n.textContent.includes('.env'))")) && !(await E("document.body.textContent.includes('Saved key:')")),
-    'K7 default (server mode, no stored key, no .env key): the server line only, no "Saved key", no .env line');
+    'K7 default (browser only, no stored key): the browser line only, no "Saved key", no .env line');
     ok((await off('.modal [data-act="save"]')) && (await off('.modal [data-act="check"]')), 'K8 Save and Check the key are off while the field is empty and no key is saved');
     ok((await E("document.querySelector('.modal .keycheck .note').textContent")) === 'Free: it asks OpenRouter about the key, it makes no picture.', 'K9 under Check the key: the free note');
     const lk = await E("(() => { const a = document.querySelector('.modal a.link'); return { href: a.href, t: a.target, rel: a.rel, text: a.textContent }; })()");
@@ -1348,7 +1348,7 @@ try {
     await b.sleep(120);
     ok(!(await hasSheet()), 'K19 Escape closes the dialog');
 
-    // a saved key, the forget button, the .env line, the no-server line
+    // a saved key, the forget button, no .env line any more (V0.1, decision 5), the browser line
     await open('haskey=1');
     ok(!(await primary('#topbar [data-act="key"]')), 'K20 with a key saved in the browser the Key button is plain');
     await b.screenshot(join(here, 'KEY-UI-topbar-key-1440.png'));
@@ -1363,7 +1363,10 @@ try {
       'K22 Forget the key calls actions.forgetKey; the masked line goes away; the Key button turns primary again');
     await open('haskey=1&envkey=1');
     await openKey();
-    ok(await E("[...document.querySelectorAll('.modal .note')].some((n) => n.textContent === 'The studio server also has a key in .env. The key saved here is used first.')"), 'K23 the .env line shows when the server has a key too');
+    const k23 = await E("(() => ({ text: document.querySelector('.modal').textContent, notes: [...document.querySelectorAll('.modal .note')].map((n) => n.textContent) }))()");
+    ok(!k23.text.includes('The studio server also has a key in .env. The key saved here is used first.')
+      && JSON.stringify(k23.notes) === JSON.stringify(['Free: it asks OpenRouter about the key, it makes no picture.']),
+    'K23 no .env line, also with envkey=1: the dialog holds no server .env sentence, and its one note is the free line', JSON.stringify(k23.notes));
     await open('direct=1&nokey=1');
     await openKey();
     ok((await E("document.querySelector('.modal .dlg-intro').textContent")) === 'For testing. The key stays in this browser and goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it.', 'K24 in no-server mode the intro says the key goes straight to openrouter.ai');
@@ -1550,6 +1553,19 @@ try {
     const btns = () => E("[...document.querySelectorAll('.modal__footer .btn')].map((x) => x.textContent.trim())");
     const infoText = () => E("[...document.querySelectorAll('.modal__body .note, .modal__body .msg')].map((x) => x.textContent.replace(/\\s+/g, ' ').trim())");
     await viewport(1440, 900);
+    // The mock's Generate and Rebuild finish by themselves after 700 and 600 ms; on a slow machine that is less than the
+    // screenshot and the clicks below take, and the Stop button is gone before it is pressed. So the next run of the named
+    // action is held until Stop aborts its signal, and only then handed to the mock; later runs get the plain mock again.
+    const holdUntilStop = (name) => E(`(() => {
+      const a = window.__ui.actions;
+      const mock = a.${name};
+      a.${name} = async (o) => {
+        a.${name} = mock;
+        await new Promise((r) => o.signal.addEventListener('abort', r, { once: true }));
+        return mock(o);
+      };
+      return 1;
+    })()`);
 
     // ---- F: Generate, Stop ----
     await open();
@@ -1557,6 +1573,7 @@ try {
     await b.waitFor("!!document.querySelector('.modal textarea')", 4000);
     const PROMPT = 'A harbour at dusk with three boats';
     await E(`(() => { const t = document.querySelector('.modal textarea'); t.value = ${JSON.stringify(PROMPT)}; t.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+    await holdUntilStop('generate');
     await b.clickOn('.modal [data-act="submit"]');
     await b.waitFor("!!document.querySelector('.modal [data-act=\"stop\"]')", 3000);
     ok((await btns()).join() === 'Stop' && (await E("document.querySelector('.modal textarea').disabled")), 'M1 Generate while running shows Stop in the footer (and no Cancel / Generate), the form is locked', (await btns()).join());
@@ -1577,6 +1594,7 @@ try {
     await b.waitFor("!!document.querySelector('.modal .rebuild__preview img')", 5000);
     await b.type('make it evening');
     await b.sleep(80);
+    await holdUntilStop('rebuild');
     await b.clickOn('.modal [data-act="submit"]');
     await b.waitFor("!!document.querySelector('.modal [data-act=\"stop\"]')", 3000);
     ok((await btns()).join() === 'Stop', 'M3 Rebuild while running shows Stop in the footer', (await btns()).join());
@@ -1827,19 +1845,22 @@ try {
   }
 
   // FIX-D (15 Dec 2026): sentences by mode, the Move tool's tip, the toast's width, the stage tag's direction
+  // V0.1 (decisions 4 and 5): no video and no server mode, so O1, O1b and O2 check that the video item is gone and O3
+  // expects the one footer sentence. The parameters direct and noffmpeg are still passed; they change nothing.
   if (wanted('O')) {
-    const tipOfVideo = async (query) => {
+    const exportItems = async (query) => {
       await open(query);
       await b.clickOn('[data-act="export"]');
       await b.sleep(150);
-      return E(`(() => { const it = [...document.querySelectorAll('#popRoot .pop [role="menuitem"]')].find((e) => e.textContent.trim().startsWith('Video of a move')); return it ? { tip: it.dataset.tip || null, dis: it.getAttribute('aria-disabled') } : null; })()`);
+      return E(`[...document.querySelectorAll('#popRoot .pop [role="menuitem"]')].map((e) => ({ text: e.textContent.trim(), tip: e.dataset.tip || null }))`);
     };
-    const VIDEO_WEB = 'Video needs the studio running on your computer (node server.js).';
-    const vWeb = await tipOfVideo('direct=1&noffmpeg=1');
-    ok(vWeb && vWeb.tip === VIDEO_WEB, 'O1 D2 no-server mode: the greyed video item says "' + VIDEO_WEB + '"', JSON.stringify(vWeb));
-    ok(vWeb && !/this PC|ffmpeg|Windows|\\/.test(vWeb.tip || ''), 'O1b D2 no-server mode: the video tip has no "this PC", "ffmpeg" or Windows path', JSON.stringify(vWeb));
-    const vSrv = await tipOfVideo('noffmpeg=1');
-    ok(vSrv && vSrv.tip === 'ffmpeg was not found on this PC, so video is off.', 'O2 D2 server mode: the video tip keeps its wording', JSON.stringify(vSrv));
+    // the menu is open (it holds Project file) and none of its items starts with "Video"
+    const noVideo = (items) => items.some((i) => i.text.startsWith('Project file')) && !items.some((i) => i.text.startsWith('Video'));
+    const vWeb = await exportItems('direct=1&noffmpeg=1');
+    ok(noVideo(vWeb), 'O1 D2 no Export item starts with "Video" (direct=1&noffmpeg=1)', JSON.stringify(vWeb));
+    ok(noVideo(vWeb) && !vWeb.some((i) => /this PC|ffmpeg|Windows|\\/.test(i.tip || '')), 'O1b D2 no Export item starts with "Video", and no item\'s tip has "this PC", "ffmpeg" or a Windows path', JSON.stringify(vWeb));
+    const vSrv = await exportItems('noffmpeg=1');
+    ok(noVideo(vSrv), 'O2 D2 no Export item starts with "Video" (noffmpeg=1)', JSON.stringify(vSrv));
 
     const foot = async (query) => {
       await open(query);
@@ -1848,7 +1869,7 @@ try {
       return E("(() => { const f = document.querySelector('#popRoot .pop--log .log__foot'); return f ? f.textContent : null; })()");
     };
     const fSrv = await foot('');
-    ok(fSrv === 'All time $1.14. Full records: logs/calls.jsonl in the studio folder.', 'O3 D3 server mode: the Spent footer reads "All time $1.14. Full records: logs/calls.jsonl in the studio folder."', JSON.stringify(fSrv));
+    ok(fSrv === 'All time $1.14. Calls made from this page are kept in this browser (the last 200).', 'O3 D3 without direct=1: the Spent footer reads "All time $1.14. Calls made from this page are kept in this browser (the last 200)."', JSON.stringify(fSrv));
     const fWeb = await foot('direct=1');
     ok(fWeb === 'All time $1.14. Calls made from this page are kept in this browser (the last 200).', 'O4 D3 no-server mode: the Spent footer says the calls are kept in this browser (the last 200)', JSON.stringify(fWeb));
     ok(fWeb && !/\\|jsonl|studio folder/.test(fWeb), 'O4b D3 no-server mode: no Windows path, no jsonl file name', JSON.stringify(fWeb));

@@ -1,6 +1,7 @@
 // QA-A group 7: no-server mode. app/ served by build/tools/static.mjs on port 4587 (no /api/*), hidden Chrome, every request to a
 // host other than 127.0.0.1:4587 is counted and failed by the browser (CDP Fetch), nothing leaves the machine.
-//   V1 the studio boots, the demo opens, no error toast, caps say direct   V2 the six samples open (menu and dialog)
+//   V1 the studio boots, the demo opens (the first sample, 13 layers), no error toast, the caps are openrouter, browserKey
+//   and previous, and nothing else   V2 every entry of the samples list opens (menu and dialog)
 //   V3 the key dialog says the no-server sentence   V4 with no key: Generate, Split, Rebuild send NOTHING to openrouter.ai
 //   V5 with a made-up key: the key goes only to openrouter.ai (and is blocked there), never to the local static server
 //   node build/checks/QA-A-nosrv.mjs
@@ -33,9 +34,9 @@ try {
   await page.goto(SBASE + '/?nointro=1');
   seen.length = 0;
   await page.goto(SBASE + '/?nointro=1');
-  const boot = await b.eval(`({ ready: document.body.dataset.ready, doc: window.__nb3.store.state.doc && window.__nb3.store.state.doc.layers.length, caps: window.__nb3.store.state.caps, toasts: [...document.querySelectorAll('.toast')].map((e) => e.textContent) })`);
+  const boot = await b.eval(`({ ready: document.body.dataset.ready, doc: window.__nb3.store.state.doc && window.__nb3.store.state.doc.layers.length, name: window.__nb3.store.state.doc && window.__nb3.store.state.doc.name, demo: window.__nb3.actions.listSamples()[0].name, caps: window.__nb3.store.state.caps, toasts: [...document.querySelectorAll('.toast')].map((e) => e.textContent) })`);
   await b.screenshot(join(SHOTS, 'QA-A-nosrv-boot.png'));
-  verdict('V1 boots without a server', boot.ready === '1' && boot.doc === 13 && boot.caps.direct === true && boot.caps.openrouter === false && boot.toasts.length === 0, j(boot) + '; console errors ' + j(b.errors.filter((e) => !/Failed to load resource/.test(e)).slice(0, 3)) + '; failed loads (the probe of /api/status) ' + j(b.errors.filter((e) => /Failed to load resource/.test(e)).slice(0, 3)));
+  verdict('V1 boots without a server', boot.ready === '1' && boot.doc === 13 && boot.name === boot.demo && Object.keys(boot.caps).sort().join() === 'browserKey,openrouter,previous' && boot.caps.openrouter === false && boot.toasts.length === 0, j(boot) + '; console errors ' + j(b.errors.filter((e) => !/Failed to load resource/.test(e)).slice(0, 3)) + '; failed loads ' + j(b.errors.filter((e) => /Failed to load resource/.test(e)).slice(0, 3)));
   verdict('V1b nothing left for another host while booting', outside().length === 0, 'requests to other hosts: ' + j(outside().map((r) => r.method + ' ' + r.url.slice(0, 80))));
 
   // V2 samples: through the dialog (first) and the action (all)
@@ -55,13 +56,14 @@ try {
     rows.push({ id, ...r, errors: b.errors.slice(e0).filter((e) => !/Failed to load resource/.test(e)).length });
   }
   verdict('V2 every sample opens', rows.every((r) => r.layers > 0 && r.errToast.length === 0 && r.errors === 0), j(rows.map((r) => `${r.id}: ${r.layers} layers${r.errToast.length ? ' ERROR ' + r.errToast[0] : ''}`)) + `; dialog showed ${cards} clickable things`);
-  // a click in the dialog
+  // a click in the dialog: the last card. The loop above left that sample open, so a new document must take the table.
   await b.eval(`window.__nb3.actions.showSamples()`);
   await sleep(500);
-  const clicked = await b.eval(`(() => { const m = document.querySelector('.modal'); const c = m && [...m.querySelectorAll('button')].find((x) => /Night city/i.test(x.textContent)); if (c) { c.click(); return true; } return false; })()`);
+  const last = await b.eval(`(() => { const s = window.__nb3.actions.listSamples().at(-1); return { id: s.id, name: s.name, docBefore: window.__nb3.store.state.doc.id }; })()`);
+  const clicked = await b.eval(`(() => { const c = [...document.querySelectorAll('.modal .samples__card')].at(-1); if (!c) return null; c.click(); return c.dataset.sample; })()`);
   await sleep(2500);
-  const afterClick = await b.eval(`({ name: window.__nb3.store.state.doc.name, layers: window.__nb3.store.layers().length, dialog: Boolean(document.querySelector('.modal')) })`);
-  verdict('V2b a click on a sample card in the dialog opens it and closes the dialog', clicked && /night/i.test(afterClick.name) && !afterClick.dialog, j({ clicked, ...afterClick }));
+  const afterClick = await b.eval(`({ id: window.__nb3.store.state.doc.id, name: window.__nb3.store.state.doc.name, layers: window.__nb3.store.layers().length, dialog: Boolean(document.querySelector('.modal')) })`);
+  verdict('V2b a click on a sample card in the dialog opens it and closes the dialog', clicked === last.id && afterClick.id !== last.docBefore && afterClick.name === last.name && !afterClick.dialog, j({ clicked, ...afterClick }));
 
   // V3 key dialog
   await b.eval(`window.__nb3.actions.showKey()`);

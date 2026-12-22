@@ -107,9 +107,16 @@ const AUDIT = `(() => {
 const only = process.argv[2] || '';
 const b = await launch({ width: 1440, height: 900 });
 let bad = 0;
+let good = 0;
+let notRun = 0;
 try {
   for (const [name, query, sizes] of SHOTS) {
     if (only && !name.includes(only)) continue;
+    if (query.startsWith('dialog=video')) { // the video dialog is gone: no shot, and not a pass
+      console.log('--- ' + name + ': NOT RUN: removed in V0.1 (decision 4)');
+      notRun += sizes.length;
+      continue;
+    }
     for (const [w, h] of sizes) {
       await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
       const before = b.errors.length;
@@ -130,6 +137,7 @@ try {
       if (audit.topbar.scroll > audit.topbar.client) flags.push('TOPBAR overflow ' + JSON.stringify(audit.topbar));
       if (audit.fractional.length) flags.push('FRACTIONAL-Y ' + audit.fractional.length + ': ' + audit.fractional.slice(0, 10).join(' | '));
       if (flags.length) bad++;
+      else good++;
       console.log((flags.length ? 'CHECK ' : 'ok    ') + name + ' ' + w + 'x' + h
         + (audit.ellipsis.length ? ' ellipsis:' + audit.ellipsis.length : '')
         + ' dock ' + JSON.stringify(audit.dock) + (flags.length ? '\n        ' + flags.join('\n        ') : ''));
@@ -140,3 +148,4 @@ try {
   await b.close();
 }
 console.log(bad ? bad + ' page(s) with findings' : 'no findings');
+console.log('RESULT: ' + good + ' passed, ' + bad + ' failed, ' + notRun + ' not run');

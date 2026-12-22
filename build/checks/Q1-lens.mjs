@@ -1,9 +1,10 @@
-// Q1-lens.mjs - quick look: the demo at four lens angles in three states. Free: no model call is made.
+// Q1-lens.mjs - quick look: the 13-layer paper theatre (the checks' fixture) at four lens angles in three states. Free: no model call is made.
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch } from '../tools/cdp.mjs';
+import { openFixture } from './fixture-lib.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -32,7 +33,7 @@ try {
   b = await launch({ width: 1440, height: 900 });
   for (const [tag, q] of STATES) {
     for (const fov of FOVS) {
-      await b.goto(`${BASE}/?demo=1&${q}&fov=${fov}`, { waitFor: "document.body.dataset.ready === '1'", timeout: 30000 });
+      await openFixture(b, `${BASE}/?demo=1&${q}&fov=${fov}`);
       await sleep(500);
       await b.screenshot(path.join(HERE, `Q1-lens-${tag}-${fov}.png`));
       console.log('shot', tag, fov);

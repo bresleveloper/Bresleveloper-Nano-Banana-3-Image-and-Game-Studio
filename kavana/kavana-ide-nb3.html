@@ -6423,7 +6423,6 @@ website NB3Studio {
         RebuildDialog(stage: deck)
         KeyDialog()
         SamplesDialog()
-        VideoDialog()
         ShortcutsDialog()
     }
 }
@@ -6507,7 +6506,7 @@ webpart RebuildButton() {
 }
 
 webpart ExportMenu() {
-    webpart("the Export ▾ menu in the top bar: View as PNG with Ctrl+E, View as PNG, no background, and Flat picture as PNG save the view or the picture without its depth, then Layered SVG writes one SVG whose groups are the layers back to front with their names, then Project file with Ctrl+S writes the whole picture as a saved project, and Video of a move… opens the record dialog; while the studio server is not at work the video item sleeps with the tip that video needs the studio on this computer")
+    webpart("the Export ▾ menu in the top bar: View as PNG with Ctrl+E, View as PNG, no background, and Flat picture as PNG save the view or the picture without its depth, then Layered SVG writes one SVG whose groups are the layers back to front with their names, then Project file with Ctrl+S writes the whole picture as a saved project")
 }
 
 webpart UndoRedoPair() {
@@ -6585,11 +6584,11 @@ webpart ViewDock(stage: I_StageCommands) {
 }
 
 webpart BusyChip() {
-    webpart("the small chip over the stage while a job runs: a spinner, the job's name and how far it has come, with names like Opening…, Opening the sample…, Adding layers…, Generating the picture…, Cutting out…, Rebuilding the picture…, Recording… and Looking for the parts…; a newer job takes the chip over, and while it shows the notes below stand a step lower")
+    webpart("the small chip over the stage while a job runs: a spinner, the job's name and how far it has come, with names like Opening…, Opening the sample…, Adding layers…, Generating the picture…, Cutting out…, Rebuilding the picture… and Looking for the parts…; a newer job takes the chip over, and while it shows the notes below stand a step lower")
 }
 
 webpart Toasts() {
-    webpart("short pill notes at the top centre of the stage, at most three at once: an ok note fades after four seconds, an error note after eight with a Close button, an ok dot is green and an error dot red, hovering a note holds it, and a note can carry one action button such as Undo or Bring back the last picture; the studio speaks here when a picture opens by name, when a call is done and what it cost, when layers are added or a file is saved, when a key is saved or forgotten, when a video is not installed, when nothing is open, and when a stop left a call that may still be charged")
+    webpart("short pill notes at the top centre of the stage, at most three at once: an ok note fades after four seconds, an error note after eight with a Close button, an ok dot is green and an error dot red, hovering a note holds it, and a note can carry one action button such as Undo or Bring back the last picture; the studio speaks here when a picture opens by name, when a call is done and what it cost, when layers are added or a file is saved, when a key is saved or forgotten, when nothing is open, and when a stop left a call that may still be charged")
 }
 
 webpart EmptyState() {
@@ -6653,10 +6652,6 @@ webpart KeyDialog() {
 
 webpart SamplesDialog() {
     webpart("the Samples dialog, 760 pixels wide, over a dimmed page: the title Samples, a grid of the studio's six samples, {samples}, each on a card with its thumbnail, its name and its note, the cards asleep while a job runs, and under them the line Free: samples open on this computer, no call to Nano Banana 3.; pressing a card closes the dialog and opens that sample as the picture on the stage")
-}
-
-webpart VideoDialog() {
-    webpart("the Record a move dialog, 540 pixels wide, over a dimmed page, remembering its last choices: the field Move with three choices — Turntable: one full turn as it stands, Open up: from flat to the view you have now, and Open up, then turn —, the field Length with 4 s, 6 s, 8 s and 12 s, the field Size with 1280 × 720, 1920 × 1080, 1080 × 1920 and 1080 × 1080, and the note 30 frames a second, MP4. Saved in Nano Banana 3 Studio\\exports.; the buttons Cancel and Record; while it runs the line Frame n of total with a bar and the only button Stop, and the dialog cannot be closed; the answer shows as a video player with the line Saved and the path, and the buttons Copy path and Close; the move is planned frame by frame and rendered still by still, and the studio server on this computer assembles the MP4 — without it, the menu item sleeps and says so")
 }
 
 webpart ShortcutsDialog() {

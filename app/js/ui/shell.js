@@ -20,7 +20,7 @@ function need(id) {
  * Builds the whole interface around the stage and wires it to the store and to `ctx.actions`.
  * @param {{store: object, actions: object, stage: object|null}} ctx the shared context; `stage` is null while mounting.
  * @returns {{stageMount: HTMLElement, navCanvas: HTMLCanvasElement, labelsEl: HTMLElement,
- *   dialogs: {generate: object, split: object, rebuild: object, video: object, shortcuts: object, log: object, key: object, samples: object},
+ *   dialogs: {generate: object, split: object, rebuild: object, shortcuts: object, log: object, key: object, samples: object},
  *   toast: Function, openMenu: Function}} where the stage goes, what it draws into, the dialogs (each `{ open(), close() }`),
  *   toast(), and openMenu(name) for the debug parameter `menu=` (CONTRACT section 9).
  */

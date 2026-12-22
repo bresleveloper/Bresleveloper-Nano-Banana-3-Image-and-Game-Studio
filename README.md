@@ -1,4 +1,4 @@
-# NB3 Studio
+# NB3 Studio V0.1
 
 Learn what Nano Banana 3 can do by playing with it. Nano Banana 3 is Google's picture model. This studio cuts a picture
 into layers that stand in 3D like sheets of glass. Pull the sheets apart, turn them, move a layer, and then let
@@ -15,25 +15,9 @@ the studio starts there.
 
 ## Tutorial
 
-There is no tutorial page yet. Until there is one, these first steps show you around:
+Six short steps show you around, from opening the studio to saving your work.
 
-1. Press **Open the studio in the browser** above.
-2. Choose **Open ▾ → Samples…** and press a card. Samples are free: no key and no cost.
-3. Drag the picture to turn it, and use the mouse wheel to zoom. Move the **Stretch** slider at the bottom to pull the
-   layers apart, or press **All the way**. **Flat** lays them flat again.
-4. To move one layer, pick the **Move** tool on the left (or press M) and drag that layer.
-5. To make pictures of your own, press **Key** and paste your own OpenRouter key (you can get one at
-   [openrouter.ai/keys](https://openrouter.ai/keys)). Then:
-   - **Generate** makes a picture from your words;
-   - **Split into layers** cuts the picture into layers;
-   - **Rebuild** paints the picture again from the layers as you have left them.
-
-   Each call costs a few cents: 5 cents at the usual 1K size. The price is shown before anything is sent.
-6. Save your work with **Export ▾**: a PNG picture, a layered SVG (a picture file that keeps its layers), or a project
-   file that you can open again later.
-
-Your key stays in your browser and goes only to openrouter.ai. It is meant for testing: on a shared address like
-github.io, other pages of the same site can read it.
+[<kbd> Open the tutorial </kbd>](https://bresleveloper.github.io/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/app/tutorial.html)
 
 ## The Kavana IDE, not reviewed
 

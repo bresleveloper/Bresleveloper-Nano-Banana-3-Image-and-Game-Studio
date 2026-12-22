@@ -3,11 +3,12 @@
 //                                                 P1-flat.png (the whole picture, 1600x1000)
 //   node build/checks/P1-shots.mjs before     -> the same two files named P1-before-*.png (a look before a change)
 //   node build/checks/P1-shots.mjs crops      -> P1-crop-<name>.png: zoomed views of the small layers on white
-//   node build/checks/P1-shots.mjs before-crops -> the same views named P1-before-crop-<name>.png (point the dev server at an old SVG first)
+//   node build/checks/P1-shots.mjs before-crops -> the same views named P1-before-crop-<name>.png (put an old SVG at the fixture's path first)
 // Needs the static dev server for app/ on http://127.0.0.1:4578/ (node build/tools/static.mjs). Hidden Chrome (cdp.mjs).
 import { launch } from '../tools/cdp.mjs';
+import { FIXTURE_PATH, injectFixture } from './fixture-lib.mjs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BASE = 'http://127.0.0.1:4578';
@@ -18,6 +19,7 @@ const out = (name) => path.join(HERE, prefix + name);
 async function sheet(url, file, width, height) {
   const b = await launch({ width, height });
   try {
+    await injectFixture(b); // demo-sheet.html takes the picture from window.__FIXTURE_SVG
     await b.goto(url, { waitFor: 'document.body.dataset.ready === "1"', timeout: 30000 });
     await b.waitFor('document.images.length > 0 && [...document.images].every((i) => i.complete && i.naturalWidth > 0)', 30000);
     await b.sleep(300);
@@ -48,7 +50,7 @@ if (mode.endsWith('crops')) {
   // the flat picture: the SVG file itself, as the studio first shows it
   const b = await launch({ width: 1600, height: 1000 });
   try {
-    await b.goto(`${BASE}/demo/paper-theatre.svg`, { timeout: 30000 });
+    await b.goto(pathToFileURL(FIXTURE_PATH).href, { timeout: 30000 });
     await b.sleep(500);
     await b.screenshot(out('flat.png'));
     console.log('saved', out('flat.png'));

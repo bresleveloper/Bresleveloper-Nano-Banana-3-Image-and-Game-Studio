@@ -6,13 +6,13 @@
 // importer's OWN bitmap laid on pure white, the strongest contrast against white and the share of pale pixels.
 // Exit code 1 if any check fails. Hidden Chrome (cdp.mjs); no network; nothing is written.
 import { launch } from '../tools/cdp.mjs';
+import { FIXTURE_PATH, injectFixture } from './fixture-lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, '..', '..');
-const NOW = fs.readFileSync(path.join(ROOT, 'app', 'demo', 'paper-theatre.svg'), 'utf8');
+const NOW = fs.readFileSync(FIXTURE_PATH, 'utf8');
 const WAS = fs.readFileSync(path.join(HERE, 'P1-before.svg'), 'utf8');
 const IDS = ['sky', 'sun', 'clouds', 'far-hills', 'sea', 'boat', 'town', 'palms', 'wall', 'bougainvillea', 'cat', 'birds', 'title'];
 
@@ -55,6 +55,7 @@ const b = await launch({ width: 1200, height: 800 });
 let now;
 let was;
 try {
+  await injectFixture(b); // demo-sheet.html takes the picture from window.__FIXTURE_SVG
   await b.goto('http://127.0.0.1:4578/dev/demo-sheet.html?bg=white', { waitFor: 'document.body.dataset.ready === "1"', timeout: 30000 });
   was = await b.eval(`(${READ})(${JSON.stringify(WAS)})`);
   now = await b.eval(`(${READ})(${JSON.stringify(NOW)})`);

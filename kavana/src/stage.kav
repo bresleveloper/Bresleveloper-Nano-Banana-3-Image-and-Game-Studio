@@ -59,7 +59,7 @@ webpart StageView() implements I_StageCommands {
         {
             human:  "the deck is cleared and the new picture lands at once, straight on and flat, with no glide in from the old stretch; when it has two or more visible layers it then opens up: the view glides to three-quarter while the sheets fan apart in depth; the view it comes to rest on and every layer as it lands are kept as the start that Centre and Reset go back to, and so are the view and the layers that this browser brings back when the page loads",
             intent: "The deck is cleared and the new picture lands at once, straight on and flat, without gliding from the old stretch; if it has two or more visible layers, the view then glides to three-quarter while the sheets fan apart in depth. The view it comes to rest on and every layer as it lands become the start that Centre and Reset go back to, as do the view and the layers this browser brings back when the page loads.",
-            agent:  "The open-up fans the sheets about 1.7 pictures deep in all."
+            agent:  "The open-up fans the sheets about 1.7 pictures deep in all, as the demo does."
         }
     on centre() => {
         human:  "the view glides back to the start: the same zoom, the same angle and the same slide as when the picture was opened in this visit, with inertia and a running spin stopped; no layer moves, and the stretch, the lens and the switches stay as they are",

@@ -1,5 +1,5 @@
 // S5-sizes.mjs — item 11 of the S5 brief: the studio at 1280x720 and at 1440x900. Real input through build/tools/cdp.mjs,
-// the real server (hidden, ours), and the in-page fake for the two paid routes only (no paid call: logs/calls.jsonl must not grow).
+// the real server (hidden, ours), and the in-page fake of openrouter.ai (no paid call: logs/calls.jsonl must not grow).
 // For each window size: no page scroll, the regions do not overlap, nothing clips, the deck stands inside the free
 // area and NO PANE LIES UNDER ANY INTERFACE ELEMENT DRAWN OVER THE STAGE (read from the page: the tool rail and the dock, and a toast
 // or the busy chip when one is on screen) in every state that matters, the orientation cube and the X, Y, Z fields sit in the
@@ -9,6 +9,7 @@
 import { launch } from '../tools/cdp.mjs';
 import { join } from 'node:path';
 import * as L from './S5-lib.mjs';
+import { openFixture } from './fixture-lib.mjs';
 
 const { HERE, sleep, say, check, overlapArea, rectPoly, openReport, startServer, installHooks, callLogLines, OVER_STAGE, panesUnderInterface } = L;
 
@@ -20,22 +21,10 @@ const J = (v) => JSON.stringify(v);
 
 let b = null;
 let base = '';
+let notRun = 0; // points that cannot run; they do not count as passed
 const E = (expr) => b.eval(expr);
 const NB = (expr) => b.eval(`(() => { const { store, stage, actions, shell } = window.__nb3; return (${expr}); })()`);
 const dbg = () => NB('stage.debugState()');
-
-async function navigate(url) {
-  let here = '';
-  try { here = await b.eval('location.href'); } catch { /* nothing open yet */ }
-  if (here && here.split('#')[0] === url.split('#')[0]) {
-    await b.send('Page.navigate', { url: 'about:blank' });
-    await b.waitFor('location.href === "about:blank" && document.readyState === "complete"', 10000);
-  }
-  try { await b.eval('window.__stale = true'); } catch { /* nothing open yet */ }
-  await b.send('Page.navigate', { url });
-  await b.waitFor('!window.__stale && document.readyState === "complete"', 30000);
-  await b.waitFor('document.body && document.body.dataset.ready === "1"', 30000);
-}
 
 async function settle(maxMs = 6000) {
   const t0 = Date.now();
@@ -277,6 +266,19 @@ async function dialogFit(tag, label, name, { size = false } = {}) {
   }
 }
 
+/** The Video dialog's point, kept and no longer called: the dialog was removed in V0.1 (decision 4). */
+async function videoDialogFit(tag, label) {
+  await clickSel('#topbar [data-act="export"]');
+  await sleep(200);
+  const vid = await E(`[...document.querySelectorAll('#popRoot .menu__item')].find((e) => /^Video of a move/.test(e.textContent.trim())).getBoundingClientRect().toJSON()`);
+  await b.click(vid.x + vid.width / 2, vid.y + vid.height / 2);
+  await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
+  await sleep(250);
+  await dialogFit(tag, label, 'Video of a move');
+  await b.key('Escape');
+  await sleep(250);
+}
+
 async function runSize({ w, h }, first) {
   const label = `${w}x${h}`;
   const tag = label + ':';
@@ -284,7 +286,9 @@ async function runSize({ w, h }, first) {
   const e0 = b.errors.length;
 
   // ---- the first screen after the open-up
-  await navigate(base + '/?fresh=1');
+  await openFixture(b, base + '/?fresh=1');
+  await NB('actions.playOpen()');
+  await b.waitFor('!window.__nb3.stage.rig.busy', 10000);
   await settle();
   let m = await layoutChecks(tag, label);
   let st = await NB('({ n: store.layers().length, stretch: store.state.view.stretch })');
@@ -388,17 +392,10 @@ async function runSize({ w, h }, first) {
   await b.key('Escape');
   await sleep(250);
 
-  await navigate(base + '/?fresh=1&nointro=1');
+  await openFixture(b, base + '/?fresh=1&nointro=1');
   await settle();
-  await clickSel('#topbar [data-act="export"]');
-  await sleep(200);
-  const vid = await E(`[...document.querySelectorAll('#popRoot .menu__item')].find((e) => /^Video of a move/.test(e.textContent.trim())).getBoundingClientRect().toJSON()`);
-  await b.click(vid.x + vid.width / 2, vid.y + vid.height / 2);
-  await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
-  await sleep(250);
-  await dialogFit(tag, label, 'Video of a move');
-  await b.key('Escape');
-  await sleep(250);
+  notRun++;
+  say(`NOT RUN: removed in V0.1 (decision 4)  ${tag} the Video of a move dialog fits the window in ${label}`);
 
   check(`${tag} no console error in ${label}`, b.errors.length === e0, J(b.errors.slice(e0)), '[]');
 }
@@ -415,7 +412,7 @@ try {
   for (const size of SIZES) {
     b = await launch({ width: size.w, height: size.h });
     try {
-      await installHooks(b, { statusKey: !server.status.openrouter });
+      await installHooks(b, { statusKey: true });
       await runSize(size, first);
     } catch (e) {
       check(`${size.w}x${size.h} ran to the end`, false, 'threw: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e), 'no exception');
@@ -434,5 +431,5 @@ try {
   if (server) await server.stop();
 }
 const t = L.tally();
-say('\nRESULT (sizes): ' + t.passes + ' passed, ' + t.failures + ' failed');
+say('\nRESULT (sizes): ' + t.passes + ' passed, ' + t.failures + ' failed, ' + notRun + ' not run');
 process.exit(t.failures ? 1 : 0);

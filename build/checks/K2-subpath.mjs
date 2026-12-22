@@ -2,8 +2,9 @@
 //   node build/checks/K2-subpath.mjs        (take the lock first: node build/tools/lock.mjs take FIX-A2)
 // A tiny static server inside this script serves the repository root under /Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/
 // and answers every other path with an HTML 404 page (like GitHub Pages). One hidden Chrome (build/tools/cdp.mjs).
-// Phase 1: the host root has no /api/status. Phase 2: the host root answers /api/status with { "version": 2 }: the page under
-// the sub-path must NOT take that for its server. Nothing reaches openrouter.ai; no paid route is called.
+// Phase 1: the host root has no /api/status. Phase 2: the host root answers /api/status with { "version": 2 }. The page is
+// browser only (V0.1, decision 5): in neither phase does it ask for any /api/ path. The samples are read from the page's own
+// list. Nothing reaches openrouter.ai; no paid route is called.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -12,9 +13,9 @@ import { launch } from '../tools/cdp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REPO = 'Bresleveloper-Nano-Banana-3-Image-and-Game-Studio';
+const EXPECT = { 'paper-theatre': 13, 'lighthouse-layers': 4, 'lighthouse-flat': 1, 'night-city': 11, 'under-the-sea': 11, 'desert-caravan': 11, 'example-2': 1 };
 const PORT = 4584;
 const BASE = `http://127.0.0.1:${PORT}`;
-const EXPECT = { 'paper-theatre': 13, 'lighthouse-layers': 4, 'lighthouse-flat': 1, 'night-city': 11, 'under-the-sea': 11, 'desert-caravan': 11 };
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
@@ -67,27 +68,36 @@ try {
   check('opening /<repo>/ follows the root index.html to /<repo>/app/', where === `/${REPO}/app/`, where);
   check('the studio booted (document.body.dataset.ready === "1")', (await b.eval('document.body.dataset.ready')) === '1', null);
   await b.sleep(400);
-  check('caps.direct is true (the sub-path has no studio server)', (await b.eval('window.__nb3.store.state.caps.direct')) === true, await b.eval('JSON.stringify(window.__nb3.store.state.caps)'));
-  check('the status probe went to /<repo>/app/api/status, not to the host root', hits.includes(`/${REPO}/app/api/status`) && !hits.includes('/api/status'), hits.filter((h) => h.includes('status')));
+  const capKeys = await b.eval('Object.keys(window.__nb3.store.state.caps).sort()');
+  check('the caps keys are exactly browserKey, openrouter and previous (browser only: no server flags)', JSON.stringify(capKeys) === JSON.stringify(['browserKey', 'openrouter', 'previous']), capKeys);
+  const apiAsks = () => hits.filter((h) => h.includes('/api/'));
+  check('no request path holds /api/, under the sub-path or at the host root', apiAsks().length === 0, apiAsks());
 
   await b.eval(`window.__nb3.actions.showSamples()`);
   await b.waitFor(`document.body.classList.contains('has-modal')`, 4000);
-  const cards = await b.eval(`[...document.querySelectorAll('.samples__card')].map((c) => c.dataset.sample)`);
-  check('the Samples dialog opens with the six cards', JSON.stringify(cards) === JSON.stringify(Object.keys(EXPECT)), cards);
-  for (const id of Object.keys(EXPECT)) {
-    const got = await b.eval(`(async () => { const { actions, store } = window.__nb3; await actions.openSample(${JSON.stringify(id)}); return store.state.doc ? store.state.doc.layers.length : -1; })()`);
-    check(`sample ${id} opens with ${EXPECT[id]} layers under the sub-path`, got === EXPECT[id], got);
+  const entries = await b.eval(`window.__nb3.actions.listSamples().map((s) => ({ id: s.id, name: s.name, note: s.note, file: s.file, thumb: s.thumb }))`);
+  const cards = await b.eval(`[...document.querySelectorAll('.samples__card')].map((c) => ({ id: c.dataset.sample, name: c.querySelector('.samples__name').textContent, note: c.querySelector('.samples__note').textContent, src: c.querySelector('img') ? c.querySelector('img').src : null }))`);
+  check('the list holds the seven samples, in order', JSON.stringify(entries.map((s) => s.id)) === JSON.stringify(Object.keys(EXPECT)), entries.map((s) => s.id));
+  check('the Samples dialog shows one card for each entry of the list: its id, name, note and its thumbnail',
+    entries.length > 0 && cards.length === entries.length && entries.every((s, i) => cards[i].id === s.id && cards[i].name === s.name && cards[i].note === s.note
+      && cards[i].src !== null && cards[i].src.endsWith(s.thumb.replace(/^\./, ''))), { entries, cards });
+  for (const s of entries) {
+    // "fresh": another picture took the table, so a failed open cannot pass on the count of the one before it.
+    const got = await b.eval(`(async () => { const { actions, store } = window.__nb3; const before = store.state.doc; await actions.openSample(${JSON.stringify(s.id)}); const doc = store.state.doc; return { fresh: Boolean(doc) && doc !== before, layers: doc ? doc.layers.length : -1 }; })()`);
+    check(`sample ${s.id} opens with ${EXPECT[s.id]} layer(s) under the sub-path`, got.fresh && got.layers === EXPECT[s.id], got);
   }
 
-  // ---- FIX-D (15 Dec 2026): the sentences of no-server mode, and the way back, in the real page ----
+  // ---- FIX-D (15 Dec 2026): the sentences of the static page, and the way back, in the real page ----
   const E = (x) => b.eval(x);
-  const VIDEO_WEB = 'Video needs the studio running on your computer (node server.js).';
-  await E(`(async () => { const { actions } = window.__nb3; await actions.openSample('paper-theatre'); await actions.openSample('night-city'); return 1; })()`);
+  // the first and the last entry: the first one's layer is moved, so that it is worth keeping and can be brought back
+  const firstId = JSON.stringify(entries[0].id);
+  const lastId = JSON.stringify(entries[entries.length - 1].id);
+  await E(`(async () => { const { actions, store } = window.__nb3; await actions.openSample(${firstId}); const l = store.state.doc.layers[0]; store.updateLayer(l.id, { t: { x: l.t.x + 10 } }, { label: 'Move layer' }); await actions.openSample(${lastId}); return 1; })()`);
   await b.sleep(500);
   await E(`document.querySelector('[data-act="export"]').click()`);
   await b.sleep(200);
-  const vid = await E(`(() => { const it = [...document.querySelectorAll('#popRoot .pop [role="menuitem"]')].find((e) => e.textContent.trim().startsWith('Video of a move')); return it ? { tip: it.dataset.tip || null, dis: it.getAttribute('aria-disabled') } : null; })()`);
-  check('D2 no-server mode (real page): the greyed "Video of a move…" item says "' + VIDEO_WEB + '"', vid && vid.dis === 'true' && vid.tip === VIDEO_WEB, vid);
+  const items = await E(`[...document.querySelectorAll('#popRoot .pop [role="menuitem"]')].map((e) => e.textContent.trim())`);
+  check('D2 static page (real page): no Export item starts with "Video" (removed in V0.1, decision 4)', items.length > 0 && !items.some((t) => t.startsWith('Video')), items);
   await E(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
   await E(`document.getElementById('spendBtn').click()`);
   await b.sleep(400);
@@ -122,13 +132,13 @@ try {
   hits.length = 0;
   await b.goto(`${BASE}/${REPO}/app/index.html?fresh=1&nointro=1`, { waitFor: 'document.body.dataset.ready === "1" && window.__nb3', timeout: 30000 });
   await b.sleep(500);
-  check('a host root that answers /api/status with { "version": 2 } does not flip the sub-path page to server mode',
-    (await b.eval('window.__nb3.store.state.caps.direct')) === true && !hits.includes('/api/status'), { direct: await b.eval('window.__nb3.store.state.caps.direct'), hits: hits.filter((h) => h.includes('status')) });
+  check('a host root that answers /api/status with { "version": 2 } is never asked: no request path holds /api/ at all',
+    hits.includes(`/${REPO}/app/index.html`) && apiAsks().length === 0, apiAsks());
 
   // ---- console ----
   await b.sleep(300);
-  const noise = b.errors.filter((e) => !/favicon\.ico/.test(e) && !new RegExp('status of 404 .*:' + PORT + '/' + REPO + '/app/api/status$').test(e));
-  check('no console error other than the host\'s 404 for the status probe (and favicon)', noise.length === 0, noise);
+  const noise = b.errors.filter((e) => !/favicon\.ico/.test(e));
+  check('no console error (favicon aside)', noise.length === 0, noise);
 } catch (err) {
   check('the check ran to the end', false, String((err && err.stack) || err).slice(0, 500));
 } finally {

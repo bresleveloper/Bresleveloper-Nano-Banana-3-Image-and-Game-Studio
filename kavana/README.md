@@ -1,7 +1,7 @@
 # NB3 Studio in Kavana
 
 `src/` describes the studio page in `../app/` in Kavana: the page Studio with its 34 webparts, the stage commands
-(`I_StageCommands`) and the six samples. `server.js` is not in the Kavana source yet.
+(`I_StageCommands`) and the seven samples. `server.js` is not in the Kavana source yet.
 `CODE-MAP.md` maps every unit and every `when` and `on` clause to the studio code, by reading (22 Dec 2026);
 `REVERSE-MAP-LOG.md` says how it was made, and `HANDOFF-REVERSE-MAP.md` is the note for the Kavana team.
 

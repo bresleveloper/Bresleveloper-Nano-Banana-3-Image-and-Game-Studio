@@ -1,7 +1,9 @@
 // S5-run.mjs — the S5 integration check. Real mouse and keyboard through build/tools/cdp.mjs against the real studio
-// server (started hidden, stopped at the end). The only stand-in is the in-page fake of POST /api/image and
-// POST /api/detect (S5-lib.mjs): no paid call is made, and logs/calls.jsonl must not grow.
-// The fake can also answer with the server's own error statuses and sentences (401, 402, 403, 429, 502): section 16.
+// server (started hidden, stopped at the end). The only stand-in is the in-page fake of OpenRouter (S5-lib.mjs), which
+// the page calls itself with a made-up key: no paid call is made, and logs/calls.jsonl must not grow.
+// The fake can also answer with the failures behind the studio's error sentences (401, 402, 403, 429, 502): section 16.
+// Most sections work on the 13-layer paper theatre of the checks (fixture-lib.mjs). A point that cannot run prints
+// NOT RUN and is not counted as passed.
 //   node build/checks/S5-run.mjs            every section, transcript in S5-output.txt
 //   node build/checks/S5-run.mjs 3 7        only sections 3 and 7 (transcript in S5-output-partial.txt)
 import { launch } from '../tools/cdp.mjs';
@@ -9,6 +11,7 @@ import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import * as L from './S5-lib.mjs';
+import { FIXTURE_PATH, openFixture, openFixtureFile } from './fixture-lib.mjs';
 
 const { HERE, ROOT, sleep, say, check, overlapArea, openReport, startServer, installHooks, takeDownload, makeAssets, pngInfo, callLogLines, OVER_STAGE, panesUnderInterface, SENTENCES } = L;
 
@@ -90,10 +93,9 @@ async function navigate(url) {
 /** True when a control is off, as the studio marks it (aria-disabled and the is-disabled class; the DOM property stays false so focus is kept). */
 const offScript = (sel) => `(() => { const e = document.querySelector(${J(sel)}); return Boolean(e.disabled || e.getAttribute('aria-disabled') === 'true'); })()`;
 
-/** A page with a flat demo and no intro (the starting point of most sections), settled. */
+/** A page with the fixture flat on the table and no intro (the starting point of most sections), settled. */
 async function load(query = 'fresh=1&nointro=1') {
-  await navigate(base + '/' + (query ? '?' + query : ''));
-  await b.waitFor('document.body.dataset.ready === "1"', 20000);
+  await openFixture(b, base + '/?' + query);
   await settle();
 }
 
@@ -257,6 +259,13 @@ async function clearOfInterface(label) {
 
 const errorsNow = () => b.errors.length;
 
+let notRun = 0;
+/** A point that cannot run in this release: printed in place of its verdict, and not counted as passed. */
+function skip(name) {
+  notRun++;
+  say('NOT RUN: removed in V0.1 (decision 4)  ' + name);
+}
+
 async function section(n, title, fn) {
   if (!wanted(n)) return;
   say('\n== ' + n + '. ' + title + ' ==');
@@ -271,27 +280,36 @@ async function section(n, title, fn) {
 
 // ---------------------------------------------------------------- the sections
 
-async function s1() {
-  await navigate(base + '/?fresh=1');
-  const t0 = Date.now();
+/** Samples the page every 40 ms until `done(sample)` (400 samples at most); `t` is the ms since `t0`. */
+async function sampleOpening(t0, done) {
   const series = [];
   for (let i = 0; i < 400; i++) {
     let s = null;
     try {
-      s = await E(`(() => { const n = window.__nb3; const pv = document.querySelector('[aria-label="Stretch in percent"] .scrub__value'); return { ready: document.body.dataset.ready === '1', stretch: n ? n.store.state.view.stretch : null, layers: n && n.store.state.doc ? n.store.layers().length : 0, error: document.body.dataset.error || null, pct: pv ? pv.textContent : null }; })()`);
+      s = await E(`(() => { const n = window.__nb3; const pv = document.querySelector('[aria-label="Stretch in percent"] .scrub__value'); return { ready: document.body.dataset.ready === '1', stretch: n ? n.store.state.view.stretch : null, layers: n && n.store.state.doc ? n.store.layers().length : 0, busy: n ? n.stage.rig.busy : null, error: document.body.dataset.error || null, pct: pv ? pv.textContent : null }; })()`);
     } catch { s = null; }
     if (s) {
       series.push({ t: Date.now() - t0, ...s });
-      if (s.ready) break;
+      if (done(s)) break;
     }
     await sleep(40);
   }
+  return series;
+}
+
+async function s1() {
+  await navigate(base + '/?fresh=1');
+  const t0 = Date.now();
+  const series = await sampleOpening(t0, (s) => s.ready);
   const last = series[series.length - 1];
   check('1.1 the page reached ready', Boolean(last && last.ready), J(last), 'ready: true (' + (Date.now() - t0) + ' ms)');
+  await b.waitFor('!window.__nb3.stage.rig.busy', 60000); // ready comes after 6 s at most: a slow machine is still opening up
   await settle();
   const st = await state();
   const d = await dbg();
   check('1.2 the demo is open', st.n === 13 && st.name === 'Paper theatre', st.n + ' layers, "' + st.name + '"', '13 layers, "Paper theatre"');
+  const source = await NB('store.state.doc.meta.source');
+  check('1.2b the picture on the table is the demo', source === 'demo', String(source), 'source demo');
   const want = openStretchRef(13);
   check('1.3 the deck settled at the stretch for 13 layers', near(st.view.stretch, want, 0.002) && near(d.stretch, want, 0.002), 'stretch ' + st.view.stretch.toFixed(4), want.toFixed(4) + ' (MAIN.md formula)');
   check('1.4 three-quarter view', near(d.rot.x, -14, 0.05) && near(d.rot.y, -38, 0.05) && near(d.rot.z, 0, 0.05), J(d.rot), '{"x":-14,"y":-38,"z":0}');
@@ -544,6 +562,7 @@ async function s4() {
   d = await dbg();
   check('4.11 right-drag pans', Math.hypot(d.pan.x, d.pan.y) > 0.01, J(d.pan), 'not 0,0');
   await clickSel('#dock [data-act="fit"]');
+  await b.waitFor('!window.__nb3.stage.rig.busy', 60000); // the glide moves once a frame: on a slow machine it outlasts settle()'s 6 s
   await settle();
   d = await dbg();
   check('4.12 Fit brings zoom to 1 and pan to 0', near(d.zoom, 1, 0.002) && near(d.pan.x, 0, 0.002) && near(d.pan.y, 0, 0.002), 'zoom ' + d.zoom.toFixed(3) + ' pan ' + J(d.pan), 'zoom 1, pan 0,0');
@@ -1047,7 +1066,7 @@ async function s8() {
   await load();
   await clickSel('#dock [data-act="all"]');
   await settle();
-  const fresh0 = sig(await layers()); // a freshly opened demo (its full-frame Sky comes in locked: it is a background)
+  const fresh0 = sig(await layers()); // the fixture, unedited (its full-frame Sky comes in locked: it is a background)
   // an edited document: Birds hidden, Cat locked, Sea renamed, Town nudged
   await clickRow('Birds', '.lrow__eye');
   await clickRow('Cat', '.lrow__lock');
@@ -1061,9 +1080,13 @@ async function s8() {
   const A = await layers();
   check('8.0 setup: an edited demo (Birds hidden, Cat locked, Sea renamed, Town nudged 3 px)', A.find((l) => l.name === 'Birds').visible === false && A.find((l) => l.name === 'Cat').locked && A.some((l) => l.name === 'Harbour') && A.find((l) => l.name === 'Town').t.x === 3, J(A.filter((l) => ['Birds', 'Cat', 'Harbour', 'Town'].includes(l.name)).map((l) => [l.name, l.visible, l.locked, l.t.x])), 'all four edits in place');
 
-  // 8.1 the demo SVG dropped on the stage
-  await dropFiles([join(ROOT, 'app', 'demo', 'paper-theatre.svg')], 500, 400);
+  // 8.1 the paper theatre SVG (the fixture's file) dropped on the stage
+  // The toast lasts 4 s and the open-up can take longer on a slow machine. It is held as a resting pointer holds it
+  // (ui/toast.js stops its clock on pointerenter), so that 8.3 and the click before 8.4 still find it.
+  await E(`(() => { const o = new MutationObserver((list) => { for (const r of list) for (const n of r.addedNodes) if (/^Opened /.test(n.textContent)) { n.dispatchEvent(new PointerEvent('pointerenter')); o.disconnect(); } }); o.observe(document.getElementById('toasts'), { childList: true }); return true; })()`);
+  await dropFiles([FIXTURE_PATH], 500, 400);
   const toast1 = await waitToast(/^Opened /);
+  await b.waitFor('!window.__nb3.stage.rig.busy', 60000); // 8.2 reads the picture when the open-up is over
   await sleep(300);
   await settle();
   const B = await layers();
@@ -1239,7 +1262,7 @@ async function s10() {
   await load();
   const caps = await NB('({ ...store.state.caps })');
   const enabled = await E(`['generate', 'split', 'rebuild'].map((a) => { const e = document.querySelector('#topbar [data-act="' + a + '"]'); return !(e.disabled || e.getAttribute('aria-disabled') === 'true'); })`);
-  check('10.0 the paid buttons are enabled (the server reports an OpenRouter key)', caps.openrouter === true && enabled.every(Boolean), J({ caps, enabled }), 'openrouter true, three buttons enabled');
+  check('10.0 the paid buttons are enabled (this browser holds an OpenRouter key)', caps.openrouter === true && enabled.every(Boolean), J({ caps, enabled }), 'openrouter true, three buttons enabled');
   const logLines = callLogLines();
 
   // ---- Generate
@@ -1282,6 +1305,9 @@ async function s10() {
   check('10.5b Split opens on the same 1K and its price line is 4 calls at the 1K price', sSize.size === '1K' && sSize.note === '4 calls, about $0.20.', J(sSize), '1K, "4 calls, about $0.20."');
   await shot('11-dialog-split-form');
   await E('window.__fake.opts.delay = 500');
+  // The "Split into" toast lasts 4 s, less than the open-up can take before 10.9 reads it: each one raised is held, as a
+  // resting pointer holds it (ui/toast.js stops its clock on pointerenter), and let go after the read (pointerleave).
+  await E(`(() => { const held = []; const o = new MutationObserver((list) => { for (const r of list) for (const n of r.addedNodes) if (/^Split into /.test(n.textContent)) { n.dispatchEvent(new PointerEvent('pointerenter')); held.push(n); } }); o.observe(document.getElementById('toasts'), { childList: true }); window.__release = () => { o.disconnect(); for (const n of held) n.dispatchEvent(new PointerEvent('pointerleave')); }; return true; })()`);
   await clickSel('#modalRoot [data-act="submit"]');
   await b.waitFor(`document.querySelector('#modalRoot .progress')`, 4000);
   await sleep(350);
@@ -1291,6 +1317,7 @@ async function s10() {
   await b.waitFor(`!document.body.classList.contains('has-modal')`, 30000);
   await E('window.__fake.opts.delay = 0');
   await sleep(300);
+  await b.waitFor('!window.__nb3.stage.rig.busy', 60000); // 10.7 reads the stretch when the open-up is over
   await settle();
   st = await state();
   const ls = await layers();
@@ -1302,6 +1329,7 @@ async function s10() {
   const splitCalls = calls.filter((c) => c.purpose === 'cutout' || c.purpose === 'plate');
   check('10.8b Split: all four picture calls carried size 1K', splitCalls.length === 4 && splitCalls.every((c) => c.size === '1K'), J(splitCalls.map((c) => c.size)), '["1K","1K","1K","1K"]');
   const toastsS = await toasts();
+  await E('window.__release()');
   check('10.9 Split: the toast and the spend meter show the cost', toastsS.some((t) => /^Split into 4 layers · \$/.test(t)) && near(st.spend, spentAll, 1e-9) && (await spendText()) === (await moneyOf(spentAll)), J({ toasts: toastsS.slice(-2), spend: st.spend, meter: await spendText() }), 'Split into 4 layers · $…, meter ' + (await moneyOf(spentAll)));
   await shot('13-after-split');
   await clearOfInterface('10.9b split deck (4 layers)');
@@ -1359,7 +1387,7 @@ async function s10() {
   await b.waitFor(`document.querySelector('#popRoot .log__table, #popRoot .log__empty, #popRoot .log__body')`, 4000);
   await sleep(500);
   const log = await E(`(() => { const p = document.querySelector('#popRoot .pop--log'); return p ? { title: (p.querySelector('.log__title') || {}).textContent, rows: p.querySelectorAll('.log__table tbody tr').length, foot: (p.querySelector('.log__foot') || {}).textContent } : null; })()`);
-  check('10.17 the spend meter opens the call log with the server\'s records', log && log.title === 'Nano Banana 3 calls' && /^All time /.test(log.foot || ''), J(log), 'a popover "Nano Banana 3 calls" with an "All time" footer');
+  check('10.17 the spend meter opens the call log with this browser\'s records', log && log.title === 'Nano Banana 3 calls' && /^All time /.test(log.foot || ''), J(log), 'a popover "Nano Banana 3 calls" with an "All time" footer');
   await shot('21-call-log');
   await b.key('Escape');
   await sleep(150);
@@ -1411,6 +1439,7 @@ async function s11() {
     rising.push(await NB('store.state.view.stretch'));
     await sleep(60);
   }
+  await b.waitFor('!window.__nb3.stage.rig.busy', 60000);
   await settle();
   const stD = await state();
   check('11.7 "Load the demo" opens the demo and plays the open-up', stD.n === 13 && near(stD.view.stretch, openStretchRef(13), 0.002) && rising.some((v) => v > 0.03 && v < 0.24), J({ layers: stD.n, stretch: stD.view.stretch }), '13 layers, stretch ' + openStretchRef(13).toFixed(3) + ', seen rising');
@@ -1472,6 +1501,7 @@ async function s12() {
   await shot('23-more-popover');
   await menuClick('Top');
   await sleep(500);
+  await b.waitFor('!window.__nb3.stage.rig.busy', 30000); // the glide moves once a frame: a slow machine needs longer than 500 ms
   const dTop = await dbg();
   check('12.6 More: a view chosen there turns the deck (Top is -90, 0, 0)', sameOrientation(dTop.quat, [-90, 0, 0]), 'fields ' + J(dTop.rot), '-90,0,0 (or its equal under Euler wrap-around)');
   await b.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -1486,8 +1516,17 @@ async function s13() {
   await clickSel('#topbar [data-act="export"]');
   await sleep(150);
   const items = await E(`[...document.querySelectorAll('#popRoot .menu__item')].map((e) => ({ label: e.textContent.replace(/\\s+/g, ' ').trim(), disabled: e.disabled || e.getAttribute('aria-disabled') === 'true' }))`);
-  const vid = items.find((i) => /^Video of a move/.test(i.label));
-  check('13.1 the Export menu offers "Video of a move…" and it is enabled (ffmpeg is there)', Boolean(vid) && vid.disabled === false, J(items), 'enabled');
+  check('13.1 no item of the Export menu starts with "Video" (video is removed)', items.length > 0 && !items.some((i) => /^Video/.test(i.label)), J(items), 'the export items, none starting with "Video"');
+  await b.key('Escape');
+  await sleep(150);
+  skip('13.2 recording: the dialog counts frames, the busy chip shows "Recording…", Stop is there');
+  skip('13.3 Stop returns to the form with no error and the busy chip gone');
+  skip('13.4 a full recording ends in a real MP4 the dialog can play');
+  skip('13.5 the recording left no busy chip behind');
+}
+
+/** The code of 13.2 to 13.5. It needs the video dialog, which is removed, so nothing calls it; it is kept, not run. */
+async function s13Recording() {
   await menuClick('Video of a move…');
   await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
   await sleep(250);
@@ -1573,12 +1612,17 @@ async function s14() {
   const birds = (await layers()).find((l) => l.name === 'Birds');
   check('14.10 demo=1 opens the untouched demo (Birds shown again) in place of the saved session', Boolean(birds) && birds.visible === true && (await NB('store.state.doc.meta.source')) === 'demo', J(birds && { visible: birds.visible }), 'Birds visible, source demo');
 
-  // ---- reduced motion: the demo appears opened at once (no tween)
+  // ---- reduced motion: the first load, and then an opened file, appear opened up at once (no tween)
   await b.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await navigate(base + '/?fresh=1');
   await b.waitFor('document.body.dataset.ready === "1"', 20000);
-  const rm = await NB('({ stretch: store.state.view.stretch, rot: stage.debugState().rot, n: store.layers().length })');
-  check('14.11 with reduced motion the demo is opened up the moment the page is ready (no animation)', near(rm.stretch, openStretchRef(13), 0.002) && near(rm.rot.x, -14, 0.1) && near(rm.rot.y, -38, 0.1), J(rm), 'stretch ' + openStretchRef(13).toFixed(3) + ', rot -14,-38');
+  const reduced = () => NB('({ stretch: store.state.view.stretch, rot: stage.debugState().rot, n: store.layers().length })');
+  const rm = await reduced();
+  check('14.11a with reduced motion the demo is opened up the moment the page is ready (no animation)', near(rm.stretch, openStretchRef(13), 0.002) && near(rm.rot.x, -14, 0.1) && near(rm.rot.y, -38, 0.1), J(rm), 'stretch ' + openStretchRef(13).toFixed(3) + ', rot -14,-38');
+  await openFixtureFile(b);
+  await E('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))');
+  const rm13 = await reduced();
+  check('14.11b with reduced motion an opened file is opened up at once (no animation)', near(rm13.stretch, openStretchRef(13), 0.002) && near(rm13.rot.x, -14, 0.1) && near(rm13.rot.y, -38, 0.1) && near(rm13.rot.z, 0, 0.1), J(rm13), 'stretch ' + openStretchRef(13).toFixed(3) + ', rot -14,-38,0');
   await b.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
 
   // ---- the error hooks: a script error or a lost promise lands on the page's error flag (synthetic events: no real console error)
@@ -1955,9 +1999,11 @@ const paidOff = () => E(`['generate', 'split', 'rebuild'].map((a) => { const e =
 const bannerNow = () => E(`(() => { const m = document.querySelector('#modalRoot .msg'); return m ? m.textContent.trim() : null; })()`);
 const SPORT = 4585; // the static test server of 17.8
 const KEY_TIP = 'Add your OpenRouter key first: the Key button in the top bar.';
+const CAP_KEYS = J(['browserKey', 'openrouter', 'previous']);
+const capKeys = (caps) => J(Object.keys(caps).sort());
 
 async function s17() {
-  // The server reports no key in .env for these pages (a fake status answer), whatever the machine's .env holds.
+  // These pages hold no made-up key: only what is really stored in this browser counts.
   const hook = await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__fake.opts.statusKey = 'none';` });
   try {
     await load();
@@ -1967,8 +2013,8 @@ async function s17() {
     const off0 = await paidOff();
     const tips0 = await E(`['generate', 'split', 'rebuild'].map((a) => document.querySelector('#topbar [data-act="' + a + '"]').dataset.tip || null)`);
     check('17.0 a fresh start with no key anywhere: caps.openrouter false, Generate, Split and Rebuild off with the new tip, the Key button primary',
-      caps0.openrouter === false && caps0.envKey === false && caps0.browserKey === false && caps0.direct === false && off0.every(Boolean) && tips0.every((t) => t === KEY_TIP) && (await keyBtnPrimary()),
-      J({ caps0, off0, tips0 }), 'all false, three buttons off, tip "' + KEY_TIP + '", Key primary');
+      capKeys(caps0) === CAP_KEYS && caps0.openrouter === false && caps0.browserKey === false && off0.every(Boolean) && tips0.every((t) => t === KEY_TIP) && (await keyBtnPrimary()),
+      J({ caps0, off0, tips0 }), 'caps ' + CAP_KEYS + ', openrouter and browserKey false, three buttons off, tip "' + KEY_TIP + '", Key primary');
     await shot('40-key-fresh');
 
     await clickSel('#topbar [data-act="key"]');
@@ -1992,10 +2038,10 @@ async function s17() {
     const caps1 = await capsNow();
     const off1 = await paidOff();
     check('17.3 a well-formed key through the dialog: stored in localStorage, caps.openrouter and browserKey true, the three buttons on, the Key button plain, a toast says so',
-      (await storedKey()) === KEY_GOOD && caps1.openrouter === true && caps1.browserKey === true && caps1.envKey === false && off1.every((x) => !x) && !(await keyBtnPrimary()) && (await toasts()).includes('Key saved in this browser.'),
-      J({ caps1, off1, toasts: await toasts() }), 'stored, caps true, buttons on, Key plain, toast "Key saved in this browser."');
+      (await storedKey()) === KEY_GOOD && capKeys(caps1) === CAP_KEYS && caps1.openrouter === true && caps1.browserKey === true && off1.every((x) => !x) && !(await keyBtnPrimary()) && (await toasts()).includes('Key saved in this browser.'),
+      J({ caps1, off1, toasts: await toasts() }), 'stored, caps ' + CAP_KEYS + ' with openrouter and browserKey true, buttons on, Key plain, toast "Key saved in this browser."');
 
-    // the fake of /api/image sees the header on a Generate
+    // the fake of OpenRouter sees the key of a Generate
     const mark = await E('window.__fake.log.length');
     await clickSel('#topbar [data-act="generate"]');
     await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
@@ -2003,8 +2049,8 @@ async function s17() {
     await b.type('A small red house under a yellow sun');
     await clickSel('#modalRoot [data-act="submit"]');
     await b.waitFor(`!document.body.classList.contains('has-modal')`, 20000);
-    const seen = await E(`window.__fake.log.slice(${mark}).map((e) => ({ route: e.route, keyHeader: e.keyHeader }))`);
-    check('17.4 a Generate sends the header X-OpenRouter-Key with exactly the saved key', seen.length === 1 && seen[0].route === '/api/image' && seen[0].keyHeader === KEY_GOOD, J(seen), 'one /api/image request carrying the key');
+    const seen = await E(`window.__fake.log.slice(${mark}).map((e) => ({ url: e.url, route: e.route, keyHeader: e.keyHeader }))`);
+    check('17.4 a Generate goes to openrouter.ai with exactly the saved key in its Authorization header', seen.length === 1 && seen[0].url === 'https://openrouter.ai/api/v1/images' && seen[0].route === '/api/image' && seen[0].keyHeader === KEY_GOOD, J(seen), 'one picture request to https://openrouter.ai/api/v1/images carrying the key');
 
     await navigate(base + '/?fresh=1&nointro=1');
     await b.waitFor('document.body.dataset.ready === "1"', 20000);
@@ -2027,19 +2073,15 @@ async function s17() {
     await b.key('Escape');
     await sleep(200);
 
-    // checkKey against the real server with no key anywhere: no key means no call upstream, and the no-key sentence comes back
-    if (!server.status.openrouterEnv) {
-      const r = await NB(`actions.checkKey().then(() => 'resolved', (e) => e.message)`);
-      check('17.7 checkKey against the real server with no key rejects with the no-key sentence (no upstream call)', r === 'No OpenRouter key. Add yours with the Key button in the top bar.', J(r), 'No OpenRouter key. Add yours with the Key button in the top bar.');
-    } else {
-      say('NOT RUN 17.7 checkKey with no key: this machine\'s server has a key in .env, so the route would ask OpenRouter (free, but not a no-key case)');
-    }
+    // checkKey with no key anywhere: nothing is asked upstream, and the no-key sentence comes back
+    const r = await NB(`actions.checkKey().then(() => 'resolved', (e) => e.message)`);
+    check('17.7 checkKey with no key rejects with the no-key sentence (no upstream call)', r === 'No OpenRouter key. Add yours with the Key button in the top bar.', J(r), 'No OpenRouter key. Add yours with the Key button in the top bar.');
     await E(`localStorage.removeItem('nb3.openrouterKey')`);
   } finally {
     await b.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: hook.identifier });
   }
 
-  // no-server mode: the same app from the static test server (no /api/*)
+  // the same app from the static test server (there is no /api/* there, and the page asks for none)
   const st = spawn(process.execPath, ['build/tools/static.mjs', String(SPORT)], { cwd: ROOT, windowsHide: true, stdio: 'ignore' });
   try {
     let up = false;
@@ -2054,8 +2096,8 @@ async function s17() {
       await sleep(600);
       const capsD = await capsNow();
       const errToasts = await E(`[...document.querySelectorAll('#toasts .toast--error')].map((t) => t.textContent)`);
-      check('17.9 opened from a static host the studio boots in no-server mode: caps.direct true, openrouter false, no error toast, the Key button primary',
-        capsD.direct === true && capsD.openrouter === false && capsD.envKey === false && errToasts.length === 0 && (await keyBtnPrimary()), J({ capsD, errToasts }), 'direct true, no error toast, Key primary');
+      check('17.9 opened from a static host the studio boots with no key: openrouter false, no error toast, the Key button primary',
+        capKeys(capsD) === CAP_KEYS && capsD.openrouter === false && errToasts.length === 0 && (await keyBtnPrimary()), J({ capsD, errToasts }), 'caps ' + CAP_KEYS + ', openrouter false, no error toast, Key primary');
       await shot('42-no-server-mode');
       await clickSel('#topbar [data-act="key"]');
       await b.waitFor(`document.body.classList.contains('has-modal')`, 3000);
@@ -2070,12 +2112,7 @@ async function s17() {
   } finally {
     try { st.kill(); } catch { /* gone */ }
   }
-  // Two deliberate probes make the browser log a failed request (it is a network line, not a script error): checkKey with no key
-  // (the server's own 503 for /api/key) and the static host that has no /api/status (404: that is how no-server mode is found).
-  // Exactly those two lines are taken off the list; any other console error still fails the section and the whole run.
-  await sleep(300);
-  const probes = [/status of 503 .*\/api\/key$/, new RegExp('status of 404 .*:' + SPORT + '/api/status$')];
-  for (let i = b.errors.length - 1; i >= 0; i--) if (probes.some((re) => re.test(b.errors[i]))) b.errors.splice(i, 1);
+  await sleep(300); // a late console line of the static page is counted in this section
   await navigate(base + '/?fresh=1&nointro=1');
 }
 
@@ -2152,8 +2189,9 @@ async function s19() {
     await clickSel('#modalRoot [data-sample="lighthouse-layers"]');
     await sleep(300);
     const after = await NB('({ name: store.state.doc.name, n: store.layers().length })');
+    const listed = await NB('actions.listSamples().length');
     check('19.3 while the job runs every Samples card is disabled and a click on one opens nothing',
-      cardsOff.length >= 4 && cardsOff.every((v) => v === 'true') && after.name === before.name && after.n === before.n, J({ cardsOff, after }), 'all cards aria-disabled, document unchanged');
+      cardsOff.length === listed && cardsOff.every((v) => v === 'true') && after.name === before.name && after.n === before.n, J({ cardsOff, after }), 'one card per listed sample, all aria-disabled, document unchanged');
     await b.key('Escape');
     await b.waitFor(`window.__nb3.store.state.busy === null`, 20000);
     await E('window.__fake.opts.delay = 0');
@@ -2295,6 +2333,8 @@ async function s21() {
   await setRules([]);
   const markI = await E('window.__fake.log.length');
   const spendI = (await state()).spend;
+  // every "Added" toast the retry raises is held the same way (see 10.9) until 21.10 has read them
+  await E(`(() => { const held = []; const o = new MutationObserver((list) => { for (const r of list) for (const n of r.addedNodes) if (/^Added /.test(n.textContent)) { n.dispatchEvent(new PointerEvent('pointerenter')); held.push(n); } }); o.observe(document.getElementById('toasts'), { childList: true }); window.__release = () => { o.disconnect(); for (const n of held) n.dispatchEvent(new PointerEvent('pointerleave')); }; return true; })()`);
   await clickSel('#modalRoot [data-act="retry-failed"]');
   await b.waitFor(`!document.body.classList.contains('has-modal')`, 15000);
   await sleep(500);
@@ -2302,6 +2342,7 @@ async function s21() {
   const logI = (await fakeLog()).slice(markI);
   const namesB = await names();
   const toastsI = await toasts();
+  await E('window.__release()');
   check('21.8 I: the retry sent exactly one call (House, answered 200) and the dialog closed', logI.length === 1 && logI[0].part === 'House' && logI[0].status === 200, entries(logI), '1 request, House, 200');
   check('21.9 I: the new House sits between the other two (back to front: Background, Tree, House, Sun), in the store and in the Layers panel', J(namesB) === J(['Background', 'Tree', 'House', 'Sun']) && J(await panelNames()) === J(['Sun', 'House', 'Tree', 'Background']), J({ store: namesB, panel: await panelNames() }), 'store Background, Tree, House, Sun; panel Sun, House, Tree, Background');
   const added1 = toastsI.filter((t) => /^Added /.test(t));
@@ -2488,12 +2529,12 @@ const sections = [
   [10, 'Generate, find the parts, split, rebuild, call log (fake paid routes)', s10],
   [11, 'Empty state and the demo button', s11],
   [12, 'Options: dark stage, names, sheets, More', s12],
-  [13, 'Video of a move (local ffmpeg)', s13],
+  [13, 'The Export menu without a video item', s13],
   [14, 'Page switches: state parameters, demo=1, reduced motion, error hooks', s14],
   [15, 'One Nano Banana 3 size for Generate, Split and Rebuild (remembered, priced, sent)', s15],
   [16, 'Failures: the server\'s own statuses and sentences (401, 402, 403, 429, 502) through the fake', s16],
-  [17, 'The OpenRouter key: dialog, header, reload, forget, no-server mode (docs/KEY.md)', s17],
-  [18, 'Samples: the Open menu, the dialog, every sample opens (docs/SAMPLES.md)', s18],
+  [17, 'The OpenRouter key: dialog, Authorization header, reload, forget, a static host (docs/KEY.md)', s17],
+  [18, 'Samples: the Open menu, the dialog, every listed sample opens (docs/SAMPLES.md)', s18],
   [19, 'FIX-A2: a malformed stored key, a sample opened while a job runs', s19],
   [20, 'Stop in Generate and Rebuild (feature F), the Rebuild words reach the server (feature C)', s20],
   [21, 'L3: the way back (G), retry of failed parts (I), added layers (K), Stop through the dialogs (F)', s21],
@@ -2504,7 +2545,7 @@ try {
   server = await startServer();
   base = server.base;
   say('S5-run: server ' + base + ', status ' + J(server.status) + ', calls.jsonl lines before: ' + logBefore);
-  hooks.statusKey = !server.status.openrouter;
+  hooks.statusKey = true;
   b = await launch({ width: W, height: H });
   await installHooks(b, hooks);
   for (const [n, title, fn] of sections) await section(n, title, fn);
@@ -2518,5 +2559,5 @@ try {
   if (server) await server.stop();
 }
 const t = L.tally();
-say('\nRESULT: ' + t.passes + ' passed, ' + t.failures + ' failed');
+say('\nRESULT: ' + t.passes + ' passed, ' + t.failures + ' failed, ' + notRun + ' not run');
 process.exit(t.failures ? 1 : 0);

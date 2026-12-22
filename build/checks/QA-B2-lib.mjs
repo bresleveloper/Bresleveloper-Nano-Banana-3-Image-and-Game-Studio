@@ -2,8 +2,9 @@
 //  * a static server that serves the repo under /<repo>/ like GitHub Pages (port 4584, the K2 way)
 //  * my own studio server (node server.js, NB3_PORT=4587), started and stopped by pid
 //  * a hidden Chromium (build/tools/cdp.mjs) with a guard: any POST to /api/image, /api/detect, /api/svg-layers and any request to
-//    openrouter.ai is failed by the browser's Fetch domain (and refused in the page); the tally is kept. `page.allowCheck` lets ONE
-//    request to openrouter.ai through (the Key dialog's Check in no-server mode, which the container's proxy refuses anyway).
+//    https://openrouter.ai/* is failed by the browser's Fetch domain (and refused in the page); the tally is kept. This lib has no
+//    fake, so nothing answers openrouter.ai and nothing is let through. `page.allowOne` stays for its caller and lets nothing out:
+//    the Key dialog's Check is refused like every other request there.
 //  * `page.hold = true` makes the page itself answer a paid route with a request that never leaves the page (so a Stop button
 //    can be looked at); the tally counts those as "held in page".
 import fs from 'node:fs';
@@ -84,7 +85,6 @@ const GUARD = `(() => {
           qa.held++; qa.log.push('held ' + u.pathname);
           return new Promise((res, rej) => { const s = init && init.signal; const stop = () => rej(new DOMException('Aborted', 'AbortError')); if (s) { if (s.aborted) stop(); else s.addEventListener('abort', stop); } });
         }
-        if (or && window.__qaAllowCheck > 0) { window.__qaAllowCheck--; qa.orAllowed++; qa.log.push('allowed ' + u.host + u.pathname); return nf(input, init); }
         if (paid) qa.paid++; else qa.orRefused++;
         qa.log.push('refused ' + (init && init.method || 'GET') + ' ' + u.host + u.pathname);
         return Promise.reject(new TypeError('Failed to fetch'));
@@ -106,9 +106,8 @@ export async function openPage({ width = 1440, height = 900, url, name = 'page',
     } else if (raw.includes('"method":"Fetch.requestPaused"')) {
       try {
         const m = JSON.parse(raw).params;
-        const isOr = /openrouter\.ai/.test(m.request.url);
-        if (isOr && page.allowCheck) { page.cdpAllowed.push(m.request.method + ' ' + m.request.url.slice(0, 90)); b.send('Fetch.continueRequest', { requestId: m.requestId }).catch(() => {}); }
-        else { page.cdpBlocked.push(m.request.method + ' ' + m.request.url.slice(0, 90)); b.send('Fetch.failRequest', { requestId: m.requestId, errorReason: 'BlockedByClient' }).catch(() => {}); }
+        page.cdpBlocked.push(m.request.method + ' ' + m.request.url.slice(0, 90));
+        b.send('Fetch.failRequest', { requestId: m.requestId, errorReason: 'BlockedByClient' }).catch(() => {});
       } catch { /* ignore */ }
     }
   });
@@ -122,7 +121,7 @@ export async function openPage({ width = 1440, height = 900, url, name = 'page',
       if (o) { for (const k of Object.keys(page.tallyTotals)) page.tallyTotals[k] = Math.max(page.tallyTotals[k], o[k]); page.qaLog = o.log; }
     } catch { /* page gone */ }
   };
-  page.allowOne = async () => { page.allowCheck = true; await b.eval('window.__qaAllowCheck = 1'); };
+  page.allowOne = async () => { page.allowCheck = true; }; // lets nothing out (see the top of this file)
   page.hold = (on) => b.eval('window.__qaHold = ' + (on ? 'true' : 'false'));
   page.tally = () => ({ paidPostsRefusedInPage: page.tallyTotals.paid, heldInPage: page.tallyTotals.held, openrouterRefusedInPage: page.tallyTotals.orRefused, openrouterAllowedOnce: page.tallyTotals.orAllowed, cdpBlocked: page.cdpBlocked.length, cdpAllowed: page.cdpAllowed.length });
   page.shot = async (nm) => { const f = path.join(SHOTS, nm + '.png'); await b.screenshot(f); return f; };

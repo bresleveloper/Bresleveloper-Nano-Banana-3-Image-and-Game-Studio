@@ -1,6 +1,8 @@
 // S2-real.mjs - the real studio (server.js, started hidden on my own port 4584, stopped at the end) at the four moments
 // of round 3: first screen, "all the way" front view, 1280x720 with a layer selected, and the empty state. One
 // screenshot each, plus the facts that decide whether the round-3 changes work in the real thing.
+// The first three moments need the 13-layer paper theatre: openFixture (fixture-lib.mjs) puts it on the table, flat and
+// with no intro, and the first screen then plays the open-up itself.
 // It clicks only the dock's "All the way" button and one row of the layers list. It never touches Generate, Split,
 // Rebuild or "Find the parts for me", never reads a .env file, and proves that no paid call was made: the call log
 // (logs/calls.jsonl) must have the same number of lines before and after.
@@ -11,6 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch } from '../tools/cdp.mjs';
+import { openFixture } from './fixture-lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(here, '..', '..');
@@ -111,7 +114,8 @@ try {
     })()`);
 
     // ---- 1. first screen, 1440 x 900 ----
-    await b.goto(BASE + '/?fresh=1', { waitFor: 'document.body.dataset.ready === "1"', timeout: 30000 });
+    await openFixture(b, BASE + '/?fresh=1');
+    await NB('(actions.playOpen(), 1)');
     await waitFor('window.__nb3 && window.__nb3.stage.debugState().stretch > 0.1', 10000).catch(() => {});
     await settle();
     const first = await tileFacts();
@@ -139,7 +143,7 @@ try {
 
     // ---- 3. 1280 x 720 with a layer selected ----
     await b.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
-    await b.goto(BASE + '/?fresh=1&nointro=1', { waitFor: 'document.body.dataset.ready === "1"', timeout: 30000 });
+    await openFixture(b, BASE + '/?fresh=1&nointro=1');
     await settle();
     const row3 = await E(`(() => { const r = document.querySelectorAll('#layersPanel .lrow')[2].querySelector('.lrow__name').getBoundingClientRect(); return { cx: r.x + r.width / 2, cy: r.y + r.height / 2 }; })()`);
     await b.click(row3.cx, row3.cy);
