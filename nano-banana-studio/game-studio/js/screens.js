@@ -34,9 +34,10 @@ const BIG_PLUS = '<svg viewBox="0 0 40 40" width="40" height="40" fill="none" st
 /** Fifteen empty squares, five by three: the drawing of a game that is not made yet. */
 export const emptyBoard = (cls) => h('span', { class: cls, 'aria-hidden': 'true' }, Array.from({ length: 15 }, () => h('i')));
 
+/** 'Today', 'Yesterday' or '12 Dec'; nothing without a date, or with one that no calendar has. */
 function when(t, now = new Date()) {
-  if (!t) return '';
   const d = new Date(t);
+  if (!t || Number.isNaN(d.getTime())) return '';
   const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const ago = Math.round((day(now) - day(d)) / 86400000);
   if (ago <= 0) return 'Today';

@@ -256,6 +256,7 @@ body[data-screen="projects"] :is(.gs-vr2, .gs-back, .gs-nameslot) { display: non
   max-height: 20vh; margin: 0; padding: 10px 12px; overflow: auto; border-radius: 8px; background: rgba(0, 0, 0, .24);
   color: var(--c-text); font-size: 12.5px; line-height: 19px; white-space: pre-wrap; overflow-wrap: anywhere;
 }
+.modal--full .dlg-info:empty { display: none; } /* the key check's result, before there is one: a blank band */
 .gs-note { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, .05); color: var(--c-text-2); font-size: 12.5px; line-height: 18px; }
 
 /* app.css puts the toasts inside the stage and cuts them to one line: here above the dialogs, wrapped */
@@ -299,6 +300,10 @@ body[data-screen="projects"] :is(.gs-vr2, .gs-back, .gs-nameslot) { display: non
   .chat__play { min-height: 44px; margin-top: 4px; }
   .modal .link { display: inline-flex; align-items: center; min-height: 44px; }
   .modal__close { margin: -12px -12px -12px 0; }
+  /* the Key button: painted 36 px inside its 44 px target, clear of the bar's hairline */
+  .gs-key { border: 4px solid transparent; border-radius: 10px; padding: 0 12px; }
+  .gs-top .btn.gs-key { background-clip: padding-box; } /* its hover colour is a shorthand, which would undo this */
+  .gs-key:focus-visible { outline-offset: -2px; }
   .toast__close, .toast__action { min-width: 44px; min-height: 44px; }
 }
 
@@ -315,17 +320,25 @@ body[data-screen="projects"] :is(.gs-vr2, .gs-back, .gs-nameslot) { display: non
   .gs-back__label { display: none; }
   .gs-nameslot { flex: 1 1 0; }
   .gs-name { max-width: 100%; }
-  .gs-key { position: relative; width: 44px; gap: 0; padding: 0; border: 4px solid transparent; border-radius: 10px; background-clip: padding-box; }
+  .gs-key { position: relative; width: 44px; gap: 0; padding: 0; }
   .gs-key__label { display: none; }
   .gs-key[data-state="saved"] .gs-key__ico { display: grid; }
   .gs-key__dot { position: absolute; top: 5px; right: 5px; }
-  .gs-key:focus-visible { outline-offset: -2px; }
   .gs-key__ico svg { width: 18px; height: 18px; }
 
   .projects__inner { padding: 24px 16px 40px; }
   .projects__title { margin-bottom: 16px; font-size: 24px; line-height: 30px; }
   .idea__title { font-size: 26px; line-height: 32px; }
   .idea .idea__box { height: 74px; }
+  /* the chips: one row that slides sideways, out to the screen's edges, the cut chip and the fade saying that more follow */
+  .idea .chips {
+    flex: none; align-self: stretch; flex-wrap: nowrap; justify-content: flex-start; margin: -4px -16px; padding: 4px 16px;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+  }
+  .idea .chips::-webkit-scrollbar { display: none; }
+  .idea .chip { flex: none; white-space: nowrap; }
   .nogame__text { padding: 36px 24px; }
 
   .modal--full { place-items: stretch; padding: 0; }
