@@ -49,10 +49,11 @@ webpart KeyDialog() {
 
 webpart SamplesDialog() {
     webpart({
-        human:  "the Samples dialog, 760 pixels wide, over a dimmed page: the title Samples, a grid of the studio's seven samples, {samples}, each on a card with its thumbnail, its name and its note, the cards asleep while a job runs, and under them the line Free: samples open on this computer, no call to Nano Banana 3.; pressing a card closes the dialog and opens that sample as the picture on the stage",
-        intent: "A 760-pixel dialog over a dimmed page titled Samples: a grid of seven cards, one for each of the {samples}, each showing its thumbnail, name and note, asleep while a job runs, above the line Free: samples open on this computer, no call to Nano Banana 3. Pressing a card closes the dialog and opens that sample, with all its layers, as the picture on the stage.",
+        human:  "the Samples dialog, 760 pixels wide, over a dimmed page: the title Samples, a grid of the studio's six samples, {samples}, each on a card with its thumbnail, its name and its note, the cards asleep while a job runs, and under them the line Free: samples open on this computer, no call to Nano Banana 3.; pressing a card closes the dialog and opens that sample as the picture on the stage",
+        intent: "A 760-pixel dialog over a dimmed page, titled Samples, with a grid of the six {samples}, each a card with its thumbnail, name and note, asleep while a job runs, and under the grid the line Free: samples open on this computer, no call to Nano Banana 3. Pressing a card closes the dialog and opens that sample as the picture on the stage.",
         agent:  "The cards stand in three columns.",
-        agent:  "A thumbnail fills its frame; the upright Jazz poster is shown whole instead, with bars at its sides."
+        agent:  "A thumbnail fills its frame; the upright Jazz poster is shown whole instead, with bars at its sides.",
+        agent:  "Paths in {samples} count from the site's root folder; the page reaches them by addresses relative to itself."
     })
 }
 

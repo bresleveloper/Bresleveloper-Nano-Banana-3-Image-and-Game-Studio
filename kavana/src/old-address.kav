@@ -1,0 +1,9 @@
+webpart OldAddress(to: page) {
+    webpart({
+        human:  "a tiny redirect page on an old address of the studio: an old link to it, with any query or hash, lands on {to}",
+        intent: "A tiny page that stands on an old address of the studio and only forwards: whoever opens an old link to it, with any query or hash, lands on {to}.",
+        agent:  "It sends the browser on at once, replacing itself in the browser's history.",
+        agent:  "It goes by a relative address that carries the query and the hash of the old link.",
+        agent:  "Without scripts it still forwards, without query and hash; it shows a link reading The Image Studio moved here."
+    })
+}

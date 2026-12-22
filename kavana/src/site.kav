@@ -25,7 +25,7 @@ website NB3Studio {
     }
 
     @title("NB3 Studio")
-    page Studio at "/" {
+    page Studio at "/nano-banana-studio/image-studio/" {
         var deck = StageView()
         Topbar(stage: deck)
         StageSurface()
@@ -49,7 +49,17 @@ website NB3Studio {
     }
 
     @title("NB3 Studio tutorial")
-    page Tutorial at "/tutorial.html" {
+    page Tutorial at "/nano-banana-studio/image-studio/tutorial.html" {
         TutorialSteps()
+    }
+
+    @title("Nano Banana 3 Studio")
+    page OldStudio at "/app/" {
+        OldAddress(to: Studio)
+    }
+
+    @title("Nano Banana 3 Studio")
+    page OldTutorial at "/app/tutorial.html" {
+        OldAddress(to: Tutorial)
     }
 }

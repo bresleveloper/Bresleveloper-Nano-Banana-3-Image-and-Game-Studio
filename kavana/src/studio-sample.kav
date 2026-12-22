@@ -7,13 +7,12 @@ data StudioSample {
 }
 
 var samples: StudioSample[] = [
-    { id: "paper-theatre", name: "Paper theatre", note: "13 layers", file: "app/demo/paper-theatre.svg", thumb: "app/samples/thumbs/paper-theatre.webp" },
-    { id: "lighthouse-layers", name: "Lighthouse bay, split by Nano Banana 3", note: "4 layers, a real split", file: "app/samples/lighthouse-layers.nb3.json", thumb: "app/samples/thumbs/lighthouse-layers.webp" },
-    { id: "lighthouse-flat", name: "Lighthouse bay, one picture", note: "1 layer, ready for Split", file: "app/samples/lighthouse-flat.jpg", thumb: "app/samples/thumbs/lighthouse-flat.webp" },
-    { id: "night-city", name: "Night city", note: "11 layers", file: "app/samples/night-city.svg", thumb: "app/samples/thumbs/night-city.webp" },
-    { id: "under-the-sea", name: "Under the sea", note: "11 layers", file: "app/samples/under-the-sea.svg", thumb: "app/samples/thumbs/under-the-sea.webp" },
-    { id: "desert-caravan", name: "Desert caravan", note: "11 layers", file: "app/samples/desert-caravan.svg", thumb: "app/samples/thumbs/desert-caravan.webp" },
-    { id: "example-2", name: "Jazz poster with a saxophone", note: "A saxophone, the Eiffel Tower and the title Paris Jazz 2026; one layer, ready for Split", file: "app/samples/example-2.jpg", thumb: "app/samples/example-2.jpg" }
+    { id: "paper-theatre", name: "Paper theatre", note: "13 layers", file: "nano-banana-studio/image-studio/demo/paper-theatre.svg", thumb: "nano-banana-studio/image-studio/samples/thumbs/paper-theatre.webp" },
+    { id: "lighthouse-layers", name: "Lighthouse bay, split by Nano Banana 3", note: "4 layers, a real split", file: "nano-banana-studio/image-studio/samples/lighthouse-layers.nb3.json", thumb: "nano-banana-studio/image-studio/samples/thumbs/lighthouse-layers.webp" },
+    { id: "night-city", name: "Night city", note: "11 layers", file: "nano-banana-studio/image-studio/samples/night-city.svg", thumb: "nano-banana-studio/image-studio/samples/thumbs/night-city.webp" },
+    { id: "under-the-sea", name: "Under the sea", note: "11 layers", file: "nano-banana-studio/image-studio/samples/under-the-sea.svg", thumb: "nano-banana-studio/image-studio/samples/thumbs/under-the-sea.webp" },
+    { id: "desert-caravan", name: "Desert caravan", note: "11 layers", file: "nano-banana-studio/image-studio/samples/desert-caravan.svg", thumb: "nano-banana-studio/image-studio/samples/thumbs/desert-caravan.webp" },
+    { id: "example-2", name: "Jazz poster with a saxophone", note: "A saxophone, the Eiffel Tower and the title Paris Jazz 2026; one layer, ready for Split", file: "nano-banana-studio/image-studio/samples/example-2.jpg", thumb: "nano-banana-studio/image-studio/samples/example-2.jpg" }
 ]
 
 data CallPrices {

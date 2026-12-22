@@ -1,0 +1,18 @@
+webpart LocalServer() {
+    var files = new webpart({
+        human:  "server.js, the studio's optional local server, no part of the published site, which needs no server, and no part of any page: run with node server.js, it listens only on this computer, on port 4577 or NB3_PORT, and says so and stops when that port is taken. It keeps serving the image studio at its root, as before, and also serves the whole nano-banana-studio folder at /nano-banana-studio/, where a folder address without the slash answers 301 to the address with it; the address it prints on the console ends in /nano-banana-studio/. It answers only known kinds of file, nothing outside the folders it serves, and nothing is cached. It also keeps {calls}",
+        intent: "server.js is an optional local server, started with node server.js, that is no part of the published site or of any page: it listens only on this computer, on port 4577 or NB3_PORT, and says so and stops when that port is taken. It serves the image studio at its root and the whole nano-banana-studio folder at /nano-banana-studio/, sends a folder address without the slash on to the one with it by a 301, prints an address ending in /nano-banana-studio/, answers only known kinds of file from inside those folders with nothing cached, and also keeps {calls}.",
+        agent:  "A folder address under /nano-banana-studio/ that ends in a slash answers that folder's index.html.",
+        agent:  "The 301 to the address with the slash keeps the query."
+    })
+    var calls = LocalServerCalls()
+    return files
+}
+
+webpart LocalServerCalls() {
+    webpart({
+        human:  "the /api routes of server.js, which the studio page does not call, answering only requests made to this computer and never another site's page: status, the log of calls and their cost, a free key check, paid picture and part-finding calls to openrouter.ai with the key the request sends or else one from a .env file, a paid layered SVG call to Google with a .env key, each paid call written to a log file on this computer, and, when ffmpeg is installed, video from picture frames, saved in the exports folder and served from /exports/",
+        intent: "The /api routes of the optional server.js, which the studio page never calls and which answer only requests made to this computer, never those of another site's page: status, the log of calls with their cost, a free key check, paid picture and part-finding calls to openrouter.ai with the key of the request or else one from a .env file, and a paid layered SVG call to Google with a .env key, every paid call being written to a log file on this computer. When ffmpeg is installed they also make a video from picture frames, saved in the exports folder and served from /exports/.",
+        agent:  ""
+    })
+}
