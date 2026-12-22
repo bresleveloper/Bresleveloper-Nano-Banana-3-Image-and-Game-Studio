@@ -1,6 +1,37 @@
 # NB3 Studio — orchestration ledger (14 Dec 2026, started by the Sonnet session that took over from the Fable planner)
 
-> **Current state (22 Dec 2026):** read `HANDOFF-V0.1.md` first. This ledger is the v2 orchestration of 14–15 Dec. The V0.1 plan is `kavana/REVERSE-MAP-LOG.md`, section 8.12.
+> **Current state (22 Dec 2026):** v0.2 (Game Studio, branch `v0.2-game-studio`) is in the section right below. For V0.1 read
+> `HANDOFF-V0.1.md`; its plan is `kavana/REVERSE-MAP-LOG.md`, section 8.12. The older v2 orchestration (14–15 Dec) follows the v0.2 section.
+
+## v0.2 — Game Studio (roadmap phase 2)
+
+The owner asked (voice brief, 22 Dec): turn the studio into a game studio beside the image studio. The entry page offers two
+big cubes, Image Studio or Game Studio. The image studio is the V0.1 app, moved as it is. The game studio is client side only:
+the user's own OpenRouter key, a chat panel and a preview, projects ("New project" and "Sample 01"); the chat builds nothing
+yet. Sample 01 is a path puzzle: a squirrel must reach his nut tree over a 5x3 grid of rotated path tiles painted by Nano
+Banana 3; each level is harder; it must be fun. Checks first, then a careful plan, then builders; a checker says VALID or
+INVALID. Research is kept in `Research/`. Version stays 0.2 until the game studio is finished. No women or people in any art.
+
+Team: an Opus lead orders the work and gates it; Opus plans, designs and reviews; Sonnet and Haiku build and check.
+
+Rulings of the lead (v0.2):
+- G1. Paid art calls only through one guarded script outside the repo (budget $1.90 in all, every call in
+  `Research/spend-log.md`). — Keeps the key out of prompts, logs and files. — If wrong: a call is refused, nothing is lost.
+- G2. New check files wait outside `build/checks/` until the V0.1 check fixes are merged. — One owner per folder at a time.
+
+| Job | Who | What | State |
+|---|---|---|---|
+| R-game | Opus | research: puzzle design, fun, levels, other layer-model games (`Research/game-design.md`, `layer-model-games.md`) | done |
+| R-tech | Sonnet | research: Nano Banana 3 API and prompting, Three.js, sound (`Research/nano-banana.md`, `web-tech.md`) | done |
+| R-ui | Sonnet | research: chooser and studio screens (`Research/studio-ui.md`) | done |
+| A-spike | Sonnet | Nano Banana 3 repaints a code-drawn 5x3 template: all 60 tile sides right on 3 of 3 sheets, openings within 2.3%; real transparency for sprites (`Research/art-spike.md`) | done, $0.25 |
+| S-move | Sonnet | survey of everything the folder move touches (trap found: the publish script would ship only the redirects) | done |
+| D-design | Opus | `docs/v0.2/DESIGN.md`: chooser, studio screens, Sample 01, art list | running |
+| K-A | Sonnet | Kavana source for the move, the sample removal and `server.js` | running |
+
+---
+
+## v2 orchestration (14–15 Dec 2026)
 
 How the rest of `docs/PLAN.md` is being run. The main session plans and dispatches; a Haiku runs commands and checks;
 a Sonnet builds features and does anything that needs judgment. All job files are in `build/jobs/`, all reports in `build/reports/`.
