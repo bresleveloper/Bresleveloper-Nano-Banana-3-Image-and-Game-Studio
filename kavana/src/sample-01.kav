@@ -91,7 +91,7 @@ webpart TrailRules(board: I_Board) {
 
 webpart BoardScene() implements I_Board {
     var scene = new webpart({
-        human:  "the board of the game, a forest clearing seen from above and a little tilted, in the game's own warm wooden look, not the studio's dark one: the theme's painted backdrop, on it a three.js canvas with a tray of fifteen painted blocks, five by three, with dark gaps between them, a lower rounded start pad left of the start row and a goal pad right of the end row, soft shadows under everything, specks drifting clear of the middle, and invisible tile buttons over it all; on a wide screen the trail runs from left to right, and on a tall one the whole board turns a quarter, so that it starts at the bottom with the tree at the top, whichever gives the larger tiles; room is kept for the buttons and the board never moves between levels. Each theme of {themes} gives the backdrop and the colours, cross-fading when the mood changes, and the corners are darkened a little, more at night. On the board stand {special}, {gold}, {tileAcorns}, {michael} and {tree}; each level opens with {openings} and ends with {show}",
+        human:  "the board of the game, a forest clearing seen from above and a little tilted, in the game's own warm wooden look, not the studio's dark one: the theme's painted backdrop, on it a three.js canvas with a tray of fifteen painted blocks, five by three, with dark gaps between them, a lower rounded start pad left of the start row and a goal pad right of the end row, soft shadows under everything, specks drifting clear of the middle, and invisible tile buttons over it all; on a wide screen the trail runs from left to right, and on a tall one the whole board turns a quarter, so that it starts at the bottom with the tree at the top, whichever gives the larger tiles; room is kept for the buttons and the board never moves between levels. Each theme of {themes} gives the backdrop and the colours, cross-fading when the mood changes, and the corners are darkened a little, more at night, and at night a soft pool of moonlight lies at the top of the clearing. On the board stand {special}, {gold}, {tileAcorns}, {michael} and {tree}; each level opens with {openings} and ends with {show}",
         intent: "The game's board, a warm forest clearing seen from above and a little tilted: the painted backdrop of the theme from {themes}, a three.js tray of fifteen painted blocks with a start pad and a goal pad, and invisible tile buttons over it, with {special}, {gold}, {tileAcorns}, {michael} and {tree} on it. The trail runs left to right on a wide screen and bottom to top on a tall one, the board stays put between levels, and each level opens with {openings} and ends with {show}.",
         agent:  "Orthographic camera 30 degrees off straight down; column c at x = c - 2, row r at z = r - 1.",
         agent:  "Draw order: tray, tiles, gold, shadows, rings and roots, acorns, bridge, Michael, tree, nuts, leaves.",
@@ -139,11 +139,11 @@ webpart BoardScene() implements I_Board {
 
 webpart TrailTile(board: I_Board) {
     var block = new webpart({
-        human:  "each tile that can turn, with its invisible button lying exactly over it, covering the whole cell with no gaps: a press sinks the tile a little, and it turns a quarter clockwise with a small lift, so that its corners pass over its neighbours, overshooting a touch and landing with a puff of blades and leaves; more taps during a turn add further quarter turns, none lost; the state changes at the tap and the picture follows; outside play the buttons take nothing",
-        intent: "Each tile that can turn, with an invisible button covering its whole cell: a press sinks it a little and turns it a quarter clockwise with a small lift and a puff of leaves. Every tap counts at once, also during a turn, and the picture follows; outside play the buttons do nothing.",
+        human:  "each tile that can turn, with its invisible button lying exactly over it, covering the whole cell with no gaps: a press sinks the tile a little, and it turns a quarter clockwise with a small lift, so that its corners pass over its neighbours, overshooting a touch and landing with a puff of blades and leaves; more taps during a turn add further quarter turns, none lost; the state changes at the tap and the picture follows; when a turned tile lands and one of its openings meets an opening of a neighbour that is not on the gold trail, a small cream spark shows on that seam with a soft wooden tick, which tells that the two fit, not that they are right; outside play the buttons take nothing",
+        intent: "Each tile that can turn, with an invisible button covering its whole cell: a press sinks it a little and turns it a quarter clockwise with a small lift and a puff of leaves, and every tap counts at once, also during a turn, while the picture follows. When a turned tile lands and an opening of it meets an opening of a neighbour that is not on the gold trail, a small cream spark and a soft wooden tick on that seam tell that the two fit, not that they are right; outside play the buttons do nothing.",
         agent:  "It sinks 0.05 and shrinks to 97% in 60 ms, then turns in 190 ms, ease-out-back, lift 0.34 * sin(pi*k).",
-        agent:  "Queued taps turn 150 ms each, from where the tile is at that moment.",
-        agent:  "The landing puffs 5 blades and leaves for 300 ms."
+        agent:  "Queued taps turn 150 ms each, from where the tile then is; the landing puffs 5 blades and leaves for 300 ms.",
+        agent:  "The spark lasts 250 ms, one on each seam that fits, with one tick in all, after the last queued turn lands."
     })
     when {
         human:  "a tile button is pressed; tile is its place, row times 5 plus column",
@@ -159,7 +159,7 @@ webpart SpecialTiles() {
         intent: "The tiles that behave differently: lower ground tiles that only rustle, rooted tiles that only wobble, the bridge that is passed under and later crossed, and linked pairs, marked by ring and badge, that turn together as one turn. Ground, rooted and bridge tiles never turn and never count.",
         agent:  "Rooted and bridge tiles wobble 3 degrees twice in 220 ms; rooted blocks sit 0.06 lower.",
         agent:  "Pair A is #7CC4F5, pair B #FF9E7A; the second tile of a pair turns 40 ms later.",
-        agent:  "roots.webp is 0.30 of a tile, bridge.webp 1.0 by 0.40; a ground block is 0.10 high, like the pads."
+        agent:  "roots.webp is 0.30 of a tile, bridge.webp 1.0 by 0.40; a ground block is 0.10 high, a pad 0.19, top at -0.03."
     })
 }
 
@@ -188,16 +188,17 @@ webpart Michael() {
         intent: "Michael the squirrel, painted in five poses, who waits at the start pad with small idle moves and stillness between them, and answers what happens: he leans to a turned tile, hops and grows eager as the trail grows, and sits back a little when it breaks. Tapped he hops and chatters, every third time with a flip, and after a win he runs along the trail.",
         agent:  "Waiting moves come every 3 to 6 s at random; no frame is drawn between them.",
         agent:  "A tap hop is 0.25 in 320 ms, the flip 450 ms; he is 1.25 high on wide screens, 1.15 on tall.",
-        agent:  "Running swaps run-a and run-b every 90 ms, two hops a tile, mirrored to face where he goes."
+        agent:  "Running shows run-a and then run-b once in each hop, one hop a tile, mirrored to face where he goes."
     })
 }
 
 webpart NutTree() {
     webpart({
-        human:  "the hazel tree full of nuts, beside the goal pad at the end of the trail: it sways a little at every win and every hint; tapped it shakes and drops one nut, a toy; at the win it shakes harder and nine hazelnuts fall, bounce once and roll",
-        intent: "The hazel tree full of nuts beside the goal pad: it sways a little at a win and at a hint, and drops one nut for fun when tapped. At the win it shakes harder and nine hazelnuts fall, bounce once and roll.",
+        human:  "the hazel tree full of nuts, beside the goal pad at the end of the trail, its leaves turned amber in the autumn levels while trunk and nuts stay as painted: it sways a little at every win and every hint; tapped it shakes and drops one nut, a toy; at the win it shakes harder and nine hazelnuts fall, bounce once and roll",
+        intent: "The hazel tree full of nuts beside the goal pad, its leaves amber in the autumn levels while its trunk and nuts keep their painted colours: it sways a little at a win and at a hint, and drops one nut for fun when tapped. At the win it shakes harder and nine hazelnuts fall, bounce once and roll.",
         agent:  "tree.webp, 2.4 high on wide screens and 2.0 on tall ones.",
-        agent:  "It sways 1 degree, shakes 3 degrees when tapped and 4 at the win."
+        agent:  "It sways 1 degree, shakes 3 degrees when tapped and 4 at the win.",
+        agent:  "In autumn only the green parts of tree.webp are recoloured, #D9772B to #E8B23C; there is no second picture."
     })
 }
 
@@ -265,19 +266,19 @@ webpart LevelOpenings() {
 
 webpart WinShow() {
     webpart({
-        human:  "the win, about four seconds: the last tile lands, input stops and the gold runs to the tree; after a short quiet, ding: a white band sweeps the whole gold line, the trail's tiles bob in a wave and the view zooms in a little; then Michael crouches and runs along the player's own trail through the middle of each tile, little puffs at his feet, acorns he passes flying to the counter, with feet, chatter and a note for each acorn; he jumps onto the goal pad, the tree shakes, nine hazelnuts fall, bounce once and roll, and he cheers with three hops, to chatter and a chord; then the win card slides up. A tap once he sets off goes straight to the card. Under reduced motion there is no zoom or wave and he slides along without hops; at most one soft flash",
-        intent: "The win show of about four seconds: the gold runs to the tree, a bell rings and a band of light sweeps the trail, Michael runs along the player's own trail and picks up its acorns, the tree drops nine hazelnuts, he cheers, and the win card slides up. A tap once he sets off goes straight to the card, and under reduced motion there is no zoom, wave or hop.",
-        agent:  "Ding 150 ms or more after the last landing; the run starts 350 ms after it, 140 ms a tile.",
-        agent:  "The band takes 350 ms, tiles bob 0.06, the zoom reaches 104% in 400 ms; he jumps 0.5 in 300 ms.",
-        agent:  "The card comes 500 ms after he arrives; the music dips to 30% for 3 s."
+        human:  "the win, about four seconds: the last tile lands, input stops and the gold runs to the tree; after a short quiet, ding: a white band sweeps the whole gold line, the trail's tiles bob in a wave and the view zooms in a little; then Michael crouches and runs along the player's own trail through the middle of each tile, one easy hop a tile, quicker on a long trail but never hurried, little puffs at his feet, acorns he passes flying to the counter; each tile he passes plays its note of the trail's scale softly and dips a little, so the trail plays its tune, with light feet, chatter and a note for each acorn; he jumps onto the goal pad, the tree shakes, leaves in the season's colours burst from its crown, nine hazelnuts of different sizes fall, bounce once and roll, a few onto the grass, their knocks starting when the first one lands, and he cheers with three hops, to chatter and a chord; then the win card comes. A tap once he sets off goes straight to the card. Under reduced motion there is no zoom or wave and he slides along without hops; at most one soft flash",
+        intent: "The win show of about four seconds: the gold runs to the tree, a bell rings and a band of light sweeps the trail, then Michael runs calmly along the player's own trail, one easy hop a tile, picking up its acorns, while each tile he passes dips and softly plays its note, so that the trail plays its tune. He jumps onto the goal pad, leaves in the season's colours burst from the shaking tree, nine hazelnuts of different sizes fall, he cheers with three hops, and the win card comes; a tap once he sets off goes straight to the card, and under reduced motion there is no zoom, wave or hop.",
+        agent:  "Ding 150 ms or more after the last landing, run 350 ms later; a tile takes 2700 ms / tiles, within 180 to 260 ms.",
+        agent:  "Band 350 ms, tiles bob 0.06, zoom to 104% in 400 ms, jump 0.5 in 300 ms; a passed tile dips 0.04.",
+        agent:  "Leaves in the theme's lip colour, autumn #D9772B and #E8B23C; card 900 ms after he arrives, music at 30% until then."
     })
 }
 
 webpart WinCard(board: I_Board) {
     var card = new webpart({
-        human:  "the card that slides up from the bottom after a win, never over Michael or the tree: Perfect trail! for three stars, Lovely trail! for two, He made it! for one, the stars landing one by one, and under that the turns and the best, like 22 turns. Best: 18.; level 4 won the short way says He made it, but the acorns are still out there. The main button Next level takes the focus, Enter or N goes on, and a pill Again plays the same level again, scrambled anew, level 1 as before; after level 8 the main button reads The end",
-        intent: "The card that slides up after a win without covering Michael or the tree: a title for the stars earned, the stars landing one by one, the turns and the best, with its own words for level 4 won without every acorn. Next level goes on, reading The end after level 8, and Again plays the same level newly scrambled, except level 1.",
-        agent:  "360 px wide, the screen less 24 px on a tall one, 16 px from the bottom; it slides in 260 ms.",
+        human:  "the card after a win, never over Michael or the tree: on a wide screen with room for it in the meadow above the board it drops into that room, so that the finished trail stays in sight, and elsewhere it slides up from the bottom; Perfect trail! for three stars, Lovely trail! for two, He made it! for one, the stars landing one by one, and under that the turns and the best, like 22 turns. Best: 18.; level 4 won the short way says He made it, but the acorns are still out there. The main button Next level takes the focus, Enter or N goes on, and a pill Again plays the same level again, scrambled anew, level 1 as before; after level 8 the main button reads The end",
+        intent: "The card after a win, never covering Michael or the tree: on a wide screen with room for the whole card in the meadow above the board it drops in there, so that the finished trail stays in sight, and elsewhere it slides up from the bottom. It shows a title for the stars earned, the stars landing one by one, the turns and the best, with its own words for level 4 won without every acorn; Next level goes on, reading The end after level 8, and Again plays the same level newly scrambled, except level 1.",
+        agent:  "360 px wide, tall screens less 24 px; 260 ms; above only if clear of the game's buttons, else 16 px from the bottom.",
         agent:  "Stars land 180 ms apart, each shrinking from 1.6 to 1.0 with its note.",
         agent:  "Best is the fewest turns that win this board: best in {levels}, or the scramble's own best."
     })
@@ -311,7 +312,7 @@ webpart TheEnd(board: I_Board) {
 
 webpart GameSounds() {
     webpart({
-        human:  "every sound of the game, made with Web Audio in the browser, with no sound files, starting at the click on Play: a wooden click for a turn; as the trail grows the next note of a rising scale of 15 notes, only the last three when several tiles join at once; a low tone when it breaks; a dull knock for a rooted tile; a rustle for a ground tile and for the gust; a chime for an acorn joined; at the win a bell ding on C6, a squirrel's chatter of nine quick ticks (three when he is tapped), his feet, a note for each acorn picked up, knocks for falling nuts, a chord and a note for each star; and a click for buttons. Effects and music are muted apart and remembered, Sound on or Sound off silencing the effects; while the page is hidden or the game is paused the sound holds, and it goes on afterwards, or at the next click",
+        human:  "every sound of the game, made with Web Audio in the browser, with no sound files, starting at the click on Play: a wooden click for a turn; a softer wooden tick when a turned tile fits a neighbour off the trail; as the trail grows the next note of a rising scale of 15 notes, only the last three when several tiles join at once; a low tone when it breaks; a dull knock for a rooted tile; a rustle for a ground tile and for the gust; a chime for an acorn joined; at the win a bell ding on C6, a squirrel's chatter of nine quick ticks (three when he is tapped), his feet, the note of each tile he passes, softly, a note for each acorn picked up, knocks for falling nuts, a chord and a note for each star; and a click for buttons. Effects and music are muted apart and remembered, Sound on or Sound off silencing the effects; while the page is hidden or the game is paused the sound holds, and it goes on afterwards, or at the next click",
         intent: "Every sound of the game, made in the browser with Web Audio and no sound files, starting at the click on Play: a sound for each kind of tile, a rising scale as the trail grows, and the bell, chatter, feet, nuts and chord of the win. Effects and music are muted apart and remembered, and all sound holds while the page is hidden or the game is paused.",
         agent:  "Effects bus 0.8 and music bus 0.16 feed a master at 0.7, then a compressor.",
         agent:  "The scale: G3 A3 C4 D4 E4 G4 A4 C5 D5 E5 G5 A5 C6 D6 E6, one note for each trail length.",

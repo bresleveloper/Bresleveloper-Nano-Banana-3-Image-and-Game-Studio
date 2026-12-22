@@ -49,7 +49,7 @@ interface I_GameFrame "What is said to the studio's game frame, by the game insi
 
 webpart GameTopBar() {
     var bar = new webpart({
-        human:  "the Game Studio's top bar, 48 pixels tall, in the Image Studio's look: at the left {mark}, which leads back to {Chooser} with the tip Back to the start, a hairline and Game Studio, which leads to the projects; inside a project also a Projects button with a left chevron, and the project's name, which for a project of one's own is edited in place, at most 60 characters, kept on Enter or on leaving the field, an empty name becoming Untitled game. At the right the Key button opens the key dialog: yellow while no key is saved in this browser, and afterwards a plain button with a green dot reading Key saved. Under 900 pixels Sample 01's Full screen stands here, where the browser allows it; under 700 pixels only a back chevron, the title, a 44-pixel Key icon and that Full screen are left. On a low screen held sideways, under 480 pixels high, the bar is 40 pixels tall",
+        human:  "the Game Studio's top bar, 48 pixels tall, in the Image Studio's look: at the left {mark}, which leads back to {Chooser} with the tip Back to the start, a hairline and Game Studio, which leads to the projects; inside a project also a Projects button with a left chevron, and the project's name, which for a project of one's own is edited in place, at most 60 characters, kept on Enter or on leaving the field, an empty name becoming Untitled game. At the right the Key button opens the key dialog: yellow while no key is saved in this browser, and afterwards a plain button with a green dot reading Key saved. Under 900 pixels Sample 01's Full screen stands here, where the browser allows it; under 700 pixels only a back chevron, the title, a 44-pixel Key icon and that Full screen are left. On a low screen held sideways, under 480 pixels high, the bar is 40 pixels tall, and the Key icon in it is 40 pixels high and still 44 wide",
         intent: "The Game Studio's top bar in the Image Studio's look, 48 pixels tall, or 40 on a low screen held sideways, under 480 pixels high: {mark} leading back to {Chooser}, Game Studio leading to the projects, and inside a project a Projects button and the project's name, which can be edited in place for a project of one's own. At the right the Key button opens the key dialog and shows whether a key is saved, and on narrower windows the bar takes in Sample 01's Full screen and then drops to the essentials.",
         agent:  "Under 700 px the chevron leads from a project to the projects, and from the projects to the chooser.",
         agent:  "The Key button follows the saved key at once, also when another tab changes it.",
@@ -61,9 +61,11 @@ webpart GameTopBar() {
 
 webpart ProjectsScreen() {
     var screen = new webpart({
-        human:  "the Projects screen, shown at the address #/: under the title Projects, in a centred column at most 1080 pixels wide, a grid of cards, {sample} first, then {fresh}, then one {own} for each project of one's own, newest first; while there is no project of one's own, under the grid stand Your projects and None yet. Projects you start are kept in this browser.",
-        intent: "The Projects screen at the address #/: a centred grid of cards with {sample} first, then {fresh}, then one {own} for each project of one's own, newest first. While there are none of one's own, a short note under the grid says so and says that projects are kept in this browser.",
-        agent:  "Cards are at least 300 px wide with 20 px between them; 40 px above and 24 px at the sides."
+        human:  "the Projects screen, shown at the address #/: at the top, centred and at most 720 pixels wide, a big idea box, What do you want to play?, a box of three lines with Describe your game idea... as its label and placeholder, the three idea chips {ideaChips}, which fill the box, and a Start project button, which creates a new project with the box's text as its first note and opens it; under the box, always, Building from chat is not ready yet. Your idea is saved in this browser. On a phone the box comes first, two lines high. Under it the title Projects and, in a centred column at most 1080 pixels wide, a grid of cards, {sample} first, then {fresh}, then one {own} for each project of one's own, newest first; while there is no project of one's own, under the grid stand Your projects and None yet. Projects you start are kept in this browser.",
+        intent: "The Projects screen at the address #/: at the top a big centred idea box with the {ideaChips} that fill it and a Start project button, which creates a new project with the box's text as its first note and opens it, and under the box a line that always says building from chat is not ready yet. Below it, under the title Projects, stands a centred grid of cards with {sample} first, then {fresh}, then one {own} for each project of one's own, newest first, with a short note under the grid while there are none of one's own.",
+        agent:  "Cards are at least 300 px wide with 20 px between them; 40 px above and 24 px at the sides.",
+        agent:  "Only the sample's card spans two columns; every other card takes one column and the height of its row.",
+        agent:  "Start project sleeps while the box is empty; the new project gets the next free Untitled game name."
     })
     var sample = SampleCard()
     var fresh = NewProjectCard()
@@ -73,16 +75,17 @@ webpart ProjectsScreen() {
 
 webpart SampleCard() {
     webpart({
-        human:  "the card of Sample 01, first because it is the one thing to play: its painted picture card-sample-01.webp, 16 by 10 with rounded corners, under it the name in {sampleProject} with the tag Sample, its line, the line Free: no key, no calls. and a yellow Play button; pressing the card or Play opens the sample project. It is the only card with life: under the pointer its picture grows a little",
-        intent: "The first card on the Projects screen, for Sample 01: its painted picture, the name and line in {sampleProject}, the tag Sample, a line saying it is free, and a yellow Play button. Pressing the card or Play opens the sample project, and it is the only card whose picture grows a little under the pointer.",
-        agent:  "On hover the picture grows to 1.03 in 200 ms, clipped inside its own box."
+        human:  "the card of Sample 01, first because it is the one thing to play, two columns of the grid wide, with its picture at the left and its words and Play at the right (one column, picture on top, on a phone): its painted picture card-sample-01.webp, 16 by 10 with rounded corners, under it the name in {sampleProject} with the tag Sample, its line, the line Free: no key, no calls. and a yellow Play button; pressing the card or Play opens the sample project. It is the only card with life: under the pointer its picture grows a little",
+        intent: "The first card on the Projects screen, for Sample 01, two columns of the grid wide: its painted picture at the left, and at the right the name and line in {sampleProject}, the tag Sample, a line saying it is free, and a yellow Play button. On a phone it is one column wide with the picture on top and the words under it; pressing the card or Play opens the sample project, and it is the only card whose picture grows a little under the pointer.",
+        agent:  "On hover the picture grows to 1.03 in 200 ms, clipped inside its own box.",
+        agent:  "It takes the phone form whenever the grid has room for only one column."
     })
 }
 
 webpart NewProjectCard() {
     webpart({
-        human:  "the card New project, the size of the sample's card, with a dashed border, a drawing of five by three empty rounded squares and a large plus, reading New project and Start with an empty game.; pressing it makes a project at once, named Untitled game, then Untitled game 2 and so on, opens it and puts the cursor in the chat box",
-        intent: "The card that starts a new project, the size of the sample's card, with a dashed border, a drawing of empty squares and a large plus. Pressing it makes a project at once with the next free Untitled game name, opens it and puts the cursor in the chat box.",
+        human:  "the card New project, one column of the grid wide, with a dashed border, a drawing of five by three empty rounded squares and a large plus, reading New project and Start with an empty game.; pressing it makes a project at once, named Untitled game, then Untitled game 2 and so on, opens it and puts the cursor in the chat box",
+        intent: "The card that starts a new project, one column of the grid wide, with a dashed border, a drawing of empty squares and a large plus. Pressing it makes a project at once with the next free Untitled game name, opens it and puts the cursor in the chat box.",
         agent:  "The plus is 40 px."
     })
 }
@@ -201,8 +204,8 @@ webpart GamePreview(frame: I_GameFrame) {
 
 webpart AssetsPane() {
     webpart({
-        human:  "the Assets tab: for a project of one's own only No assets yet. and Pictures made for this game will be listed here.; for Sample 01 a dark pane with the headings Tiles, Michael, Things and Forest, and under each a grid of cards, the picture on a checkerboard, its name and its size like 512 x 512, one card for each {GameAsset} in the sample's art list, single pieces and painted sheets, never a solved level; pressing a card opens it large",
-        intent: "The Assets tab: an empty note for a project of one's own, and for Sample 01 the pictures of its art list under the headings Tiles, Michael, Things and Forest, one card for each {GameAsset} with its picture, name and size. It never shows a solved level, and pressing a card opens the picture large.",
+        human:  "the Assets tab: for a project of one's own only No assets yet. and Pictures made for this game will be listed here.; for Sample 01 a dark pane with the headings Michael, Things, Forest and Tiles, in that order, the Forest cards two columns wide, and under each a grid of cards, the picture on a checkerboard, its name and its size like 512 x 512, one card for each {GameAsset} in the sample's art list, single pieces and painted sheets, never a solved level; pressing a card opens it large",
+        intent: "The Assets tab: an empty note for a project of one's own, and for Sample 01 the pictures of its art list under the headings Michael, Things, Forest and Tiles, in that order, one card for each {GameAsset} with its picture, name and size, the Forest cards two columns wide. It never shows a solved level, and pressing a card opens the picture large.",
         agent:  "The list is samples/sample-01/art/manifest.json; each of its pictures appears once.",
         agent:  "Cards are at least 150 px wide; the checkerboard is #23262B and #1C1E22."
     })
