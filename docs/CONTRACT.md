@@ -63,7 +63,7 @@ nb3-studio/
     js/ui/*.js                                   S2
     js/io/*.js                                   S3   (raster.js import.js export.js persist.js)
     js/nb3/*.js                                  S3   (api.js keying.js pipeline.js)
-    js/video.js                                  S6   (later job)
+    js/video.js                                  S6   (removed in V0.1)
     demo/paper-theatre.svg                       S4
     dev/stage-test.html, dev/stage-test.js       S1   (engine harness)
     dev/ui-test.html, dev/ui-test.js             S2   (shell harness)

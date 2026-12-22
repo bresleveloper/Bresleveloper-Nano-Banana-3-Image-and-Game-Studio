@@ -103,8 +103,10 @@ For a copy of `nano-banana-studio/image-studio/` served by any static host (GitH
 - Words the S2-strings check knows: every sentence above.
 
 ## 7. Static hosting (owner: KEY-S)
-- `index.html` at the repository root: a one-line page that sends the browser to `app/` (`<meta http-equiv="refresh" content="0; url=app/">`
-  and a link for no-JS), whose pages send old links on to `nano-banana-studio/image-studio/` with their query and hash. `.nojekyll` at the root (empty) so GitHub Pages serves every file as it is.
+- `index.html` at the repository root: a small page that sends the browser to `nano-banana-studio/`, the chooser of the two studios
+  (`<meta http-equiv="refresh" content="0; url=nano-banana-studio/">` and a link for no-JS). The two pages left
+  under `app/` (`index.html`, `tutorial.html`) send old links on to `nano-banana-studio/image-studio/` with their query and
+  hash. `.nojekyll` at the root (empty) so GitHub Pages serves every file as it is.
 - Nothing in `nano-banana-studio/image-studio/` may use an absolute path (`/js/...`): every URL relative, so `nano-banana-studio/image-studio/` works under any sub-path. The one exception is
   the studio server's own routes (`/api/*`, `/exports/*`): on a static host `/api/status` simply does not answer, which is how
   `getStatus` finds no-server mode. (Checked 15 Dec: `nano-banana-studio/image-studio/index.html`, `nano-banana-studio/image-studio/css`, `nano-banana-studio/image-studio/js` hold no other absolute URL.)
