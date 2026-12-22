@@ -1,16 +1,42 @@
 webpart ViewPanel(stage: I_StageCommands) {
-    var panel = new webpart("the View panel at the top of the side panel, 304 pixels wide with the panel: the header View with a Straight on button that resets the turn and carries the tip Straight on (1), and under it the orientation cube, a small canvas that draws the deck's X, Y and Z from its middle, the positive ends as filled discs and the negative ends as rings; dragging the cube turns the deck and a click on an end looks straight down that axis, its tip reading Drag to turn. Click an axis to look down it.; under the cube the three scrub fields X, Y and Z in degrees, red, green and blue, that wrap at 180 and step by 1 and return to 0 when their label is double-clicked")
-    when "the Straight on button is pressed" => stage.moveCamera(preset: "front")
-    when "a scrub field is typed or dragged to a new turn; x, y and z are the three angles in degrees" => stage.turnTo(x, y, z)
+    var panel = new webpart({
+        human:  "the View panel at the top of the side panel, which is 304 pixels wide, 320 on wide windows and 264 on narrow ones: the header View with a Straight on button that turns the deck back to the front view and carries the tip Straight on (1), and under it the orientation cube, a small canvas that draws the deck's X, Y and Z from its middle, the positive ends as filled discs and the negative ends as rings; dragging the cube turns the deck and a click on an end looks straight down that axis, its tip reading Drag to turn. Click an axis to look down it.; beside the cube the three scrub fields X, Y and Z in degrees, red, green and blue, that wrap at 180 and step by 1 and return to 0 when their label is double-clicked; while no picture is open the whole block is dimmed and out of reach",
+        intent: "The View block at the top of the side panel, which is 304 pixels wide, 320 on wide windows and 264 on narrow ones: a View header with a Straight on button back to the front view, an orientation cube canvas of the deck's axes that turns the deck when dragged and looks down an axis when an end is clicked, and red, green and blue X, Y and Z degree scrub fields that wrap at 180, step by 1 and return to 0 when their label is double-clicked. While no picture is open the whole block is dimmed and out of reach.",
+        agent:  "Wide windows are 1600 pixels or more; narrow ones are under 1100 pixels.",
+        agent:  "Cube drags and axis clicks turn the deck through the same turnTo signal as the fields."
+    })
+    when {
+        human:  "the Straight on button is pressed",
+        intent: "When the Straight on button is pressed, the panel asks the stage to glide to the front view.",
+        agent:  ""
+    } => stage.moveCamera(preset: "front")
+    when {
+        human:  "a scrub field is typed or dragged to a new turn; x, y and z are the three angles in degrees",
+        intent: "When a scrub field is typed into or dragged to a new value, the panel asks the stage to turn the deck to the X, Y and Z angles of the three fields, in degrees.",
+        agent:  ""
+    } => stage.turnTo(x, y, z)
     return panel
 }
 
 webpart LayersPanel(stage: I_StageCommands) {
-    var panel = new webpart("the Layers panel of the side panel, under the View panel: the header Layers with a live count and an add button that picks pictures and adds them as layers, and the list running front layer first; each row holds an eye that hides or shows the layer and solos it with Alt, a checkered thumbnail 32 pixels square, the layer's name that a double-click or F2 opens for renaming at most 60 characters, a lock, and a More menu with Rename, Duplicate, Reset position, which puts the layer back to its first place, Save as PNG, and Delete in red, the last two asleep while the layer is locked; a right-click opens the same menu where the pointer stands; the eye, the lock and the renames are settled as their own undo steps; the rows drag to a new order along a yellow line, the list scrolls itself near its edges and Esc ends a drag; the rows follow whatever the stage has chosen, and pressing a row asks the stage to pick that layer; with no layers yet the panel says No layers yet. and invites dropped pictures in")
-    when "a row is pressed; id is the layer of that row" => stage.pick(id)
+    var panel = new webpart({
+        human:  "the Layers panel of the side panel, under the View panel: the header Layers with a live count and an add button that picks pictures and adds them as layers, and the list running front layer first; each row holds an eye that hides or shows the layer and solos it with Alt, a checkered thumbnail 32 pixels square, the layer's name that a double-click or F2 opens for renaming, a lock, and a More menu with Rename, Duplicate, Reset position, which puts the layer back to its first place and keeps its opacity, Save as PNG, and Delete in red, Reset position and Delete asleep while the layer is locked; a right-click opens the same menu where the pointer stands; the eye, the lock and the renames are settled as their own undo steps; the rows drag to a new order along a yellow line, the list scrolls itself near its edges and Esc ends a drag; the rows follow whatever the stage has chosen, and pressing a row asks the stage to pick that layer; with no layers yet the panel says No layers yet. and invites dropped pictures in",
+        intent: "The Layers block under the View block: a header with a live count and an add button that adds picked pictures as layers, and the list front layer first, each row with an eye (Alt solos), a 32-pixel checkered thumbnail, a name renamed by double-click or F2, a lock and a More menu (Rename, Duplicate, Reset position, Save as PNG, Delete) that a right-click also opens; the eye, the lock and a rename are each an undo step. Rows reorder by dragging along a yellow line, with edge scrolling and Esc to cancel, follow the stage's choice and ask the stage to pick their layer when pressed; with no layers the panel says No layers yet. and invites dropped pictures.",
+        agent:  "Alt on an eye shows only that layer; Alt on it again shows every layer again.",
+        agent:  "The add button takes PNG, JPG, WebP and SVG files."
+    })
+    when {
+        human:  "a row is pressed; id is the layer of that row",
+        intent: "When a row is pressed, the panel asks the stage to pick that row's layer.",
+        agent:  ""
+    } => stage.pick(id)
     return panel
 }
 
 webpart InspectorPanel() {
-    webpart("the inspector at the bottom of the side panel: over the picture it is headed Picture and shows the picture's size in pixels and how many layers it has, with the heading On the stage above five hints — Drag: turn the deck, Shift + drag: roll it, Right-drag: slide the view, Scroll: zoom, Click a part: select its layer; over a chosen layer it is headed Layer with the layer's name, and its rows are Position with X and Y in pixels that step by 1 and rest at 0, Depth with Z in pixels, Rotation with X, Y and Z in degrees that wrap at 180, in the red, green and blue of the axes, Scale with width and height in percent from 1 to 1000 resting at 100 and a Keep proportions toggle that keeps the other side along, and Opacity in percent from 0 to 100 resting at 100 with a bar; the buttons Reset, which puts the layer back to its first place, and Centre, which stands it in the middle of the picture; a locked layer shows the note Locked. Unlock it in the layers list to edit. with every field and button asleep; the fields change the layer as they are dragged and one settled edit becomes one undo step")
+    webpart({
+        human:  "the inspector at the bottom of the side panel: over the picture it is headed Picture and shows the picture's size in pixels and how many layers it has, with the heading On the stage above five hints — Drag: turn the deck, Shift + drag: roll it, Right-drag: slide the view, Scroll: zoom, Click a part: select its layer; over a chosen layer it is headed Layer with the layer's name, and its rows are Position with X and Y in pixels that step by 1 and rest at 0, Depth with Z in pixels, Rotation with X, Y and Z in degrees that wrap at 180, in the red, green and blue of the axes, Scale with width and height in percent from 1 to 1000 resting at 100 and a Keep proportions toggle that keeps the other side along, and Opacity in percent from 0 to 100 resting at 100 with a bar; the buttons Reset, which puts the layer back to its first place, and Centre, which stands it in the middle of the picture; a locked layer shows the note Locked. Unlock it in the layers list to edit. with every field and button asleep; the fields change the layer as they are dragged and one settled edit becomes one undo step",
+        intent: "The inspector at the bottom of the side panel: with no layer chosen it is headed Picture with the picture's pixel size, its layer count and five On the stage hints; with a layer chosen it is headed Layer with its name and edits Position, Depth, Rotation, Scale with Keep proportions, and Opacity, with Reset and Centre buttons. A locked layer shows Locked. Unlock it in the layers list to edit. with everything asleep; the fields change the layer live as they are dragged, and each settled edit is one undo step.",
+        agent:  "Depth steps by 1 pixel and rests at 0."
+    })
 }

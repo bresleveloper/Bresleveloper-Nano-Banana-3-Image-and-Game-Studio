@@ -1,5 +1,9 @@
 webpart Topbar(stage: I_StageCommands) {
-    var bar = new webpart("the thin top bar across the top of the studio, 48 pixels tall, running left to right: {brand}, then {nameBox}, then {openButton}, {generateButton}, {splitButton}, {rebuildButton} and {exportMenu}, then {undoRedo}, then {keyButton}, {spendButton} and {helpButton}; its buttons wake the dialogs and menus of the page")
+    var bar = new webpart({
+        human:  "the thin top bar across the top of the studio, 48 pixels tall, running left to right: {brand}, then {nameBox}, then {openButton}, {generateButton}, {splitButton}, {rebuildButton} and {exportMenu}, then {undoRedo}, then {keyButton}, {spendButton} and {helpButton}; its buttons wake the dialogs and menus of the page",
+        intent: "A thin 48-pixel bar across the top of the studio holding, left to right, {brand}, {nameBox}, then {openButton}, {generateButton}, {splitButton}, {rebuildButton} and {exportMenu}, then {undoRedo}, then {keyButton}, {spendButton} and {helpButton}; its buttons open the page's dialogs and menus.",
+        agent:  "The last group, from the Key button on, is pushed to the right end of the bar."
+    })
     var brand = BrandMark()
     var nameBox = PictureNameBox()
     var openButton = OpenButton()
@@ -11,56 +15,109 @@ webpart Topbar(stage: I_StageCommands) {
     var keyButton = KeyButton()
     var spendButton = SpendButton()
     var helpButton = HelpButton()
-    when "a picture finishes opening from a file, a sample or the demo and replaces the whole picture; name is its name" => stage.opened(name)
+    when {
+        human:  "a picture finishes opening from a file, a sample or the demo and replaces the whole picture; name is its name",
+        intent: "When a picture finishes opening from a file, a sample or the demo and replaces the whole picture, the bar tells the stage, with the picture's name.",
+        agent:  "A file gives its file name without the extension; a sample gives its name in {samples}."
+    } => stage.opened(name)
     return bar
 }
 
 webpart BrandMark() {
-    webpart("the studio's mark: two small squares with a yellow front one, beside the name NB3 Studio")
+    webpart({
+        human:  "the studio's mark: three small rounded squares stacked like sheets, the front one yellow and the two behind it outlined, beside the name NB3 Studio",
+        intent: "The studio's mark: three small rounded squares stacked like sheets, the front one yellow and the two behind outlined, beside the name NB3 Studio.",
+        agent:  ""
+    })
 }
 
 webpart PictureNameBox() {
-    webpart("the picture's name as a button in the top bar: pressing it opens the name for editing, at most 60 characters, and the Bring back the last picture button shows in its place while a replaced picture worth keeping waits, handing the kept picture back to the stage and keeping the current one for the next press")
+    webpart({
+        human:  "the picture's name as a button in the top bar: pressing it opens the name for editing, Enter or leaving the field keeps the new name, at most 60 characters, and Esc keeps the old one; beside it a small Bring back button shows while a replaced picture worth keeping waits, its tip naming that picture, handing the kept picture back to the stage and keeping the current one for the next press",
+        intent: "The picture's name as a button: pressing it edits the name, Enter or leaving the field keeps the new name (at most 60 characters) and Esc keeps the old one. Beside it a small Bring back button, shown while a replaced picture worth keeping waits and tipped with its name, swaps that picture back onto the stage and keeps the current one for the next press.",
+        agent:  "An empty name is refused and the old name stays."
+    })
 }
 
 webpart OpenButton() {
-    webpart("the Open button with its chevron: the menu items Open a file… with Ctrl+O and Samples…; a project file, a layered SVG or a picture opens as the picture on the stage, and Samples… opens the Samples dialog")
+    webpart({
+        human:  "the Open button with its chevron: the menu items Open a file… with Ctrl+O and Samples…; a project file (a {SavedProject} file from this computer), a layered SVG or a picture opens as the picture on the stage, and Samples… opens the Samples dialog",
+        intent: "The Open button with a chevron menu of Open a file… (Ctrl+O) and Samples…: the chosen project file, layered SVG or picture opens as the picture on the stage, and Samples… opens the Samples dialog.",
+        agent:  "The file picker takes PNG, JPG, WebP, SVG and saved project files."
+    })
 }
 
 webpart GenerateButton() {
-    webpart("the Generate button in the top bar; it opens the Generate dialog")
+    webpart({
+        human:  "the Generate button in the top bar; it opens the Generate dialog; it sleeps while a job runs, and while no usable key is saved in this browser it sleeps with the tip Add your OpenRouter key first: the Key button in the top bar.",
+        intent: "The Generate button opens the Generate dialog; it sleeps while a job runs, and while no usable key is saved in this browser it sleeps with the tip Add your OpenRouter key first: the Key button in the top bar.",
+        agent:  ""
+    })
 }
 
 webpart SplitIntoLayersButton() {
-    webpart("the Split into layers button in the top bar; it opens the Split dialog, and while the picture has exactly one layer it is the primary button, because splitting is the next thing to do")
+    webpart({
+        human:  "the Split into layers button in the top bar; it opens the Split dialog; it sleeps while a job runs or no picture is open, and while no usable key is saved in this browser it sleeps with the tip Add your OpenRouter key first: the Key button in the top bar.; while the picture has exactly one layer and a key is saved in this browser it is the primary button, because splitting is the next thing to do",
+        intent: "The Split into layers button opens the Split dialog; it sleeps while a job runs or no picture is open, sleeps with the add-a-key tip while no usable key is saved in this browser, and is the primary button while the picture has exactly one layer and a key is saved in this browser.",
+        agent:  ""
+    })
 }
 
 webpart RebuildButton() {
-    webpart("the Rebuild button in the top bar; it opens the Rebuild dialog, and from two layers on, once a layer is hidden or moved off its first place, it becomes the primary button, because rebuilding is the next thing to do")
+    webpart({
+        human:  "the Rebuild button in the top bar; it opens the Rebuild dialog; it sleeps while a job runs or no picture is open, and while no usable key is saved in this browser it sleeps with the tip Add your OpenRouter key first: the Key button in the top bar.; from two layers on, once a layer is hidden or moved off its first place and a key is saved in this browser, it becomes the primary button, because rebuilding is the next thing to do",
+        intent: "The Rebuild button opens the Rebuild dialog; it sleeps while a job runs or no picture is open, sleeps with the add-a-key tip while no usable key is saved in this browser, and becomes the primary button once the picture has two or more layers, one of them hidden or moved off its first place, and a key is saved in this browser.",
+        agent:  ""
+    })
 }
 
 webpart ExportMenu() {
-    webpart("the Export ▾ menu in the top bar: View as PNG with Ctrl+E, View as PNG, no background, and Flat picture as PNG save the view or the picture without its depth, then Layered SVG writes one SVG whose groups are the layers back to front with their names, then Project file with Ctrl+S writes the whole picture as a saved project, and Video of a move… opens the record dialog; while the studio server is not at work the video item sleeps with the tip that video needs the studio on this computer")
+    webpart({
+        human:  "the Export ▾ menu in the top bar, asleep while no picture is open: View as PNG with Ctrl+E, View as PNG, no background, and Flat picture as PNG save the view or the picture without its depth, then Layered SVG writes one SVG whose groups are the layers back to front with their names, then Project file with Ctrl+S downloads the whole picture to this computer as a {SavedProject} file, and Video of a move… always sleeps in this version, with the tip Video needs the studio running on your computer (node server.js).; every export is a download to this computer, and nothing is sent anywhere",
+        intent: "The Export ▾ menu, asleep while no picture is open: View as PNG (Ctrl+E), View as PNG, no background, and Flat picture as PNG; Layered SVG, one SVG with the layers as named groups back to front; and Project file (Ctrl+S), the whole picture as a {SavedProject} file. Every export is a download to this computer and nothing is sent anywhere, and Video of a move… always sleeps, with the tip Video needs the studio running on your computer (node server.js).",
+        agent:  "A saved file is named after the picture, with the matching extension."
+    })
 }
 
 webpart UndoRedoPair() {
-    webpart("the Undo and Redo buttons in the top bar, asleep while there is nothing to undo or redo; they hold the last hundred layer changes — moves, hides, locks, names, adds, removals, reorders, duplicates and settled edits — and the stage and every panel follow")
+    webpart({
+        human:  "the Undo and Redo buttons in the top bar, asleep while there is nothing to undo or redo; they hold the last hundred layer changes — moves, hides, locks, names, adds, removals, reorders, duplicates and settled edits — and the stage and every panel follow",
+        intent: "Undo and Redo buttons, asleep when there is nothing to undo or redo, over a history of the last hundred layer changes (moves, hides, locks, names, adds, removals, reorders, duplicates and settled edits), with the stage and every panel following.",
+        agent:  "A new change after an undo clears the redo steps.",
+        agent:  "Opening a whole new picture clears the history."
+    })
 }
 
 webpart KeyButton() {
-    webpart("the Key button in the top bar, with the tip OpenRouter key: it opens the key dialog, and it shows in yellow while no usable key is saved")
+    webpart({
+        human:  "the Key button in the top bar, with the tip OpenRouter key: it opens the key dialog, and it shows in yellow while no usable key is saved",
+        intent: "The Key button, tipped OpenRouter key, opens the key dialog and shows in yellow while no usable key is saved.",
+        agent:  ""
+    })
 }
 
 webpart SpendButton() {
-    var spend = new webpart("the Spend button in the top bar: this session's spending on Nano Banana 3 as $0.00, with the tip Spent on Nano Banana 3 this session. Click for the calls.; pressing it opens the call log, {callLog}")
+    var spend = new webpart({
+        human:  "the Spend button in the top bar: this session's spending on Nano Banana 3 as $0.00, with the tip Spent on Nano Banana 3 this session. Click for the calls.; pressing it opens the call log, {callLog}",
+        intent: "The Spend button shows this session's spending on Nano Banana 3 in dollars, from $0.00, with the tip Spent on Nano Banana 3 this session. Click for the calls.; pressing it opens {callLog}.",
+        agent:  "This session counts the calls made since the page was opened."
+    })
     var callLog = CallLogPanel()
     return spend
 }
 
 webpart CallLogPanel() {
-    webpart("the Nano Banana 3 calls popover under the Spend button: a small table of When, What, Seconds and Cost for the last 20 calls, newest first, failed calls greyed and marked Failed, or the line No calls yet.; its foot sums all time in dollars and says where the records live — in this browser, the last 200, when the page calls straight to openrouter.ai, or the studio's own log beside it")
+    webpart({
+        human:  "the Nano Banana 3 calls popover under the Spend button: a small table of When, What, Seconds and Cost for the last 20 calls, newest first, failed calls greyed and marked Failed, or the line No calls yet.; its foot sums all time in dollars and says Calls made from this page are kept in this browser (the last 200).",
+        intent: "A popover under the Spend button with a small table of When, What, Seconds and Cost for the last 20 calls, newest first, failed ones greyed and marked Failed, or the line No calls yet. Its foot sums all-time spending in dollars and says Calls made from this page are kept in this browser (the last 200).",
+        agent:  "When shows the time for today's calls and the date for older ones."
+    })
 }
 
 webpart HelpButton() {
-    webpart("the Help button in the top bar with the tip Shortcuts (?); it opens the shortcuts dialog")
+    webpart({
+        human:  "the Help button in the top bar with the tip Shortcuts (?); it opens the shortcuts dialog",
+        intent: "The Help button, tipped Shortcuts (?), opens the Shortcuts dialog.",
+        agent:  ""
+    })
 }

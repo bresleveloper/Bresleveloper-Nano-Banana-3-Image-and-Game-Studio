@@ -1,33 +1,86 @@
 webpart StageSurface() {
-    webpart("the rounded light table that fills the studio under the top bar: a soft radial glow, or a dark darkroom, as the Stage switch in the dock options chooses; the rail floats on its left middle and the dock on its bottom centre, and its corner is ringed like a physical surface")
+    webpart({
+        human:  "the rounded light table that fills the studio under the top bar, left of the side panel: a soft radial glow, or a dark darkroom, as the Stage switch in the dock options chooses; the rail floats on its left middle and the dock on its bottom centre, both hidden while no picture is open, and its edge is ringed by a thin dark line like a physical surface",
+        intent: "The rounded stage area under the top bar, left of the side panel: a soft radial glow (Light table) or a dark Darkroom, as the dock's Stage switch chooses, ringed by a thin dark edge line; the tool rail floats at its left middle and the dock at its bottom centre, both hidden while no picture is open.",
+        agent:  ""
+    })
 }
 
 webpart BusyChip() {
-    webpart("the small chip over the stage while a job runs: a spinner, the job's name and how far it has come, with names like Opening…, Opening the sample…, Adding layers…, Generating the picture…, Cutting out…, Rebuilding the picture…, Recording… and Looking for the parts…; a newer job takes the chip over, and while it shows the notes below stand a step lower")
+    webpart({
+        human:  "the small chip over the stage while a job runs: a spinner, the job's name and how far it has come, with names like Opening…, Opening the sample…, Opening the demo…, Adding layers…, Generating the picture…, Cutting out…, Rebuilding the picture… and Looking for the parts…; a newer job takes the chip over, and while it shows the notes below stand a step lower",
+        intent: "A small chip over the stage while a job runs, with a spinner, the job's name (such as Opening…, Generating the picture… or Cutting out…) and how far it has come; a newer job takes it over, and while it shows the notes sit one step lower.",
+        agent:  "The chip sits at the top centre of the stage, and the notes move just below it.",
+        agent:  "Progress shows as done of total when the job knows it, and is left out otherwise."
+    })
 }
 
 webpart Toasts() {
-    webpart("short pill notes at the top centre of the stage, at most three at once: an ok note fades after four seconds, an error note after eight with a Close button, an ok dot is green and an error dot red, hovering a note holds it, and a note can carry one action button such as Undo or Bring back the last picture; the studio speaks here when a picture opens by name, when a call is done and what it cost, when layers are added or a file is saved, when a key is saved or forgotten, when a video is not installed, when nothing is open, and when a stop left a call that may still be charged")
+    webpart({
+        human:  "short pill notes at the top centre of the stage, at most three at once: an ok note fades after four seconds, an error note after eight with a Close button, an ok dot is green and an error dot red, hovering a note holds it, and a note can carry one action button such as Undo or Bring back the last picture; the studio speaks here when a picture opens by name, when a call is done and what it cost, when layers are added or a file is saved, when a key is saved or forgotten, when nothing is open, and when a stop left a call that may still be charged",
+        intent: "Short pill notes at the top centre of the stage, at most three at once: ok notes, with a green dot, fade after four seconds, and error notes, with a red dot and a Close button, after eight; hovering holds a note, and a note may carry one action such as Undo or Bring back the last picture. The studio speaks there when a picture opens, by its name, when a call is done and what it cost, when layers are added or a file is saved, when a key is saved or forgotten, when nothing is open, and when a stop left a call that may still be charged.",
+        agent:  "A fourth note pushes out the oldest one."
+    })
 }
 
 webpart EmptyState() {
-    webpart("the welcome over the empty stage: the studio's big mark, the title Drop a picture or a layered SVG, the line PNG, JPG, WebP, SVG or a saved project., and the buttons Open a file, Load the demo, Open a sample and Generate a picture, with Add your OpenRouter key hidden once a key is saved; while no usable key is saved the Generate a picture button is honest with the tip Add your OpenRouter key first: the Key button in the top bar.; the first visit ends with the demo's flat stack fanning itself apart to three quarters")
+    webpart({
+        human:  "the welcome over the empty stage while no picture is open: the studio's big mark, the title Drop a picture or a layered SVG, the line PNG, JPG, WebP, SVG or a saved project., and the buttons Open a file, Load the demo, Open a sample and Generate a picture, with Add your OpenRouter key hidden once a usable key is saved in this browser; while no usable key is saved in this browser the Generate a picture button sleeps with the tip Add your OpenRouter key first: the Key button in the top bar., and while a job runs Generate a picture and Open a sample sleep",
+        intent: "The welcome over the empty stage while no picture is open: the big studio mark, the title Drop a picture or a layered SVG, the line of accepted formats, and the buttons Open a file, Load the demo, Open a sample, Generate a picture and Add your OpenRouter key, the last hidden once a usable key is saved in this browser. Until then Generate a picture sleeps with the tip Add your OpenRouter key first: the Key button in the top bar., and while a job runs Generate a picture and Open a sample sleep.",
+        agent:  "Load the demo opens the Paper theatre sample of {samples}; Open a sample opens the Samples dialog.",
+        agent:  "Add your OpenRouter key opens the key dialog."
+    })
 }
 
 webpart SessionKeeper() {
-    webpart("the studio keeps what you have, without a server and inside this browser: every change to the picture, its layers or the view schedules a save a moment later, 800 milliseconds, and the last one is flushed when the page hides or closes; opening the studio brings the saved session back first, its view with it, and when nothing is saved opens the Paper theatre demo; a replaced picture worth keeping waits in its own slot for the Bring back button, and a saved project from a newer studio is refused with the words that say so")
+    webpart({
+        human:  "the studio keeps what you have, without a server and inside this browser, on this computer, and sends none of it anywhere: the picture is kept as a {SavedProject} with its view, and every change to the picture, its layers or the view schedules a save a moment later, 800 milliseconds, and the last one is flushed when the page hides or closes; opening the studio brings the saved session back first, its view with it, and when nothing is saved, or the saved session cannot be read, opens the Paper theatre demo, whose flat stack then opens up by itself: the view glides to three-quarter while the sheets fan apart in depth, a fan about 1.7 pictures deep whatever the layer count, at once when the system asks for reduced motion; a replaced picture worth keeping, one with two or more layers or a layer moved or hidden, waits in its own slot for the Bring back button",
+        intent: "Keeps the work in this browser with no server: any change to the picture, its layers or the view saves 800 milliseconds later, and the last save is flushed when the page hides or closes. Opening the studio restores the saved session with its view, or, when nothing readable is saved, opens the Paper theatre demo, which then opens up to three-quarter in a fan about 1.7 pictures deep (at once under reduced motion); a replaced picture worth keeping, with two or more layers or a layer moved or hidden, waits in its own slot for Bring back.",
+        agent:  "The session and the Bring back slot are stored in this browser's IndexedDB.",
+        agent:  "The demo is the Paper theatre sample of {samples}."
+    })
 }
 
 webpart DropVeil() {
-    webpart("the whole window receives dropped files: dragging raises the veil Drop to open over the stage, letting go opens them — a saved project wins over everything else, one layered SVG becomes many layers by its top groups with their names, capped at 64 layers, one picture becomes a picture, several pictures become one picture beside each other, and nothing beyond 4096 pixels on the long side arrives bigger — and with a picture already open the dropped pictures join as new layers instead; while a dialog is open, drops are refused")
+    webpart({
+        human:  "the whole window receives dropped files: dragging raises the veil Drop to open over the stage, and letting go opens them as the new picture — a saved project, a {SavedProject} file, wins over everything else, and one saved by a newer studio, with a version above 2, is refused with the words This project was saved by a newer NB3 Studio. Update the studio to open it., one layered SVG becomes many layers by its top shapes and groups with their names, neighbours joined so that there are at most 64 layers, one picture becomes a one-layer picture, several pictures become the layers of one picture the size of the largest, in file-name order, the first opaque one that fills the frame becoming the locked background, and nothing beyond 4096 pixels on the long side arrives bigger — while the picture it replaces, if worth keeping, waits for Bring back; with a picture open, files dragged over the Layers panel light the panel instead of the veil, and dropped there the pictures and SVGs join the picture as new layers; while a dialog is open, drops are refused",
+        intent: "Files dropped anywhere in the window raise a Drop to open veil and open as the new picture: a saved project wins (refused with a message when a newer studio saved it), else a layered SVG becomes up to 64 named layers from its top shapes and groups, one picture becomes one layer, and several become the layers of a picture the size of the largest, in file-name order, the first opaque full-frame one the locked background; nothing arrives larger than 4096 pixels on its long side, and a replaced picture worth keeping waits for Bring back. With a picture open, files over the Layers panel light the panel and join as new layers; drops are refused while a dialog is open.",
+        agent:  "A picture over 4096 pixels on its long side is scaled down to 4096, keeping its proportions."
+    })
 }
 
 webpart GlobalKeys(stage: I_StageCommands) {
-    var keys = new webpart("the studio's keyboard, heard whenever nobody is typing and no dialog or menu is open: O M R S pick the tools, 1 to 5 the named views, F fits the stage, T spins, comma and dot tighten or spread the stretch a notch and hold to repeat, [ and ] send a layer back or bring it forward, H hides or shows the chosen layer, L locks it, Delete or Backspace removes an unlocked layer, the arrows nudge the chosen layer 1 pixel or 10 with Shift as one settled move, Esc clears the choice, Ctrl Z undoes, Ctrl Shift Z or Ctrl Y redoes, Ctrl D duplicates, Ctrl O opens a file, Ctrl S saves the project file, Ctrl E saves the view as PNG, and ? opens the shortcuts dialog; the keys follow the physical key, so a Hebrew layout works the same")
-    when "a tool key O, M, R or S is pressed; name is that key's tool" => stage.setTool(name)
-    when "a view key from 1 to 5 is pressed; preset is the view it names" => stage.moveCamera(preset)
-    when "F is pressed" => stage.fit()
-    when "T is pressed; spinning is whether the spin should start" => stage.setSpinning(spinning)
-    when "comma or dot is pressed; tightness is the stretch after the notch" => stage.spread(tightness)
+    var keys = new webpart({
+        human:  "the studio's keyboard, heard whenever nobody is typing and no dialog or menu is open: O M R S pick the tools, 1 to 5 the named views, F fits the stage, T spins, comma and dot tighten or spread the stretch a notch and hold to repeat, [ and ] send a layer back or bring it forward, H hides or shows the chosen layer, L locks it, Delete or Backspace removes an unlocked layer, the arrows nudge the chosen layer 1 pixel or 10 with Shift as one settled move, Esc clears the choice, Ctrl Z undoes, Ctrl Shift Z or Ctrl Y redoes, Ctrl D duplicates, Ctrl O opens a file, Ctrl S saves the project file, Ctrl E saves the view as PNG, and ? opens the shortcuts dialog; the keys follow the physical key, so a Hebrew layout works the same",
+        intent: "The studio's shortcuts, heard whenever no one is typing and no dialog or menu is open, and matched by physical key so a Hebrew layout works the same: O M R S tools, 1 to 5 views, F fit, T spin, comma and dot a notch of stretch with repeat, [ and ] reorder, H hide or show, L lock, Delete or Backspace remove an unlocked layer, arrows nudge 1 or 10 pixels as one move, Esc clears the choice, Ctrl Z undo, Ctrl Shift Z or Ctrl Y redo, Ctrl D duplicate, Ctrl O open, Ctrl S save the project, Ctrl E save the view as PNG, and ? the shortcuts dialog.",
+        agent:  "Comma lowers and dot raises the stretch by 0.05, kept within 0 to 1.",
+        agent:  "The arrow keys nudge only while focus is not on the tool rail.",
+        agent:  "A run of arrow presses settles as one move 500 milliseconds after the last press."
+    })
+    when {
+        human:  "a tool key O, M, R or S is pressed; name is that key's tool",
+        intent: "When O, M, R or S is pressed, the keyboard asks the stage to work with that key's tool.",
+        agent:  "O, M, R and S send orbit, move, rotate and scale."
+    } => stage.setTool(name)
+    when {
+        human:  "a view key from 1 to 5 is pressed; preset is the view it names",
+        intent: "When a key from 1 to 5 is pressed, the keyboard asks the stage to glide to the view that key names.",
+        agent:  "1 to 5 send front, three-quarter, side, top and back."
+    } => stage.moveCamera(preset)
+    when {
+        human:  "F is pressed",
+        intent: "When F is pressed, the keyboard asks the stage to fit the whole deck again.",
+        agent:  ""
+    } => stage.fit()
+    when {
+        human:  "T is pressed; spinning is whether the spin should start",
+        intent: "When T is pressed, the keyboard asks the stage to start spinning if the deck stands still, or to stop if it spins.",
+        agent:  ""
+    } => stage.setSpinning(spinning)
+    when {
+        human:  "comma or dot is pressed; tightness is the stretch after the notch",
+        intent: "When comma or dot is pressed or held, the keyboard asks the stage to lay the sheets at the stretch one notch tighter or wider.",
+        agent:  ""
+    } => stage.spread(tightness)
     return keys
 }

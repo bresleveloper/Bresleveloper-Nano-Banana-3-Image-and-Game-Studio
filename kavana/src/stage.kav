@@ -1,47 +1,125 @@
 webpart StageView() implements I_StageCommands {
-    var deck = new webpart("the paper theatre itself, a three.js scene on the stage surface: every layer of the picture stands as a sheet, its picture on a plane wrapped in a rounded glass outline a little larger than the picture, the back layers standing deepest and the sheets drawn far to near from every angle; the camera orbits by dragging empty space, rolls with Shift, pans with a middle or right drag or with Space held, zooms with the wheel around the pointer, and double-click on empty space frames the view again; a quick flick keeps the turn going with inertia until prefers-reduced-motion makes every move instant; a click picks the sheet under the pointer through its clear pixels, never a locked, hidden or see-through one, and Alt turns any drag into an orbit; sheets glide into their places, the deck never sits under the rail or the dock, and the picture always fits inside the area they leave free; the tool handles {gizmo} and the layer name tags {tags} float over it")
+    var deck = new webpart({
+        human:  "the paper theatre itself, a three.js scene on the stage surface: every layer of the picture stands as a sheet, its picture on a plane wrapped in a rounded glass outline a little larger than the picture, the back layers standing deepest and the sheets drawn far to near from every angle; a drag turns the deck, Shift and a drag rolls it, a middle or right drag or a drag with Space held slides the view, the wheel zooms around the pointer, faster with Ctrl, and a double-click on empty space frames the view again; with the Move tool a drag that starts on a sheet moves that layer in its own plane instead, Shift keeping the move to the axis it has moved most along, and Alt turns any drag back into a turn; a quick flick keeps the turn going with inertia, unless the system asks for reduced motion, which makes every move instant; a click picks the sheet under the pointer through its clear pixels, never a locked, hidden or fully faded one, and a click on empty space drops the choice; sheets glide into their places, the deck never sits under the rail or the dock, and the picture always fits inside the area they leave free; the tool handles {gizmo} and the layer name tags {tags} float over it",
+        intent: "The paper theatre as a three.js scene on the stage surface: each layer is a sheet in a rounded glass outline a little larger than its picture, back layers deepest, drawn far to near from any angle, and the sheets glide into place while the deck always fits the area the rail and dock leave free, with {gizmo} and {tags} floating over it. Drags turn, roll (Shift) or slide (middle, right or Space) the view, the Move tool drags a sheet in its own plane (Shift keeps its main axis, Alt turns instead), the wheel zooms at the pointer, faster with Ctrl, a double-click on empty space frames the view, flicks keep turning unless reduced motion makes every move instant, and a click picks the sheet under the pointer through clear pixels, never a locked, hidden or fully faded one, or drops the choice on empty space.",
+        agent:  "Sheets glide in 400 milliseconds with an ease-out curve.",
+        agent:  "Ctrl makes the wheel zoom four times faster."
+    })
     var gizmo = ToolGizmo()
     var tags = SheetNameTags()
     on pick(id) =>
-        "the sheet of that layer is chosen on the stage, its outline shows and the tool handles stand on it, and the layers list and the inspector follow the choice"
+        {
+            human:  "the sheet of that layer is chosen on the stage, its outline shows and the tool handles stand on it, and the layers list and the inspector follow the choice",
+            intent: "The layer's sheet becomes the chosen one: its outline shows, the tool handles stand on it, and the layers list and the inspector follow.",
+            agent:  "A locked or hidden layer is chosen with its outline but without handles."
+        }
     on dropSelection() =>
-        "the outline and the handles go away, and nothing is chosen"
+        {
+            human:  "the outline and the handles go away, and nothing is chosen",
+            intent: "The chosen sheet's outline and handles disappear, and nothing stays chosen.",
+            agent:  ""
+        }
     on setTool(name) =>
-        "the stage works with that tool from then on, orbit, move, rotate or scale, and the handles of the chosen sheet change with it"
+        {
+            human:  "the stage works with that tool from then on, orbit, move, rotate or scale, and the handles of the chosen sheet change with it",
+            intent: "From now on the stage works with that tool, orbit, move, rotate or scale, and the chosen sheet's handles change to match.",
+            agent:  ""
+        }
     on spread(tightness) =>
-        "the sheets glide to that stretch: at 0 they stand one directly behind the other, at 1 every sheet has its own place in a flat wall, and between them they fan apart in depth, the whole move one continuous slide"
+        {
+            human:  "the sheets glide to that stretch: at 0 they stand one directly behind the other, at 1 every sheet has its own place in a flat wall, and between them they fan apart in depth, the whole move one continuous slide",
+            intent: "The sheets glide in one continuous slide to that stretch: at 0 one directly behind another, at 1 each in its own place in a flat wall, and fanned apart in depth between.",
+            agent:  "Up to 0.6 the sheets fan apart in depth; from 0.6 to 1 they slide out side by side into the wall."
+        }
     on moveCamera(preset) =>
-        "the camera glides to that named view: front, three-quarter, side, top or back"
+        {
+            human:  "the camera glides to that named view: front, three-quarter, side, top or back",
+            intent: "The camera glides to the named view: front, three-quarter, side, top or back.",
+            agent:  "Three-quarter looks from 35 degrees to the right and 20 degrees above."
+        }
     on fit() =>
-        "the camera glides so the whole deck fits the stage again"
+        {
+            human:  "the camera glides so the whole deck fits the stage again",
+            intent: "The camera glides until the whole deck fits the free area of the stage again.",
+            agent:  ""
+        }
     on setSpinning(spinning) =>
-        "the deck turns on its own about its vertical axis, about a fifth of a turn each second, or stands still"
+        {
+            human:  "the deck turns on its own about its vertical axis, 20 degrees each second, one turn in 18 seconds, or stands still",
+            intent: "With true the deck turns by itself about its vertical axis at 20 degrees a second, one turn in 18 seconds; with false it stands still.",
+            agent:  ""
+        }
     on turnTo(x, y, z) =>
-        "the deck turns to those angles around X, Y and Z, in degrees"
+        {
+            human:  "the deck turns to those angles around X, Y and Z, in degrees",
+            intent: "The deck turns to the given angles around X, Y and Z, in degrees.",
+            agent:  "The deck takes the angles at once, without a glide."
+        }
     on opened(name) =>
-        "the deck is cleared and the finished picture lands flat, each piece of it one or ten or thirteen layers standing in depth, and then the flat stack fans itself apart"
+        {
+            human:  "the deck is cleared and the new picture lands at once, straight on and flat, with no glide in from the old stretch; when it has two or more visible layers it then opens up: the view glides to three-quarter while the sheets fan apart in depth",
+            intent: "The deck is cleared and the new picture lands at once, straight on and flat, without gliding from the old stretch; if it has two or more visible layers, the view then glides to three-quarter while the sheets fan apart in depth.",
+            agent:  "The open-up fans the sheets about 1.7 pictures deep in all, as the demo does."
+        }
     return deck
 }
 
 webpart ToolGizmo() {
-    webpart("the handles that stand on the chosen sheet while the move, rotate or scale tool is awake: red X, green Y and blue Z arrows with plane handles between them for moving, rings for turning, one grey ring for turning any way, and only X and Y handles for scaling; every handle lights yellow under the pointer and guide lines show while it drags, Ctrl snaps a turn to every 15 degrees, Shift locks a move to the flatter axis, and the sheet keeps to 1 percent or more of its size")
+    webpart({
+        human:  "the handles that stand on the chosen sheet while the move, rotate or scale tool is awake, never on a locked or hidden layer: red X, green Y and blue Z arrows with plane handles between them for moving, rings for turning, grey rings for turning any way, and only X and Y handles for scaling; every handle lights yellow under the pointer and guide lines show while it drags, Ctrl snaps a turn to every 15 degrees, and a scale keeps the sheet between 1 and 1000 percent of its size",
+        intent: "The handles on the chosen sheet while the move, rotate or scale tool is awake, never on a locked or hidden layer: red X, green Y and blue Z arrows with plane handles for moving, rings and grey free rings for turning, and X and Y handles only for scaling. Handles light yellow under the pointer, guide lines show while dragging, Ctrl snaps turns to every 15 degrees, and a scale stays between 1 and 1000 percent.",
+        agent:  "Each handle drag becomes one undo step when it is released."
+    })
 }
 
 webpart SheetNameTags() {
-    webpart("a name tag above the top-left corner of every visible sheet, showing the layer's name with the full name as its tip, long Hebrew names keeping their reading direction; the tags fade in as the sheets spread apart, a covered tag fades out under a nearer one with the chosen and hovered tags winning, a press on a tag picks that layer, and hovering it points the layer out; the Names switch in the dock options turns them all off")
+    webpart({
+        human:  "a name tag above the top-left corner of every visible sheet, showing the layer's name with the full name as its tip, long Hebrew names keeping their reading direction; the tags fade in as the sheets spread apart, a covered tag fades out under a nearer one with the chosen and hovered tags winning, a press on a tag picks that layer, and hovering it points the layer out; the Names switch in the dock options turns them all off",
+        intent: "A name tag above the top-left corner of every visible sheet, with the full name as its tip and Hebrew names keeping their direction; tags fade in as the sheets spread, a covered tag fades under a nearer one (the chosen and hovered win), pressing a tag picks its layer, hovering it points the layer out, and the dock's Names switch hides them all.",
+        agent:  "A name longer than 160 pixels is cut with an ellipsis.",
+        agent:  "Hovering a tag lights the outline of its sheet."
+    })
 }
 
 webpart ToolRail(stage: I_StageCommands) {
-    var rail = new webpart("the floating vertical rail of four tools on the left middle of the stage: Turn the view with O, Move a layer with M, whose tip says to drag a part or an arrow to move it and empty space to turn the picture, Rotate a layer with R, and Scale a layer with S; the awake tool is yellow, the arrow keys cycle through the four, and choosing a tool tells the stage to work with it")
-    when "a tool is chosen on the rail; name is the tool" => stage.setTool(name)
+    var rail = new webpart({
+        human:  "the floating vertical rail of four tools on the left middle of the stage: Turn the view with O, Move a layer with M, whose tip says to drag a part or an arrow to move it and empty space to turn the picture, Rotate a layer with R, and Scale a layer with S; the awake tool is yellow, the arrow keys cycle through the four, and choosing a tool tells the stage to work with it",
+        intent: "A floating vertical rail of four tools at the left middle of the stage: Turn the view (O), Move a layer (M, whose tip says to drag a part or an arrow to move it and empty space to turn the picture), Rotate a layer (R) and Scale a layer (S). The awake tool is yellow, the arrow keys cycle through the four, and choosing a tool tells the stage to work with it.",
+        agent:  "The arrow keys cycle the tools only while focus is on the rail."
+    })
+    when {
+        human:  "a tool is chosen on the rail; name is the tool",
+        intent: "When a tool is chosen on the rail, the rail asks the stage to work with that tool.",
+        agent:  "The rail sends orbit, move, rotate or scale."
+    } => stage.setTool(name)
     return rail
 }
 
 webpart ViewDock(stage: I_StageCommands) {
-    var dock = new webpart("the floating dock across the bottom centre of the stage, at most 940 pixels wide and 56 tall: a Flat button that tightens the stretch to 0, a Stretch slider from 0 to 100 percent in steps of 1 with eleven ticks and its value printed as percent, an All the way button that spreads it to 1, and a small percent field beside them that reads the same stretch, the two never echoing a change back to each other; with fewer than two visible layers this line sleeps with the tip One layer so far. Split the picture to pull it apart.; then a Views menu with Front 1, Three-quarter 2, Side 3, Top 4 and Back 5, a Spin toggle with T, a Fit to the stage button with F, and a View options button whose popover holds a Lens slider from 8 to 80 degrees that ends in the words Flat and Wide, a Stage switch between Light table and Darkroom, a Sheets switch for the sheet pictures and a Names switch for the name tags; when the window is narrow the view tools fold into a More menu")
-    when "the Flat button, the Stretch slider, the All the way button or the percent field sets the stretch; tightness is that stretch, from 0 to 1" => stage.spread(tightness)
-    when "a view is chosen from the Views menu; preset is the view" => stage.moveCamera(preset)
-    when "the Spin toggle changes; spinning is whether the deck should spin" => stage.setSpinning(spinning)
-    when "Fit to the stage is pressed" => stage.fit()
+    var dock = new webpart({
+        human:  "the floating dock across the bottom centre of the stage, at most 940 pixels wide and 56 tall: a Flat button that glides the stretch to 0, a Stretch slider from 0 to 100 percent in steps of 1 with eleven ticks and a quiet mark at 60 percent, where the fan in depth ends and the sheets start to slide out side by side, its value printed as percent, an All the way button that glides it to 1, and a small percent field beside them that reads the same stretch, the two never echoing a change back to each other; with fewer than two visible layers this line sleeps with the tip One layer so far. Split the picture to pull it apart.; then a Views menu with Front 1, Three-quarter 2, Side 3, Top 4 and Back 5, a Spin toggle with T, a Fit to the stage button with F, and a View options button whose popover holds a Lens slider from 8 to 80 degrees that ends in the words Flat and Wide, a Stage switch between Light table and Darkroom, a Sheets switch for the glass outlines, the chosen sheet keeping its own, and a Names switch for the name tags; when the window is narrow the view tools fold into a More menu",
+        intent: "A floating dock at the bottom centre of the stage, at most 940 by 56 pixels: Flat, a Stretch slider from 0 to 100 percent in steps of 1 with eleven ticks and a quiet mark at 60 percent where the depth fan ends, All the way, and a percent field in step with the slider without echo, all asleep with a tip below two visible layers. Then a Views menu (1 to 5), a Spin toggle (T), Fit to the stage (F) and View options with a Lens slider from 8 to 80 degrees (Flat to Wide) and the Stage, Sheets and Names switches; on narrow windows the view tools fold into a More menu.",
+        agent:  "The view tools fold into More when the window is under 1100 pixels wide."
+    })
+    when {
+        human:  "the Flat button, the Stretch slider, the All the way button or the percent field sets the stretch; tightness is that stretch, from 0 to 1",
+        intent: "When Flat, the Stretch slider, All the way or the percent field sets the stretch, the dock asks the stage to lay the sheets at that stretch, from 0 to 1.",
+        agent:  "The slider sends while it is dragged, not only when it is let go."
+    } => stage.spread(tightness)
+    when {
+        human:  "a view is chosen from the Views menu; preset is the view",
+        intent: "When a view is chosen from the Views menu, the dock asks the stage to glide to it.",
+        agent:  "The menu sends front, three-quarter, side, top or back."
+    } => stage.moveCamera(preset)
+    when {
+        human:  "the Spin toggle changes; spinning is whether the deck should spin",
+        intent: "When the Spin toggle changes, the dock asks the stage to start or stop spinning to match it.",
+        agent:  ""
+    } => stage.setSpinning(spinning)
+    when {
+        human:  "Fit to the stage is pressed",
+        intent: "When Fit to the stage is pressed, the dock asks the stage to fit the whole deck again.",
+        agent:  ""
+    } => stage.fit()
     return dock
 }

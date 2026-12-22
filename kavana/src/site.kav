@@ -13,7 +13,11 @@ website NB3Studio {
         font:        "Archivo"
         headingFont: "Archivo"
         radius:      6
-        mood:        "a dark, quiet workbench for one person: near-black panels, small precise text, thin light lines, rounded corners, and one yellow signal colour that marks what can be pressed and what is awake"
+        mood: {
+            human:  "a dark, quiet workbench for one person: near-black panels, small precise text, thin light lines, rounded corners, and one yellow signal colour that marks what can be pressed and what is awake",
+            intent: "A dark, quiet workbench for one person: near-black panels, small precise text, thin light lines and rounded corners, with one yellow signal colour kept for what can be pressed and what is awake.",
+            agent:  ""
+        }
     }
 
     layout {
@@ -41,7 +45,6 @@ website NB3Studio {
         RebuildDialog(stage: deck)
         KeyDialog()
         SamplesDialog()
-        VideoDialog()
         ShortcutsDialog()
     }
 }
