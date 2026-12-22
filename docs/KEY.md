@@ -12,7 +12,7 @@ This file is the law for the feature. Where another doc disagrees about the key,
   Rebuild is `Add your OpenRouter key first: the Key button in the top bar.` (replaces `No OpenRouter key in .env`).
   The empty state shows a fourth button `Add your OpenRouter key` while no key is usable.
 - Later (Ariel: "login and everything") a real sign-in replaces this. Nothing here should make that harder: all key handling sits in
-  `app/js/nb3/key.js`, `app/js/nb3/api.js` and the server's `pickKey`.
+  `nano-banana-studio/image-studio/js/nb3/key.js`, `nano-banana-studio/image-studio/js/nb3/api.js` and the server's `pickKey`.
 
 ## 2. Server (`server.js`; owner: KEY-S)
 - `pickKey(req, keys)`: the header `X-OpenRouter-Key`, trimmed, if present and not empty; else `keys.OPENROUTER_API_KEY` from `.env`; else
@@ -31,8 +31,8 @@ This file is the law for the feature. Where another doc disagrees about the key,
   `OpenRouter refused this key.`; unreachable → 502 `OpenRouter could not be reached. Try again.`; 10-second timeout → 504.
 - The Host/Origin guard is unchanged: only `localhost:PORT` / `127.0.0.1:PORT` pages may send the key.
 
-## 3. Page (`app/js/nb3/key.js`, `app/js/nb3/api.js`; owner: KEY-S)
-`app/js/nb3/key.js` (new, no imports):
+## 3. Page (`nano-banana-studio/image-studio/js/nb3/key.js`, `nano-banana-studio/image-studio/js/nb3/api.js`; owner: KEY-S)
+`nano-banana-studio/image-studio/js/nb3/key.js` (new, no imports):
 ```js
 export const KEY_STORE = 'nb3.openrouterKey';
 export function getKey()            // → string ('' when none); never throws (storage may be missing)
@@ -41,7 +41,7 @@ export function clearKey()
 export function looksLikeKey(key)   // /^[\x21-\x7e]{20,300}$/ on the trimmed value
 export function maskKey(key)        // 'sk-or-v1-…a1b2' : first 9 + '…' + last 4; '' for none
 ```
-`app/js/nb3/api.js`:
+`nano-banana-studio/image-studio/js/nb3/api.js`:
 - Every call to the studio server adds the header `X-OpenRouter-Key: getKey()` when a key is stored.
 - `requestImage({ …, signal })` passes `signal` to `fetch` (feature F of PLAN.md); when the fetch fails and `signal.aborted` is true it
   throws `new Error('Stopped.')` with no `status`. The same in no-server mode, where `direct.js` aborts its own fetch controller when
@@ -49,16 +49,16 @@ export function maskKey(key)        // 'sk-or-v1-…a1b2' : first 9 + '…' + la
 - `getStatus()` → `{ openrouter, openrouterEnv, gemini, ffmpeg, imageModel, detectModel, direct }`. It decides the **mode** once:
   server mode when `GET /api/status` answers JSON with `version === 2`; otherwise no-server mode (`direct: true`, `openrouter: false`,
   `openrouterEnv: false`, `gemini: false`, `ffmpeg: false`). It never throws for a missing server.
-  The probe URL is relative to the page (`new URL('api/status', document.baseURI)`): under `https://user.github.io/Repo/app/` it asks
-  `/Repo/app/api/status`, never the host root (A1, proved by `K2-subpath.mjs`). On a page whose host is `localhost` or `127.0.0.1`
+  The probe URL is relative to the page (`new URL('api/status', document.baseURI)`): under `https://user.github.io/Repo/nano-banana-studio/image-studio/` it asks
+  `/Repo/nano-banana-studio/image-studio/api/status`, never the host root (A1, proved by `K2-subpath.mjs`). On a page whose host is `localhost` or `127.0.0.1`
   a failed first probe is repeated once after 800 ms before no-server mode is chosen; elsewhere there is one probe (A3).
 - New `checkKey(key?)` → `{ ok, source, label, limit, limitRemaining, usage, isFreeTier }`: server mode → `GET /api/key` with the given
   key (or the stored one) in the header; no-server mode → `GET https://openrouter.ai/api/v1/key` with `Authorization: Bearer <key>`.
   Rejects with an `Error` whose message is a sentence.
 - New `export function mode()` → `'server' | 'direct' | 'unknown'` (unknown until `getStatus` has answered).
 
-## 4. No-server mode (`app/js/nb3/direct.js`; owner: KEY-S)
-For a copy of `app/` served by any static host (GitHub Pages, `build/tools/static.mjs`), where `/api/*` does not exist.
+## 4. No-server mode (`nano-banana-studio/image-studio/js/nb3/direct.js`; owner: KEY-S)
+For a copy of `nano-banana-studio/image-studio/` served by any static host (GitHub Pages, `build/tools/static.mjs`), where `/api/*` does not exist.
 - `api.js` routes `requestImage` and `requestDetect` to `direct.js` in this mode. `direct.js` builds exactly the payloads `server.js`
   builds today (`routeImage`, `routeDetect`, `detectPrompt`, `readPartsJson`: same model ids, same fields, same prompt text — copy them
   with a comment naming the server function each one mirrors) and posts them to `https://openrouter.ai/api/v1/images` and
@@ -73,7 +73,7 @@ For a copy of `app/` served by any static host (GitHub Pages, `build/tools/stati
 - Whether OpenRouter accepts calls from a web page (CORS) was NOT verified (the container cannot reach openrouter.ai). The sentence
   above is what the user sees if it does not.
 
-## 5. Store, actions (`app/js/main.js`, `app/js/store.js`; owner: L4)
+## 5. Store, actions (`nano-banana-studio/image-studio/js/main.js`, `nano-banana-studio/image-studio/js/store.js`; owner: L4)
 - `store.state.caps` gains `envKey: false, browserKey: false, direct: false`. `caps.openrouter` = `envKey || browserKey` (what every
   button already reads). `setCaps` is unchanged.
 - At boot: `getStatus()` → `setCaps({ envKey: s.openrouterEnv, browserKey: !!getKey(), direct: s.direct, openrouter: s.openrouterEnv || !!getKey(), gemini, ffmpeg })`.
@@ -85,7 +85,7 @@ For a copy of `app/` served by any static host (GitHub Pages, `build/tools/stati
 - `actions.forgetKey()` → clears it, updates caps, toasts `Key removed from this browser.`.
 - `actions.checkKey(key?)` → `api.checkKey(key)`; resolves its answer; does not store anything and does not toast.
 
-## 6. Interface (`app/js/ui/dialog-key.js` new, `ui/topbar.js`, `ui/overlays.js`, `ui/shell.js`, `ui/icons.js`, `app/css/app.css`; owner: U3)
+## 6. Interface (`nano-banana-studio/image-studio/js/ui/dialog-key.js` new, `ui/topbar.js`, `ui/overlays.js`, `ui/shell.js`, `ui/icons.js`, `nano-banana-studio/image-studio/css/app.css`; owner: U3)
 - Top bar: a `Key` button (key icon + the word `Key`) at the right end, before the spend button. Tip `OpenRouter key`. Primary
   (accent) while `!caps.openrouter`, plain otherwise. Calls `actions.showKey()`.
 - `mountShell` returns `dialogs.key` (`{ open(), close() }`), built like the other dialogs (`modal.js`).
@@ -104,7 +104,7 @@ For a copy of `app/` served by any static host (GitHub Pages, `build/tools/stati
 
 ## 7. Static hosting (owner: KEY-S)
 - `index.html` at the repository root: a one-line page that sends the browser to `app/` (`<meta http-equiv="refresh" content="0; url=app/">`
-  and a link for no-JS). `.nojekyll` at the root (empty) so GitHub Pages serves every file as it is.
-- Nothing in `app/` may use an absolute path (`/js/...`): every URL relative, so `app/` works under any sub-path. The one exception is
+  and a link for no-JS), whose pages send old links on to `nano-banana-studio/image-studio/` with their query and hash. `.nojekyll` at the root (empty) so GitHub Pages serves every file as it is.
+- Nothing in `nano-banana-studio/image-studio/` may use an absolute path (`/js/...`): every URL relative, so `nano-banana-studio/image-studio/` works under any sub-path. The one exception is
   the studio server's own routes (`/api/*`, `/exports/*`): on a static host `/api/status` simply does not answer, which is how
-  `getStatus` finds no-server mode. (Checked 15 Dec: `app/index.html`, `app/css`, `app/js` hold no other absolute URL.)
+  `getStatus` finds no-server mode. (Checked 15 Dec: `nano-banana-studio/image-studio/index.html`, `nano-banana-studio/image-studio/css`, `nano-banana-studio/image-studio/js` hold no other absolute URL.)

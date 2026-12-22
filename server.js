@@ -15,7 +15,9 @@ const PORT = Number(process.env.NB3_PORT) || 4577;
 const IMAGE_MODEL = 'google/gemini-nano-banana-3';
 const DETECT_MODEL = 'google/gemini-3.5-flash-lite';
 const ASPECTS = ['1:1', '1:4', '1:8', '2:3', '3:2', '3:4', '4:1', '4:3', '4:5', '5:4', '8:1', '9:16', '16:9', '21:9'];
-const APP_DIR = path.join(__dirname, 'app');
+const STUDIO_DIR = path.join(__dirname, 'nano-banana-studio');
+const APP_DIR = path.join(STUDIO_DIR, 'image-studio'); // '/' is the image studio
+const MOUNT = '/nano-banana-studio'; // the whole folder, at the same path as on the published site
 const EXPORTS_DIR = path.join(__dirname, 'exports');
 const LOG_DIR = path.join(__dirname, 'logs');
 const BACKGROUNDS = ['auto', 'transparent', 'opaque'];
@@ -917,6 +919,26 @@ function serveFile(req, res, file, ranges) {
   streamTo(res, file, null);
 }
 
+// The whole nano-banana-studio folder under MOUNT. A folder address without the slash is sent on to the one with it
+// (relative links need it), the query kept; with the slash it answers the folder's index.html.
+function serveStudio(req, res, rawUrl, rawPath) {
+  const rest = rawPath.slice(MOUNT.length); // '' or '/...'
+  const file = rest ? staticTarget(STUDIO_DIR, rest.endsWith('/') ? rest + 'index.html' : rest) : STUDIO_DIR;
+  if (!file) throw fail(404, 'Not found.');
+  let folder = false;
+  try {
+    folder = fs.statSync(file).isDirectory();
+  } catch (err) {
+    folder = false;
+  }
+  if (folder) {
+    res.writeHead(301, { Location: rawPath + '/' + rawUrl.slice(rawPath.length) });
+    res.end();
+    return;
+  }
+  serveFile(req, res, file, false);
+}
+
 function serveExport(req, res, rawPath) {
   const name = rawPath.slice('/exports/'.length);
   if (!/^[A-Za-z0-9._-]+\.(mp4|png)$/.test(name)) throw fail(404, 'Not found.');
@@ -1000,6 +1022,10 @@ async function handle(req, res) {
       serveExport(req, res, rawPath);
       return;
     }
+    if (rawPath === MOUNT || rawPath.startsWith(MOUNT + '/')) {
+      serveStudio(req, res, rawUrl, rawPath);
+      return;
+    }
     const file = staticTarget(APP_DIR, rawPath === '/' ? '/index.html' : rawPath);
     if (!file) throw fail(404, 'Not found.');
     serveFile(req, res, file, false);
@@ -1017,7 +1043,7 @@ function start() {
 
   server.on('error', (err) => {
     if (err && err.code === 'EADDRINUSE') {
-      console.log('NB3 Studio is already running on http://localhost:' + PORT);
+      console.log('NB3 Studio is already running on http://localhost:' + PORT + MOUNT + '/');
       process.exitCode = 0;
       return;
     }
@@ -1028,7 +1054,7 @@ function start() {
   fs.mkdirSync(LOG_DIR, { recursive: true });
   fs.mkdirSync(EXPORTS_DIR, { recursive: true });
   server.listen(PORT, '127.0.0.1', () => {
-    console.log('NB3 Studio on http://localhost:' + PORT);
+    console.log('NB3 Studio on http://localhost:' + PORT + MOUNT + '/');
   });
 }
 

@@ -87,7 +87,7 @@ $cut = (Get-Item $cutFile).LastWriteTime
 Say ('  cut line = last write of build\reports\SMOKE.md = ' + $cut.ToString('yyyy-MM-dd HH:mm:ss'))
 Say '  (everything below was written by the two interrupted build rounds)'
 $changed = @()
-$appDir = Join-Path $root 'app'
+$appDir = Join-Path $root 'nano-banana-studio'
 $changed += @(Get-ChildItem $appDir -Recurse -File | Where-Object { $_.LastWriteTime -gt $cut -and $_.FullName -notmatch '\\vendor\\' })
 foreach ($w in @('server.js', 'start-studio.bat', 'README.md')) {
   $f = Get-Item (Join-Path $root $w) -ErrorAction SilentlyContinue
@@ -111,8 +111,7 @@ Say ''
 Say '== 4. Syntax check =='
 $tmp = Join-Path $env:TEMP ('nb3-syntax-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force $tmp | Out-Null
-$js = @(Get-ChildItem (Join-Path $root 'app\js') -Recurse -File -Filter *.js | Where-Object { $_.FullName -notmatch '\\vendor\\' })
-$js += @(Get-ChildItem (Join-Path $root 'app\dev') -File -Filter *.js)
+$js = @(Get-ChildItem (Join-Path $root 'nano-banana-studio') -Recurse -File -Filter *.js | Where-Object { $_.FullName -notmatch '\\vendor\\' })
 $bad = 0
 $i = 0
 foreach ($f in $js) {

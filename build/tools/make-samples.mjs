@@ -1,4 +1,4 @@
-// make-samples.mjs — builds app/samples/* (docs/SAMPLES.md): three drawn SVG scenes and the real split as a project file.
+// make-samples.mjs — builds nano-banana-studio/image-studio/samples/* (docs/SAMPLES.md): three drawn SVG scenes and the real split as a project file.
 //   node build/tools/make-samples.mjs          (needs python3 with PIL for the project file; no network, no model)
 // Thumbnails are made afterwards by build/tools/make-thumbs.sh-like steps described in build/reports/SAMPLES.md (shot + PIL).
 import fs from 'node:fs';
@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const OUT = path.join(ROOT, 'app', 'samples');
+const OUT = path.join(ROOT, 'nano-banana-studio', 'image-studio', 'samples');
 fs.mkdirSync(OUT, { recursive: true });
 
 const f = (n) => +n.toFixed(1);
@@ -381,7 +381,6 @@ for i, (fn, name) in enumerate([('07-white-clouds', 'Clouds'), ('06-white-lighth
                    'src': {'type': 'bitmap', 'dataURL': png_url(c)}, 't': {}})
 proj = {'app': 'nb3-studio', 'version': 2, 'name': 'Lighthouse bay', 'frame': {'w': frame[0], 'h': frame[1]}, 'meta': {}, 'layers': layers}
 open(sys.argv[2], 'w').write(json.dumps(proj, separators=(',', ':')))
-open(sys.argv[3], 'wb').write(open(P + '01-generate.jpg', 'rb').read())
 `;
-execFileSync('python3', ['-I', '-c', PY, ROOT, path.join(OUT, 'lighthouse-layers.nb3.json'), path.join(OUT, 'lighthouse-flat.jpg')]);
+execFileSync('python3', ['-I', '-c', PY, ROOT, path.join(OUT, 'lighthouse-layers.nb3.json')]);
 for (const n of fs.readdirSync(OUT)) if (!fs.statSync(path.join(OUT, n)).isDirectory()) console.log(n, fs.statSync(path.join(OUT, n)).size);

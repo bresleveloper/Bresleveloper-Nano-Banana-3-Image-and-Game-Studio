@@ -1,7 +1,7 @@
 // build/tools/syntax-check.mjs
-// `node --check` on every app script: app/js (recursive, skipping any vendor folder),
-// app/dev (this folder only), and server.js (CommonJS, checked in place).
-// Each app file is copied to a temp folder as f<N>.mjs so that ES module syntax parses.
+// `node --check` on every .js and .mjs under nano-banana-studio/ (recursive, skipping any vendor folder)
+// and on server.js (CommonJS, checked in place).
+// Each studio file is copied to a temp folder as f<N>.mjs so that ES module syntax parses.
 // Usage: node build/tools/syntax-check.mjs    (exit 1 when any file fails, else 0)
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,15 +12,15 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
 
-function listJs(dir, recursive, out) {
+function listJs(dir, out) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) {
       if (ent.name === 'vendor') continue;
-      if (recursive) listJs(full, recursive, out);
+      listJs(full, out);
       continue;
     }
-    if (ent.isFile() && ent.name.endsWith('.js')) out.push(full);
+    if (ent.isFile() && /\.m?js$/.test(ent.name)) out.push(full);
   }
   return out;
 }
@@ -30,10 +30,7 @@ function report(file, stderr) {
   for (const line of String(stderr || '').split(/\r?\n/).slice(0, 6)) console.log(line);
 }
 
-const appFiles = [
-  ...listJs(path.join(root, 'app', 'js'), true, []),
-  ...listJs(path.join(root, 'app', 'dev'), false, []),
-].sort();
+const appFiles = listJs(path.join(root, 'nano-banana-studio'), []).sort();
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nb3-syntax-'));
 let checked = 0;

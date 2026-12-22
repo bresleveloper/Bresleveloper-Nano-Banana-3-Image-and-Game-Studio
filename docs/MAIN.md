@@ -1,7 +1,7 @@
 # MAIN — wiring the studio together (S5) and the video recorder (S6)
 
-Read `CONTRACT.md` first (all of it), then this. S5 owns `app/js/main.js`; S6 owns
-`app/js/video.js`. Everything else is built: read the other modules' code to see exactly
+Read `CONTRACT.md` first (all of it), then this. S5 owns `nano-banana-studio/image-studio/js/main.js`; S6 owns
+`nano-banana-studio/image-studio/js/video.js`. Everything else is built: read the other modules' code to see exactly
 what they export before calling them, and report any export that differs from the contract
 instead of working around it silently.
 

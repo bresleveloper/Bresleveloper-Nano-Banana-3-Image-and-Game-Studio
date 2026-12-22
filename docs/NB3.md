@@ -27,11 +27,12 @@ Start from `_v1/server.js`: its `.env` reader, `redactBase64`, `appendCallLog`, 
 functions unchanged** and build the rest around them. Log file: `logs/calls.jsonl`
 (`path.join(__dirname, 'logs', 'calls.jsonl')`), same entry shape as v1.
 
-Start-up: `server.listen(4577, '127.0.0.1')`, print `NB3 Studio on http://localhost:4577`.
-On `EADDRINUSE` print `NB3 Studio is already running on http://localhost:4577` and exit 0.
+Start-up: `server.listen(4577, '127.0.0.1')`, print `NB3 Studio on http://localhost:4577/nano-banana-studio/`.
+On `EADDRINUSE` print `NB3 Studio is already running on http://localhost:4577/nano-banana-studio/` and exit 0.
 
-**Static** (GET/HEAD): serve `app/**` with this MIME map — `.html .js .mjs .css .json .svg
-.png .jpg .jpeg .webp .ttf .woff2 .txt .ico .mp4` — `/` → `app/index.html`; headers
+**Static** (GET/HEAD): serve `nano-banana-studio/image-studio/**` at `/` and `nano-banana-studio/**`
+at `/nano-banana-studio/` (a folder without its slash: 301 to the one with it, the query kept) with this MIME map — `.html .js .mjs .css .json .svg
+.png .jpg .jpeg .webp .ttf .woff2 .txt .ico .mp4` — `/` → the image studio's `index.html`; headers
 `Cache-Control: no-store`. Resolve with `path.normalize(path.join(root, decodeURIComponent(pathname)))`
 and refuse (404 JSON) anything not inside the root. `GET /exports/<file>` serves
 `exports/<file>` the same way (`.mp4`, `.png` only; support `Range` requests for mp4 so the
@@ -151,14 +152,14 @@ status 0, checked once at start.
 - No ffmpeg → every video route answers 503 `ffmpeg was not found on this PC, so video is off.`
 
 Also H1: `start-studio.bat` (below) and a 12-line `README.md` (what it is, how to start,
-where things are: `app/`, `logs/calls.jsonl`, `exports/`, `docs/`, `_v1/`).
+where things are: `nano-banana-studio/`, `app/` (old links), `logs/calls.jsonl`, `exports/`, `docs/`, `_v1/`).
 
 ```bat
 @echo off
 cd /d "%~dp0"
 start "NB3 Studio server" /min cmd /c "node server.js"
 timeout /t 1 /nobreak >nul
-start "" http://localhost:4577
+start "" http://localhost:4577/nano-banana-studio/
 ```
 
 H1 checks (one batched script `build/checks/H1-check.mjs`, started server on a spare port

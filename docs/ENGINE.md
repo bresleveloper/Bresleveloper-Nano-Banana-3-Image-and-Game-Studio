@@ -1,7 +1,7 @@
 # ENGINE — the 3D stage (S1)
 
-Files: `app/js/stage/{stage,rig,sheets,gizmo,navcube,labels}.js`, harness
-`app/dev/stage-test.html` + `app/dev/stage-test.js`. Read `CONTRACT.md` first (data shapes §4,
+Files: `nano-banana-studio/image-studio/js/stage/{stage,rig,sheets,gizmo,navcube,labels}.js`, harness
+`nano-banana-studio/image-studio/dev/stage-test.html` + `nano-banana-studio/image-studio/dev/stage-test.js`. Read `CONTRACT.md` first (data shapes §4,
 store §6, Stage API §7.1, checks §10).
 
 The stage is the product. A layered picture stands in space as a deck of glass sheets. It

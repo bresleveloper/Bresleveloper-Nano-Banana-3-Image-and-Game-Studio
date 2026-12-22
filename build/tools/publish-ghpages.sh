@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Publish the static studio to the gh-pages branch. Published, and nothing else: app/ (all of it, app/dev included),
-# the root index.html (redirect to app/) and an empty .nojekyll. A .env file is never published.
+# Publish the static studio to the gh-pages branch. Published, and nothing else: nano-banana-studio/
+# (all of it, image-studio/dev included), app/ (the pages that send old links on), the root index.html and an empty
+# .nojekyll. A .env file is never published. It refuses to publish while one of the pages of $NEED is missing.
 #
 #   bash build/tools/publish-ghpages.sh [--dry-run | --push] [source]
 #   bash build/tools/publish-ghpages.sh --dry-run --working-tree
@@ -48,12 +49,15 @@ WT=$TMP/gh-pages
 trap 'git -C "$REPO" worktree remove --force "$WT" 2>/dev/null || true; rm -rf "$TMP"' EXIT
 
 # Build the site in $OUT.
+SITE=(index.html app nano-banana-studio)
+NEED=(index.html app/index.html app/tutorial.html nano-banana-studio/index.html
+  nano-banana-studio/image-studio/index.html nano-banana-studio/game-studio/index.html)
 OUT=$TMP/site
 mkdir "$OUT"
 if ((WORKING)); then
-  git ls-files -z --cached --others --exclude-standard --deduplicate -- app index.html
+  git ls-files -z --cached --others --exclude-standard --deduplicate -- "${SITE[@]}"
 else
-  git ls-tree -r -z --name-only "$SHA" -- app index.html
+  git ls-tree -r -z --name-only "$SHA" -- "${SITE[@]}"
 fi > "$TMP/list"
 files=()
 while IFS= read -r -d '' f; do
@@ -67,7 +71,7 @@ if ((WORKING)); then
 else
   git archive "$SHA" -- "${files[@]}" | tar -x -C "$OUT"
 fi
-[ -f "$OUT/index.html" ] && [ -f "$OUT/app/index.html" ] || die "$NAME lacks index.html or app/index.html"
+for f in "${NEED[@]}"; do [ -f "$OUT/$f" ] || die "$NAME lacks $f"; done
 touch "$OUT/.nojekyll"
 
 # What origin has now.

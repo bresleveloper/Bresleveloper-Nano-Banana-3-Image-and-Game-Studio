@@ -4,7 +4,7 @@ Learn what Nano Banana 3 can do by playing with it. Nano Banana 3 is Google's pi
 into layers that stand in 3D like sheets of glass. Pull the sheets apart, turn them, move a layer, and then let
 Nano Banana 3 paint the picture again from your changes.
 
-[<kbd> Open the studio in the browser </kbd>](https://bresleveloper.github.io/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/app/)
+[<kbd> Open the studio in the browser </kbd>](https://bresleveloper.github.io/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/nano-banana-studio/image-studio/)
 
 The studio runs in your browser, and your work stays there too. Nothing is sent anywhere except the calls to OpenRouter
 that you ask for.
@@ -17,7 +17,7 @@ the studio starts there.
 
 Six short steps show you around, from opening the studio to saving your work.
 
-[<kbd> Open the tutorial </kbd>](https://bresleveloper.github.io/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/app/tutorial.html)
+[<kbd> Open the tutorial </kbd>](https://bresleveloper.github.io/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/nano-banana-studio/image-studio/tutorial.html)
 
 ## The Kavana IDE, not reviewed
 

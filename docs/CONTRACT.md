@@ -28,13 +28,13 @@ overlap at full stretch, jerky motion, a generic dashboard look, a broken first 
 ## 2. Tech pins
 
 - Browser app, plain ES modules, **no build step, no npm install, no CDN at runtime**.
-- 3D: **three.js r160**, vendored at `app/vendor/three/three.module.js` and
-  `app/vendor/three/addons/controls/TransformControls.js`. Import map in `index.html`:
+- 3D: **three.js r160**, vendored at `nano-banana-studio/image-studio/vendor/three/three.module.js` and
+  `nano-banana-studio/image-studio/vendor/three/addons/controls/TransformControls.js`. Import map in `index.html`:
   `{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}`.
-- Font: `app/fonts/Archivo-Variable.ttf` (variable: weight 100–900, width 62–125).
+- Font: `nano-banana-studio/image-studio/fonts/Archivo-Variable.ttf` (variable: weight 100–900, width 62–125).
 - Server: `server.js`, Node built-ins only, port **4577**, bound to 127.0.0.1.
 - Target: current Chrome / Edge on Windows 11, window 1280×720 and up.
-- `app/package.json` is `{"type":"module"}` so `node --check app/js/x.js` parses ES modules.
+- `nano-banana-studio/image-studio/package.json` is `{"type":"module"}` so `node --check nano-banana-studio/image-studio/js/x.js` parses ES modules.
 - Code style: 2 spaces, semicolons, single quotes, `const`/`let`, no frameworks, small
   functions, JSDoc on every export. No `alert/confirm/prompt`. No `console.log` noise
   (errors only). Every user-facing string comes from `DESIGN.md` §8 or is written in the
@@ -52,7 +52,8 @@ nb3-studio/
   docs/                                          planner only
   build/tools/{static.mjs,shot.mjs}              P0 (done) — shared tools, read-only
   build/checks/, build/reports/                  each worker: files prefixed with its id
-  app/
+  app/                                           redirect pages: old links to the new address
+  nano-banana-studio/image-studio/
     index.html                                   S2
     package.json                                 P0 (done)
     css/tokens.css, css/app.css                  S2
@@ -341,7 +342,7 @@ and the checks wait on that.
 
 1. `node --check <each js file you own>` — all pass.
 2. Your harness page loads over `http://127.0.0.1:4578/` (the dev static server is already
-   running; it serves `app/`) with **zero console errors**. Prove it with
+   running; it serves `nano-banana-studio/image-studio/`) with **zero console errors**. Prove it with
    `node build/tools/shot.mjs dom <url> 6000` (look for your ready marker) and screenshots:
    `node build/tools/shot.mjs png <url> build/checks/<ID>-<name>.png 1440 900 6000`.
 3. Open your own screenshots with the Read tool and fix what looks wrong before reporting.

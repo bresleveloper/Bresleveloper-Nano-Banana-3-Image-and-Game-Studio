@@ -1,10 +1,13 @@
-// Minimal static file server for nb3-studio/app (dev + checks). 127.0.0.1 only.
+// Minimal static file server (dev + checks). 127.0.0.1 only.
+//   node build/tools/static.mjs [port] [folder]
+//   port    default 4578
+//   folder  what stands at /, counted from the repository root (default: the image studio, nano-banana-studio/image-studio)
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { dirname, join, normalize, extname, sep } from 'node:path';
+import { dirname, join, normalize, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'app');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', process.argv[3] || 'nano-banana-studio/image-studio');
 const port = Number(process.argv[2] || 4578);
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',

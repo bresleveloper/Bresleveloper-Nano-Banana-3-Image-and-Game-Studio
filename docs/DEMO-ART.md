@@ -1,4 +1,4 @@
-# DEMO-ART — `app/demo/paper-theatre.svg` (S4)
+# DEMO-ART — `nano-banana-studio/image-studio/demo/paper-theatre.svg` (S4)
 
 The first thing the owner sees when the studio opens: this picture lies flat on the light
 table, then opens into a deck of thirteen glass sheets. It has to look good **flat** (one
@@ -57,11 +57,11 @@ top-level element with the given `id`:
 
 ## How to check your own work
 
-The dev server already serves `app/` at `http://127.0.0.1:4578/`. No visible browser, no
+The dev server already serves `nano-banana-studio/image-studio/` at `http://127.0.0.1:4578/`. No visible browser, no
 Playwright.
 
 1. The whole picture: `node build/tools/shot.mjs png http://127.0.0.1:4578/demo/paper-theatre.svg build/checks/S4-flat.png 1600 1000 2000`
-2. Every layer alone: write `app/dev/demo-sheet.html` — it fetches the SVG, and for each of
+2. Every layer alone: write `nano-banana-studio/image-studio/dev/demo-sheet.html` — it fetches the SVG, and for each of
    the 13 layers draws a small SVG (same viewBox, the shared `<defs>`, only that layer) on a
    light checkerboard with its id under it, in a 5-column grid; marker
    `document.body.dataset.ready='1'` from a `setTimeout`. Shoot it at 1800×1300 to

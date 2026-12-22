@@ -1,7 +1,7 @@
 # DESIGN — look, layout, behaviour, words (S2)
 
-Files: `app/index.html`, `app/css/{tokens,app}.css`, `app/js/ui/*.js`, harness
-`app/dev/ui-test.html` + `.js`. Read `CONTRACT.md` first (store §6, shell + actions §7.2,
+Files: `nano-banana-studio/image-studio/index.html`, `nano-banana-studio/image-studio/css/{tokens,app}.css`, `nano-banana-studio/image-studio/js/ui/*.js`, harness
+`nano-banana-studio/image-studio/dev/ui-test.html` + `.js`. Read `CONTRACT.md` first (store §6, shell + actions §7.2,
 URL params §9, checks §10).
 
 ## 1. The idea
