@@ -1,0 +1,16 @@
+/* tutorial.css: the tutorial page (tutorial.html), one dark column in the studio's tokens. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--c-bg); color: var(--c-text); }
+body { font: 430 15px/24px var(--font); }
+.tut { max-width: 720px; margin: 0 auto; padding: 40px 20px 56px; }
+.tut__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 8px 24px; padding-bottom: 20px; border-bottom: 1px solid var(--c-line); }
+.tut__title { margin: 0; font-size: 26px; line-height: 32px; font-weight: 700; }
+.tut a { color: var(--c-accent); text-decoration: underline; text-underline-offset: 3px; }
+.tut a:hover { color: var(--c-accent-press); }
+.tut a:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 2px; }
+.tut__steps { margin: 28px 0 0; padding-left: 28px; }
+.tut__step { margin-top: 24px; padding-left: 6px; }
+.tut__step::marker { color: var(--c-accent); font-weight: 700; }
+.tut__step h2 { margin: 0; font-size: 17px; line-height: 28px; font-weight: 650; }
+.tut__step p { margin: 4px 0 0; color: var(--c-text-2); }

@@ -4,9 +4,7 @@ import { showModal } from './modal.js';
 import { button, errorLine, field, statusLine } from './kit.js';
 import { icon } from './icons.js';
 
-const SERVER_LINE = 'For testing. The key stays in this browser and goes only to the studio server on this computer.';
 const DIRECT_LINE = 'For testing. The key stays in this browser and goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it.';
-const ENV_LINE = 'The studio server also has a key in .env. The key saved here is used first.';
 const FREE_LINE = 'Free: it asks OpenRouter about the key, it makes no picture.';
 const GET_KEY_URL = 'https://openrouter.ai/keys';
 
@@ -37,8 +35,8 @@ export function createKey({ ctx }) {
       modal.focusFirst();
       return;
     }
-    const info = typeof actions.keyInfo === 'function' ? actions.keyInfo() : { stored: '', envKey: false, direct: false };
-    const st = { stored: info.stored || '', envKey: Boolean(info.envKey), direct: Boolean(info.direct), value: '', busy: '', error: '', good: '' };
+    const info = typeof actions.keyInfo === 'function' ? actions.keyInfo() : { stored: '' };
+    const st = { stored: info.stored || '', value: '', busy: '', error: '', good: '' };
     modal = showModal({ title: 'OpenRouter key', width: 520, canClose: () => st.busy !== 'save', onClose: () => { modal = null; } });
 
     const fieldId = uniq('kf');
@@ -66,9 +64,8 @@ export function createKey({ ctx }) {
     function paintTop() {
       const forget = button('Forget the key', { kind: 'ghost', act: 'forget', onClick: runForget });
       replace(top, [
-        h('p', { class: 'dlg-intro' }, st.direct ? DIRECT_LINE : SERVER_LINE),
+        h('p', { class: 'dlg-intro' }, DIRECT_LINE),
         st.stored ? h('div', { class: 'keystored' }, h('span', { class: 'keystored__text' }, 'Saved key: ' + st.stored), forget) : null,
-        st.envKey && !st.direct ? h('p', { class: 'note' }, ENV_LINE) : null,
       ]);
     }
 

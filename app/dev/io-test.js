@@ -1,12 +1,14 @@
 // io-test.js — S3 harness: import, export, keying, pipeline, session (NB3.md §6).
-// Open /dev/io-test.html?run=1&stub=1. With ?stub=1 every /api/ call is answered by a fake
-// that lives in this file and draws its answers on canvases. Nothing here talks to the internet.
+// Open /dev/io-test.html?run=1&stub=1. With ?stub=1 every call to openrouter.ai is answered, in OpenRouter's shapes, by a
+// fake that lives in this file and draws its answers on canvases. Nothing here talks to the internet. The studio has no
+// server mode, so the fake also stands in for this browser's key and call log, in memory: the real ones are not touched.
 import { T0, makeDoc, makeLayer, serializeDoc } from '../js/model.js';
 import * as R from '../js/io/raster.js';
 import { docFromFiles, docFromImageDataURL, docFromProjectText, docFromSvgText, layersFromFiles } from '../js/io/import.js';
 import { canvasToBlob, download, layeredSvgText, layerPngBlob, projectText } from '../js/io/export.js';
 import { clearSession, loadSession, saveSession } from '../js/io/persist.js';
 import * as API from '../js/nb3/api.js';
+import { KEY_STORE } from '../js/nb3/key.js';
 import { KEYS, hasRealAlpha, keyOut, pickKey } from '../js/nb3/keying.js';
 import * as PIPE from '../js/nb3/pipeline.js';
 
@@ -114,9 +116,11 @@ async function runTest(num, title, fn) {
   if (!pass) card.info('FAILED: ' + (error ? String(error.message || error) : failed.map((s) => `${s.label} (got ${JSON.stringify(s.got)}, want ${JSON.stringify(s.want)})`).join('; ')));
 }
 
-// ------------------------------------------------------------------ the stub server
+// ------------------------------------------------------------------ the stub OpenRouter
 
-const STUB = { mode: 'alpha', log: [], charged: 0, delay: 25, failTimes: {}, failStatus: 502, alwaysFail: {}, allFail: null, plateFail: 0, failDesc: {}, down: false, scene: { w: 800, h: 600, ox: 0, oy: 0 } };
+const STUB = { mode: 'alpha', log: [], charged: 0, delay: 25, failTimes: {}, failStatus: 502, alwaysFail: {}, allFail: null, plateFail: 0, failDesc: {}, down: false, scene: { w: 800, h: 600, ox: 0, oy: 0 }, callLog: null };
+const FAKE_KEY = 'sk-or-v1-IOTESTFAKEKEY0123456789abcdef012345';   // made up: the stub answers, nothing is sent anywhere
+const LOG_STORE = 'nb3.directLog';                                  // where direct.js keeps this browser's call log
 
 const PARTS = [   // nearest first
   { name: 'Star', description: 'yellow star, bottom right' },
@@ -194,26 +198,35 @@ function jsonResponse(status, obj) {
   return new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
-const stubError = (status, message) => jsonResponse(status, { error: message });
+// OpenRouter's error shape. `status` is what the page should see, so the stub answers what OpenRouter would have answered
+// to make direct.js say so: its 500 reads as 502, and its 400 on a request that carries `background` reads as 422.
+const stubError = (status, message) => jsonResponse(status === 502 ? 500 : status === 422 ? 400 : status, { error: { message } });
 
 async function stubImage(body) {
-  const { prompt, aspect, size, images, background, purpose } = body || {};
+  const { model, prompt, resolution: size, aspect_ratio: aspect, input_references: refs, background } = body || {};
+  if (model !== 'google/gemini-nano-banana-3') return stubError(400, 'Unknown model.');
   if (typeof prompt !== 'string' || !prompt.trim()) return stubError(400, 'Write a prompt first.');
-  if (size && !['1K', '2K', '4K'].includes(size)) return stubError(400, 'Unknown size.');
-  if (aspect && !PIPE.ASPECTS.includes(aspect)) return stubError(400, 'Unknown aspect ratio.');
-  if (images && (!Array.isArray(images) || images.some((u) => typeof u !== 'string' || !/^data:image\/[a-z]+;base64,/.test(u)))) return stubError(400, 'Send pictures as data URLs.');
-  if (purpose && !['generate', 'cutout', 'plate', 'rebuild'].includes(purpose)) return stubError(400, 'Unknown purpose.');
-  if (background && !['auto', 'transparent', 'opaque'].includes(background)) return stubError(400, 'Unknown background.');
-  const rec = { t: performance.now(), prompt, purpose: purpose || 'generate', background: background || null, aspect, size, part: null, key: null, sentW: 0, sentH: 0, status: 200 };
+  if (!['1K', '2K', '4K'].includes(size)) return stubError(400, 'Unknown size.');
+  if (!PIPE.ASPECTS.includes(aspect)) return stubError(400, 'Unknown aspect ratio.');
+  if (refs !== undefined && (!Array.isArray(refs) || refs.some((r) => !r || r.type !== 'image_url' || !r.image_url || !/^data:image\/[a-z]+;base64,/.test(r.image_url.url)))) return stubError(400, 'Send pictures as data URLs.');
+  if (background !== undefined && !['auto', 'transparent', 'opaque'].includes(background)) return stubError(400, 'Unknown background.');
+  const images = (refs || []).map((r) => r.image_url.url);
+  // direct.js sends no purpose, so the request itself tells the kind of call: only a cut-out asks for transparency, and
+  // every edit prompt opens 'Edit this picture.' (with or without its picture, so that a missing one is refused below)
+  const purpose = prompt.includes('Keep only one thing: ') || background === 'transparent' ? 'cutout'
+    : prompt.includes('Remove these things completely: ') ? 'plate'
+      : images.length || prompt.startsWith('Edit this picture.') ? 'rebuild' : 'generate';
+  const rec = { t: performance.now(), prompt, purpose, background: background || null, aspect, size, part: null, key: null, sentW: 0, sentH: 0, status: 200 };
   STUB.log.push(rec);
-  if (STUB.allFail) { rec.status = STUB.allFail[0]; return stubError(STUB.allFail[0], STUB.allFail[1]); }
-  if (rec.purpose === 'plate' && STUB.plateFail > 0) { STUB.plateFail--; rec.status = 502; return stubError(502, 'Nano Banana 3 did not answer (500). stub plate failure'); }
+  const refuse = (status, message) => { rec.status = status; return stubError(status, message); };   // rec.status: what the page sees
+  if (STUB.allFail) return refuse(STUB.allFail[0], STUB.allFail[1]);
+  if (rec.purpose === 'plate' && STUB.plateFail > 0) { STUB.plateFail--; return refuse(502, 'stub plate failure'); }
   const sc = STUB.scene;
   let canvas = null;
   let type = 'image/png';
 
   if (rec.purpose === 'generate') {
-    const [aw, ah] = (aspect || '1:1').split(':').map(Number);
+    const [aw, ah] = aspect.split(':').map(Number);
     canvas = mk(1024, Math.round((1024 * ah) / aw), (x, c) => {
       x.save(); x.scale(c.width / 800, c.width / 800);
       drawBackground(x, 800, (800 * ah) / aw);
@@ -221,7 +234,7 @@ async function stubImage(body) {
       x.restore();
     });
   } else {
-    if (!images || !images.length) return stubError(400, 'This call needs a picture.');
+    if (!images.length) return stubError(400, 'This call needs a picture.');
     const sent = await R.loadImage(images[0]);
     rec.sentW = sent.naturalWidth;
     rec.sentH = sent.naturalHeight;
@@ -244,15 +257,14 @@ async function stubImage(body) {
       const m = /Keep only one thing: ([^(\n]+?)(?: \(.*\))?\.(?:\n|$)/.exec(prompt);
       const name = m ? m[1].trim() : 'Sun';
       rec.part = name;
-      if (STUB.alwaysFail[name]) { rec.status = STUB.alwaysFail[name][0]; return stubError(STUB.alwaysFail[name][0], STUB.alwaysFail[name][1]); }
+      if (STUB.alwaysFail[name]) return refuse(STUB.alwaysFail[name][0], STUB.alwaysFail[name][1]);
       const fail = STUB.failTimes[name] || Object.entries(STUB.failDesc).map(([d, f]) => (prompt.includes(d) ? f : null)).find(Boolean);
       if (fail && fail.left > 0) {
         fail.left--;
-        rec.status = STUB.failStatus;
-        return stubError(STUB.failStatus, 'Nano Banana 3 did not answer (500). stub failure');
+        return refuse(STUB.failStatus, 'stub failure');
       }
       if (background === 'transparent') {
-        if (STUB.mode === '422') { rec.status = 422; return stubError(422, 'Nano Banana 3 did not answer (400). background is not supported by this model.'); }
+        if (STUB.mode === '422') return refuse(422, 'background is not supported by this model.');
         if (STUB.mode === 'alpha') {
           canvas = mk(AW, AH, (x) => drawAt(x, () => drawPart(x, name)));
         } else {   // 'opaque': a model that ignores transparency and paints white
@@ -272,14 +284,37 @@ async function stubImage(body) {
   }
   STUB.charged++;
   const image = canvas.toDataURL(type, 0.85);
-  return jsonResponse(200, { image, mediaType: type, cost: 0.045, usage: { cost: 0.045 }, ms: STUB.delay });
+  return jsonResponse(200, { data: [{ b64_json: image.slice(image.indexOf(',') + 1), media_type: type }], usage: { cost: 0.045 } });
+}
+
+function stubDetect(body) {
+  const content = body && body.messages && body.messages[0] && body.messages[0].content;
+  const picture = Array.isArray(content) ? content.find((c) => c.type === 'image_url') : null;
+  if (!picture || !picture.image_url || typeof picture.image_url.url !== 'string') return stubError(400, 'Send a picture.');
+  const answer = JSON.stringify({ parts: STUB.detectParts || PARTS, background: 'blue sky over a green field' });
+  return jsonResponse(200, { choices: [{ message: { content: answer } }], usage: { cost: 0.0021 } });
 }
 
 function installStub() {
+  // The page reads its key and keeps its call log in this browser. The stub answers for both, in memory.
+  const realGet = Storage.prototype.getItem;
+  const realSet = Storage.prototype.setItem;
+  Storage.prototype.getItem = function (name) {
+    if (this === window.localStorage && name === KEY_STORE) return FAKE_KEY;
+    if (this === window.localStorage && name === LOG_STORE) return STUB.callLog;
+    return realGet.call(this, name);
+  };
+  Storage.prototype.setItem = function (name, value) {
+    if (this === window.localStorage && name === LOG_STORE) { STUB.callLog = String(value); return; }
+    realSet.call(this, name, value);
+  };
   const orig = window.fetch.bind(window);
   window.fetch = async (input, init = {}) => {
     const url = new URL(typeof input === 'string' ? input : input.url, location.href);
-    if (!url.pathname.startsWith('/api/') && !url.pathname.endsWith('/api/status')) return orig(input, init);
+    const openrouter = url.hostname === 'openrouter.ai';
+    // the page has no server mode: a call to an /api/ path of this origin is refused, so it can never reach a server
+    const ownApi = url.origin === location.origin && url.pathname.startsWith('/api/');
+    if (!openrouter && !ownApi) return orig(input, init);
     if (STUB.down) throw new TypeError('Failed to fetch');
     const body = init.body ? JSON.parse(init.body) : null;
     const sig = init.signal;
@@ -288,15 +323,14 @@ function installStub() {
       const to = setTimeout(res, STUB.delay);
       if (sig) sig.addEventListener('abort', () => { clearTimeout(to); rej(new DOMException('Aborted', 'AbortError')); }, { once: true });
     });
-    if (url.pathname.endsWith('/api/status')) return jsonResponse(200, { ok: true, version: 2, openrouter: true, gemini: false, ffmpeg: true, imageModel: 'google/gemini-nano-banana-3', detectModel: 'google/gemini-3.5-flash-lite' });
-    if (url.pathname === '/api/image' && init.method === 'POST') return stubImage(body);
-    if (url.pathname === '/api/detect' && init.method === 'POST') {
-      if (!body || typeof body.image !== 'string') return stubError(400, 'Send a picture.');
-      return jsonResponse(200, { parts: STUB.detectParts || PARTS, background: 'blue sky over a green field', cost: 0.0021, usage: {}, ms: 3 });
+    const method = init.method || 'GET';
+    if (openrouter) {
+      if (new Headers(init.headers).get('Authorization') !== 'Bearer ' + FAKE_KEY) return stubError(401, 'Wrong key.');
+      if (method === 'POST' && url.pathname === '/api/v1/images') return stubImage(body);
+      if (method === 'POST' && url.pathname === '/api/v1/chat/completions') return stubDetect(body);
+      if (method === 'GET' && url.pathname === '/api/v1/key') return jsonResponse(200, { data: { label: 'io-test fake key', limit: null, limit_remaining: null, usage: 0, is_free_tier: false } });
     }
-    if (url.pathname === '/api/log') return jsonResponse(200, { entries: [{ ts: '2026-12-14T10:00:00Z', what: 'Picture', model: 'stub', ms: 10, cost: 0.045, ok: true }], total: 0.045 });
-    if (url.pathname === '/api/svg-layers') return jsonResponse(200, { svg: '<svg xmlns="http://www.w3.org/2000/svg"/>', preview: 'data:image/png;base64,AAAA', previewType: 'image/png', cost: 0.05, usage: {}, ms: 1 });
-    return stubError(404, 'Unknown route.');
+    return stubError(500, 'The check refuses this route.');
   };
 }
 
@@ -1022,7 +1056,7 @@ async function test12(t) {
   t.check('A alpha: the pictures sent were data URLs at the right aspect', A.log.every((r) => r.aspect === '4:3' && r.sentW === 800 && r.sentH === 600), A.log.map((r) => [r.aspect, r.sentW, r.sentH]), '4:3, 800x600');
   t.info(`A (stub gives real alpha): ${describeRun(A)}, cost ${f3(ra.cost)}, box errors ${aDiffs.map(f1).join('/')}`);
 
-  // B: the server answers 422 to background
+  // B: OpenRouter refuses `background`, which the page reads as 422
   const B = await runSplit('422');
   const rb = B.res;
   t.check('B 422: resolves in key mode', !B.error && rb && rb.mode === 'key', B.error && B.error.message, 'mode key');
@@ -1268,17 +1302,18 @@ async function test19(t) {
   t.check('H1 result shape: failed [], plateFailed false, stopped null, pieces', H1.res.failed.length === 0 && H1.res.plateFailed === false && H1.res.stopped === null && !!H1.res.pieces.plate && H1.res.pieces.cuts.filter(Boolean).length === 3, [H1.res.failed, H1.res.plateFailed, H1.res.stopped], 'shape');
 
   // H: a 402 after two finished cut-outs
+  const LOW = 'OpenRouter says the balance is too low for this call (402).';   // direct.js's own sentence for a 402
   reset();
-  STUB.alwaysFail = { Sun: [402, 'Not enough credit on OpenRouter. Add credit, then try again.'] };
+  STUB.alwaysFail = { Sun: [402, ''] };
   const H2 = await runSplit('alpha');
-  t.check('H2 a 402 on the last part: resolves, background + 2 cut-outs, stopped holds the sentence', !H2.error && H2.res.layers.length === 3 && H2.res.layers[0].name === 'Background' && H2.res.stopped === 'Not enough credit on OpenRouter. Add credit, then try again.' && JSON.stringify(H2.res.failed) === JSON.stringify(['Sun']), [H2.error && H2.error.message, H2.res && H2.res.layers.map((l) => l.name), H2.res && H2.res.stopped], '3 layers, stopped sentence');
+  t.check('H2 a 402 on the last part: resolves, background + 2 cut-outs, stopped holds the sentence', !H2.error && H2.res.layers.length === 3 && H2.res.layers[0].name === 'Background' && H2.res.stopped === LOW && JSON.stringify(H2.res.failed) === JSON.stringify(['Sun']), [H2.error && H2.error.message, H2.res && H2.res.layers.map((l) => l.name), H2.res && H2.res.stopped], '3 layers, stopped sentence');
   t.check('H2 the unfinished part\'s last event is stopped; the spend is the 3 finished calls', lastState(H2.events, 2) === 'stopped' && near(H2.res.cost, 3 * 0.045, 1e-9), [lastState(H2.events, 2), H2.res.cost], ['stopped', 0.135]);
 
   // H: a 402 on the very first call rejects
   reset();
-  STUB.allFail = [402, 'Not enough credit on OpenRouter. Add credit, then try again.'];
+  STUB.allFail = [402, ''];
   const H3 = await runSplit('alpha');
-  t.check('H3 a 402 on the very first call: rejects with the sentence', H3.error && H3.error.status === 402 && /Not enough credit/.test(H3.error.message), H3.error && [H3.error.status, H3.error.message], 'rejects 402');
+  t.check('H3 a 402 on the very first call: rejects with the sentence', H3.error && H3.error.status === 402 && H3.error.message === LOW, H3.error && [H3.error.status, H3.error.message], 'rejects 402');
 
   // H: a 429 on one part twice
   reset();
@@ -1356,12 +1391,12 @@ async function test19(t) {
 async function test16(t) {
   const sc = { w: 800, h: 600, ox: 0, oy: 0 };
   STUB.scene = sc; STUB.mode = 'alpha'; STUB.log = []; STUB.failTimes = {};
-  const status = await API.getStatus();
-  t.check('getStatus shape', status.openrouter === true && status.gemini === false && status.ffmpeg === true && typeof status.imageModel === 'string', status, 'booleans and model names');
+  // V0.1: the page has no server mode, so the two calls only a server could answer are gone
+  t.check('getStatus is gone', API.getStatus === undefined, typeof API.getStatus, 'undefined');
+  STUB.callLog = JSON.stringify([{ ts: '2026-12-14T10:00:00Z', what: 'Picture', model: 'stub', ms: 10, cost: 0.045, ok: true }]);
   const log = await API.requestLog(5);
   t.check('requestLog shape', Array.isArray(log.entries) && log.entries[0].what === 'Picture' && log.total === 0.045, log, 'entries + total');
-  const layered = await API.requestSvgLayers({ prompt: 'a lighthouse', aspect: '1:1', size: '1K' });
-  t.check('requestSvgLayers shape', typeof layered.svg === 'string' && layered.svg.startsWith('<svg') && near(layered.cost, 0.05, 1e-9), layered, 'svg + cost');
+  t.check('requestSvgLayers is gone', API.requestSvgLayers === undefined, typeof API.requestSvgLayers, 'undefined');
   const det = await PIPE.detectParts(sceneCanvas(sc));
   t.check('detectParts: parts, background, cost', det.parts.length === 3 && det.parts[0].name === 'Star' && typeof det.background === 'string' && near(det.cost, 0.0021, 1e-9), det, '3 parts, cost 0.0021');
   const gen = await PIPE.generateDoc({ prompt: 'A small harbour town at dusk, cut paper style, warm light', aspect: '3:2', size: '1K' });
@@ -1393,16 +1428,17 @@ async function test16(t) {
   let e400 = null;
   try { await API.requestImage({ prompt: '   ' }); } catch (e) { e400 = e; }
   t.check('400 sentence from the server', e400 && e400.status === 400 && e400.message === 'Write a prompt first.', e400 && [e400.status, e400.message], '400 Write a prompt first.');
+  const UNREACHABLE = 'The browser could not reach openrouter.ai. Check your connection.';
   STUB.down = true;
   let eDown = null;
-  try { await API.getStatus(); } catch (e) { eDown = e; }
+  try { await API.requestImage({ prompt: 'a lighthouse' }); } catch (e) { eDown = e; }
   STUB.down = false;
-  t.check('fetch failure: the start-it sentence', eDown && eDown.message === 'The studio server is not answering. Start it with start-studio.bat.', eDown && eDown.message, 'The studio server is not answering. Start it with start-studio.bat.');
-  // a dead server during a split stops at once and says so
+  t.check('fetch failure: the could-not-reach sentence', eDown && eDown.message === UNREACHABLE, eDown && eDown.message, UNREACHABLE);
+  // OpenRouter out of reach during a split stops at once and says so
   STUB.down = true;
   const dead = await runSplit('alpha');
   STUB.down = false;
-  t.check('split with the server down: one sentence, no hammering', dead.error && dead.error.message === 'The studio server is not answering. Start it with start-studio.bat.' && dead.log.length === 0, [dead.error && dead.error.message, dead.log.length], 'sentence, 0 calls logged');
+  t.check('split with openrouter.ai out of reach: one sentence, no hammering', dead.error && dead.error.message === UNREACHABLE && dead.log.length === 0, [dead.error && dead.error.message, dead.log.length], 'sentence, 0 calls logged');
   // raster basics
   const svgCanvas = await R.rasterizeSvg('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#f00"/></svg>', 60, 60);
   const px = R.context2d(svgCanvas).getImageData(30, 30, 1, 1).data;

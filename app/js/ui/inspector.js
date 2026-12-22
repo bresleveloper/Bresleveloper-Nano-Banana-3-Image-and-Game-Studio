@@ -2,12 +2,12 @@
 import { h, onPress, setDisabled, roundTo } from './dom.js';
 import { icon } from './icons.js';
 import { createScrub } from './scrub.js';
-import { T0 } from '../model.js';
 
 const HINTS = [
   ['Drag:', 'turn the deck'],
   ['Shift + drag:', 'roll it'],
   ['Right-drag:', 'slide the view'],
+  ['Ctrl + drag:', 'slide the view'],
   ['Scroll:', 'zoom'],
   ['Click a part:', 'select its layer'],
 ];
@@ -16,11 +16,11 @@ const HINTS = [
  * Builds the inspector and keeps it in step with the selection.
  * @param {object} args
  * @param {HTMLElement} args.root the #inspector element.
- * @param {{store: object}} args.ctx the shell context.
+ * @param {{store: object, actions: object}} args.ctx the shell context.
  * @returns {{refresh: Function}} handle.
  */
 export function mountInspector({ root, ctx }) {
-  const { store } = ctx;
+  const { store, actions } = ctx;
   let linked = true;
 
   const title = h('h2', { class: 'panel-title' }, 'Layer');
@@ -85,24 +85,15 @@ export function mountInspector({ root, ctx }) {
     link.setAttribute('aria-pressed', String(linked));
   }
 
-  const btnReset = h('button', { class: 'btn', type: 'button', 'data-act': 'reset-layer' }, 'Reset');
-  const btnCentre = h('button', { class: 'btn', type: 'button', 'data-act': 'centre-layer' }, 'Centre');
-  onPress(btnReset, () => {
-    const id = store.state.selection;
-    if (id) store.updateLayer(id, { t: { ...T0 } }, { label: 'Reset layer' });
-  });
-  onPress(btnCentre, () => {
-    const id = store.state.selection;
-    const layer = id ? store.layer(id) : null;
-    const doc = store.state.doc;
-    if (!layer || !doc) return;
-    store.updateLayer(id, {
-      t: {
-        x: roundTo(doc.frame.w / 2 - (layer.box.x + layer.box.w / 2), 1),
-        y: roundTo(doc.frame.h / 2 - (layer.box.y + layer.box.h / 2), 1),
-      },
-    }, { label: 'Centre layer' });
-  });
+  const btnReset = h('button', {
+    class: 'btn', type: 'button', 'data-act': 'reset', tip: 'Back to the start: the view and the layers',
+  }, 'Reset');
+  const btnCentre = h('button', { class: 'btn', type: 'button', 'data-act': 'centre', tip: 'Back to the start view' },
+    'Centre');
+  onPress(btnReset, () => actions.reset());
+  onPress(btnCentre, () => actions.centre());
+  // Reset and Centre stand under either heading (R5): refresh() moves this row into the body that is shown
+  const actionsRow = h('div', { class: 'insp-actions' }, btnReset, btnCentre);
 
   const irow = (label, cls, ...kids) => h('div', { class: 'irow' }, h('span', { class: 'irow__label' }, label), h('div', { class: 'irow__fields ' + cls }, ...kids));
   const layerBody = h('div', { class: 'insp-body insp-body--layer' },
@@ -111,8 +102,7 @@ export function mountInspector({ root, ctx }) {
     irow('Depth', 'irow__fields--one', fields.z.el),
     irow('Rotation', 'irow__fields--rot', fields.rx.el, fields.ry.el, fields.rz.el),
     irow('Scale', 'irow__fields--scale', fields.sx.el, link, fields.sy.el),
-    irow('Opacity', 'irow__fields--one', fields.opacity.el),
-    h('div', { class: 'insp-actions' }, btnReset, btnCentre));
+    irow('Opacity', 'irow__fields--one', fields.opacity.el));
 
   const sizeEl = h('dd', null);
   const countEl = h('dd', null);
@@ -130,6 +120,10 @@ export function mountInspector({ root, ctx }) {
     root.classList.toggle('is-layer', Boolean(layer));
     layerBody.hidden = !layer;
     pictureBody.hidden = Boolean(layer);
+    const host = layer ? layerBody : pictureBody;
+    if (actionsRow.parentNode !== host) host.append(actionsRow);
+    setDisabled(btnReset, !doc);
+    setDisabled(btnCentre, !doc);
     const word = layer ? 'Layer' : 'Picture';
     if (title.textContent !== word) title.textContent = word;
     layerName.textContent = layer ? layer.name : '';
@@ -144,8 +138,6 @@ export function mountInspector({ root, ctx }) {
     note.hidden = !locked;
     for (const f of Object.values(fields)) f.setDisabled(locked);
     setDisabled(link, locked);
-    setDisabled(btnReset, locked);
-    setDisabled(btnCentre, locked);
   }
 
   store.on('selection', refresh);

@@ -1,6 +1,6 @@
 // key.js — the OpenRouter key typed in the page (docs/KEY.md section 3). No imports.
-// The key lives in this browser's localStorage and nowhere else; api.js sends it to the studio server
-// (server mode) or straight to openrouter.ai (no-server mode, direct.js).
+// The key lives in this browser's localStorage and nowhere else; direct.js sends it straight to openrouter.ai, in
+// the Authorization header of each call.
 
 export const KEY_STORE = 'nb3.openrouterKey';
 

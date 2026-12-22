@@ -361,6 +361,9 @@ export function zoomAbout({ zoom, zoomNew, pan, cursor, fitD, fov, width, height
   return { zoom: zoomNew, pan: { x: pan.x + ox * k, y: pan.y + oy * k } };
 }
 
+/** Where the framing glide lands when no goal is given: pan 0,0 and zoom 1. */
+const HOME = Object.freeze({ zoom: 1, x: 0, y: 0 });
+
 /** Holds the deck orientation and view state, and moves it: drags, glides, inertia, spin. */
 export class Rig {
   /** Starts at the front view, zoom 1, no pan. */
@@ -372,7 +375,8 @@ export class Rig {
     this.pointerDown = false; // a pointer gesture is active: spin pauses
     this.target = null; // preset quaternion while gliding
     this.timed = null; // {q0, q1, t, ms}: a preset turn that takes a fixed time (the open-up move)
-    this.framing = false; // pan → 0,0 and zoom → 1 while true
+    this.framing = false; // pan and zoom glide to this.goal while true
+    this.goal = { ...HOME }; // where the framing glide lands (frame)
     this.wx = 0; // inertia, rad/s about the screen x axis
     this.wy = 0; // inertia, rad/s about the screen y axis
     this.asked = null; // the UI angles a running preset glide was asked to land on
@@ -540,14 +544,35 @@ export class Rig {
   }
 
   /**
-   * Glides (or jumps) pan to 0,0 and zoom to 1.
+   * Glides (or jumps) to UI angles, as toPreset does for a preset; `landed` then holds exactly these angles.
+   * @param {{x: number, y: number, z: number}} rot angles in degrees.
    * @param {boolean} instant true = jump.
    */
-  frame(instant) {
+  toRot(rot, instant) {
+    this.wx = 0;
+    this.wy = 0;
+    this.target = null;
+    this.timed = null;
+    this.asked = { x: rot.x, y: rot.y, z: rot.z };
+    this.landed = null;
+    const q = uiToQuat(this.asked, new THREE.Quaternion());
     if (instant) {
-      this.pan.x = 0;
-      this.pan.y = 0;
-      this.zoom = 1;
+      this.Q.copy(q);
+      this.landed = this.asked;
+    } else this.target = q;
+  }
+
+  /**
+   * Glides (or jumps) pan and zoom to a goal: by default pan 0,0 and zoom 1.
+   * @param {boolean} instant true = jump.
+   * @param {{zoom: number, x: number, y: number}} [goal] the zoom and the pan to land on.
+   */
+  frame(instant, goal = HOME) {
+    this.goal = { zoom: clamp(goal.zoom, ZOOM_MIN, ZOOM_MAX), x: goal.x, y: goal.y };
+    if (instant) {
+      this.pan.x = this.goal.x;
+      this.pan.y = this.goal.y;
+      this.zoom = this.goal.zoom;
       this.framing = false;
     } else {
       this.framing = true;
@@ -602,14 +627,17 @@ export class Rig {
       }
     }
     if (this.framing) {
+      const G = this.goal;
       const a = instant ? 1 : 1 - Math.exp(-dt * 10);
-      this.pan.x += (0 - this.pan.x) * a;
-      this.pan.y += (0 - this.pan.y) * a;
-      this.zoom = Math.exp(Math.log(this.zoom) * (1 - a));
-      if (instant || (Math.abs(this.pan.x) < 1e-5 && Math.abs(this.pan.y) < 1e-5 && Math.abs(Math.log(this.zoom)) < 1e-4)) {
-        this.pan.x = 0;
-        this.pan.y = 0;
-        this.zoom = 1;
+      this.pan.x += (G.x - this.pan.x) * a;
+      this.pan.y += (G.y - this.pan.y) * a;
+      this.zoom = G.zoom * Math.exp(Math.log(this.zoom / G.zoom) * (1 - a));
+      const near = Math.abs(this.pan.x - G.x) < 1e-5 && Math.abs(this.pan.y - G.y) < 1e-5
+        && Math.abs(Math.log(this.zoom / G.zoom)) < 1e-4;
+      if (instant || near) {
+        this.pan.x = G.x;
+        this.pan.y = G.y;
+        this.zoom = G.zoom;
         this.framing = false;
       }
       changed = true;

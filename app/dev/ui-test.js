@@ -2,9 +2,11 @@
 // Params (CONTRACT section 9 names where they apply):
 //   state=empty|doc  w1=1  select=<index from the back>  tool=orbit|move|rotate|scale  theme=light|dark
 //   stretch=0..1  rot=x,y,z  zoom=n  fov=n  sheets=0|1  labels=0|1  spend=<dollars>
-//   previous=<name> (a saved picture to bring back: caps.previous)  busy=1  toast=1|ok|error|info  nokey=1  noffmpeg=1  haskey=1 (a key saved in the browser)  envkey=1 (the server's .env has one)
-//   direct=1 (no-server mode)  keycheck=fail|nolimit (what Check the key answers)  menu=export|views|options|more|log|layer
-//   dialog=generate|split|rebuild|video|shortcuts|key|samples  phase=progress|result|done|partial|stopfatal|error
+//   previous=<name> (a saved picture to bring back: caps.previous)  busy=1  toast=1|ok|error|info  nokey=1  haskey=1 (a key saved in the browser)
+//   envkey=1, direct=1, noffmpeg=1: still accepted, they change nothing (V0.1: browser only, no video), except that
+//   nokey=1&envkey=1 together still count as a usable key
+//   keycheck=fail|nolimit (what Check the key answers)  menu=export|views|options|more|log|layer
+//   dialog=generate|split|rebuild|video|shortcuts|key|samples (video opens nothing since V0.1)  phase=progress|result|done|partial|stopfatal|error
 //   retry=again|slow|nothing (what Split's "Try the failed parts again" does: fail the first piece once more | never answer | reject)  empty=1  fail=1
 //   stage=real  mounts S1's real Stage (WebGL) in place of the mock deck, to prove the shell against it
 // With any param present the page sets <html data-motion="off"> (see the inline script) and applies the state at once.
@@ -150,16 +152,16 @@ async function main() {
   // The key actions of docs/KEY.md section 5, on a fake key store (nothing is stored anywhere).
   const KEY_OK = /^[\x21-\x7e]{20,300}$/;
   const mask = (k) => (k ? k.slice(0, 9) + '…' + k.slice(-4) : '');
-  const keyMode = { stored: has('haskey') ? 'sk-or-v1-0123456789abcdefa1b2' : '', envKey: has('envkey'), direct: has('direct') };
-  const syncCaps = () => store.setCaps({ browserKey: Boolean(keyMode.stored), openrouter: keyMode.envKey || Boolean(keyMode.stored) });
+  const keyMode = { stored: has('haskey') ? 'sk-or-v1-0123456789abcdefa1b2' : '' };
+  const syncCaps = () => store.setCaps({ browserKey: Boolean(keyMode.stored), openrouter: Boolean(keyMode.stored) });
   const SAMPLE_LIST = [
-    { id: 'paper-theatre', name: 'Paper theatre', note: '13 layers', file: './demo/paper-theatre.svg', thumb: null },
-    { id: 'lighthouse-layers', name: 'Lighthouse bay, split by Nano Banana 3', note: '4 layers', file: './samples/lighthouse-layers.svg', thumb: null },
+    { id: 'paper-theatre', name: 'Paper theatre', note: '13 layers', file: '../demo/paper-theatre.svg', thumb: '../samples/thumbs/paper-theatre.webp' },
+    { id: 'lighthouse-layers', name: 'Lighthouse bay, split by Nano Banana 3', note: '4 layers', file: '../samples/lighthouse-layers.nb3.json', thumb: '../samples/thumbs/lighthouse-layers.webp' },
   ];
 
   const actions = {
     showKey: rec('showKey', () => dialogs().key.open()),
-    keyInfo: () => ({ stored: mask(keyMode.stored), envKey: keyMode.envKey, direct: keyMode.direct }),
+    keyInfo: () => ({ stored: mask(keyMode.stored) }),
     saveKey: rec('saveKey', async (key) => {
       await wait(80);
       if (!KEY_OK.test(String(key).trim())) throw new Error('That OpenRouter key does not look right. Paste it again.');
@@ -320,6 +322,8 @@ async function main() {
     undo: rec('undo', () => store.undo()),
     redo: rec('redo', () => store.redo()),
     frame: rec('frame', () => (REAL ? stage.frame() : store.setView({ zoom: 1, pan: { x: 0, y: 0 } }, { source: 'stage' }))),
+    centre: rec('centre', () => {}),
+    reset: rec('reset', () => {}),
     setViewPreset: rec('setViewPreset', (name) => stage.setViewPreset(name)),
     toggleSpin: rec('toggleSpin', () => (REAL ? store.setView({ spin: !store.state.view.spin }, { source: 'harness' }) : stage.toggleSpin())),
     playOpen: rec('playOpen', () => (REAL ? stage.playOpen({ stretch: 0.4 }) : stage.animateStretch(0.4))),
@@ -335,8 +339,8 @@ async function main() {
 
   // state before the shell mounts, so the first render is the real first render
   store.setCaps({
-    openrouter: !has('nokey') || has('haskey') || has('envkey'), gemini: false, ffmpeg: !has('noffmpeg'),
-    envKey: has('envkey'), browserKey: has('haskey'), direct: has('direct'), previous: str('previous'),
+    openrouter: !has('nokey') || has('haskey') || has('envkey'),
+    browserKey: has('haskey'), previous: str('previous'),
   });
   const empty = str('state') === 'empty';
   const single = has('w1');

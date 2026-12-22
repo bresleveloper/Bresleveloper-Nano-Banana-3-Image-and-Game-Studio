@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <title>S4 demo sheet</title>
 <!--
-  Check page for demo/paper-theatre.svg (S4, P1). Plain DOM, no animation.
+  Check page for the 13-layer paper theatre (S4, P1). Plain DOM, no animation. The page does not fetch the picture: a
+  check first puts the text of app/demo/paper-theatre.svg in window.__FIXTURE_SVG, with injectFixture
+  (build/checks/fixture-lib.mjs).
   Default: a 5-column grid, one cell per top-level layer, each drawn alone (shared <defs> + that layer only,
   rasterized through an <img> data URL the way the studio does it) on PURE WHITE #FFFFFF (the studio's own
   stage colour), id under it, and the whole picture flat in the two free cells of the last row.
@@ -72,10 +74,8 @@
     return f;
   }
 
-  fetch('../demo/paper-theatre.svg', { cache: 'no-store' }).then(function (r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.text();
-  }).then(function (text) {
+  Promise.resolve(window.__FIXTURE_SVG).then(function (text) {
+    if (!text) throw new Error('window.__FIXTURE_SVG is not set');
     var doc = new DOMParser().parseFromString(text, 'image/svg+xml');
     var root = doc.documentElement;
     if (root.localName !== 'svg' || doc.getElementsByTagName('parsererror').length) throw new Error('SVG did not parse');
