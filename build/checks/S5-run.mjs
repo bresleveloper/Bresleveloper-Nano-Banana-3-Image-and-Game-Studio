@@ -303,7 +303,9 @@ async function s1() {
   const series = await sampleOpening(t0, (s) => s.ready);
   const last = series[series.length - 1];
   check('1.1 the page reached ready', Boolean(last && last.ready), J(last), 'ready: true (' + (Date.now() - t0) + ' ms)');
-  await b.waitFor('!window.__nb3.stage.rig.busy', 60000); // ready comes after 6 s at most: a slow machine is still opening up
+  // ready comes after 6 s at most: a slow machine is still opening up then. 1.6 to 1.7b count the open-up, so it is sampled to its end.
+  series.push(...await sampleOpening(t0, (s) => !s.busy && s.stretch > 0.03));
+  await b.waitFor('!window.__nb3.stage.rig.busy', 60000);
   await settle();
   const st = await state();
   const d = await dbg();
@@ -533,6 +535,7 @@ async function s4() {
   await shot('31-view-panel-cube-dragged');
   // the View panel's own button: Straight on = the Front view
   await clickSel('#viewPanel [data-act="straight"]');
+  await b.waitFor('!window.__nb3.stage.rig.busy', 60000); // the turn glides over several frames: slow ones can outlast settle()
   await settle();
   d = await dbg();
   const straight = [await fieldValue('Turn the view around X'), await fieldValue('Turn the view around Y'), await fieldValue('Turn the view around Z')];
@@ -1800,6 +1803,9 @@ async function splitRun(rules, delay) {
   await E(`window.__fake.opts.delay = ${delay}`);
   const mark = await E('window.__fake.log.length');
   const before = (await state()).spend; // the spend at the moment of the click: the part finder's own call is not this job's
+  // The "Split into" toast lasts 4 s, and the reads below can take longer on a slow machine: it is held as 10.9 holds it and let
+  // go after them. One still on screen from an earlier run is taken away first, so that the toast that is read is this run's.
+  await E(`(() => { const box = document.getElementById('toasts'); box.querySelectorAll('.toast').forEach((t) => { if (/^Split into /.test(t.textContent)) t.remove(); }); const held = []; const o = new MutationObserver((list) => { for (const r of list) for (const n of r.addedNodes) if (/^Split into /.test(n.textContent)) { n.dispatchEvent(new PointerEvent('pointerenter')); held.push(n); } }); o.observe(box, { childList: true }); window.__release = () => { o.disconnect(); for (const n of held) n.dispatchEvent(new PointerEvent('pointerleave')); }; return true; })()`);
   await clickSel('#modalRoot [data-act="submit"]');
   await b.waitFor(`document.querySelector('#modalRoot .progress') || !document.body.classList.contains('has-modal')`, 4000);
   await b.waitFor(`!document.body.classList.contains('has-modal') || !document.querySelector('#modalRoot [data-act="stop"]')`, 30000);
@@ -1807,10 +1813,12 @@ async function splitRun(rules, delay) {
   await E('window.__fake.opts.delay = 0');
   await setRules([]);
   const st = await state();
-  return {
+  const seen = {
     log: (await fakeLog()).slice(mark), st, before, spent: r6(st.spend - before), open: await modalOpen(), errs: await bannerTexts(), rows: await progressRows(),
     acts: await footerActs(), text: await modalText(), toasts: await toasts(),
   };
+  await E('window.__release()');
+  return seen;
 }
 
 const entries = (log) => J(log.map((e) => [e.purpose, e.part, e.status]));
@@ -2170,7 +2178,9 @@ async function s19() {
     await load();
     await NB('actions.loadDemo()');
     await b.waitFor(`window.__nb3.store.state.doc !== null && window.__nb3.store.state.busy === null`, 15000);
-    await sleep(300);
+    // the demo opens up, and on a slow machine its frames hold back every read below for longer than the Generate is held
+    await b.waitFor('!window.__nb3.stage.rig.busy', 60000);
+    await settle();
     const before = await NB('({ name: store.state.doc.name, n: store.layers().length })');
     await E('window.__fake.opts.delay = 2500');
     await E(`window.__nb3.actions.generate({ prompt: 'a slow lighthouse' }).catch(() => {}); 1`);

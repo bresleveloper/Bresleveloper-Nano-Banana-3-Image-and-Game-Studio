@@ -25,7 +25,7 @@ The Kavana IDE is a page that opens a Kavana description in your browser, where 
 one shows the studio as it was first written in Kavana: one plain sentence for each part of the page, before Kavana's
 reviewer read it. Some of those sentences were corrected later to match the studio.
 
-[<kbd> Open the Kavana IDE, not reviewed </kbd>](https://htmlpreview.github.io/?https://github.com/bresleveloper/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/blob/kavana/kavana-ide-nb3.html)
+[<kbd> Open the Kavana IDE, not reviewed </kbd>](https://htmlpreview.github.io/?https://github.com/bresleveloper/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/blob/main/kavana/kavana-ide-nb3.html)
 
 ## The Kavana IDE, reviewed
 

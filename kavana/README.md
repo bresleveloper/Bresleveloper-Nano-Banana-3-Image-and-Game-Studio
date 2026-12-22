@@ -20,7 +20,7 @@ was made before these changes: its paths are the old `../app/` ones, it has no r
 Sample 01 or the old addresses, and it still lists `server.js` as a file that no unit describes. `REVERSE-MAP-LOG.md`
 says how it was made, and `HANDOFF-REVERSE-MAP.md` is the note for the Kavana team.
 
-[<kbd> Open the Kavana IDE </kbd>](https://htmlpreview.github.io/?https://github.com/bresleveloper/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/blob/kavana/kavana-ide-nb3.html)
+[<kbd> Open the Kavana IDE </kbd>](https://htmlpreview.github.io/?https://github.com/bresleveloper/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/blob/main/kavana/kavana-ide-nb3.html)
 
 The IDE here, `kavana-ide-nb3.html`, is the same file as the one on the `kavana` branch: a snapshot of this source at commit 5bf0662.
 

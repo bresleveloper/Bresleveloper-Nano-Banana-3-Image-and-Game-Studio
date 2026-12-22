@@ -3444,6 +3444,46 @@ and then serves the final page for the owner's test. Nothing is pushed before it
    one stays flat, ready for Split. Each is named as on its card. The first visit shows the Paper theatre, which opens up
    by itself. A browser that already has saved work shows that work instead: use a private window to see the first visit.
 
+### 8.15 The results of the run after the samples came back (22 Dec 2026)
+
+Time: 2026-12-22. Written by the main session from the run's reports. No browser, server or check was run for this
+section, and nothing was committed.
+
+After the sample pictures were restored (8.14), the run of 22 Dec gave:
+
+| Check | Result |
+|---|---|
+| `kavana check` | 52 units, 0 errors |
+| syntax-check | 52 files, 0 failures |
+| SA-samples | 42 passed, 0 failed |
+| P1-import | 13 passed, 0 failed |
+| S2-behaviour | all 347 passed (after fixing a race in the check: the stand-in Generate finished before Stop could be pressed) |
+| S2-classes | ok |
+| S6-app | 0 failures |
+| S5-sizes | 107 passed, 0 failed, 2 not run |
+| K1-key | 26 passed, 0 failed |
+| K2-subpath | 21 passed, 0 failed |
+| V01-samples | 26 passed, 0 failed (needs a copy with git history) |
+| V01-centre-reset | 14 passed, 0 failed |
+| V01-tutorial | 14 passed, 0 failed |
+| V01-browser-only | 32 passed, 0 failed |
+| V01-no-video | 5 passed, 0 failed |
+
+**S5-run.** The check faulted at 1.6, 4.8c, 16.5d and 19.3, where it read too early or too late. Each was fixed by
+moving the read or the wait; no limit, expected value or assertion was changed. Point 1.8 (ready within 9 s) still
+fails on this slow, CPU-capped machine: it takes 10 to 20 s. The pre-V0.1 code took 12 s under the same cap and 7 s
+without it. It is left failing. The last whole run gave 372 passed, 2 failed, 4 not run, before the 4.8c fix. Section 4
+then passed 41/0.
+
+**S1-real and S1-assert:** as before (machine speed only).
+
+**Visual pass.** A visual pass in a Playwright container found no console errors, and all seven samples opened.
+
+**Release.** The owner tested and approved. V0.1 is released on 22 Dec 2026: branch `v0.1` is kept as history, `main`
+is updated to it, the public site is published, and the older branches are tagged under `archive/` and removed. The
+v0.2 work (the Game Studio) is being built on branch `v0.2-game-studio`; removing the one-layer lighthouse sample is
+part of it.
+
 ## Not done in this job, and why
 
 - No Kavana command and no check was run: a Haiku agent runs them (`CLAUDE.md`).
