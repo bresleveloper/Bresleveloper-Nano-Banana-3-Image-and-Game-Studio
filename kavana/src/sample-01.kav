@@ -1,0 +1,371 @@
+data GameLevel {
+    n:             number  "1 to 8"
+    name:          text
+    theme:         text    "morning, autumn or night"
+    start:         number  "the row of the start pad, 0 at the top"
+    end:           number  "the row of the tree, 0 at the top"
+    tiles:         text    "three rows of five: I straight, L corner, X bridge, . ground"
+    angles:        text    "three rows of five quarter turns, clockwise"
+    acorns:        text?   "the tiles with an acorn, each written column then row"
+    rooted:        text?   "the tiles held by roots, which never turn"
+    linked:        text?   "pairs of tiles that turn together"
+    best:          number  "the fewest turns that win; on level 4, that win with every acorn"
+    three:         number  "at most this many turns for three stars"
+    two:           number  "at most this many turns for two stars"
+    needAllAcorns: bool    "three stars only with every acorn"
+    solutions:     text[]  "winning trails, tile by tile, column then row"
+}
+
+var levels: GameLevel[] = [
+    { n: 1, name: "First steps", theme: "morning", start: 1, end: 1, tiles: "..... IIIII .....", angles: "00000 00110 00000", best: 2, three: 6, two: 8, needAllAcorns: false, solutions: ["01 11 21 31 41"] },
+    { n: 2, name: "Over the hill", theme: "morning", start: 1, end: 1, tiles: ".LIL. IL.LI .....", angles: "00110 10011 00000", best: 11, three: 15, two: 26, needAllAcorns: false, solutions: ["01 11 10 20 30 31 41"] },
+    { n: 3, name: "Lost in the leaves", theme: "morning", start: 0, end: 2, tiles: "ILLLI LILLL LLLLI", angles: "13301 30232 22031", acorns: "12 21 32", best: 18, three: 22, two: 40, needAllAcorns: false, solutions: ["00 10 11 12 22 21 31 32 42"] },
+    { n: 4, name: "The acorn detour", theme: "autumn", start: 0, end: 0, tiles: "IILLI ILLLL LLIIL", angles: "11301 12110 12110", acorns: "12 32 41", best: 24, three: 28, two: 52, needAllAcorns: true, solutions: ["00 10 20 21 11 12 22 32 42 41 31 30 40", "00 10 20 21 31 30 40"] },
+    { n: 5, name: "The long way home", theme: "autumn", start: 0, end: 2, tiles: "IIIIL LIIIL LIIII", angles: "11110 21111 21111", acorns: "40 21 02", best: 20, three: 24, two: 44, needAllAcorns: false, solutions: ["00 10 20 30 40 41 31 21 11 01 02 12 22 32 42"] },
+    { n: 6, name: "Old roots", theme: "autumn", start: 2, end: 0, tiles: "LILLI ILIIL LILLL", angles: "31331 00101 01123", acorns: "00 22 30", rooted: "11 21 41", best: 18, three: 22, two: 40, needAllAcorns: false, solutions: ["02 01 00 10 20 21 22 32 31 30 40"] },
+    { n: 7, name: "The bridge", theme: "night", start: 0, end: 0, tiles: "IILIL LIXLI LILLL", angles: "11113 21030 21122", acorns: "22 01 42", best: 21, three: 25, two: 46, needAllAcorns: false, solutions: ["00 10 20 21 22 12 02 01 11 21 31 32 42 41 40"] },
+    { n: 8, name: "Twin tiles", theme: "night", start: 0, end: 2, tiles: "LLLLL IIIII LLLLL", angles: "30330 00000 12111", acorns: "02 20 32", linked: "10+12 30+32", best: 25, three: 29, two: 54, needAllAcorns: false, solutions: ["00 01 02 12 11 10 20 21 22 32 31 30 40 41 42"] }
+]
+
+data GameTheme {
+    name:     text    "morning, autumn or night"
+    lip:      color   "the grass lip on the sides of the blocks"
+    soil:     color   "the soil under the lip"
+    tray:     color   "the slab under the board"
+    tint:     color   "what the standing pictures are tinted with"
+    backdrop: text    "the name of the backdrop picture"
+    specks:   text    "what drifts over the clearing"
+    wash:     color?  "when the theme has no art of its own, the meadow art is multiplied by this"
+}
+
+var themes: GameTheme[] = [
+    { name: "morning", lip: #7FA648, soil: #6B4A2E, tray: #2B3A1C, tint: #FFFFFF, backdrop: "bg-meadow", specks: "6 pale seeds #FFF8DC" },
+    { name: "autumn", lip: #C98A3A, soil: #6A4128, tray: #3E2817, tint: #FFF4E2, backdrop: "bg-autumn", specks: "6 falling leaves #D9772B and #E8B23C", wash: #FFD9A0 },
+    { name: "night", lip: #3F6B78, soil: #2C3350, tray: #141C33, tint: #C4CFF2, backdrop: "bg-night", specks: "8 fireflies #FFE27A", wash: #7F96D6 }
+]
+
+data GameProgress {
+    v:     number    "1, the version of this shape"
+    stars: number[]  "eight numbers, the stars of levels 1 to 8"
+    last:  number    "the level played last"
+    sfx:   bool      "whether sound effects are on"
+    music: bool      "whether the music is on"
+    wind:  bool      "whether the wind of level 1 has blown"
+}
+
+interface I_Board "What the buttons, the screens and the rules say to the board." {
+    turn(tile: number)
+        "A tile was pressed; tile is its place, row times 5 plus column."
+    trailChanged(length: number)
+        "The trail from the start is now this many tiles long."
+    won(turns: number, acorns: number)
+        "The trail reached the tree, after this many turns, with this many acorns on it."
+    startAgain()
+        "Back to the level's starting angles and 0 turns."
+    hint()
+        "Show the next tile of the way, or, asked again while it is still wrong, turn it right."
+    open(level: number)
+        "Open this level, 1 to 8."
+}
+
+webpart TrailRules(board: I_Board) {
+    var rules = new webpart({
+        human:  "the rules of the puzzle, which draw nothing: every tile lies at a quarter turn, counted clockwise; the trail starts at the start pad, enters the left side of the first tile of the start row and follows the joined sides from tile to tile, straight on through the bridge, ending where a side does not join, and it always ends; the level is won when the trail leaves the right side of the last tile of the end row, never by comparing angles with a stored answer; each tap that turns something counts as one turn, a linked pair once; one star for arriving, two and three within the limits of {levels}, level 4 needing every acorn for three; Again scrambles a level anew from a seed, never Math.random, keeping rooted tiles and bridges, and turning a linked pair as one from its solved angles, and level 1 never changes; each tile gets a painted picture of its kind, chosen by level, none twice until all are used and no two equal ones touching; a hint follows the solution that shares the longest start with the trail, the one with more acorns first",
+        intent: "The rules of the puzzle, which draw nothing: they trace the trail from the start pad through the joined sides, decide the win by the trail itself leaving the last tile of the end row, count turns and give one to three stars by the limits of {levels}. They also scramble a level anew from a seed when it is played again, choose each tile's picture so that equal ones never touch, and pick the solution that a hint follows.",
+        agent:  "Angle 0: straight left-right, corner top-right; sides top 1, right 2, bottom 4, left 8.",
+        agent:  "A scramble is dropped if solved, if its trail covers over a third of the way, or best is under 60% of table.",
+        agent:  "After a scramble: three stars up to its best + 4; two up to the table's two, moved as much as best."
+    })
+    when {
+        human:  "the trail from the start changes; length is its number of tiles",
+        intent: "When the trail from the start changes, the rules tell the board how many tiles long it is now.",
+        agent:  ""
+    } => board.trailChanged(length)
+    when {
+        human:  "the trail leaves the right side of the end row; turns are those taken, acorns those on the trail",
+        intent: "When the trail leaves the right side of the last tile of the end row, the rules tell the board the level is won, with the turns taken and the acorns on the trail.",
+        agent:  ""
+    } => board.won(turns, acorns)
+    return rules
+}
+
+webpart BoardScene() implements I_Board {
+    var scene = new webpart({
+        human:  "the board of the game, a forest clearing seen from above and a little tilted, in the game's own warm wooden look, not the studio's dark one: the theme's painted backdrop, on it a three.js canvas with a tray of fifteen painted blocks, five by three, with dark gaps between them, a lower rounded start pad left of the start row and a goal pad right of the end row, soft shadows under everything, specks drifting clear of the middle, and invisible tile buttons over it all; on a wide screen the trail runs from left to right, and on a tall one the whole board turns a quarter, so that it starts at the bottom with the tree at the top, whichever gives the larger tiles; room is kept for the buttons and the board never moves between levels. Each theme of {themes} gives the backdrop and the colours, cross-fading when the mood changes, and the corners are darkened a little, more at night. On the board stand {special}, {gold}, {tileAcorns}, {michael} and {tree}; each level opens with {openings} and ends with {show}",
+        intent: "The game's board, a warm forest clearing seen from above and a little tilted: the painted backdrop of the theme from {themes}, a three.js tray of fifteen painted blocks with a start pad and a goal pad, and invisible tile buttons over it, with {special}, {gold}, {tileAcorns}, {michael} and {tree} on it. The trail runs left to right on a wide screen and bottom to top on a tall one, the board stays put between levels, and each level opens with {openings} and ends with {show}.",
+        agent:  "Orthographic camera 30 degrees off straight down; column c at x = c - 2, row r at z = r - 1.",
+        agent:  "Draw order: tray, tiles, gold, shadows, rings and roots, acorns, bridge, Michael, tree, nuts, leaves.",
+        agent:  "Blocks 0.94 by 0.24 high; unlit tops, no lights or shadow maps: dim #DADADA, lit #FFFFFF in 200 ms."
+    })
+    var special = SpecialTiles()
+    var gold = GoldTrail()
+    var tileAcorns = Acorns()
+    var michael = Michael()
+    var tree = NutTree()
+    var openings = LevelOpenings()
+    var show = WinShow()
+    on turn(tile) => {
+        human:  "that tile, or both tiles of its linked pair, turns a quarter clockwise and the turns go up by one; a ground, rooted or bridge tile stays as it is; the trail is then traced anew",
+        intent: "The pressed tile, or both tiles of its linked pair, turns a quarter clockwise, one turn is counted and the trail is traced anew. A ground, rooted or bridge tile stays as it is and counts nothing.",
+        agent:  ""
+    }
+    on trailChanged(length) => {
+        human:  "the gold line grows or breaks back to that length, the tiles on it light and the others dim, the acorns light or dim with it, {michael} answers, and a gain plays the note of its length, a loss the low tone",
+        intent: "The gold line, the light on the tiles and the acorns follow the trail to its new length, {michael} answers, and a gain plays the note of that length while a loss plays the low tone.",
+        agent:  ""
+    }
+    on won(turns, acorns) => {
+        human:  "input stops and {show} plays, then the win card shows the stars for those turns and acorns, and they are kept",
+        intent: "Input stops and {show} plays, then the win card shows the stars earned by those turns and acorns, and the stars are kept.",
+        agent:  ""
+    }
+    on startAgain() => {
+        human:  "every tile spins back to the level's starting angles together in 300 ms, and the turns go back to 0",
+        intent: "Every tile spins back together to the level's starting angles in 300 ms, and the turns go back to 0.",
+        agent:  "On a level that Again scrambled, the starting angles are those of that scramble."
+    }
+    on hint() => {
+        human:  "the first wrong tile on the way the rules pick glows white twice and {michael} leans to it; asked again while it is still wrong, it turns itself right and those turns count; a rooted tile is never hinted, and a linked pair glows and turns together",
+        intent: "The first wrong tile on the way the rules pick glows white twice and {michael} leans to it. Asked again while that tile is still wrong, it turns itself right and those turns count; rooted tiles are never hinted, and a linked pair acts together.",
+        agent:  ""
+    }
+    on open(level) => {
+        human:  "the board of that level of {levels} comes, with its theme, pictures and starting angles and 0 turns; a level asked for while its own win card shows comes with a new scramble, except level 1",
+        intent: "The board of that level of {levels} comes, with its theme, pictures, starting angles and 0 turns. A level asked for again from its own win card comes newly scrambled, except level 1.",
+        agent:  ""
+    }
+    return scene
+}
+
+webpart TrailTile(board: I_Board) {
+    var block = new webpart({
+        human:  "each tile that can turn, with its invisible button lying exactly over it, covering the whole cell with no gaps: a press sinks the tile a little, and it turns a quarter clockwise with a small lift, so that its corners pass over its neighbours, overshooting a touch and landing with a puff of blades and leaves; more taps during a turn add further quarter turns, none lost; the state changes at the tap and the picture follows; outside play the buttons take nothing",
+        intent: "Each tile that can turn, with an invisible button covering its whole cell: a press sinks it a little and turns it a quarter clockwise with a small lift and a puff of leaves. Every tap counts at once, also during a turn, and the picture follows; outside play the buttons do nothing.",
+        agent:  "It sinks 0.05 and shrinks to 97% in 60 ms, then turns in 190 ms, ease-out-back, lift 0.34 * sin(pi*k).",
+        agent:  "Queued taps turn 150 ms each, from where the tile is at that moment.",
+        agent:  "The landing puffs 5 blades and leaves for 300 ms."
+    })
+    when {
+        human:  "a tile button is pressed; tile is its place, row times 5 plus column",
+        intent: "When a tile's button is pressed, the tile tells the board its place, counted as row times 5 plus column.",
+        agent:  ""
+    } => board.turn(tile)
+    return block
+}
+
+webpart SpecialTiles() {
+    webpart({
+        human:  "the tiles that behave differently: ground tiles of plain grass (levels 1 and 2), lower, which answer a tap with a puff of leaves and a rustle; rooted tiles (level 6), held by roots and stones over their corners, which only wobble with a dull knock; the bridge (level 7), a straight tile from top to bottom with a wooden footbridge lying across it from left to right, which wobbles like a rooted one and which Michael first passes under and later crosses; and linked pairs (level 8), marked with the same ring and badge, blue with a circle or coral with a diamond, which turn together, the second a moment after the first, counting as one turn, their rings flashing white. Ground, rooted and bridge tiles never turn and never count",
+        intent: "The tiles that behave differently: lower ground tiles that only rustle, rooted tiles that only wobble, the bridge that is passed under and later crossed, and linked pairs, marked by ring and badge, that turn together as one turn. Ground, rooted and bridge tiles never turn and never count.",
+        agent:  "Rooted and bridge tiles wobble 3 degrees twice in 220 ms; rooted blocks sit 0.06 lower.",
+        agent:  "Pair A is #7CC4F5, pair B #FF9E7A; the second tile of a pair turns 40 ms later.",
+        agent:  "roots.webp is 0.30 of a tile, bridge.webp 1.0 by 0.40; a ground block is 0.10 high, like the pads."
+    })
+}
+
+webpart GoldTrail() {
+    webpart({
+        human:  "the gold line along the middle of the trail, from the start pad as far as the trail goes: it grows tile by tile with a small star at its head, once the tiles under it have stopped turning, and where the trail breaks the lost part fades away, with no red and no shaking; at rest it is still, with a small paw mark at its head, so that progress does not rest on colour alone; at night it is paler",
+        intent: "The gold line along the middle of the trail, from the start pad as far as the trail goes: it grows tile by tile once the tiles have stopped turning, and where the trail breaks the lost part fades away gently. At rest it is still, with a small paw mark at its head so that progress does not rest on colour alone, and at night it is paler.",
+        agent:  "A strip 0.01 above the tiles, 0.20 wide with soft edges to 0.32, revealed in travel order.",
+        agent:  "#FFC928 at 62% opacity, at night #FFE27A at 75%.",
+        agent:  "It grows 60 ms a tile and breaks over 180 ms; the paw mark is 0.22."
+    })
+}
+
+webpart Acorns() {
+    webpart({
+        human:  "the acorns that stand upright in the middle of their tiles and do not turn with them: dim off the trail; joined, in full colour with a little pop and a chime; left again, dim, without a sound; the acorn counter counts the joined ones",
+        intent: "The acorns that stand upright on their tiles without turning with them: dim off the trail, in full colour with a little pop and a chime when the trail joins them, and dim again without a sound when it leaves. The acorn counter counts the joined ones.",
+        agent:  "acorn.webp is 0.42 high; off the trail it is tinted #B8B8B8.",
+        agent:  "The pop grows to 1.25 and back in 220 ms."
+    })
+}
+
+webpart Michael() {
+    webpart({
+        human:  "Michael the squirrel, waiting at the start pad, painted in five poses: sitting, two of running, happy with a hazelnut, and eager on his back legs. Waiting, now and then he breathes, sways or looks up at his tree, and stands still in between; he leans toward a turned tile, hops when the trail grows and, from half the length of the shortest way on, stands eager, sits back with a small squash when it breaks, never sadder than that; tapped he hops with a short chatter, every third tap a full flip; after a win he runs along the trail",
+        intent: "Michael the squirrel, painted in five poses, who waits at the start pad with small idle moves and stillness between them, and answers what happens: he leans to a turned tile, hops and grows eager as the trail grows, and sits back a little when it breaks. Tapped he hops and chatters, every third time with a flip, and after a win he runs along the trail.",
+        agent:  "Waiting moves come every 3 to 6 s at random; no frame is drawn between them.",
+        agent:  "A tap hop is 0.25 in 320 ms, the flip 450 ms; he is 1.25 high on wide screens, 1.15 on tall.",
+        agent:  "Running swaps run-a and run-b every 90 ms, two hops a tile, mirrored to face where he goes."
+    })
+}
+
+webpart NutTree() {
+    webpart({
+        human:  "the hazel tree full of nuts, beside the goal pad at the end of the trail: it sways a little at every win and every hint; tapped it shakes and drops one nut, a toy; at the win it shakes harder and nine hazelnuts fall, bounce once and roll",
+        intent: "The hazel tree full of nuts beside the goal pad: it sways a little at a win and at a hint, and drops one nut for fun when tapped. At the win it shakes harder and nine hazelnuts fall, bounce once and roll.",
+        agent:  "tree.webp, 2.4 high on wide screens and 2.0 on tall ones.",
+        agent:  "It sways 1 degree, shakes 3 degrees when tapped and 4 at the win."
+    })
+}
+
+webpart TitleScreen(board: I_Board) {
+    var title = new webpart({
+        human:  "the first view of the game: a solved board of its own, not one of the levels, all 15 tiles joined and its gold trail lit, in the morning mood, on a wide screen Michael at the start at the top left and the tree at the bottom right; in the upper third the title Nuts for Michael in big cream letters with a brown shadow, three hazelnuts round it, and below the board a large Play button; neither covers a tile. That click also starts the sound. Play opens level 1; with progress it opens the first level without a star, or the level played last when all have one, and a second pill, Levels, opens the map. A level given in the address skips the title and the wind",
+        intent: "The first view of the game: a solved board of its own with its gold trail lit in the morning mood, the title Nuts for Michael above it and a large Play button below, neither covering a tile. Play also starts the sound; with progress a second pill, Levels, opens the map, and a level given in the address skips this view and the wind.",
+        agent:  "Its trail is 00 01 02 12 11 10 20 30 40 41 31 21 22 32 42, column then row; start row 0, end row 2.",
+        agent:  "Kept free above and below the board: wide 150/110 px, tall 130/110, under 480 px high 56/64.",
+        agent:  "Title 800, stretch 125%, clamp(34px, 7vw, 84px), 34 px under 480 high; Play 180 by 72, 52 high there."
+    })
+    when {
+        human:  "Play is pressed; level is the first without a star, which is 1 at first, else the one played last",
+        intent: "When Play is pressed, the title asks the board to open the first level without a star, or the level played last when every level has one.",
+        agent:  ""
+    } => board.open(level)
+    return title
+}
+
+webpart GameHud(board: I_Board) {
+    var hud = new webpart({
+        human:  "the game's own buttons, cream paper pills over the forest that sink when pressed: at the top left a pill with Level and its number and name, which opens the map; on levels with acorns an acorn counter like 0/3, and Turns 0; and four round buttons, Hint, Start again, Sound on or Sound off, and Music on or Music off, each with its name as tip and a line drawing, crossed out when off. On a wide screen the round buttons stand at the top right, on a tall one in a row at the bottom, and on a low screen in a column at the right; on very narrow screens the level's name hides. Each time 40 seconds pass without progress, the Hint button breathes once",
+        intent: "The game's own buttons, cream paper pills over the forest: the level pill that opens the map, an acorn counter on levels with acorns, the turns, and round buttons for Hint, Start again, Sound and Music. Their places follow the shape of the screen, and the Hint button breathes once each time 40 seconds pass without progress.",
+        agent:  "Paper #FFF6E0, ink #4A2F1B, edge #C9A56B; main buttons #FFC928; Archivo 700, stretch 112%.",
+        agent:  "Round buttons 52 px with 10 px gaps, 48 px on low screens; the name hides under 420 px.",
+        agent:  "Focus 3 px white in 3 px #2A1A0C. Kept free for them: wide 72 px top, tall 64/76, low 72 a side."
+    })
+    when {
+        human:  "the Hint button is pressed",
+        intent: "When the Hint button is pressed, the buttons ask the board for a hint.",
+        agent:  ""
+    } => board.hint()
+    when {
+        human:  "the Start again button is pressed",
+        intent: "When the Start again button is pressed, the buttons ask the board to go back to the level's start.",
+        agent:  ""
+    } => board.startAgain()
+    return hud
+}
+
+webpart LevelMap(board: I_Board) {
+    var sheet = new webpart({
+        human:  "the map of the levels, a sheet over the dimmed game titled Levels: eight cards, four by two, two by four on a tall screen, each with a small piece of its theme's backdrop, the big number, the name and three small stars, the current one ringed in gold; under them the stars in all, like 12 of 24 stars, and a quiet button Clear my stars that asks Clear all stars? with Keep them and Clear. Every level is open from the start. The map opens from the level pill, from Levels on the title and at the ending, and with L or Esc",
+        intent: "The map of the levels, a sheet over the dimmed game with eight cards showing backdrop, number, name and stars, the current one ringed in gold and every level open from the start. Under them stand the stars in all and a quiet Clear my stars that asks before it clears; the map opens from the level pill, the title, the ending, and with L or Esc.",
+        agent:  "The sheet dims the scene with rgba(16,20,10,.55).",
+        agent:  "L, Esc or a press outside the sheet closes the map again."
+    })
+    when {
+        human:  "a level's card is pressed; level is its number",
+        intent: "When a level's card is pressed, the map asks the board to open that level.",
+        agent:  ""
+    } => board.open(level)
+    return sheet
+}
+
+webpart LevelOpenings() {
+    webpart({
+        human:  "how a level opens, teaching without words. The first time level 1 is played, its trail is whole and gold, Michael hops once, and a gust from the left spins the tiles (2,1) and (3,1), column then row, out of place, the gold going out behind them, and he hops back to look at them, all in 1.8 seconds, any tap skipping it; then, after 2 seconds without a tap, a cream paw print taps tile (2,1) again and again until the first turn. On every other level the tiles rise from below, column by column, with quiet clicks, taking input at once; at level 3 the acorns hop one after another, at level 4 twice and Michael leans to each, at level 6 the rooted tiles shrug, and at level 8 each pair blinks its ring in turn",
+        intent: "How a level opens, teaching without words. The first time level 1 is played, a gust spins two tiles out of a whole gold trail and, if nobody taps, a paw print shows which tile to tap; on every other level the tiles rise column by column while taking input at once, with a small show of what is new on levels 3, 4, 6 and 8.",
+        agent:  "The paw taps every 1.6 s; tiles rise 0.5, 40 ms apart by column, in 260 ms each.",
+        agent:  "Once the wind has blown it is remembered and does not come again; level 1 then opens as the others do.",
+        agent:  "Under reduced motion the wind is the whole trail for 700 ms, then the level's starting board."
+    })
+}
+
+webpart WinShow() {
+    webpart({
+        human:  "the win, about four seconds: the last tile lands, input stops and the gold runs to the tree; after a short quiet, ding: a white band sweeps the whole gold line, the trail's tiles bob in a wave and the view zooms in a little; then Michael crouches and runs along the player's own trail through the middle of each tile, little puffs at his feet, acorns he passes flying to the counter, with feet, chatter and a note for each acorn; he jumps onto the goal pad, the tree shakes, nine hazelnuts fall, bounce once and roll, and he cheers with three hops, to chatter and a chord; then the win card slides up. A tap once he sets off goes straight to the card. Under reduced motion there is no zoom or wave and he slides along without hops; at most one soft flash",
+        intent: "The win show of about four seconds: the gold runs to the tree, a bell rings and a band of light sweeps the trail, Michael runs along the player's own trail and picks up its acorns, the tree drops nine hazelnuts, he cheers, and the win card slides up. A tap once he sets off goes straight to the card, and under reduced motion there is no zoom, wave or hop.",
+        agent:  "Ding 150 ms or more after the last landing; the run starts 350 ms after it, 140 ms a tile.",
+        agent:  "The band takes 350 ms, tiles bob 0.06, the zoom reaches 104% in 400 ms; he jumps 0.5 in 300 ms.",
+        agent:  "The card comes 500 ms after he arrives; the music dips to 30% for 3 s."
+    })
+}
+
+webpart WinCard(board: I_Board) {
+    var card = new webpart({
+        human:  "the card that slides up from the bottom after a win, never over Michael or the tree: Perfect trail! for three stars, Lovely trail! for two, He made it! for one, the stars landing one by one, and under that the turns and the best, like 22 turns. Best: 18.; level 4 won the short way says He made it, but the acorns are still out there. The main button Next level takes the focus, Enter or N goes on, and a pill Again plays the same level again, scrambled anew, level 1 as before; after level 8 the main button reads The end",
+        intent: "The card that slides up after a win without covering Michael or the tree: a title for the stars earned, the stars landing one by one, the turns and the best, with its own words for level 4 won without every acorn. Next level goes on, reading The end after level 8, and Again plays the same level newly scrambled, except level 1.",
+        agent:  "360 px wide, the screen less 24 px on a tall one, 16 px from the bottom; it slides in 260 ms.",
+        agent:  "Stars land 180 ms apart, each shrinking from 1.6 to 1.0 with its note.",
+        agent:  "Best is the fewest turns that win this board: best in {levels}, or the scramble's own best."
+    })
+    when {
+        human:  "Next level is pressed; level is the next one",
+        intent: "When Next level is pressed, the card asks the board to open the next level.",
+        agent:  ""
+    } => board.open(level)
+    when {
+        human:  "Again is pressed; level is the one just won, which comes scrambled anew, level 1 as before",
+        intent: "When Again is pressed, the card asks the board to open the level just won once more, newly scrambled except for level 1.",
+        agent:  ""
+    } => board.open(level)
+    return card
+}
+
+webpart TheEnd(board: I_Board) {
+    var ending = new webpart({
+        human:  "the ending after level 8, reached by The end: the tree is hung with 24 places and one hazelnut flies up into it for every star won, one after another up the scale; the title reads The tree is full of nuts! with all 24 stars, else Michael is home. with the count, like 18 of 24 stars; under it the buttons Levels, which opens the map, and Play again",
+        intent: "The ending after level 8: one hazelnut flies up into the tree for every star won, into 24 places, with one title for all 24 stars and another with the count for fewer. Under it, Levels opens the map and Play again starts over.",
+        agent:  "The hazelnuts fly up 60 ms apart.",
+        agent:  "Play again opens level 1; the stars stay."
+    })
+    when {
+        human:  "Play again is pressed; level is 1",
+        intent: "When Play again is pressed, the ending asks the board to open level 1.",
+        agent:  ""
+    } => board.open(level)
+    return ending
+}
+
+webpart GameSounds() {
+    webpart({
+        human:  "every sound of the game, made with Web Audio in the browser, with no sound files, starting at the click on Play: a wooden click for a turn; as the trail grows the next note of a rising scale of 15 notes, only the last three when several tiles join at once; a low tone when it breaks; a dull knock for a rooted tile; a rustle for a ground tile and for the gust; a chime for an acorn joined; at the win a bell ding on C6, a squirrel's chatter of nine quick ticks (three when he is tapped), his feet, a note for each acorn picked up, knocks for falling nuts, a chord and a note for each star; and a click for buttons. Effects and music are muted apart and remembered, Sound on or Sound off silencing the effects; while the page is hidden or the game is paused the sound holds, and it goes on afterwards, or at the next click",
+        intent: "Every sound of the game, made in the browser with Web Audio and no sound files, starting at the click on Play: a sound for each kind of tile, a rising scale as the trail grows, and the bell, chatter, feet, nuts and chord of the win. Effects and music are muted apart and remembered, and all sound holds while the page is hidden or the game is paused.",
+        agent:  "Effects bus 0.8 and music bus 0.16 feed a master at 0.7, then a compressor.",
+        agent:  "The scale: G3 A3 C4 D4 E4 G4 A4 C5 D5 E5 G5 A5 C6 D6 E6, one note for each trail length.",
+        agent:  "The ding is a bell on C6 with partials, ringing over a second, then G6 90 ms later, softer."
+    })
+}
+
+webpart GameMusic() {
+    webpart({
+        human:  "the game's music, made in the browser: a calm tune of eight bars in 4/4 at 96 beats a minute, looped, a marimba melody over a soft bass with a quiet shaker, the melody resting in its first four bars every second time round; at night slower, 80 beats, duller, with no shaker; it dips while a win plays; Music on or Music off mutes it apart from the effects, and it starts only after Play",
+        intent: "The game's music, made in the browser: a calm looped tune of eight bars, a marimba melody over a soft bass and a quiet shaker, slower, duller and without the shaker at night. It starts only after Play, dips while a win plays, and is muted apart from the effects.",
+        agent:  "Bars 1-4, eighths, - rest: E5 - G5 - A5 G5 E5 - | C5 - E5 - G5 E5 C5 - | A4 - C5 - D5 C5 A4 - | D5 - - E5 D5 - - -",
+        agent:  "Bars 5-8: E5 - G5 - C6 A5 G5 - | A5 - G5 - E5 D5 C5 - | A4 - C5 - E5 D5 C5 - | D5 - B4 - C5 - - -",
+        agent:  "Bass on beats 1 and 3: C3 G3 | A2 E3 | F2 C3 | G2 D3 | C3 G3 | A2 E3 | F2 C3 | G2 C3."
+    })
+}
+
+webpart GameKeysAndVoice(board: I_Board) {
+    var keys = new webpart({
+        human:  "the game from the keyboard and for screen readers: the tiles are one stop for Tab, the arrows move between them as they are seen, also on a tall screen, and Enter or Space turns; R starts again, H gives a hint, M turns the sound on or off, N goes on after a win, L or Esc opens the map; the focused tile wears a cream ring with a dark edge. Every tile button says its place, kind and openings, like Row 2, column 3, straight trail, left to right, and whether it is on the trail or holds an acorn; a polite live line says how far the trail reaches, and at the win The trail is whole. Michael reached his nuts. Three stars. Under reduced motion tiles turn quickly with no lift, there are no puffs, specks, zoom, waves, gust or idle moves, and every sound stays; there is no timer, no life to lose and no way to fail",
+        intent: "The game from the keyboard and for screen readers: one Tab stop for the tiles, arrows that move as the tiles are seen, keys for every action, and spoken names and a polite live line that tell each tile's state and how far the trail reaches. Reduced motion calms or removes the movement and keeps every sound, and there is no timer, no life to lose and no way to fail.",
+        agent:  "Labels also say: corner, top to right; rooted, cannot turn; bridge; grass; , on the trail; , acorn.",
+        agent:  "After a change the live line says: The trail reaches 5 tiles.",
+        agent:  "Reduced motion: tiles turn in 80 ms, Michael slides 100 ms a tile, nuts appear on the pad, card fades."
+    })
+    when {
+        human:  "Enter or Space is pressed on a focused tile; tile is its place",
+        intent: "When Enter or Space is pressed on a focused tile, the keyboard asks the board to turn that tile.",
+        agent:  ""
+    } => board.turn(tile)
+    when {
+        human:  "R is pressed",
+        intent: "When R is pressed, the keyboard asks the board to go back to the level's start.",
+        agent:  ""
+    } => board.startAgain()
+    when {
+        human:  "H is pressed",
+        intent: "When H is pressed, the keyboard asks the board for a hint.",
+        agent:  ""
+    } => board.hint()
+    when {
+        human:  "N is pressed on the win card of levels 1 to 7; level is the next one",
+        intent: "When N is pressed on the win card of levels 1 to 7, the keyboard asks the board to open the next level.",
+        agent:  ""
+    } => board.open(level)
+    return keys
+}
+
+webpart GameKeeper() {
+    webpart({
+        human:  "keeps the game quiet and safe: a picture is drawn only while something moves, a slow device gets a lower resolution and fewer puffs, and only the current theme's art is loaded, the next after a win. The game pauses, sound included, when the studio says so or the page is hidden, and goes on afterwards. Without WebGL, or when it is lost, it shows the backdrop, Michael and This game needs WebGL, and this browser cannot start it. It asks nothing from outside the site. Inside the studio it posts that it is ready after its first picture, or that it failed, with why, webgl or art, and it believes only messages from the studio around it, on the same origin. The address may give level, seed, anim and mute. Progress is kept in this browser under nb3.game.sample-01 as {GameProgress}, a result never going down, and storage errors are ignored. Tests can read the game's state but never change it",
+        intent: "Keeps the game quiet and safe: it draws only while something moves, eases off on a slow device, loads only the art it needs, pauses when the studio says so or the page is hidden, and shows a plain message when WebGL is missing. It tells the studio around it that it is ready or has failed, believes only that studio, asks nothing from outside the site, and keeps {GameProgress} in this browser without a result ever going down.",
+        agent:  "Over 40 ms a frame ten times running: pixel ratio 1, half the puffs, no idle moves; never above 2.",
+        agent:  "level=1..8, seed=N, anim=0 (instant), mute=1; __game.state() copies phase, level, turns, angles, trail, stars.",
+        agent:  "Posts { type: 'nb3-game', state: 'ready' or 'failed', why }; obeys { type: 'nb3-studio', do: 'pause' or 'resume' }."
+    })
+}

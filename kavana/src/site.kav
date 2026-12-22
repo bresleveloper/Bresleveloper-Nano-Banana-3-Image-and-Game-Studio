@@ -24,6 +24,21 @@ website NB3Studio {
         body
     }
 
+    @title("Nano Banana 3 Studio")
+    page FrontDoor at "/" {
+        ForwardToChooser(to: Chooser)
+    }
+
+    @title("NB3 Studio")
+    page Chooser at "/nano-banana-studio/" {
+        ChooserBackdrop()
+        ChooserTitle()
+        StudioCard(choice: studios.image)
+        StudioCard(choice: studios.game)
+        ChooserFooter()
+        ChooserPreview()
+    }
+
     @title("NB3 Studio")
     page Studio at "/nano-banana-studio/image-studio/" {
         var deck = StageView()
@@ -51,6 +66,34 @@ website NB3Studio {
     @title("NB3 Studio tutorial")
     page Tutorial at "/nano-banana-studio/image-studio/tutorial.html" {
         TutorialSteps()
+    }
+
+    @title("Projects - Game Studio")
+    page GameStudio at "/nano-banana-studio/game-studio/" {
+        GameTopBar()
+        ProjectsScreen()
+        ProjectScreen()
+        GameKeyDialog()
+        RemoveProjectDialog()
+        AssetDialog()
+        GameToasts()
+        ProjectKeeper()
+    }
+
+    @title("Nuts for Michael")
+    page Sample01 at "/nano-banana-studio/game-studio/samples/sample-01/" {
+        var board = BoardScene()
+        TrailRules(board: board)
+        TrailTile(board: board)
+        TitleScreen(board: board)
+        GameHud(board: board)
+        LevelMap(board: board)
+        WinCard(board: board)
+        TheEnd(board: board)
+        GameSounds()
+        GameMusic()
+        GameKeysAndVoice(board: board)
+        GameKeeper()
     }
 
     @title("Nano Banana 3 Studio")

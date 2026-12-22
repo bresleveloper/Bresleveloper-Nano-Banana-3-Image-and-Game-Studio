@@ -1,14 +1,24 @@
 # NB3 Studio in Kavana
 
-`src/` describes the studio in Kavana: the page Studio in `../nano-banana-studio/image-studio/` with its 34 webparts,
-the stage commands (`I_StageCommands`), the six samples, the tutorial page, the two old addresses under `../app/` that
-send old links on to the new ones, and the optional local server, `../server.js`. The project is `@static`, so the
-language has no place for a server: a `service` or a `function` would need one. `server.js` is therefore described as
-two webparts that no page shows (`src/local-server.kav`).
-`CODE-MAP.md` maps the units and the `when` and `on` clauses to the studio code, by reading (22 Dec 2026). It was made
-before this change: its paths are the old `../app/` ones, it has no row for the old addresses, and it still lists
-`server.js` as a file that no unit describes. `REVERSE-MAP-LOG.md` says how it was made, and `HANDOFF-REVERSE-MAP.md`
-is the note for the Kavana team.
+`src/` describes the whole site in Kavana:
+
+- the root address, which forwards to the chooser, and the chooser of the two studios in `../nano-banana-studio/`
+  (`src/chooser.kav`);
+- the page Studio, the Image Studio in `../nano-banana-studio/image-studio/`, with its 34 webparts, the stage commands
+  (`I_StageCommands`), the six samples and the tutorial page;
+- the Game Studio in `../nano-banana-studio/game-studio/`: projects, chat notes, the frame that holds a game, the assets
+  and the key dialog (`src/game-studio.kav`);
+- Sample 01, the puzzle Nuts for Michael, in `../nano-banana-studio/game-studio/samples/sample-01/`, with its eight
+  levels as data (`src/sample-01.kav`);
+- the two old addresses under `../app/` that send old links on to the new ones;
+- the optional local server, `../server.js`. The project is `@static`, so the language has no place for a server: a
+  `service` or a `function` would need one. `server.js` is therefore described as two webparts that no page shows
+  (`src/local-server.kav`).
+
+`CODE-MAP.md` maps the units and the `when` and `on` clauses to the Image Studio's code, by reading (22 Dec 2026). It
+was made before these changes: its paths are the old `../app/` ones, it has no rows for the chooser, the Game Studio,
+Sample 01 or the old addresses, and it still lists `server.js` as a file that no unit describes. `REVERSE-MAP-LOG.md`
+says how it was made, and `HANDOFF-REVERSE-MAP.md` is the note for the Kavana team.
 
 [<kbd> Open the Kavana IDE </kbd>](https://htmlpreview.github.io/?https://github.com/bresleveloper/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/blob/kavana/kavana-ide-nb3.html)
 

@@ -1,0 +1,254 @@
+data GameProject {
+    id:      text           "p and eight letters or digits"
+    name:    text
+    created: number         "when it was made, in milliseconds"
+    notes:   ProjectNote[]
+}
+
+data ProjectNote {
+    t:    number  "when it was written, in milliseconds"
+    text: text
+}
+
+data GameAsset {
+    file:   text
+    name:   text
+    group:  text    "Tiles, Michael, Things or Forest"
+    width:  number
+    height: number
+    made:   text    "nano-banana-3 or code"
+    prompt: text?   "the exact words it was painted from; none for a piece drawn by code"
+}
+
+data SampleProject {
+    id:   text
+    name: text
+    line: text
+}
+
+var ideaChips: text[] = [
+    "A frog crosses a pond on lily pads",
+    "Find the owl hidden in the forest",
+    "Sort apples and pears into baskets"
+]
+
+var sampleProject: SampleProject = { id: "sample-01", name: "Sample 01", line: "Nuts for Michael: turn the tiles, open the trail." }
+
+interface I_GameFrame "What is said to the studio's game frame, by the game inside it and by the pane around it." {
+    ready()
+        "The game has drawn its first picture."
+    failed(why: text)
+        "The game cannot run: why is webgl, art or no answer."
+    pause()
+        "The frame is hidden: the game stops drawing, its timers and its sound."
+    resume()
+        "The frame is shown again: the game goes on."
+    restart()
+        "Start the game again from the beginning."
+}
+
+webpart GameTopBar() {
+    var bar = new webpart({
+        human:  "the Game Studio's top bar, 48 pixels tall, in the Image Studio's look: at the left {mark}, which leads back to {Chooser} with the tip Back to the start, a hairline and Game Studio, which leads to the projects; inside a project also a Projects button with a left chevron, and the project's name, which for a project of one's own is edited in place, at most 60 characters, kept on Enter or on leaving the field, an empty name becoming Untitled game. At the right the Key button opens the key dialog: yellow while no key is saved in this browser, and afterwards a plain button with a green dot reading Key saved. Under 900 pixels Sample 01's Full screen stands here, where the browser allows it; under 700 pixels only a back chevron, the title, a 44-pixel Key icon and that Full screen are left. On a low screen held sideways, under 480 pixels high, the bar is 40 pixels tall",
+        intent: "The Game Studio's top bar in the Image Studio's look, 48 pixels tall, or 40 on a low screen held sideways, under 480 pixels high: {mark} leading back to {Chooser}, Game Studio leading to the projects, and inside a project a Projects button and the project's name, which can be edited in place for a project of one's own. At the right the Key button opens the key dialog and shows whether a key is saved, and on narrower windows the bar takes in Sample 01's Full screen and then drops to the essentials.",
+        agent:  "Under 700 px the chevron leads from a project to the projects, and from the projects to the chooser.",
+        agent:  "The Key button follows the saved key at once, also when another tab changes it.",
+        agent:  "Sample 01's name is shown, not edited."
+    })
+    var mark = BrandMark()
+    return bar
+}
+
+webpart ProjectsScreen() {
+    var screen = new webpart({
+        human:  "the Projects screen, shown at the address #/: under the title Projects, in a centred column at most 1080 pixels wide, a grid of cards, {sample} first, then {fresh}, then one {own} for each project of one's own, newest first; while there is no project of one's own, under the grid stand Your projects and None yet. Projects you start are kept in this browser.",
+        intent: "The Projects screen at the address #/: a centred grid of cards with {sample} first, then {fresh}, then one {own} for each project of one's own, newest first. While there are none of one's own, a short note under the grid says so and says that projects are kept in this browser.",
+        agent:  "Cards are at least 300 px wide with 20 px between them; 40 px above and 24 px at the sides."
+    })
+    var sample = SampleCard()
+    var fresh = NewProjectCard()
+    var own = OwnProjectCard()
+    return screen
+}
+
+webpart SampleCard() {
+    webpart({
+        human:  "the card of Sample 01, first because it is the one thing to play: its painted picture card-sample-01.webp, 16 by 10 with rounded corners, under it the name in {sampleProject} with the tag Sample, its line, the line Free: no key, no calls. and a yellow Play button; pressing the card or Play opens the sample project. It is the only card with life: under the pointer its picture grows a little",
+        intent: "The first card on the Projects screen, for Sample 01: its painted picture, the name and line in {sampleProject}, the tag Sample, a line saying it is free, and a yellow Play button. Pressing the card or Play opens the sample project, and it is the only card whose picture grows a little under the pointer.",
+        agent:  "On hover the picture grows to 1.03 in 200 ms, clipped inside its own box."
+    })
+}
+
+webpart NewProjectCard() {
+    webpart({
+        human:  "the card New project, the size of the sample's card, with a dashed border, a drawing of five by three empty rounded squares and a large plus, reading New project and Start with an empty game.; pressing it makes a project at once, named Untitled game, then Untitled game 2 and so on, opens it and puts the cursor in the chat box",
+        intent: "The card that starts a new project, the size of the sample's card, with a dashed border, a drawing of empty squares and a large plus. Pressing it makes a project at once with the next free Untitled game name, opens it and puts the cursor in the chat box.",
+        agent:  "The plus is 40 px."
+    })
+}
+
+webpart OwnProjectCard() {
+    webpart({
+        human:  "the card of one project of one's own: the same drawing of five by three empty squares in a colour of its own, taken from its id, then its name, the day it was made, written Today, Yesterday or like 12 Dec, and a Remove button; pressing the card opens the project, and Remove asks first, in the dialog Remove this project?",
+        intent: "The card of one project of one's own: a drawing of five by three empty squares in a colour taken from its id, its name, the day it was made and a Remove button. Pressing the card opens the project, and Remove first asks in the dialog Remove this project?",
+        agent:  ""
+    })
+}
+
+webpart ProjectScreen() {
+    var screen = new webpart({
+        human:  "the screen of one project, shown at the address #/p/ and its id: on a wide screen {chat} stands at the left, 360 pixels wide, and the rest is a pane with a 44-pixel bar of two tabs, Preview and Assets, opening on Preview, over a rounded stage; Preview shows {preview} for Sample 01 and {empty} for a project of one's own, and Assets shows {assets}. Under 900 pixels there is one pane at a time, chosen on a tab bar at the bottom, Chat, Preview and Assets, icons over words, the chosen one yellow with a bar above it, with no swiping; a project of one's own opens on Chat and Sample 01 on Preview, which then has no bar of its own. Changing tabs hides the game's frame and never loads it again, and the tabs also move with the arrow keys. On a low screen held sideways, under 480 pixels high, that tab bar stands as a 56-pixel column at the left instead",
+        intent: "The screen of one project at the address #/p/ and its id: on a wide screen {chat} at the left and beside it a pane with the tabs Preview and Assets, where Preview shows {preview} for Sample 01 and {empty} for a project of one's own, and Assets shows {assets}. Under 900 pixels wide one pane shows at a time, chosen on a tab bar at the bottom, which becomes a 56-pixel column at the left when that screen is held sideways and is under 480 pixels high; changing tabs only hides the game's frame and never loads it again.",
+        agent:  "The stage has a 12 px margin around it.",
+        agent:  "The tab bar is 56 px plus the safe area.",
+        agent:  "Phones: viewport-fit=cover, interactive-widget=resizes-content, 100dvh, 16 px inputs, targets 44 px up."
+    })
+    var chat = ChatColumn()
+    var game = GameFrame()
+    var preview = GamePreview(frame: game)
+    var empty = EmptyPreview()
+    var assets = AssetsPane()
+    return screen
+}
+
+webpart ChatColumn() {
+    webpart({
+        human:  "the chat column, in the Image Studio's panel colour: a header Chat with the tag Not built yet, the messages, those of NB3 Studio at the left and one's own notes at the right, and at the bottom a box of three lines, growing to six, with Describe your game idea... as its label and placeholder, a Send button that sleeps while the box is empty, and under them Nothing is sent or charged.; Enter sends and Shift+Enter starts a new line. Nothing is sent anywhere: a note is kept with its project in this browser. The first note in a project is answered Saved to this project. Nothing was sent or charged., and later notes get a small Saved under them. A project of one's own begins with Building games from chat is not ready yet. Write your idea here and it stays with this project, in this browser. Or play Sample 01 to see where this is going., with three idea chips, {ideaChips}, which fill the box without sending, and a link Play Sample 01. Sample 01 begins with Michael the squirrel wants the nuts on his tree. Turn the tiles until the trail is whole. and then Nano Banana 3 painted the tiles, Michael, the tree and the forest. The game is HTML, CSS, JavaScript and Three.js.",
+        intent: "The chat column, which is not connected to anything yet: messages from NB3 Studio at the left, one's own notes at the right, and a box with a Send button that keeps each note with its project in this browser and sends nothing anywhere. A project of one's own opens with an explanation, the {ideaChips} that fill the box and a link to Sample 01, and Sample 01 opens with two messages about its game.",
+        agent:  "The box and every note take their direction from their own text, so Hebrew runs right to left.",
+        agent:  "Notes are put on the page as plain text, never as HTML.",
+        agent:  "Sample 01's notes are kept too, under the id sample-01."
+    })
+}
+
+webpart EmptyPreview() {
+    webpart({
+        human:  "the Preview of a project of one's own: on a dark stage a faint grid of five by three rounded squares in the middle, over it No game yet, the line Building from chat is not ready yet. Sample 01 shows a finished game. and a yellow button Play Sample 01, which opens the sample",
+        intent: "The Preview of a project of one's own, which has no game yet: a faint grid of squares on a dark stage, a note that building from chat is not ready, and a yellow button Play Sample 01 that opens the sample.",
+        agent:  "The squares are 72 px, drawn with a faint white line."
+    })
+}
+
+webpart GameFrame() implements I_GameFrame {
+    var frame = new webpart({
+        human:  "the frame that holds the game of Sample 01, the page {Sample01}, filling the stage from edge to edge, titled Nuts for Michael, the game, and allowed full screen and sound; while it loads, the stage is dark green with a breathing paw print and Opening the forest...; it believes messages only from its own game, on the same origin",
+        intent: "The frame that holds the game of Sample 01, the page {Sample01}, filling the stage and allowed full screen and sound. While the game loads it shows a dark green stage with a breathing paw print and Opening the forest..., and it believes only messages from its own game on the same origin.",
+        agent:  "Its address is ./samples/sample-01/index.html, with nothing added.",
+        agent:  "It is made the first time the Preview shows and stays until the project is left.",
+        agent:  "The loading stage is #24361B."
+    })
+    on ready() => {
+        human:  "the loading words leave and the game shows",
+        intent: "When the game is ready, the loading words go away and the game shows.",
+        agent:  ""
+    }
+    on failed(why) => {
+        human:  "the frame shows The game could not start. and a button Try again in place of the game",
+        intent: "When the game cannot run, the frame shows The game could not start. and a button Try again where the game would be.",
+        agent:  ""
+    }
+    on pause() => {
+        human:  "the game is told to pause",
+        intent: "The frame tells the game inside it to pause.",
+        agent:  "It posts { type: 'nb3-studio', do: 'pause' } to the game, with the page's own origin as target."
+    }
+    on resume() => {
+        human:  "the game is told to go on",
+        intent: "The frame tells the game inside it to go on.",
+        agent:  "It posts { type: 'nb3-studio', do: 'resume' } to the game, with the page's own origin as target."
+    }
+    on restart() => {
+        human:  "the frame loads the game anew, with its loading words again",
+        intent: "The frame loads the game again from the beginning and shows its loading words again.",
+        agent:  ""
+    }
+    return frame
+}
+
+webpart GamePreview(frame: I_GameFrame) {
+    var pane = new webpart({
+        human:  "the Preview of Sample 01: {frame} fills the stage, and the pane's bar carries at its right two icon buttons, Start again, which loads the game anew, and Full screen, only where the browser allows it; under 900 pixels there is no such bar and Full screen stands in the top bar. When the game says it is ready the loading words leave; when it says it failed, or says nothing for 20 seconds, the frame shows The game could not start. and Try again; and while another tab hides the pane the game is paused, sound included, and goes on when shown again",
+        intent: "The Preview of Sample 01: {frame} fills the stage, with Start again and, where the browser allows it, Full screen in the pane's bar, or only Full screen in the top bar under 900 pixels. It follows the game's word that it is ready or failed, treats 20 seconds of silence as a failure, and pauses the game, sound included, while another tab hides the pane.",
+        agent:  "Full screen is offered only when document.fullscreenEnabled, and shows the game's frame."
+    })
+    when {
+        human:  "the game posts that its first picture is drawn",
+        intent: "When the game posts that its first picture is drawn, the pane tells the frame that the game is ready.",
+        agent:  "The game's message is { type: 'nb3-game', state: 'ready' }."
+    } => frame.ready()
+    when {
+        human:  "the game posts that it cannot run, or says nothing for 20 seconds; why is webgl, art or no answer",
+        intent: "When the game posts that it cannot run, or says nothing for 20 seconds, the pane tells the frame that it failed and why: webgl, art or no answer.",
+        agent:  "The game's message is { type: 'nb3-game', state: 'failed', why }, where why is 'webgl' or 'art'."
+    } => frame.failed(why)
+    when {
+        human:  "another tab hides the Preview pane",
+        intent: "When another tab hides the Preview pane, the pane asks the frame to pause the game.",
+        agent:  ""
+    } => frame.pause()
+    when {
+        human:  "the Preview pane is shown again",
+        intent: "When the Preview pane is shown again, the pane asks the frame to let the game go on.",
+        agent:  ""
+    } => frame.resume()
+    when {
+        human:  "Start again or Try again is pressed",
+        intent: "When Start again or Try again is pressed, the pane asks the frame to start the game anew.",
+        agent:  ""
+    } => frame.restart()
+    return pane
+}
+
+webpart AssetsPane() {
+    webpart({
+        human:  "the Assets tab: for a project of one's own only No assets yet. and Pictures made for this game will be listed here.; for Sample 01 a dark pane with the headings Tiles, Michael, Things and Forest, and under each a grid of cards, the picture on a checkerboard, its name and its size like 512 x 512, one card for each {GameAsset} in the sample's art list, single pieces and painted sheets, never a solved level; pressing a card opens it large",
+        intent: "The Assets tab: an empty note for a project of one's own, and for Sample 01 the pictures of its art list under the headings Tiles, Michael, Things and Forest, one card for each {GameAsset} with its picture, name and size. It never shows a solved level, and pressing a card opens the picture large.",
+        agent:  "The list is samples/sample-01/art/manifest.json; each of its pictures appears once.",
+        agent:  "Cards are at least 150 px wide; the checkerboard is #23262B and #1C1E22."
+    })
+}
+
+webpart AssetDialog() {
+    webpart({
+        human:  "a dialog over a dimmed page for one {GameAsset}: the picture up to 70 percent of the window's height, its name and size, and Painted by Nano Banana 3 with, under Prompt, the exact words it was painted from, or, for a piece drawn by code, Drawn in code",
+        intent: "A dialog that shows one {GameAsset} large, with its name and size, and either Painted by Nano Banana 3 with the exact prompt it was painted from, or Drawn in code.",
+        agent:  "It holds the focus while open and gives it back to its card when closed."
+    })
+}
+
+webpart GameKeyDialog() {
+    var lines = new webpart({
+        human:  "the Game Studio's key dialog is the Image Studio's own, {dialog}, with the same saved key, and two more lines above its link Get a key at openrouter.ai/keys: The Game Studio makes no paid calls yet. The Image Studio uses this same key. and Tip: give the key a spending limit on openrouter.ai. Saving says Key saved in this browser., forgetting says Key removed from this browser., and a key that does not look right is refused with That OpenRouter key does not look right. Paste it again. Nothing asks for a key by itself, no call here costs money, and under 700 pixels the dialog fills the screen",
+        intent: "The Game Studio uses the Image Studio's own key dialog, {dialog}, with the same saved key, and adds two lines above its link: that the Game Studio makes no paid calls yet, and a tip to give the key a spending limit. Saving, forgetting and a wrong key are answered in the given words, nothing asks for a key by itself, and under 700 pixels the dialog fills the screen.",
+        agent:  "The two lines are added after the dialog opens, once each time; the Image Studio is not changed.",
+        agent:  "Forget the key removes it for both studios."
+    })
+    var dialog = KeyDialog()
+    return dialog
+}
+
+webpart RemoveProjectDialog() {
+    webpart({
+        human:  "the dialog Remove this project?, with the line Its notes are deleted from this browser., a Cancel button that keeps the project and a red Remove button that deletes only that project; Sample 01 cannot be removed",
+        intent: "The dialog that asks before a project is removed and says its notes are deleted from this browser: Cancel keeps the project, and the red Remove deletes only that project. Sample 01 cannot be removed.",
+        agent:  "It holds the focus while open and gives it back when closed."
+    })
+}
+
+webpart GameToasts() {
+    webpart({
+        human:  "the Game Studio's short pill notes, in the look of the Image Studio's: Key saved in this browser., Key removed from this browser., and, when the browser does not keep data, This browser does not keep data. The project lasts until you close the page.",
+        intent: "The Game Studio's short pill notes in the look of the Image Studio's, for three moments: the key was saved, the key was removed, and the browser does not keep data, so the project lasts only until the page is closed.",
+        agent:  ""
+    })
+}
+
+webpart ProjectKeeper() {
+    webpart({
+        human:  "keeps the projects in this browser, with no server: one list under the name nb3.game.projects, version 1, of items each a {GameProject} with its notes; Sample 01's notes are kept there under the id sample-01, never shown as a project of one's own; a browser that does not store, or holds something unreadable, leaves the page working from memory, and one that does not store is told so; the address #/ shows the projects and #/p/ with an id that project, an unknown id going to the projects; the browser tab reads Projects - Game Studio, or <name> - Game Studio in a project; names and notes are always put in as text, never as HTML, and the key is never in a project, an address, a message to the game or the console",
+        intent: "Keeps the projects, each a {GameProject} with its notes, in this browser with no server, and works from memory when the browser does not store or holds something unreadable. It also ties the addresses and the tab's title to what is shown, puts names and notes in as plain text only, and never lets the key into a project, an address, a message to the game or the console.",
+        agent:  "A new project's id is p and 8 characters a to z or 0 to 9; times are in milliseconds.",
+        agent:  "A name is trimmed and cut at 60 characters; an empty one becomes Untitled game.",
+        agent:  "New names count up: Untitled game, Untitled game 2, Untitled game 3."
+    })
+}

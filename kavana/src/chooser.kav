@@ -1,0 +1,95 @@
+data StudioChoice {
+    name:      text
+    line:      text
+    phoneLine: text?  "an extra line on a screen narrower than 700 pixels"
+    target:    page
+}
+
+data StudioPair {
+    image: StudioChoice  "the left card"
+    game:  StudioChoice  "the right card"
+}
+
+var studios: StudioPair = {
+    image: { name: "Image Studio", line: "Split a picture into layers and move them in 3D.", phoneLine: "Made for a computer screen.", target: Studio },
+    game:  { name: "Game Studio", line: "Play a painted puzzle. Your own games come next.", target: GameStudio }
+}
+
+webpart ForwardToChooser(to: page) {
+    webpart({
+        human:  "a tiny page at the root address of the published site: whoever opens it lands on {to}, the chooser of the two studios",
+        intent: "A tiny page at the root address of the published site that only forwards: whoever opens it lands on {to}, the chooser of the two studios.",
+        agent:  "It forwards by a meta refresh to the relative address nano-banana-studio/, so a sub-path works too.",
+        agent:  "It also shows a link reading Open Nano Banana 3 Studio."
+    })
+}
+
+webpart ChooserBackdrop() {
+    webpart({
+        human:  "the stage of the chooser, behind everything on it: near-black, with two still pools of coloured light, a blue one behind the left card and a green one behind the right, and in the lower part of the window a darker table with a thin light line along its top; these pools are the one coloured light in the product. The whole chooser is drawn with plain CSS 3D, with no WebGL and no three.js, and nothing on it moves while it rests",
+        intent: "The still, near-black stage behind everything on the chooser, with a blue pool of light behind the left card, a green one behind the right, and a darker table with a thin light line along its top in the lower part of the window. The chooser is drawn with plain CSS 3D only, with no WebGL and no three.js, and nothing on it moves while it rests.",
+        agent:  "Background #101116; the table starts at 72% of the height, #14161B to #0C0D10.",
+        agent:  "Pools: 38vw by 46vh, rgba(96,170,214,.30) at 29% 56% and rgba(132,186,84,.28) at 71% 56%.",
+        agent:  "The table's top line is 1 px rgba(255,255,255,.05)."
+    })
+}
+
+webpart ChooserTitle() {
+    var head = new webpart({
+        human:  "the head of the chooser: at the top left, 24 pixels from the edges, {mark}, and centred near the top, 11 percent of the window's height down, the title What would you like to make?, in bold Archivo a little wider than normal, growing with the window from 26 to 48 pixels; on an upright screen narrower than 700 pixels it is 24 pixels, 56 from the top, and on a screen lower than 480 pixels it is 22 pixels and stands beside the mark",
+        intent: "The head of the chooser: {mark} at the top left and, centred near the top, the title What would you like to make?, which grows with the window. On narrow upright screens the title is smaller and sits higher, and on very low screens it stands beside the mark.",
+        agent:  "The title is Archivo 700, font-stretch 112%, clamp(26px, 3.4vw, 48px).",
+        agent:  "NB3 Studio beside the mark is 15 px, weight 600, in the text colour."
+    })
+    var mark = BrandMark()
+    return head
+}
+
+webpart StudioCard(choice: StudioChoice) {
+    var card = new webpart({
+        human:  "one of the chooser's two big cards, side by side in the middle of the window with a wide gap: the whole card is one plain link to the studio that {choice} names, holding its cube on a soft flat shadow, the studio's name and one line under it, and on a screen narrower than 700 pixels also the extra line of {choice} where it has one; the Image Studio's card shows {box} and the Game Studio's card shows {trail}. Under the pointer or with keyboard focus the card wakes: the cube rises a little and plays its preview, the name turns yellow, a mouse tilts the cube toward itself, and keyboard focus draws a yellow ring round the card; a quarter of a second after it is left it goes back to rest. A click or a tap turns the cube square to the front, grows it a little and then opens the studio; with Ctrl, Cmd, Shift or the middle button it stays an ordinary link; on coming back the card is at rest again. On touch there is no pointing first: one tap goes straight in. Under reduced motion nothing rises, tilts, turns or zooms, and the cube stands still as if awake. On an upright screen narrower than 700 pixels the cards stand one above the other and both fit a 390 by 844 screen without scrolling; on a screen lower than 480 pixels they stay side by side, with their names and without their lines",
+        intent: "One of the chooser's two big cards, a single plain link to the studio that {choice} names, holding its cube ({box} for the Image Studio, {trail} for the Game Studio), the name and a line under it. Pointing at it or focusing it wakes the card and plays the cube's preview, a click or tap turns the cube to the front, grows it and opens the studio, and the cards stand side by side, or one above the other on narrow upright screens, with nothing moving under reduced motion.",
+        agent:  "Edge E: clamp(150px, min(27vw, 36vh), 440px); upright clamp(130px, min(50vw, 20dvh), 260px); low 36vh, min 120.",
+        agent:  "Awake: lift -12px, pad 92% in 220 ms, tilt up to 9 by 6 degrees; on click scale 1.12 in 200 ms.",
+        agent:  "Cube room 1.65 E high side by side; stacked, 1.35 E for the picture box and 1.65 E for the trail block."
+    })
+    var box = PictureBoxCube()
+    var trail = TrailBlockCube()
+    return card
+}
+
+webpart PictureBoxCube() {
+    webpart({
+        human:  "the Image Studio's cube: an open box you look into, seen a little from above and turned so that its right side shows, holding a paper sea with real depth made of the layers that Nano Banana split for the studio's own Lighthouse sample, so no new call is paid: the far back with sky, sun, sea and hills, then the lighthouse, the clouds and the boat, each at its own depth behind a cream front frame, with inner walls and floor in pale sea blues and the outer top and side striped like the edges of stacked sheets. Each of the three casts a soft shadow behind it, except the lighthouse. When its card wakes, the lighthouse, the clouds and the boat come forward one after another, the boat sailing out of the box, and a thin white outline, the mark of a selected layer, fades in round each",
+        intent: "The Image Studio's cube: an open box you look into, holding a paper sea made of the already split layers of the Lighthouse sample, each at its own depth behind a cream front frame. When its card wakes, the lighthouse, the clouds and the boat come forward one after another, the boat sailing out of the box, and a thin white outline fades in round each.",
+        agent:  "Depth of E at rest/awake: back -.50; lighthouse -.38/-.26; clouds -.20/.02; boat .02/.26.",
+        agent:  "Left, top, width in the front square: lighthouse 77 21 13%, clouds 2 11 78%, boat 9 44 30%.",
+        agent:  "Pictures art/box-back, box-lighthouse, box-clouds and box-boat .webp; moves 420 ms, 50 ms apart."
+    })
+}
+
+webpart TrailBlockCube() {
+    webpart({
+        human:  "the Game Studio's cube: a solid block of rounded tiles like a toy, seen a little from above and turned so that its left side shows, with the squirrel and his hazel tree standing on its grassy roof: the nine tiles of the front make a trail from the middle of its left edge to its top edge, three of them turned wrong, and the left side shows a straight path across its middle row. When its card wakes, the three wrong tiles turn right one after another, a gold line draws along the whole trail and the squirrel hops three times toward the tree; the tiles, the squirrel and the tree are the studio's painted art",
+        intent: "The Game Studio's cube: a solid toy-like block of rounded painted tiles with the squirrel and his hazel tree on its grassy roof, and on its front a trail from the left edge to the top edge with three tiles turned wrong. When its card wakes, the three tiles turn right one after another, a gold line draws along the whole trail and the squirrel hops three times toward the tree.",
+        agent:  "Front, column,row and open sides: 0,1 W-S; 0,2 N-E; 1,2 W-N; 1,1 S-N; 1,0 S-E; 2,0 W-N; rest ground.",
+        agent:  "At rest 0,2 and 1,1 are 90 degrees off and 1,0 is 180; they turn in 240 ms, 150 ms apart.",
+        agent:  "Gold #FFD23F, 26 of 300 wide, drawn in 520 ms; hops 0.07 E high, 170 ms each, 0.10 E in all."
+    })
+}
+
+webpart ChooserPreview() {
+    webpart({
+        human:  "what happens once, as the chooser opens: the two cards rise into place and fade in, the right one a moment after the left, then each cube plays its waking preview once, the left one first, and goes back to rest, all in under five seconds; after that nothing moves, and under reduced motion none of this happens",
+        intent: "What happens once as the chooser opens: the two cards rise and fade in, left then right, then each cube plays its waking preview once, left then right, and goes back to rest, all in under five seconds. Nothing moves after that, and under reduced motion none of it happens.",
+        agent:  "Cards rise 24 px and fade in over 420 ms, the right one 90 ms later; the wrapper fades, not the cube."
+    })
+}
+
+webpart ChooserFooter() {
+    webpart({
+        human:  "one quiet line at the bottom of the chooser, 13 pixels, 24 from the bottom edge: Samples are free. A key, if you add one, stays in this browser.; it is hidden when the window is lower than 700 pixels, and on an upright screen narrower than 700 pixels",
+        intent: "One quiet line at the bottom of the chooser that says samples are free and that a key, if added, stays in this browser. It is hidden on low windows and on narrow upright screens.",
+        agent:  "Its colour is the faintest text colour of the Image Studio's tokens, --c-text-3."
+    })
+}
