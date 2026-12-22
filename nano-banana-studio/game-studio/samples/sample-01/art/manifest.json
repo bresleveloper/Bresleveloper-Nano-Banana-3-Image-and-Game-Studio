@@ -1,0 +1,617 @@
+{
+ "v": 1,
+ "items": [
+  {
+   "file": "meadow-i1.webp",
+   "name": "Meadow, straight 1",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-i2.webp",
+   "name": "Meadow, straight 2",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-i3.webp",
+   "name": "Meadow, straight 3",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-i4.webp",
+   "name": "Meadow, straight 4",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-i5.webp",
+   "name": "Meadow, straight 5",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-i6.webp",
+   "name": "Meadow, straight 6",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-i7.webp",
+   "name": "Meadow, straight 7",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-l1.webp",
+   "name": "Meadow, corner 1",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-l2.webp",
+   "name": "Meadow, corner 2",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-l3.webp",
+   "name": "Meadow, corner 3",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-l4.webp",
+   "name": "Meadow, corner 4",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-l5.webp",
+   "name": "Meadow, corner 5",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-l6.webp",
+   "name": "Meadow, corner 6",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-l7.webp",
+   "name": "Meadow, corner 7",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-l8.webp",
+   "name": "Meadow, corner 8",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-l9.webp",
+   "name": "Meadow, corner 9",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, small pebbles, little twigs, and here and there a few small mushroom caps and little blossoms, all seen exactly from above (round caps and flat blossoms, no visible stems, nothing standing up). Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-l10.webp",
+   "name": "Meadow, corner 10",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, small pebbles, little twigs, and here and there a few small mushroom caps and little blossoms, all seen exactly from above (round caps and flat blossoms, no visible stems, nothing standing up). Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-l11.webp",
+   "name": "Meadow, corner 11",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, small pebbles, little twigs, and here and there a few small mushroom caps and little blossoms, all seen exactly from above (round caps and flat blossoms, no visible stems, nothing standing up). Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-g1.webp",
+   "name": "Meadow, grass 1",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 shows the style and the ground to match: the same hand-painted storybook grass, the same greens, the same small leaves and flowers, the same scale.\n\nPaint only this grassy ground, filling the whole picture, seen from exactly straight above: soft moss, short grass, a few fallen leaves, tiny pebbles, little twigs and small flat blossoms, all small, lying flat and spread evenly. There is no trail, no sand and no bare earth anywhere.\n\nCompletely flat, even light with the same brightness in every part of the picture, so that it looks right when turned in any direction. No cast shadows, no light direction, no darker corners. No lines, no borders, no text, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-g2.webp",
+   "name": "Meadow, grass 2",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 shows the style and the ground to match: the same hand-painted storybook grass, the same greens, the same small leaves and flowers, the same scale.\n\nPaint only this grassy ground, filling the whole picture, seen from exactly straight above: soft moss, short grass, a few fallen leaves, tiny pebbles, little twigs and small flat blossoms, all small, lying flat and spread evenly. There is no trail, no sand and no bare earth anywhere.\n\nCompletely flat, even light with the same brightness in every part of the picture, so that it looks right when turned in any direction. No cast shadows, no light direction, no darker corners. No lines, no borders, no text, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-g3.webp",
+   "name": "Meadow, grass 3",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 shows the style and the ground to match: the same hand-painted storybook grass, the same greens, the same small leaves and flowers, the same scale.\n\nPaint only this grassy ground, filling the whole picture, seen from exactly straight above: soft moss, short grass, a few fallen leaves, tiny pebbles, little twigs and small flat blossoms, all small, lying flat and spread evenly. There is no trail, no sand and no bare earth anywhere.\n\nCompletely flat, even light with the same brightness in every part of the picture, so that it looks right when turned in any direction. No cast shadows, no light direction, no darker corners. No lines, no borders, no text, no people, no animals, no buildings."
+  },
+  {
+   "file": "meadow-g4.webp",
+   "name": "Meadow, grass 4",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 shows the style and the ground to match: the same hand-painted storybook grass, the same greens, the same small leaves and flowers, the same scale.\n\nPaint only this grassy ground, filling the whole picture, seen from exactly straight above: soft moss, short grass, a few fallen leaves, tiny pebbles, little twigs and small flat blossoms, all small, lying flat and spread evenly. There is no trail, no sand and no bare earth anywhere.\n\nCompletely flat, even light with the same brightness in every part of the picture, so that it looks right when turned in any direction. No cast shadows, no light direction, no darker corners. No lines, no borders, no text, no people, no animals, no buildings."
+  },
+  {
+   "file": "sheet-meadow.webp",
+   "name": "Meadow, the painted sheet",
+   "group": "Tiles",
+   "width": 1360,
+   "height": 765,
+   "made": "nano-banana-3",
+   "prompt": "The attached image is the exact layout plan of a game map, seen from straight above. Repaint it as a finished, beautiful picture and keep the layout exactly.\n\nThe trail: the tan band is a sandy dirt trail. Paint the trail exactly where the tan band is, with the same centre line, the same width everywhere, the same curves and straight parts, meeting the left edge and the right edge of the picture at the same heights. Do not move, bend, straighten, widen, narrow, shorten, extend or branch it. Do not add any other path, track or patch of bare earth. The sand is warm and pale, clearly lighter than everything around it, with fine grain and a few tiny pebbles, and no footprints or wheel tracks. Both sides of the trail look exactly alike: a clean edge with a very thin soft fringe of short grass, and no darker band, bank, rim or shadow along either side.\n\nThe ground: everything green is a forest floor: soft moss, short grass, fallen leaves, tiny pebbles, little twigs and small flat blossoms, all lying flat and seen exactly from above. Keep every object small and spread evenly over the whole picture. No big rocks, logs, stumps, bushes or tree crowns.\n\nView and light: a strict top-down view, as in a photo taken from straight above: no perspective, no horizon, nothing drawn from the side. Completely flat, even light: no cast shadows, no light direction, no vignette; the corners and borders are as bright as the middle. The picture will be cut into square pieces that get turned around, so nothing may show which way is up.\n\nStyle: hand-painted storybook game art, rich, warm and calm.\n\nNo grid, no lines, no borders, no frame, no text, no numbers, no people, no animals, no buildings."
+  },
+  {
+   "file": "autumn-i1.webp",
+   "name": "Autumn, straight 1",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-i2.webp",
+   "name": "Autumn, straight 2",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-i3.webp",
+   "name": "Autumn, straight 3",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-i4.webp",
+   "name": "Autumn, straight 4",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-i5.webp",
+   "name": "Autumn, straight 5",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-i6.webp",
+   "name": "Autumn, straight 6",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-i7.webp",
+   "name": "Autumn, straight 7",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-l1.webp",
+   "name": "Autumn, corner 1",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-l2.webp",
+   "name": "Autumn, corner 2",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-l3.webp",
+   "name": "Autumn, corner 3",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-l4.webp",
+   "name": "Autumn, corner 4",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-l5.webp",
+   "name": "Autumn, corner 5",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-l6.webp",
+   "name": "Autumn, corner 6",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-l7.webp",
+   "name": "Autumn, corner 7",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "autumn-l8.webp",
+   "name": "Autumn, corner 8",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "sheet-autumn.webp",
+   "name": "Autumn, the painted sheet",
+   "group": "Tiles",
+   "width": 1360,
+   "height": 765,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width, the same curves and the same smooth pale sand, clearly lighter than everything around it. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes an autumn forest floor: short grass turned olive and golden, with many small fallen leaves in amber, orange and rusty red, a few tiny twigs and pebbles, all lying flat, small and spread evenly. No leaves lie on the trail.\n\nSeen from exactly straight above, with completely flat, even light: no cast shadows, no light direction, no darker corners, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-i1.webp",
+   "name": "Night, straight 1",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-i2.webp",
+   "name": "Night, straight 2",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-i3.webp",
+   "name": "Night, straight 3",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-i4.webp",
+   "name": "Night, straight 4",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-i5.webp",
+   "name": "Night, straight 5",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-i6.webp",
+   "name": "Night, straight 6",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-i7.webp",
+   "name": "Night, straight 7",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-l1.webp",
+   "name": "Night, corner 1",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-l2.webp",
+   "name": "Night, corner 2",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-l3.webp",
+   "name": "Night, corner 3",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-l4.webp",
+   "name": "Night, corner 4",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-l5.webp",
+   "name": "Night, corner 5",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-l6.webp",
+   "name": "Night, corner 6",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-l7.webp",
+   "name": "Night, corner 7",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "night-l8.webp",
+   "name": "Night, corner 8",
+   "group": "Tiles",
+   "width": 512,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "sheet-night.webp",
+   "name": "Night, the painted sheet",
+   "group": "Tiles",
+   "width": 1360,
+   "height": 765,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. Keep the layout exactly.\n\nThe sandy trail stays exactly where it is now, with the same centre line, the same width and the same curves. In the moonlight it is pale silvery cream, much lighter than everything around it and easy to see. It meets the left and right edges of the picture at the same heights as now. Add no trail and remove none.\n\nThe ground around it becomes night grass in deep teal and blue-green, rich and friendly and not black, with the same small leaves and tiny flowers in soft pale blue and lilac, all lying flat, small and spread evenly.\n\nSeen from exactly straight above, with completely flat, even moonlight: no cast shadows, no light direction, no darker corners, no glowing spots, nothing standing up, because the picture will be cut into squares that get turned. The same hand-painted storybook style. No lines, no borders, no text, no people, no animals."
+  },
+  {
+   "file": "michael-sit.webp",
+   "name": "Michael, sitting",
+   "group": "Michael",
+   "width": 494,
+   "height": 512,
+   "made": "nano-banana-3",
+   "prompt": "A cute cartoon squirrel for a gentle children's game: side view, facing right, the whole body visible from the tips of the ears to the end of its big fluffy tail, standing on its feet, friendly face, bright eyes, warm reddish-brown fur with a cream belly. Hand-painted storybook style with a clean soft outline and gentle even shading, warm colours. The squirrel is the only thing in the picture: no ground, no grass, no shadow, no other objects, no text. Fully transparent background."
+  },
+  {
+   "file": "michael-run-a.webp",
+   "name": "Michael, running 1",
+   "group": "Michael",
+   "width": 805,
+   "height": 400,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 is the character: this exact squirrel, with the same face, the same reddish-brown fur, the same cream belly, the same ear tufts, the same big fluffy tail, the same soft outline and hand-painted storybook style. Image 2 is only a layout guide: four equal boxes in one row, with a floor line.\n\nDraw this same squirrel four times, once in the middle of each box, always the same size and proportions, seen from the side and facing right. The whole body and the whole tail stay inside the box with a clear margin on every side.\n\nBox 1: running fast, stretched out in the air, front legs reaching forward, back legs reaching back, tail streaming behind.\nBox 2: running fast, body gathered, all four legs tucked together under the belly, tail curved up behind.\nBox 3: sitting up very happy, eyes shut with joy, hugging one large round hazelnut to its chest with both front paws.\nBox 4: standing tall on its back legs, stretched up, looking up and to the right with wide hopeful eyes, front paws held together.\n\nThe feet in boxes 2, 3 and 4 stand on the floor line. Do not draw the boxes or the floor line. The four squirrels are the only things in the picture: no ground, no grass, no shadow, no glow, no text. Fully transparent background."
+  },
+  {
+   "file": "michael-run-b.webp",
+   "name": "Michael, running 2",
+   "group": "Michael",
+   "width": 750,
+   "height": 446,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 is the character: this exact squirrel, with the same face, the same reddish-brown fur, the same cream belly, the same ear tufts, the same big fluffy tail, the same soft outline and hand-painted storybook style. Image 2 is only a layout guide: four equal boxes in one row, with a floor line.\n\nDraw this same squirrel four times, once in the middle of each box, always the same size and proportions, seen from the side and facing right. The whole body and the whole tail stay inside the box with a clear margin on every side.\n\nBox 1: running fast, stretched out in the air, front legs reaching forward, back legs reaching back, tail streaming behind.\nBox 2: running fast, body gathered, all four legs tucked together under the belly, tail curved up behind.\nBox 3: sitting up very happy, eyes shut with joy, hugging one large round hazelnut to its chest with both front paws.\nBox 4: standing tall on its back legs, stretched up, looking up and to the right with wide hopeful eyes, front paws held together.\n\nThe feet in boxes 2, 3 and 4 stand on the floor line. Do not draw the boxes or the floor line. The four squirrels are the only things in the picture: no ground, no grass, no shadow, no glow, no text. Fully transparent background."
+  },
+  {
+   "file": "michael-cheer.webp",
+   "name": "Michael, with a hazelnut",
+   "group": "Michael",
+   "width": 494,
+   "height": 489,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 is the character: this exact squirrel, with the same face, the same reddish-brown fur, the same cream belly, the same ear tufts, the same big fluffy tail, the same soft outline and hand-painted storybook style. Image 2 is only a layout guide: four equal boxes in one row, with a floor line.\n\nDraw this same squirrel four times, once in the middle of each box, always the same size and proportions, seen from the side and facing right. The whole body and the whole tail stay inside the box with a clear margin on every side.\n\nBox 1: running fast, stretched out in the air, front legs reaching forward, back legs reaching back, tail streaming behind.\nBox 2: running fast, body gathered, all four legs tucked together under the belly, tail curved up behind.\nBox 3: sitting up very happy, eyes shut with joy, hugging one large round hazelnut to its chest with both front paws.\nBox 4: standing tall on its back legs, stretched up, looking up and to the right with wide hopeful eyes, front paws held together.\n\nThe feet in boxes 2, 3 and 4 stand on the floor line. Do not draw the boxes or the floor line. The four squirrels are the only things in the picture: no ground, no grass, no shadow, no glow, no text. Fully transparent background."
+  },
+  {
+   "file": "michael-eager.webp",
+   "name": "Michael, looking up",
+   "group": "Michael",
+   "width": 518,
+   "height": 557,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 is the character: this exact squirrel, with the same face, the same reddish-brown fur, the same cream belly, the same ear tufts, the same big fluffy tail, the same soft outline and hand-painted storybook style. Image 2 is only a layout guide: four equal boxes in one row, with a floor line.\n\nDraw this same squirrel four times, once in the middle of each box, always the same size and proportions, seen from the side and facing right. The whole body and the whole tail stay inside the box with a clear margin on every side.\n\nBox 1: running fast, stretched out in the air, front legs reaching forward, back legs reaching back, tail streaming behind.\nBox 2: running fast, body gathered, all four legs tucked together under the belly, tail curved up behind.\nBox 3: sitting up very happy, eyes shut with joy, hugging one large round hazelnut to its chest with both front paws.\nBox 4: standing tall on its back legs, stretched up, looking up and to the right with wide hopeful eyes, front paws held together.\n\nThe feet in boxes 2, 3 and 4 stand on the floor line. Do not draw the boxes or the floor line. The four squirrels are the only things in the picture: no ground, no grass, no shadow, no glow, no text. Fully transparent background."
+  },
+  {
+   "file": "acorn.webp",
+   "name": "Acorn",
+   "group": "Things",
+   "width": 178,
+   "height": 256,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 only shows the drawing style: hand-painted storybook, soft clean outline, warm colours, gentle even shading. Do not draw the squirrel. Image 2 is only a layout guide: four equal boxes, two by two.\n\nDraw one object in the middle of each box, with a clear margin on every side:\nTop left: one large acorn standing upright, shiny golden-brown nut, darker textured cap with a short stem on top, seen from the side.\nTop right: one large round hazelnut, warm brown and shiny with a paler flat end, seen from the side, without leaves.\nBottom left: a small tight clump of twisted brown tree roots with two mossy grey stones between them, seen from straight above.\nBottom right: a short straight wooden footbridge seen from exactly straight above, lying from left to right and almost as wide as its box: about nine warm brown planks side by side across it and one long rope rail along its upper and one along its lower edge. It is a plain long rectangle, two and a half times as long as it is high.\n\nDo not draw the boxes. The four objects are the only things in the picture: no ground, no grass, no water, no shadow, no glow, no text. Fully transparent background."
+  },
+  {
+   "file": "hazelnut.webp",
+   "name": "Hazelnut",
+   "group": "Things",
+   "width": 256,
+   "height": 253,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 only shows the drawing style: hand-painted storybook, soft clean outline, warm colours, gentle even shading. Do not draw the squirrel. Image 2 is only a layout guide: four equal boxes, two by two.\n\nDraw one object in the middle of each box, with a clear margin on every side:\nTop left: one large acorn standing upright, shiny golden-brown nut, darker textured cap with a short stem on top, seen from the side.\nTop right: one large round hazelnut, warm brown and shiny with a paler flat end, seen from the side, without leaves.\nBottom left: a small tight clump of twisted brown tree roots with two mossy grey stones between them, seen from straight above.\nBottom right: a short straight wooden footbridge seen from exactly straight above, lying from left to right and almost as wide as its box: about nine warm brown planks side by side across it and one long rope rail along its upper and one along its lower edge. It is a plain long rectangle, two and a half times as long as it is high.\n\nDo not draw the boxes. The four objects are the only things in the picture: no ground, no grass, no water, no shadow, no glow, no text. Fully transparent background."
+  },
+  {
+   "file": "roots.webp",
+   "name": "Roots and stones",
+   "group": "Things",
+   "width": 256,
+   "height": 256,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 only shows the drawing style: hand-painted storybook, soft clean outline, warm colours, gentle even shading. Do not draw the squirrel. Image 2 is only a layout guide: four equal boxes, two by two.\n\nDraw one object in the middle of each box, with a clear margin on every side:\nTop left: one large acorn standing upright, shiny golden-brown nut, darker textured cap with a short stem on top, seen from the side.\nTop right: one large round hazelnut, warm brown and shiny with a paler flat end, seen from the side, without leaves.\nBottom left: a small tight clump of twisted brown tree roots with two mossy grey stones between them, seen from straight above.\nBottom right: a short straight wooden footbridge seen from exactly straight above, lying from left to right and almost as wide as its box: about nine warm brown planks side by side across it and one long rope rail along its upper and one along its lower edge. It is a plain long rectangle, two and a half times as long as it is high.\n\nDo not draw the boxes. The four objects are the only things in the picture: no ground, no grass, no water, no shadow, no glow, no text. Fully transparent background."
+  },
+  {
+   "file": "bridge.webp",
+   "name": "Footbridge",
+   "group": "Things",
+   "width": 512,
+   "height": 205,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 only shows the drawing style: hand-painted storybook, soft clean outline, warm colours, gentle even shading. Do not draw the squirrel. Image 2 is only a layout guide: four equal boxes, two by two.\n\nDraw one object in the middle of each box, with a clear margin on every side:\nTop left: one large acorn standing upright, shiny golden-brown nut, darker textured cap with a short stem on top, seen from the side.\nTop right: one large round hazelnut, warm brown and shiny with a paler flat end, seen from the side, without leaves.\nBottom left: a small tight clump of twisted brown tree roots with two mossy grey stones between them, seen from straight above.\nBottom right: a short straight wooden footbridge seen from exactly straight above, lying from left to right and almost as wide as its box: about nine warm brown planks side by side across it and one long rope rail along its upper and one along its lower edge. It is a plain long rectangle, two and a half times as long as it is high.\n\nDo not draw the boxes. The four objects are the only things in the picture: no ground, no grass, no water, no shadow, no glow, no text. Fully transparent background."
+  },
+  {
+   "file": "tree.webp",
+   "name": "Hazel tree",
+   "group": "Forest",
+   "width": 614,
+   "height": 768,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 only shows the drawing style: hand-painted storybook, soft clean outline, warm colours, gentle even shading. Do not draw the squirrel.\n\nDraw one whole hazel tree for a gentle children's game, seen from the front and slightly above. It is short and sturdy: a thick friendly brown trunk with a few roots at its foot, and one big round crown of fresh green leaves. The crown is full of ripe nuts: about fifteen large round golden-brown hazelnuts in little green husks, much bigger than real ones, spread evenly over the whole crown and easy to see even when the picture is small.\n\nThe whole tree is visible with a clear margin, the foot of the trunk at the bottom centre. The tree is the only thing in the picture: no ground, no grass, no shadow, no glow, no animals, no text. Fully transparent background."
+  },
+  {
+   "file": "bg-meadow.webp",
+   "name": "Clearing, morning",
+   "group": "Forest",
+   "width": 2048,
+   "height": 1365,
+   "made": "nano-banana-3",
+   "prompt": "Image 1 only shows the style to match: hand-painted storybook game art, the same greens and the same warm, calm mood. Do not copy its trail.\n\nPaint a quiet clearing in a forest, seen from exactly straight above, like a map: the background on which a board game will lie. All around the edge of the picture stands a ring of round, leafy tree crowns and bushes, seen from above, in several rich greens, thick in the four corners and reaching in about one seventh of the picture from every side, with a loose, natural inner edge. Everything inside the ring is open, calm grass in one soft green, slightly darker and softer than in image 1, with only very faint, small details. The large middle stays plain and empty.\n\nA strict top-down view: no perspective, no horizon, no trunks seen from the side. Soft, even light with no direction, so that the picture also looks right when turned a quarter. No trail, no path, no water, no rocks in the middle, no people, no animals, no buildings, no text, no frame."
+  },
+  {
+   "file": "bg-autumn.webp",
+   "name": "Clearing, autumn",
+   "group": "Forest",
+   "width": 2048,
+   "height": 1365,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the season, from summer to golden autumn. The tree crowns around the edge turn amber, orange, rusty red and gold, a few stay olive green. The open grass in the middle turns soft olive gold, calm and plain, with a few very faint small fallen leaves. Every tree crown keeps its place, shape and size, and the open middle stays as large and as empty as it is now. The same strict view from straight above, the same soft light without direction, the same hand-painted storybook style. Change nothing else. No trail, no people, no animals, no text."
+  },
+  {
+   "file": "bg-night.webp",
+   "name": "Clearing, night",
+   "group": "Forest",
+   "width": 2048,
+   "height": 1365,
+   "made": "nano-banana-3",
+   "prompt": "Edit this picture: change only the time of day, from day to a clear moonlit night. The tree crowns around the edge become deep blue and dark teal with soft silvery moonlight on their leaves. The open grass in the middle becomes calm, plain deep teal, a little lighter than the trees, friendly and not black. Every tree crown keeps its place, shape and size, and the open middle stays as large and as empty as it is now. The same strict view from straight above, the same soft light without direction, no moon, no glowing spots, the same hand-painted storybook style. Change nothing else. No trail, no people, no animals, no text."
+  }
+ ]
+}
