@@ -26,11 +26,11 @@ webpart ForwardToChooser(to: page) {
 
 webpart ChooserBackdrop() {
     webpart({
-        human:  "the stage of the chooser, behind everything on it: near-black, with two still pools of coloured light, a blue one behind the left card and a green one behind the right, and in the lower part of the window a darker table with a thin light line along its top; these pools are the one coloured light in the product. The whole chooser is drawn with plain CSS 3D, with no WebGL and no three.js, and nothing on it moves while it rests",
-        intent: "The still, near-black stage behind everything on the chooser, with a blue pool of light behind the left card, a green one behind the right, and a darker table with a thin light line along its top in the lower part of the window. The chooser is drawn with plain CSS 3D only, with no WebGL and no three.js, and nothing on it moves while it rests.",
-        agent:  "Background #101116; the table starts at 72% of the height, #14161B to #0C0D10.",
-        agent:  "Pools: 38vw by 46vh, rgba(96,170,214,.30) at 29% 56% and rgba(132,186,84,.28) at 71% 56%.",
-        agent:  "The table's top line is 1 px rgba(255,255,255,.05)."
+        human:  "the stage of the chooser, behind everything on it: near-black, with two still pools of coloured light, a blue one behind the left card and a green one behind the right, and in the lower part of the window a darker table with a thin light line along its top; these pools, and a faint glow of the same two colours on the table under each cube, brighter when its card is awake, are the only coloured light in the product. Where the cards stand one above the other, each pool stands behind its own card and the table fades in with no line, which would cross the lower cube. The whole chooser is drawn with plain CSS 3D, with no WebGL and no three.js, and nothing on it moves while it rests",
+        intent: "The still, near-black stage behind everything on the chooser, with a blue pool of light behind the left card, a green one behind the right, a darker table with a thin light line along its top in the lower part of the window, and on the table under each cube a faint glow in its card's colour that brightens when the card is awake; where the cards stand one above the other, each pool stands behind its own card and the table fades in with no line. The chooser is drawn with plain CSS 3D only, with no WebGL and no three.js, and nothing on it moves while it rests.",
+        agent:  "Base #101116. Table from 72%, #1E222A to #0C0D10, top line 1 px white .05; stacked from 62%, clear to #1E222A .8 at 35%.",
+        agent:  "Pools rgb 96,170,214 and 132,186,84: 38vw 46vh, .46/.42 at 29/71% 56%; stacked 80vw 24vh, .42/.38 at 50% 27/72%.",
+        agent:  "Glow: pool rgb at .36 fading to clear, 1.6 by .48 E, .14 E below the cube room; opacity .85, awake 1 in 220 ms."
     })
 }
 
