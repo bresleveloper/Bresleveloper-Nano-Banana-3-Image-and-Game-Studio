@@ -39,12 +39,17 @@ website NB3Studio {
         GlobalKeys(stage: deck)
         ViewPanel(stage: deck)
         LayersPanel(stage: deck)
-        InspectorPanel()
+        InspectorPanel(stage: deck)
         GenerateDialog(stage: deck)
         SplitDialog()
         RebuildDialog(stage: deck)
         KeyDialog()
         SamplesDialog()
         ShortcutsDialog()
+    }
+
+    @title("NB3 Studio tutorial")
+    page Tutorial at "/tutorial.html" {
+        TutorialSteps()
     }
 }

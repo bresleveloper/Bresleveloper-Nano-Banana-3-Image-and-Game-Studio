@@ -67,14 +67,14 @@ webpart RebuildButton() {
     webpart({
         human:  "the Rebuild button in the top bar; it opens the Rebuild dialog; it sleeps while a job runs or no picture is open, and while no usable key is saved in this browser it sleeps with the tip Add your OpenRouter key first: the Key button in the top bar.; from two layers on, once a layer is hidden or moved off its first place and a key is saved in this browser, it becomes the primary button, because rebuilding is the next thing to do",
         intent: "The Rebuild button opens the Rebuild dialog; it sleeps while a job runs or no picture is open, sleeps with the add-a-key tip while no usable key is saved in this browser, and becomes the primary button once the picture has two or more layers, one of them hidden or moved off its first place, and a key is saved in this browser.",
-        agent:  ""
+        agent:  "A layer faded below full opacity counts as moved off its first place."
     })
 }
 
 webpart ExportMenu() {
     webpart({
-        human:  "the Export ▾ menu in the top bar, asleep while no picture is open: View as PNG with Ctrl+E, View as PNG, no background, and Flat picture as PNG save the view or the picture without its depth, then Layered SVG writes one SVG whose groups are the layers back to front with their names, then Project file with Ctrl+S downloads the whole picture to this computer as a {SavedProject} file, and Video of a move… always sleeps in this version, with the tip Video needs the studio running on your computer (node server.js).; every export is a download to this computer, and nothing is sent anywhere",
-        intent: "The Export ▾ menu, asleep while no picture is open: View as PNG (Ctrl+E), View as PNG, no background, and Flat picture as PNG; Layered SVG, one SVG with the layers as named groups back to front; and Project file (Ctrl+S), the whole picture as a {SavedProject} file. Every export is a download to this computer and nothing is sent anywhere, and Video of a move… always sleeps, with the tip Video needs the studio running on your computer (node server.js).",
+        human:  "the Export ▾ menu in the top bar, asleep while no picture is open: View as PNG with Ctrl+E, View as PNG, no background, and Flat picture as PNG save the view or the picture without its depth, then Layered SVG writes one SVG whose groups are the layers back to front with their names, then Project file with Ctrl+S downloads the whole picture to this computer as a {SavedProject} file; every export is a download to this computer, and nothing is sent anywhere",
+        intent: "The Export ▾ menu in the top bar, asleep while no picture is open: View as PNG (Ctrl+E), View as PNG, no background, and Flat picture as PNG save the view or the picture without its depth; Layered SVG writes one SVG with the layers as named groups back to front; and Project file (Ctrl+S) downloads the whole picture as a {SavedProject} file. Every export is a download to this computer, and nothing is sent anywhere.",
         agent:  "A saved file is named after the picture, with the matching extension."
     })
 }

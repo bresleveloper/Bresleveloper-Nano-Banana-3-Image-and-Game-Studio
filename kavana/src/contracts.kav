@@ -17,4 +17,8 @@ interface I_StageCommands "The asks that the top bar, the panels and the dialogs
         "Turn the deck to these angles around X, Y and Z, in degrees."
     opened(name: text)
         "A whole new picture of this name replaces the one on the stage, layers and all, and the panels follow it."
+    centre()
+        "Glide the view back to the start: the zoom, the angle and the slide it had when the picture was opened in this visit. No layer moves."
+    reset()
+        "Glide the view back to the start as centre does, and put every layer that has a start back to the place, depth, turn, size, opacity and visibility it had then. A layer added by hand since then stays as it is, and no lock changes."
 }

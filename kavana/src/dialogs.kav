@@ -49,9 +49,9 @@ webpart KeyDialog() {
 
 webpart SamplesDialog() {
     webpart({
-        human:  "the Samples dialog, 760 pixels wide, over a dimmed page: the title Samples, a grid of the studio's six samples, {samples}, each on a card with its thumbnail, its name and its note, the cards asleep while a job runs, and under them the line Free: samples open on this computer, no call to Nano Banana 3.; pressing a card closes the dialog and opens that sample as the picture on the stage",
-        intent: "A 760-pixel dialog over a dimmed page titled Samples: a grid of cards for the six {samples}, each with its thumb, name and note, asleep while a job runs, above the line Free: samples open on this computer, no call to Nano Banana 3. Pressing a card closes the dialog and opens that sample's file as the picture on the stage.",
-        agent:  "The cards stand in three columns of two rows."
+        human:  "the Samples dialog, 760 pixels wide, over a dimmed page: the title Samples and a grid of the studio's examples, {samples}, one card for each, laid out to suit one card or more, each a flat picture made by Nano Banana 3 on a card that shows the picture itself scaled to fit, with its name and its note; only pictures made by Nano Banana 3 are samples, in the owner's words: project should have few nb3 generated images as examples for user to start play with. thats it. anything the user does is his, and is currently saved in local storage, which in his words means the browser's local storage, this browser's own storage on this computer; the cards sleep while a job runs, and under them stands the line Free: samples open on this computer, no call to Nano Banana 3.; pressing a card closes the dialog and opens that picture as a new project, with the picture as its one layer",
+        intent: "A 760-pixel dialog over a dimmed page titled Samples: a grid of one card for each of the {samples}, laid out to suit one card or more, each showing its flat Nano Banana 3 picture scaled to fit with its name and note; the cards sleep while a job runs, above the line Free: samples open on this computer, no call to Nano Banana 3. Pressing a card closes the dialog and opens that picture as a new project with the picture as its one layer.",
+        agent:  ""
     })
 }
 

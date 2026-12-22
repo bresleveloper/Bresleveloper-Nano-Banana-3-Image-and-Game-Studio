@@ -8,3 +8,7 @@ desktop.ini
 
 # check lock (machine-local)
 build/.checklock/
+
+
+# Kavana working files of this machine
+kavana/.kavana/

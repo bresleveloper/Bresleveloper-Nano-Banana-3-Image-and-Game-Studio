@@ -1,5 +1,7 @@
 # NB3 Studio v2 — where the build stands
 
+> **Current state (22 Dec 2026): read `HANDOFF-V0.1.md` first.** This file is the v2 handoff of 14–15 Dec. It is older, and partly out of date.
+
 ## 00. Latest: 15 Dec 2026 (Opus orchestrator, Linux container): delivered, waiting for Ariel
 
 - **Everything in `docs/PLAN.md` that can run here is done and green.** Phase A (key in the page, no-server mode, six samples) and

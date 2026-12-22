@@ -1,5 +1,7 @@
 # NB3 Studio — orchestration ledger (14 Dec 2026, started by the Sonnet session that took over from the Fable planner)
 
+> **Current state (22 Dec 2026):** read `HANDOFF-V0.1.md` first. This ledger is the v2 orchestration of 14–15 Dec. The V0.1 plan is `kavana/REVERSE-MAP-LOG.md`, section 8.12.
+
 How the rest of `docs/PLAN.md` is being run. The main session plans and dispatches; a Haiku runs commands and checks;
 a Sonnet builds features and does anything that needs judgment. All job files are in `build/jobs/`, all reports in `build/reports/`.
 If this session is lost: read this file, then the newest reports, then continue from the first line that is not `done`.

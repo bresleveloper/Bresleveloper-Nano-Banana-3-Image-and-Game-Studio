@@ -272,8 +272,46 @@ read against the code.
   The approval missed this gap, and it stands with the gap listed (log, step 7). This gap was made in round 2, so the
   next round fixes it first.
 
+## Round 3 (V0.1): planned, 22 Dec 2026
+
+The release is V0.1: Ariel's version decision of 22 Dec 2026, "we are still on v0.1", replaces the V0.2 label that the
+round's messages used.
+
+The plan is `REVERSE-MAP-LOG.md`, Step 8. Ariel asked the main session to decide alone, and it sent its final decisions
+(V0.1, items 1 to 13) and two sample messages. The plan follows them. The main session started J0 and J1 once the
+readings were decided; their results are not in this note yet, and J2 to J13 are **pending**.
+
+- **Product changes, Kavana first:**
+  - Ctrl + drag slides the picture;
+  - Centre and Reset go back to the start taken when the picture was opened in this visit (Centre the view only; Reset
+    the view and the layers);
+  - the Video item goes;
+  - the page becomes browser-only: no server branch, and `server.js` is unchanged;
+  - the only samples are one or more Nano Banana 3 pictures, as J1b and J2 decide, and the first load is the lighthouse
+    picture;
+  - a six-step `app/tutorial.html`.
+- **Known gaps closed in the source:**
+  - c, the prices as a keyed object (`CallPrices`);
+  - d, faded layers as an agent line of RebuildButton;
+  - f, `SavedLayer.src` as the shape `LayerSource`;
+  - f4, Ariel's samples answer in SamplesDialog's human line.
+
+  Gaps a and b close because the code they describe is removed (server mode, the video dialog). Gap e is narrowed: the
+  unreviewed IDE page only loses its NB3 video text.
+- **Expected numbers after the round:** 52 units (plus `LayerSource`, `TutorialSteps` and `page Tutorial`) and 29
+  clauses (plus `on centre`, `on reset` and two `when` clauses in InspectorPanel).
+- **Largest risk:** about 30 existing checks use the 13-layer paper theatre, which leaves the site, as their fixture.
+  The plan keeps it as a test fixture outside the site (M-fixture, Step 8.7 C2), so that no check is deleted or
+  loosened.
+- **Readings:** Step 8.11, ten points, all accepted by the main session on 22 Dec 2026. Among them: split layers get
+  their start when they land, a locked layer is put back too (its lock stays), and M-fixture.
+- **For the Kavana team:** this round is the first one that changes the product through Kavana. Steps 3 and 4 of
+  `CLAUDE.md` are still done by agents by hand, because `@html @static @css` has no technology guide, so `kavana next`
+  stops.
+
 ## Pending
 
+- Round 3 (V0.1), jobs J0 to J13 of `REVERSE-MAP-LOG.md` Step 8.9. Step 8.11 is decided; J0 and J1 were started.
 - `review reply f4` with Ariel's answer 1 (Haiku job a3cf78b522fb70a26).
 - Ariel's decision on the 127 output files (answer 11).
 - The commit, which carries the log, this note and the root README. Nothing has been committed or pushed, and nothing
@@ -309,8 +347,7 @@ A reading marked as the main session's is its reading, not his words.
    - The roadmap is in his words.
 
    There is no tutorial page and no reviewed IDE page yet, so the README says so, links neither, and gives first
-   steps in their place. It keeps the GitHub Pages button and holds no local path, no personal detail and no word of
-   DeployAI.
+   steps in their place. It keeps the GitHub Pages button and holds no local path and no personal detail.
 8. **The IDE link.** The Kavana promo line of the README points to https://github.com/bresleveloper/Kavana.
 9. **GitHub steps.** "yes, but dont push anything yet until i approve this commit". Nothing is pushed until he approves
    the commit.

@@ -385,8 +385,7 @@ diff <(awk 'FNR==1{u=""; f=FILENAME; sub(/.*\//,"",f)} /^(website|webpart|interf
 git status --short
 ```
 
-Check 6 expects the three lines that were there before the job (`?? .deployai/`, `?? AGENTS.md`, `?? DEPLOYAI.md`),
-plus ` M` for `kavana/README.md` and for the `.kav` files changed in step 2 (after the review, also `site.kav`, but not
+Check 6 expects ` M` for `kavana/README.md` and for the `.kav` files changed in step 2 (after the review, also `site.kav`, but not
 `contracts.kav`: see the correction below), plus `?? kavana/.kavana/` after the review, plus `??` for `kavana/CODE-MAP.md`,
 `kavana/REVERSE-MAP-LOG.md` and `kavana/HANDOFF-REVERSE-MAP.md`. Nothing in `app/`, `server.js` or anywhere else.
 
@@ -405,9 +404,6 @@ diff <(git status --short) - <<'EOF'
  M kavana/src/stage.kav
  M kavana/src/studio-sample.kav
  M kavana/src/topbar.kav
-?? .deployai/
-?? AGENTS.md
-?? DEPLOYAI.md
 ?? kavana/.kavana/
 ?? kavana/CODE-MAP.md
 ?? kavana/HANDOFF-REVERSE-MAP.md
@@ -1062,13 +1058,1877 @@ The links in the README:
 - the IDE link, as it was;
 - relative links to files in this repository.
 
-No local path, no personal detail and no word of DeployAI. Left out:
+No local path and no personal detail. Left out:
 - the old "Run it on your computer" and "What is where" sections, which are not among the sections asked for (the
   server is not part of the current version);
 - video, which answer 5 removes.
 
 `kavana/README.md` was not changed: its one link is right. Two facts in it are stale ("35 webparts", and `server.js`
 "is not described yet"). The handoff lists them under Open items.
+
+## Step 8. Round 3 (V0.1): the plan
+
+Time: 2026-12-22 (no clock was read). Model: Opus 5.5 (this subagent). This is planning only: Read, Grep and Glob, with
+no commands. `logs/calls.jsonl` was only grepped for the time and route of each line, and nothing was written to it.
+This subagent wrote no `.kav` text and no code.
+
+**The release is V0.1** (Ariel's version decision, 22 Dec 2026, given during J7): "we are still on v0.1". The messages
+of 22 Dec called this round V0.2, so every release label in this log and in `HANDOFF-REVERSE-MAP.md` now reads V0.1,
+and the new checks are named `V01-*.mjs`. The CSS comment "v0.2: agent chip, …" in `kavana/kavana-ide-nb3.html` is
+the Kavana IDE's own version history, not the studio's release, and it stays.
+
+Sources are the main session's three messages of 22 Dec, which replace every earlier request for this round where they
+differ:
+- "FINAL DECISIONS FROM ARIEL", V0.1, items 1 to 13;
+- "UPDATE FOR THE V0.1 PLAN (samples)";
+- "SAMPLE CORRECTION", decisions 1 to 7, which replaces the samples update where they differ.
+
+Ariel asked the main session to decide everything alone, so this plan asks Ariel nothing. Where this subagent had to
+read a decision, the reading is gathered in 8.11. The main session accepted all ten on 22 Dec 2026, so each is marked
+**decided** where it is used.
+
+### 8.1 The decisions, in short
+
+| # | Decision (the main session's words, shortened) |
+|---|---|
+| 1 | Ctrl + drag slides the picture left, right, up and down without turning it. A normal drag keeps what it does now. |
+| 2 | Reset: the view (zoom, angle, position), and each layer's position, rotation, size, opacity and visibility, go back to how the project was when it opened in this session. Layers added after opening keep their place. Locks do not change. |
+| 3 | Centre: the view (zoom, angle, position) goes back to the start. No layer moves. |
+| 4 | Video: the Video item leaves the Export menu, with the browser code that only it uses. |
+| 5 | Browser only: every server-mode branch leaves the browser code (the key read from the server, the server branch of the API calls, the server part of the call log's footer, and anything enabled because the server is there). `server.js` stays, unchanged, and still serves the page on localhost, but the app never calls its API. A feature that exists only in server mode is removed, and the plan lists it. |
+| 6 | Samples: four flat Nano Banana 3 pictures, and nothing else. `lighthouse-flat.jpg` stays as it is. Three more are decoded once from the JPEG lines of `logs/calls.jsonl` into `app/samples/example-2.jpg`, `example-3.jpg` and `example-4.jpg`, by a script in `build/tools/`, and the log is read only. Removed: `lighthouse-layers.nb3.json`, the three vector drawings, `app/demo/paper-theatre.svg` (once it is checked that nothing else uses it), the paper-theatre entry, and all six `.webp` thumbnails. The first load opens the lighthouse picture. Choosing an example opens it as a new project with the picture as its one layer. |
+| 7 | Tutorial: `app/tutorial.html`, six short steps, naming only controls that exist. The README's Tutorial section links to it. |
+| 8 | README: the V0.1 name and the tutorial link. The structure stays, the reviewed IDE stays "not published yet", and the roadmap stays word for word. |
+| 9 | The unreviewed Kavana IDE page loses its video mentions where they are only text, and nothing else changes in it. |
+| 10 | Known gaps, fixed in the Kavana source only: `SavedLayer.src` (an object in the code); `prices` (a keyed object in the code); faded layers in RebuildButton, as an agent line, not in the human line; f4, Ariel's samples answer in SamplesDialog's human line, in his words. |
+| 11 | There is no new dependency, the pictures ship as files in the site's own folder, no key goes in the source, and nothing is written to disk at run time. |
+| 12 | Every existing check whose expectation changes is listed, with its reason, and none is deleted or loosened. New checks prove items 1 to 7, and that no server call is made. Each check prints its own result. |
+| 13 | There is no paid call of any kind, and no `.env` file is opened. |
+
+### 8.2 The rules of the round, and how checks are treated
+
+The order (the main session's):
+1. this plan;
+2. Sonnet writes the Kavana change;
+3. Haiku runs check, map and units;
+4. the Opus reviewer answers `review request`, `review apply` runs, and `review status` must say passed;
+5. this subagent's approval, as a plan file by file with exact checks;
+6. Sonnet writes the code, one owner per file (Ariel asked for Sonnet here, not Haiku, which `CLAUDE.md` step 4 names);
+7. Haiku runs the checks: the D2R gate first, `build\tools\stop-all.ps1` after.
+
+Other rules:
+- One command-heavy job runs at a time.
+- Processes are hidden, through `build/tools/cdp.mjs`.
+- `logs/calls.jsonl` is read only.
+
+`app/dev/*` holds test pages. They lie outside the Kavana scope (`CODE-MAP.md` check 4 scopes `app/index.html`,
+`app/css`, `app/js` and `server.js`), so changes there follow the check rules below, not the Kavana steps.
+
+How existing checks are treated. None is deleted, and none is loosened.
+- **P1.** A check whose subject still exists keeps its expectation. Only the part that a decision changes is changed,
+  and each such change is listed in 8.7.
+- **P2.** A check of a removed feature becomes a check that the feature is gone, where that can be tested: no menu item,
+  no action, no file, no request.
+- **P3.** A check that can run only with removed code stays in the repository, unchanged or with a printed
+  `NOT RUN: removed in V0.1 (decision N)` line in place of its verdict. Its result is reported as **not run**, never as
+  passed. Retiring such a check later needs Ariel's word.
+
+### 8.3 The exact rules of the product changes
+
+**R1. Ctrl + drag (decision 1).** On a left-button press, the stage chooses what the drag does, in this order:
+1. on a tool handle: that handle, as today, with Ctrl snapping a turn to 15 degrees;
+2. Space or Ctrl held: a slide;
+3. Shift: a roll;
+4. Alt: a turn;
+5. the Move tool, on a sheet: the layer moves;
+6. otherwise: a turn.
+
+The rest of R1:
+- A slide moves the picture with the pointer, left, right, up and down, and does not turn it. It is the same slide as a
+  middle or right drag today (`stage.js` 840-844, 908-911).
+- A click with Ctrl held and no drag still picks the sheet under the pointer, as it does today. Today Ctrl falls through
+  to a turn or a layer move, and a click in either picks (`stage.js` 953).
+- A middle or right drag, Space, Shift, Alt and the wheel do what they do today. Ctrl still makes the wheel faster.
+- Cmd on a Mac is not added: the decision names Ctrl.
+
+**R2. The start (decisions 2 and 3).** The start is taken each time a picture is opened in this visit of the page. These
+count as an opening:
+- the one opening path, `replaceDocument` and `showDocument` in `main.js`, which serves a file, a sample, the
+  first-load picture, Generate's result, Rebuild's Open the result and the way-back button;
+- the work that this browser brings back at page load (`openFirstDocument`).
+
+The start view is the angle, the zoom and the slide (`view.rot`, `view.zoom`, `view.pan`):
+- after an opening with two or more visible layers: the three-quarter angle that the open-up ends on (-14, -38, 0),
+  zoom 1, no slide;
+- after an opening with one visible layer: straight on, zoom 1, no slide;
+- after the page brings work back: the angle, zoom and slide that came back with it.
+
+The start view never holds the stretch, the lens, the spin or the switches. It is taken from the values the opening
+aims at, not from the moment. So an open-up that a drag interrupts still has the same start.
+
+The start layers are, for every layer of the picture as it lands, its placement `t` (x, y, depth z, the turns rx, ry,
+rz, the scale sx, sy, and opacity) and whether it is shown (`visible`).
+- **Decided** (8.11, reading 1): the layers that a split makes get their start when they land, and so do the layers
+  that "Try again" adds. The studio's own word for "added" (Feature K, `main.js` 228-238) leaves split layers out,
+  because a split is not a layer added by hand.
+- A layer added by hand (the Add button, a drop, Duplicate) gets no start.
+
+**R3. Centre (decision 3).**
+- It stops inertia and a running spin, and the Spin toggle shows off. Then the view glides back to the start view, or
+  jumps there under reduced motion.
+- No layer changes.
+- It is not an undo step, because views are not undone in this studio.
+
+**R4. Reset (decision 2).** Reset does what Centre does. Then, in one undo step named `Reset`, every layer that has a
+start and still exists gets back its start `t` and its start `visible`.
+- A layer without a start keeps its place.
+- Locks, names, the order and the choice do not change.
+- A deleted layer does not come back. Undo is the way back for that.
+- **Decided** (8.11, reading 3): a locked layer is put back too. Decision 2 says "each layer" and "Locks do not
+  change", so the lock flag stays as it is and the layer itself goes back.
+- **Decided** (8.11, reading 2): "position" includes depth (z), so the whole placement goes back.
+
+**R5. Where Reset and Centre are.**
+- They stay where they are today, in the inspector at the bottom of the side panel. Their row now shows under either
+  heading, Picture (no layer chosen) and Layer. Today it shows only with a layer chosen (`inspector.js` 88-115).
+- They are awake whenever a picture is open, also while a locked layer is chosen, and asleep while no picture is open.
+- Tips: Reset, `Back to the start: the view and the layers`; Centre, `Back to the start view`.
+- The old per-layer meanings go:
+  - Reset no longer sets the chosen layer to `T0`. The layers menu keeps **Reset position** for that, and keeps opacity.
+  - Centre no longer stands the chosen layer in the middle of the picture. **That per-layer centring is removed**
+    (8.10, the removed list).
+- **Decided** (8.11, reading 5): the same place is kept, because the buttons keep their names and the inspector
+  already holds them.
+
+**R6. Video (decision 4).** Removed:
+- the Export item `Video of a move…`, with `NO_FFMPEG`, `NO_VIDEO_WEB` and the `ffmpeg` flag (`topbar.js` 8-9, 157, 170);
+- `app/js/video.js` and `app/js/ui/dialog-video.js` (deleted);
+- `createVideo` and `video:` in `dialogs.js` (11, 221) and its comments (1-2, 212);
+- `showVideo`, `exportVideo`, `VIDEO_MISSING` and `Recording…` in `main.js` (22, 425-427, 642-668);
+- the `video:` key in the comment of `shell.js` (23).
+
+Kept:
+- `stage.renderStill` (decided, 8.11 reading 6). The stage tests use it too (`stage-test.js` 542, 1030, 1175, 1326),
+  so video was not its only user;
+- `raster.js` 38-39 (`videoWidth`), a general image helper;
+- the server's `/api/video/*` routes, because `server.js` does not change.
+
+**R7. Browser only (decision 5).** Removed from the browser code:
+- `api.js`:
+  - the server mode: `MODE`, `call()`, `getStatus()` and its probe of `api/status`, `mode()` and `ensureMode()`;
+  - `DOWN`, `KEY_HEADER` (`X-OpenRouter-Key`) and `DIRECT_STATUS`;
+  - the server branches of `checkKey`, `requestImage`, `requestDetect` and `requestLog`.
+
+  These four functions stay, as calls to `direct.js`.
+- `requestSvgLayers` (`api.js` 190-195) with `directSvgLayers` and `NO_SVG` (`direct.js` 22, 235-238). Layered SVG from
+  Google needed a Gemini key on the server, and no button calls it. **Removed as a server-only feature.**
+- `main.js`:
+  - the `getStatus()` call at boot (984-992), which becomes the key flags read from this browser;
+  - `envKey` in `syncKeyCaps` (310-314) and in `keyInfo` (366-369);
+  - the `gemini`, `ffmpeg`, `envKey` and `direct` caps (988-989).
+- `store.js` 45 and 503. The caps become `{ openrouter, browserKey, previous }`, and `openrouter` means a usable key
+  saved in this browser.
+- `dialog-key.js`: `SERVER_LINE` and `ENV_LINE` (7, 9), and the `envKey` and `direct` state (40-41, 69-71). The intro
+  is always `DIRECT_LINE`.
+- `dialogs.js` 180-181: the footer always ends `. Calls made from this page are kept in this browser (the last 200).`
+  The code holds the 200 (`direct.js` 17, `LOG_KEEP = 200`). The server part,
+  `. Full records: logs/calls.jsonl in the studio folder.`, goes.
+- `direct.js` 21 `COULD_NOT_REACH` loses its server advice and becomes
+  `The browser could not reach openrouter.ai. Check your connection.` Its comments 1-3 say it is the only route.
+- `key.js` 2-3: the comment only.
+
+Removed as features, for the list Ariel sees:
+- using the server's `.env` key from the page;
+- the server's call log in the page;
+- video (server ffmpeg);
+- layered SVG through Google.
+
+Not changed: `server.js`, `start-studio.bat` and the root `index.html`. On localhost the page now behaves as on GitHub
+Pages: the user saves his own key in the browser, and the calls go from the browser to openrouter.ai.
+
+**R8. Samples and the first load (decision 6, sample correction 1 to 7, and the J0 revision a to i).**
+- The sample code is generic. The list in `samples.js` holds one or more entries, each `{ id, name, note, file }`, with
+  no `thumb`. Kavana describes the list, not a count.
+
+  | Slot | id | File | Source |
+  |---|---|---|---|
+  | 1 | `lighthouse-flat` | `app/samples/lighthouse-flat.jpg`, kept as it is (600,074 bytes; 1152 × 864 in `build/checks/SA-samples.mjs` 18) | same size as `build/checks/SMOKE-pics/01-generate.jpg`. Same size, not yet same bytes: J1b hashes both |
+  | 2 to 4 | `example-2`, `example-3`, `example-4` | `app/samples/example-2.jpg`, `example-3.jpg`, `example-4.jpg` | only if J1b finds JPEG candidates: picked by Sonnet in J2, then copied, not rewritten |
+
+- **The calls log holds no pictures** (found in J0). `server.js` 83-103 (`redactBase64`) writes `<base64, N chars>` in
+  place of every `b64_json` before the line is written. The placeholder keeps only the original length, which is why the
+  earlier reading showed lengths. So nothing can be decoded from the log, and J1 is cancelled.
+- The four pictures of 11 December (log lines 1 to 4, `/api/quick`) would be files of these twelve sizes, three for each
+  because of the base64 padding: 565,312 to 565,314; 609,265 to 609,267; 415,816 to 415,818; and 617,248 to 617,250
+  bytes. J1b (Haiku, read only) searches the user's folders for files of those sizes and reports the matches only.
+- For each match J1b reports the JPEG start check (the first bytes `FF D8 FF`). Only a JPEG that passes it is a
+  candidate. A PNG match is not used: a cut-out PNG is not a scene, and a `.jpg` name would be wrong. So
+  `_v1/build/checks/W5-split-sax.png` (415,816 bytes) is out. J2 and J8 use only JPEG candidates.
+- If J1b finds JPEG candidates, Sonnet looks at each one in J2 with the image reader, and picks up to three that differ
+  from each other and from slot 1, with no personal content. They are copied, not rewritten, into `app/samples/` as
+  `example-2.jpg`, `example-3.jpg` and `example-4.jpg`. The copy is part of the code job (J8), after the approval.
+- If J1b finds no JPEG candidate, the list holds slot 1 alone. No new picture is made, because that is a paid call.
+- Names and notes are plain English, from what each picture shows. The note says what is in it and ends
+  `one layer, ready for Split`. Sonnet writes them in J2. The job result records them here, and the `samples` var
+  carries them. For slot 1 the names in `build/checks/SMOKE-pics` suggest a white lighthouse, a red sailboat and clouds;
+  Sonnet confirms that by looking.
+- Removed:
+  - `app/samples/lighthouse-layers.nb3.json`, `night-city.svg`, `under-the-sea.svg` and `desert-caravan.svg`;
+  - `app/samples/thumbs/` with all six `.webp` files;
+  - `app/demo/paper-theatre.svg`, with the `app/demo/` folder, which holds nothing else (Glob).
+
+  The check that "nothing else uses the demo file" found:
+  - in the product, only `DEMO_URL` (`main.js` 17) and the samples entry use it, and both change;
+  - the dev page `app/dev/demo-sheet.html` (line 75) and about 30 check files use it as their fixture (8.7, group C2).
+
+  So the product file goes, and the checks keep it under **M-fixture** (8.7 C2), decided in 8.11, reading 7.
+- The first load: `DEMO_URL` becomes `./samples/lighthouse-flat.jpg`, and `DEMO_NAME` becomes the slot-1 name.
+  - `fetchDemo` (`main.js` 250-262) reads text into `docFromSvgText`, so it cannot take a `.jpg`. It takes the sample
+    path instead: `fetchSample('lighthouse-flat')`, then `docFromFiles([file])`, then `doc.meta.source = 'demo'`.
+  - With one layer `playIntro` does nothing (`main.js` 914). So the first load shows one flat picture, straight on, and
+    Split is the primary button once a key is saved (topbar rule).
+- The Samples dialog shows one card for each entry of the list, in a layout that works for one card and for more.
+  - Each card shows the picture itself, scaled by CSS (`object-fit`, from `s.file`), with its name and note.
+  - `dialog-samples.js` 15 drops `s.thumb`.
+  - A card opens the picture as a new project with one layer, as `openSample` does now (`main.js` 342-352).
+- The 4 MB rule of `docs/SAMPLES.md`: the sample pictures together stay under 4 MB, which is expected at 241 to 600 KB
+  each. No re-encoding is planned. (This point stood in 8.6 until that section was removed.)
+
+**R9. The tutorial page (decision 7).** `app/tutorial.html`, with its own small `app/css/tutorial.css`.
+- The page uses no script. `app.css` cannot serve it: its `body` has `overflow: hidden` (line 7).
+- It uses the studio's inline icon (`index.html` 8), the studio's font files, at most 720 pixels a column, and no
+  `100vh`.
+- It carries no builder credit. It links back to the studio (`./`).
+- The six steps, each naming only controls that the code has:
+  1. **Open the studio**: the link; the first visit shows a flat Nano Banana 3 picture, and later visits bring back what
+     this browser kept.
+  2. **Add your key**: the Key button in the top bar (yellow while no usable key is saved), paste the OpenRouter key,
+     Check the key (free), Save. The key stays in this browser.
+  3. **Open an example**: Open ▾, then Samples…, then a card. It opens as a new project with one layer, ready for Split.
+  4. **Move the view**: drag to turn, the wheel to zoom, Ctrl + drag to slide left, right, up and down.
+  5. **Reset and Centre**, at the bottom of the side panel: Centre takes the view back to how it stood when you opened
+     the picture. Reset does that too, and puts back the layers you moved, turned, resized, faded or hid.
+  6. **Export**: Export ▾ saves the view or the flat picture as PNG, the layers as one SVG, or the whole project as a
+     file. Everything is a download to this computer, and the project file keeps your work outside this browser.
+
+**R10. The unreviewed IDE page (decision 9).** These lines are in `kavana/kavana-ide-nb3.html`, and the same edit is
+made to the copy at the root of the `kavana` branch's worktree, which the README links. Every one is text in the
+embedded NB3 source:
+- 6426 `VideoDialog()`: the line is deleted;
+- 6510, ExportMenu: the clause from `, and Video of a move… opens the record dialog;` to the end of its tip
+  (`…needs the studio on this computer`) is deleted;
+- 6588, BusyChip: `Recording… and` is deleted, and the list keeps its `and`;
+- 6592, Toasts: `when a video is not installed,` is deleted;
+- 6658-6660, the whole `webpart VideoDialog() {…}` block and the blank line after it are deleted.
+
+Left as they are: 582, 835-837 and 6205. They belong to the IDE's own ready-made `Video` webpart (its library and
+preview code), not to NB3. **Decided** (8.11, reading 8): that webpart is a Kavana building block, not part of NB3, so
+it stays.
+
+**R11. The README (decision 8).** It is written by this subagent, after the tutorial page exists:
+- the title gains V0.1: `NB3 Studio V0.1`;
+- the Tutorial section holds one sentence and the link
+  `https://bresleveloper.github.io/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/app/tutorial.html`, which is live
+  once `gh-pages` is updated after Ariel's approval. The six steps live in the page;
+- the reviewed IDE stays "Not published yet", and the roadmap stays word for word;
+- video is not mentioned. There is no local path and no personal detail.
+
+### 8.4 The Kavana source change (job J2, Sonnet), file by file
+
+Rules of J2:
+- Human lines and new short-form descriptions (`webpart("…")`, `on x() => "…"`, `when "…" => …`) only.
+- No intent line by hand.
+- The only agent lines written by hand are the four named below (RebuildButton, EmptyState, SessionKeeper, opened),
+  each at most 120 characters. Sonnet writes them (decided, 8.11 reading 9). The tool shows them to the reviewer as
+  "edited since the last review: the agent lines" (`kavana.mjs` 5862-5864).
+- Each human line stays on one line, with no double quote and CRLF kept.
+- Every UI text that a line quotes is checked against the code place named.
+- J2 runs nothing.
+
+1. **`contracts.kav`**, `I_StageCommands`: add two commands after `opened`:
+   - `centre()` with the sentence
+     `Glide the view back to the start: the zoom, the angle and the slide it had when the picture was opened in this visit. No layer moves.`
+   - `reset()` with the sentence
+     `Glide the view back to the start as centre does, and put every layer that has a start back to the place, depth, turn, size, opacity and visibility it had then. A layer added by hand since then stays as it is, and no lock changes.`
+2. **`stage.kav`**:
+   - StageView, human line, replace:
+     - `a middle or right drag or a drag with Space held slides the view` with
+       `a middle or right drag, a drag with Space held or a drag with Ctrl held slides the picture left, right, up and down without turning it`;
+     - `and Alt turns any drag back into a turn` with
+       `Alt turns any drag back into a turn and Ctrl into a slide, a drag that starts on a tool handle still works that handle, and a click with Ctrl held and no drag still picks`.
+   - The `on opened` human line ends with:
+     `; the view it comes to rest on and every layer as it lands are kept as the start that Centre and Reset go back to, and so are the view and the layers that this browser brings back when the page loads`
+   - Its agent line `…as the demo does.` becomes `The open-up fans the sheets about 1.7 pictures deep in all.`
+   - Add after `on opened`:
+     - `on centre() => "the view glides back to the start: the same zoom, the same angle and the same slide as when the picture was opened in this visit, with inertia and a running spin stopped; no layer moves, and the stretch, the lens and the switches stay as they are"`
+     - `on reset() => "the view glides back to the start as with centre, and every layer that has a start goes back to the place, depth, turn, size, opacity and visibility it had then, all in one undo step named Reset; the layers a split makes have their start from the moment they land, a layer added by hand afterwards stays where it is, no lock changes, and no deleted layer comes back"`
+3. **`panels.kav`**, InspectorPanel: the header becomes `webpart InspectorPanel(stage: I_StageCommands)` with
+   `var panel = new webpart({…})` and `return panel`, as ViewPanel does. In the human line, replace:
+   - `above five hints — Drag: turn the deck, Shift + drag: roll it, Right-drag: slide the view, Scroll: zoom, Click a part: select its layer`
+     with
+     `above six hints — Drag: turn the deck, Shift + drag: roll it, Right-drag: slide the view, Ctrl + drag: slide the view, Scroll: zoom, Click a part: select its layer`;
+   - `the buttons Reset, which puts the layer back to its first place, and Centre, which stands it in the middle of the picture; a locked layer shows the note Locked. Unlock it in the layers list to edit. with every field and button asleep`
+     with
+     `a locked layer shows the note Locked. Unlock it in the layers list to edit. with every field asleep; under either heading stand the buttons Reset, with the tip Back to the start: the view and the layers, and Centre, with the tip Back to the start view, awake whenever a picture is open, also while a locked layer is chosen`.
+
+   Add `when "Reset is pressed" => stage.reset()` and `when "Centre is pressed" => stage.centre()`.
+4. **`site.kav`**: `InspectorPanel()` becomes `InspectorPanel(stage: deck)`. After `page Studio`, add:
+   `@title("NB3 Studio tutorial")`, then `page Tutorial at "/tutorial.html" { TutorialSteps() }`. An address must start
+   with `/` (K050). Two pages may not share one.
+5. **`tutorial.kav`** (new file): `webpart TutorialSteps() { webpart("…") }`. Its human line describes the page of R9:
+   - one dark column of at most 720 pixels, with no script;
+   - the title NB3 Studio tutorial and the link Open the studio;
+   - the six numbered steps, each a heading and one or two sentences, with the words of R9;
+   - no builder credit.
+6. **`topbar.kav`**:
+   - ExportMenu, human line: delete
+     `, and Video of a move… always sleeps in this version, with the tip Video needs the studio running on your computer (node server.js).`
+     The line then reads `…as a {SavedProject} file; every export is a download to this computer, and nothing is sent anywhere`.
+   - RebuildButton: the empty agent line becomes
+     `agent:  "A layer faded below full opacity counts as moved off its first place."` (`topbar.js` 185; `model.js` 5,
+     65-71). The human line is not changed.
+7. **`dialogs.kav`**, SamplesDialog, the new human line (f4, decision 10, sample correction 7, J0 revision f):
+   `the Samples dialog, 760 pixels wide, over a dimmed page: the title Samples and a grid of the studio's examples, {samples}, one card for each, laid out to suit one card or more, each a flat picture made by Nano Banana 3 on a card that shows the picture itself scaled to fit, with its name and its note; only pictures made by Nano Banana 3 are samples, in the owner's words: project should have few nb3 generated images as examples for user to start play with. thats it. anything the user does is his, and is currently saved in local storage, which in his words means the browser's local storage, this browser's own storage on this computer; the cards sleep while a job runs, and under them stands the line Free: samples open on this computer, no call to Nano Banana 3.; pressing a card closes the dialog and opens that picture as a new project, with the picture as its one layer`
+
+   The owner's words are kept as he wrote them. His name stays out of the source, because the repository is public.
+   The agent line `The cards stand in three columns of two rows.` states a count, so J2 deletes it and writes none in
+   its place. The four agent lines of reading 9 stay the only ones written by hand. The review may give SamplesDialog an
+   agent line anew (`reference/stages.md` 152).
+8. **`shell.kav`**:
+   - SessionKeeper, human line: replace
+     `opens the Paper theatre demo, whose flat stack then opens up by itself: the view glides to three-quarter while the sheets fan apart in depth, a fan about 1.7 pictures deep whatever the layer count, at once when the system asks for reduced motion`
+     with
+     `opens the demo, the first example of {samples}, a picture made by Nano Banana 3: one flat layer, straight on, ready for Split`.
+   - Its agent line `The demo is the Paper theatre sample of {samples}.` becomes
+     `The demo is lighthouse-flat, the first example of {samples}.`
+   - EmptyState, agent line: `Load the demo opens the Paper theatre sample of {samples}; Open a sample opens the Samples dialog.`
+     becomes `Load the demo opens lighthouse-flat of {samples}; Open a sample opens the Samples dialog.`
+9. **`studio-sample.kav`**:
+   - `data StudioSample` drops `thumb: image`;
+   - `var samples` gets the entries of R8: slot 1, and the examples that J2 picks from J1b's JPEG candidates, if any,
+     with the J2 names and notes and the files `app/samples/…jpg`. Its text names no count;
+   - `data CallPrice` is deleted, and in its place:
+     - `data CallPrices { size1K: money "one picture at 1K; the code's key is 1K"  size2K: money "…2K…"  size4K: money "…4K…"  detect: money "one Find the parts call" }`;
+     - `var prices: CallPrices = { size1K: 0.05, size2K: 0.07, size4K: 0.135, detect: 0.002 }`.
+
+     An object key must be a name (`parseObject`, `kavana.mjs` 640-656), so `'1K'` cannot be one, and each field's
+     sentence maps it to the code's key (`pipeline.js` 15). If check objects to field sentences in a `data`, J2 drops
+     them and reports it.
+   - New `data LayerSource { type: text "svg for one part of an SVG file, bitmap for a picture"  markup: text? "svg: the part's own markup"  shared: text? "svg: the definitions the parts share, as SVG text"  viewBox: number[]? "svg: the file's viewBox, four numbers"  dataURL: image? "bitmap: the picture itself, as a data: address" }`
+     (`import.js` 307, 331, 393; `pipeline.js` 426, 482, 498).
+   - `SavedLayer.src: image?` becomes `src: LayerSource`, which is required (`import.js` 507-512).
+
+Expected after J2: `check` reports 0 errors.
+- Units: 49 + LayerSource + TutorialSteps + `page Tutorial` = **52**. `CallPrices` takes `CallPrice`'s place.
+- Clauses: 25 + 2 `on` + 2 `when` = **29**.
+- Waiting: the new short forms and new commands, until the review.
+
+### 8.5 The code that follows
+
+This is a draft. The approval (J7) gives the exact plan, file by file.
+
+Changed:
+- `stage.js` and `rig.js`: R1. Also a glide to a given view (angle, zoom and slide), for R3 and R4.
+- `main.js`:
+  - the start, with `actions.centre()` and `actions.reset()` (one `replaceLayers` step labelled `Reset`, keeping the
+    choice);
+  - R6 and R7;
+  - the first load (R8).
+- `inspector.js`: R5, and the sixth hint.
+- `topbar.js`, `dialogs.js`, `shell.js`: R6, R7.
+- `api.js`, `direct.js`, `key.js`, `store.js`, `dialog-key.js`: R7.
+- `samples.js`, `dialog-samples.js`, `app.css`: R8.
+
+New:
+- `app/tutorial.html` and `app/css/tutorial.css` (R9);
+- up to three pictures in `app/samples/`, only if J1b finds JPEG candidates and J2 picks them, copied, not rewritten
+  (R8).
+
+Not used: `build/tools/decode-examples.mjs`. J0 wrote it and did not run it, and the log holds no pictures (R8). It is
+untracked, and J2 deletes it.
+
+Deleted:
+- `video.js` and `dialog-video.js`;
+- the samples files and the thumbnails of R8;
+- `app/demo/paper-theatre.svg`. Under M-fixture it is moved (`git mv`) to `build/checks/fixtures/paper-theatre.svg`.
+
+Docs: `docs/SAMPLES.md` is written again for the samples of the list (Sonnet, in the samples job).
+
+The IDE page: both copies (R10).
+
+Not changed: `server.js`.
+
+### 8.6 (removed)
+
+This section was removed on 22 Dec 2026, at Ariel's word. The sections after it keep their numbers. Its 4 MB point
+now stands in R8, and its list of removed features is the one in 8.10.
+
+### 8.7 Existing checks whose expectation changes
+
+Paths are from the repository root. A line number is where the expectation stands today.
+
+**A. Video (decision 4)**
+
+| Check | What it expects today | Change (rule) |
+|---|---|---|
+| `build/checks/K2-subpath.mjs` 84-90 (D2) | the sleeping `Video of a move…` item with the web tip | no Export item starts with `Video` (P2) |
+| `build/checks/S2-behaviour.mjs` 1830-1842 (O1, O1b, O2) | the video tips by mode | no Video item, with `direct=1&noffmpeg=1` and with `noffmpeg=1` (P2) |
+| `build/checks/S5-run.mjs` 1481-1515, 2491 (13.1-13.5) | a real MP4 from the dialog | 13.1: no Video item (P2); 13.2-13.5: not run (P3) |
+| `build/checks/S5-sizes.mjs` 395-399 | the item's box and the video dialog's fit | not run (P3); the rest unchanged |
+| `build/checks/S6-app.mjs` | `exportVideo` through the real page | `actions.exportVideo` and `actions.showVideo` are undefined, and `js/video.js` answers 404 (P2) |
+| `build/checks/S6-run.mjs`, `build/checks/S6-peek.mjs`, `app/dev/video-test.html`, `app/dev/video-test.js` | they import `js/video.js` | kept unchanged; not run (P3) |
+| `build/checks/S2-shots.mjs` 38-40, `build/checks/S2-yellow.mjs` 29 | shots and the yellow count of the video dialog | not run (P3) |
+| `build/checks/QA-B2-5-sentences.mjs` 16-22 | records the item's tip (no verdict) | records that the item is absent |
+| `app/dev/ui-test.js` 5-7, 73-95, 201, 303-313, 417 | video stubs, `dialog=video` | the harness keeps them; `dialog=video` then opens nothing (listed) |
+| Round-2 approval checks (step 7): `topbar.js` 9 and 170, and the three caller checks | the item and its callers | superseded by the round-3 approval; the block stays in this log as the record of 22 Dec |
+
+**B. Browser only (decision 5)**
+
+| Check | What it expects today | Change |
+|---|---|---|
+| `build/checks/F0-store.test.mjs` 127, 129 | caps with `gemini`, `ffmpeg`, `envKey`, `direct` | caps `{ openrouter, browserKey, previous }` |
+| `build/checks/K1-key.mjs` 85-147 (server boot, A1, A3), 21, 22, 221 | server mode found through `api/status`; the old unreachable sentence; `requestSvgLayers` rejects | served by `server.js`, the page makes no request to any `api/` path and talks only to the fake OpenRouter; the new `COULD_NOT_REACH`; `requestSvgLayers` is not exported. The direct checks 193-218 are unchanged |
+| `build/checks/K2-subpath.mjs` 70-71 | `caps.direct` true; the probe went to `/<repo>/app/api/status` | no `direct` flag; no request to any `api/` path, under the sub-path or at the host root |
+| `build/checks/QA-A-nosrv.mjs` 38 (V1) | `caps.direct === true` | no `direct` flag; V3 unchanged |
+| `build/checks/S2-behaviour.mjs` 1286, 1364-1372 (K23), 1844-1853 | the server intro; the `.env` line; the footer by mode | the browser intro always; no `.env` line; the browser footer always. Line 699 uses the removed server sentence as sample toast text: harmless, listed |
+| `build/checks/S5-lib.mjs` 1-3, 272-462 | an in-page fake of `/api/image`, `/api/detect`, `/api/svg-layers`, `/api/status` | the fake answers `https://openrouter.ai/api/v1/images`, `/chat/completions` and `/key` in OpenRouter's shapes, and a made-up key is saved first. The sentences expected stay, because `direct.js` mirrors the server's |
+| `build/checks/S5-run.mjs` 17.1 (1970), 17.2 (1995), 17.4 (1998-2007), 2031, 17.9 (2057-2058), 2074-2077, and the failure rules with route `/api/image` or `/api/detect` (1301, 1790-1933, 2291, 2354) | caps, the `X-OpenRouter-Key` header to `/api/image`, the expected 503 and 404 console lines | caps without `envKey` and `direct`; `Authorization: Bearer` to openrouter.ai; no such console lines; routes renamed. 10.19 and the final `logs/calls.jsonl` check still hold |
+| `app/dev/io-test.js` 2, 282-298, 1400, 1405 | `stub=1` answers `/api/*`; the server-down sentence | the stub answers the openrouter.ai addresses; the new `COULD_NOT_REACH` |
+| `build/checks/QA-A-lib.mjs` 4, 95; `build/checks/QA-B2-lib.mjs` 4, 32 | guards on the paid server paths | the old paths stay guarded, and `https://openrouter.ai/*` is added (stricter) |
+| `build/checks/S2-real.mjs`, `build/checks/Q1-lens.mjs` | the page through `server.js`, maybe with its `.env` key | without a browser key, Generate, Split and Rebuild sleep with the key tip; to re-read in J7 |
+| `build/checks/SMOKE-run.mjs`, `SMOKE-lib.mjs`, `SMOKE-hook.js`, `SMOKE-cmd.mjs` | the paid smoke test through `/api/image` | not run (paid; needs Ariel's word); the page no longer uses that route |
+| `build/checks/S3-nostub.mjs` 10 | prints the count of `/api/` requests | prints 0 (no verdict) |
+
+Unchanged: `build/checks/H1-check.mjs` and `build/checks/QA-A-server.mjs`. They test `server.js` itself, which does not
+change.
+
+**C1. Samples (decision 6, J0 revision g)**
+
+The dialog lists the entries of the list. Every expected count below is the list's count (`SAMPLES.length`, one or
+more), not a fixed six or four.
+
+| Check | Today | Change |
+|---|---|---|
+| `build/checks/SA-samples.mjs` 3-73, 109 | six ids, the demo first, layer counts and sizes, thumbnails (38) | the ids of the list, `lighthouse-flat` first, one layer each, each picture's own size, no thumbnail |
+| `build/checks/K2-subpath.mjs` 17, 73-80, 85 | six cards and their counts; opens paper-theatre and night-city | one card for each entry of the list, one layer each; opens the first entry, and the last one too when the list holds more than one |
+| `build/checks/QA-A-nosrv.mjs` 3, 41-64 (V2, V2b clicks Night city) | six samples | the entries of the list; V2b clicks the last card |
+| `build/checks/QA-B2-1-story.mjs` 104-105, 138 | six ids | the ids of the list |
+| `build/checks/QA-B2-4-white.mjs` 29 | opens `lighthouse-layers` | the fixture of C2 |
+| `build/checks/QA-B2-6-reference.mjs` 18 | opens `under-the-sea` | the fixture of C2, or an example |
+| `build/checks/S5-run.mjs` 18.2, 18.3, 2142, 2152 | ids ≥ 4; the paper-theatre card gives 13 layers; `lighthouse-layers` | 18.2: the cards equal the entries of the list, one or more (the fixed 4 goes, by decision g); 18.3: a sample card gives 1 layer; 2142 and 2152: the fixture of C2 |
+| `build/checks/QA-A-files.mjs` 61, N4 | paper-theatre; every sample | the fixture of C2; N4 iterates over the entries of the list |
+| `app/dev/ui-test.js` 156-157 | a stub list of two | the stub list of two stays, without `thumb` (harness); the dialog takes any count |
+
+**C2. The first-load picture.** About 30 checks load the 13-layer paper theatre as their fixture, through the first
+load (`nointro`, `?demo`) or by name. It goes, so their starting picture changes. They are:
+- `build/checks/`: `K1-key`, `Q1-lens`, `QA-A-alive`, `QA-A-dbg1`, `QA-A-files`, `QA-A-files2`, `QA-A-files3`,
+  `QA-A-keys`, `QA-A-keys2`, `QA-A-keys3`, `QA-A-lib`, `QA-A-nosrv`, `QA-A-rot`, `QA-A-rot2`, `QA-A-smoke`,
+  `QA-B2-2-motion`, `QA-B2-3-hebrew`, `S2-real`, `S4-gen`, `S5-lib`, `S5-run` (39 places, among them 1.x, the open-up,
+  and 2.3, no intro), `S5-sizes` (`Town`), `SMOKE-run`, `P1-contrast`, `P1-import` and `P1-shots`;
+- `app/dev/demo-sheet.html`.
+
+`app/dev/ui-test-art.js` draws its own paper theatre and is not affected.
+
+**M-fixture, decided** (8.11, reading 7). `git mv app/demo/paper-theatre.svg build/checks/fixtures/paper-theatre.svg`.
+The checks use it from there, and the product does not ship it, so the checks keep their 13 layers.
+- A shared helper in `build/tools/cdp.mjs` (or in each check library) puts it on the table through the product's own
+  action: `actions.openFiles([new File([text], 'paper-theatre.svg', { type: 'image/svg+xml' })])`, with the text read
+  from disk by Node. No test-only seam is added to the product.
+- Expectations that change with it:
+  - the name `paper-theatre` instead of `Paper theatre`;
+  - `meta.source` `file`;
+  - the open-up glide after opening.
+- The checks that test the first load itself (S5-run 1.x and 2.3, K1 and K2 boot, QA-A-alive) get the new first load:
+  one flat layer, no open-up, the demo name of slot 1.
+
+This is the largest job of the round: about 30 files. The cheaper alternative, keeping the paper theatre as the first
+load for now, would go against decision 6, item 4, and was not chosen.
+
+**D. Reset, Centre and Ctrl (decisions 1 to 3)**
+- `build/checks/S5-sizes.mjs` 332 measures every inspector button, by the name "fields, Reset, Centre". It still holds,
+  because the buttons stay in the inspector, and it is listed because the row now also shows under Picture.
+- No existing check drives a Ctrl drag, the inspector's Reset or its Centre. A Grep for `reset-layer`, `centre-layer`,
+  `Reset`, `Centre` and Ctrl pointer drags found only S5-sizes 332. So no other check changes.
+
+**E. Kavana and `CODE-MAP.md`**
+- `CODE-MAP.md` checks 1, 2, 3 and 5 (step 5): their logic is unchanged, and they run on the new `CODE-MAP.md`, with 52
+  units and 29 clauses.
+- Check 4: the deleted video files leave its scope by themselves. The scope gains `app/tutorial.html` and
+  `app/css/tutorial.css`, the latter through `app/css/*.css` already. That makes it stricter.
+- Check 6: new literal lines, written after the round.
+- The approval correction's check `grep -qE '^\s+src:\s+image' kavana/src/studio-sample.kav && echo …` must then print
+  nothing. It proves gap f closed.
+
+### 8.8 New checks
+
+Each prints one `ok` or `FAIL` line per point and a last line `RESULT: n passed, m failed`, and exits 1 on any FAIL. A
+point that cannot run prints `NOT RUN` and counts as not passed. The graphics checks run in hidden Chrome
+(`build/tools/cdp.mjs`) after the D2R gate. Each check runs against the static server (`build/tools/static.mjs`), and
+N5 also runs through `server.js` on its own port. Names are proposed.
+
+- **N1** `build/checks/V01-ctrl-pan.mjs` (decision 1):
+  - Ctrl + drag (CDP mouse events, modifiers 2) moves `view.pan` the way the pointer went, and leaves `view.rot` and
+    `view.zoom` the same;
+  - a plain drag still changes `view.rot` and not the pan;
+  - with the Rotate tool, Ctrl + drag on a ring still turns the layer in 15-degree steps;
+  - a Ctrl click on a sheet with no drag picks it.
+- **N2 and N3** `build/checks/V01-centre-reset.mjs` (decisions 2 and 3). Open a picture of three or more layers, and
+  record the start. Then:
+  - move one layer, turn one, scale one, fade one, hide one, lock one, add one by hand, zoom, turn and Ctrl-slide;
+  - **Centre**: the view equals the start, and every layer equals its state just before Centre;
+  - change again, then **Reset**:
+    - the view equals the start;
+    - every start layer's `t` and `visible` equal the start;
+    - the locked layer is still locked;
+    - the added layer keeps its place;
+    - the undo stack grew by one, labelled `Reset`, and one Undo brings back the state before Reset;
+  - with no picture open both buttons sleep, and with a locked layer chosen they are awake.
+- **N4** `build/checks/V01-no-video.mjs` (decision 4):
+  - no Export item starts with `Video`;
+  - `actions.showVideo` and `actions.exportVideo` are undefined;
+  - `app/js/video.js` and `app/js/ui/dialog-video.js` do not exist;
+  - a search of `app/js` for `dialog-video`, `video.js`, `Recording…`, `NO_VIDEO_WEB`, `NO_FFMPEG` and `VIDEO_MISSING`
+    finds nothing.
+- **N5** `build/checks/V01-browser-only.mjs` (decision 5, no server call):
+  - the static part: `app/js` holds no `/api/` except `https://openrouter.ai/api/v1`, and none of `X-OpenRouter-Key`,
+    `getStatus`, `envKey`, `openrouterEnv`, `gemini`, `ffmpeg`, `SERVER_LINE`, `ENV_LINE`, `calls.jsonl`,
+    `start-studio`, `node server.js`;
+  - the run: on the static server and through `server.js`, with CDP Fetch catching every request:
+    - boot, open the key dialog, Check the key with a made-up key, open the call log, open a sample, and Generate with
+      a fake answer;
+    - zero requests go to any `api/` path of the page's own origin;
+    - every Nano Banana 3 request goes to `https://openrouter.ai/…`, answered by the fake, never by the network;
+    - the key dialog shows `DIRECT_LINE`, and the footer is the browser one;
+    - the caps are `{ openrouter, browserKey, previous }`;
+    - the line count of `logs/calls.jsonl` is unchanged, counted and never edited.
+- **N6** `build/checks/V01-samples.mjs` (decision 6):
+  - `SAMPLES` has one or more entries, each a `.jpg` in `app/samples/` that starts with the JPEG bytes `FF D8 FF`;
+  - each opens as a new project with one layer, at its picture's size;
+  - the dialog shows one card for each entry of `SAMPLES`, as many cards as entries, each an image of its own file;
+  - `app/samples/thumbs/`, the removed files and `app/demo/` are gone;
+  - `app/samples/` is under 4 MB;
+  - the sha256 of `lighthouse-flat.jpg` is unchanged;
+  - the first load shows one flat layer named for slot 1, with no open-up;
+  - with a made-up key saved, Split is the primary button;
+  - no request leaves the origin while a sample opens.
+- **N7** `build/checks/V01-tutorial.mjs` (decision 7, and README):
+  - `app/tutorial.html` loads with no console error, no script and no outside address;
+  - it holds exactly six numbered steps;
+  - every control a step names is found in the code: `Key`, `Check the key`, `Save`, `Samples…`, `Ctrl`, `Reset`,
+    `Centre`, `Export`;
+  - it links to the studio;
+  - there are screenshots at 390 × 844 and 1440 × 900, with no sideways scroll;
+  - the README links `app/tutorial.html`.
+- **N8**, Kavana (shell lines, no browser):
+  - `check --dir kavana` reports 0 errors, and `units` counts 52;
+  - `src: image` is gone;
+  - `var prices: CallPrices = {` is present;
+  - RebuildButton's agent line names faded layers;
+  - the SamplesDialog human line holds the owner's words exactly.
+- **N9**, the IDE page:
+  - `grep -n -i video kavana/kavana-ide-nb3.html` prints only the five library lines of R10;
+  - the diff of the file deletes only video text;
+  - the two copies are identical (`cmp`).
+- **N10**, the copied examples (it replaces the decode check, and no check is deleted):
+  - the sha256 of each file that J8 copied into `app/samples/` equals the sha256 of its source file found by J1b;
+  - if no file was copied, N10 prints `NOT RUN: no candidates`, which counts as not run, never as passed.
+
+### 8.9 Jobs
+
+| Job | Who | What |
+|---|---|---|
+| J0 | Sonnet | Done: wrote `build/tools/decode-examples.mjs`, did not run it, and found that the log holds no pictures (R8). |
+| J1 | Haiku | **Cancelled**: the log holds no pictures, so there is nothing to decode. |
+| J1b | Haiku, read only | Search the user's folders for files of the twelve sizes of R8, and report the matches only. For each match, the JPEG start check (`FF D8 FF`): only a JPEG that passes is a candidate. Then the sha256 of `app/samples/lighthouse-flat.jpg` and of `build/checks/SMOKE-pics/01-generate.jpg`: same bytes or not. Nothing is copied or changed. |
+| J2 | Sonnet | Delete `build/tools/decode-examples.mjs` (untracked). Look at slot 1 and confirm it. If J1b found JPEG candidates, look at each one with the image reader and pick up to three (R8). Write the name and note of every entry; then the Kavana change of 8.4. Report the old and new text of every changed line. Nothing is copied into `app/` in this job. |
+| J3 | Haiku | Line ends (CRLF, no BOM), then `check`, `map`, `units`. Pass: 0 errors, 52 units. |
+| J4 | Haiku | `review request` into `kavana/.kavana/review-request.md`. The f4 reply (Haiku a3cf78b522fb70a26) goes with it if saved. |
+| J5 | main session | Start `kavana:kavana-reviewer` (Opus) on it. |
+| J6 | Haiku | `review apply`, `review status` (pass: passed), `check` (0 errors, 0 waiting), `map`, `units`, `git status --short`. A blocked status stops the round. |
+| J7 | this subagent | The approval: the exact code plan, file by file, the exact edits of the checks in 8.7, and the exact new checks in 8.8. |
+| J8 | Sonnet, one owner per file | The code of 8.5, in about four jobs: stage, rig, main and inspector; API, key, store, dialogs, topbar and shell with the deletions; samples, the tutorial, CSS, the pictures that J2 picked, if any (copied, not rewritten, from where J1b found them) and `docs/SAMPLES.md`; the IDE page copies. |
+| J9 | Sonnet, one owner per file | The check edits of 8.7 (with M-fixture), and N1 to N10. |
+| J10 | Haiku | The D2R gate, then the checks one at a time, then `build\tools\stop-all.ps1`. |
+| J11 and J12 | Sonnet, then Haiku | `CODE-MAP.md` brought to the new source, then its checks 1 to 6. |
+| J13 | this subagent | The README (R11), the results here, and the handoff. |
+
+There is no commit and no push in any job. The commit is the main session's call, and the push and `gh-pages` wait for
+Ariel.
+
+### 8.10 The features, in plain words (the test list)
+
+1. Hold Ctrl and drag on the picture: it slides left, right, up and down, and it does not turn. A plain drag still turns
+   it.
+2. Centre, at the bottom of the side panel: the view goes back to how it was when you opened the picture, with the same
+   zoom, angle and position. The layers stay where they are.
+3. Reset, beside it: the view goes back as with Centre, and every layer goes back to how it was when you opened the
+   picture: its place, turn, size, see-through and shown or hidden.
+   - A layer made by Split goes back to where Split placed it.
+   - A layer you added by hand keeps its place.
+   - A locked layer also moves back, and only its lock stays on.
+   - One Undo brings it all back.
+4. The Export menu has no Video item.
+5. The studio works in the browser only. It never talks to the studio server, also when you run it on your computer.
+   You always add your own OpenRouter key, and the list of calls is the one kept in this browser.
+6. Samples are Nano Banana 3 pictures: N for now (N is known after J1b and J2). Choosing one opens it as a new picture
+   with one layer, ready for Split. The first visit shows the lighthouse picture.
+   - A paid run for more samples needs Ariel's word, with the count and the size.
+7. A tutorial page with six short steps: open the studio, add the key, open an example, move the view, Reset and Centre,
+   export. The README links to it.
+8. The README is called NB3 Studio V0.1.
+9. The old Kavana IDE page no longer mentions the studio's video. The Kavana Video building block stays, because it
+   belongs to Kavana.
+
+Removed, for Ariel to see:
+- video;
+- the server mode of the page, with the use of the server's `.env` key, the server's call list and layered SVG through
+  Google;
+- the per-layer Centre;
+- the inspector's per-layer Reset, which remains as Reset position in the layers menu;
+- the samples Paper theatre, Lighthouse bay split, Night city, Under the sea and Desert caravan, with their thumbnails;
+- the paper-theatre first load.
+
+### 8.11 The readings, decided by the main session (22 Dec 2026)
+
+The main session accepted all ten. Its words, with the place each one governs:
+1. **Accepted.** Layers made by a split, and by "Try again", get their start when they land. Layers added by hand get
+   no start (R2). Read literally, the studio's word "added" (Feature K) would have left split layers out, and Reset after
+   a split would have put back no layer.
+2. **Accepted.** Position includes depth (R4).
+3. **Accepted.** A locked layer is put back too. Its lock stays (R4).
+4. **Accepted.** Centre and Reset stop a running spin (R3).
+5. **Accepted.** Reset and Centre stay in the inspector under both headings, with the tips of R5.
+6. **Accepted.** `stage.renderStill` stays (R6).
+7. **Accepted: M-fixture** (8.7, C2). The paper theatre file moves with `git mv` to
+   `build/checks/fixtures/paper-theatre.svg`. The checks use it from there, and the product does not ship it.
+8. **Accepted.** The IDE page's own Video webpart stays (R10). It is a Kavana building block, not part of NB3.
+9. **Accepted.** Sonnet writes the four agent lines by hand (8.4).
+10. **Accepted.** No builder credit on the tutorial (R9). Tutorial step 6 says the project file keeps the work (R9),
+    because a browser can clear what it keeps: iPhone Safari does after 7 days. This reading also dropped the `100vh`
+    fallbacks in `app.css`; that change came only from the rule of the removed 8.6, so it was withdrawn with it on
+    22 Dec 2026, and `app.css` 7 and 396 stay as they are.
+
+The same message corrected 8.10, items 3 and 9, and the 4 MB point (now in R8). Those corrections are written in place.
+
+### 8.12 The approval (J7)
+
+Time: 2026-12-22 (no clock was read). Model: Opus 5.5 (this subagent). Read, Grep and Glob only: no command, no check,
+no `.env` file and no paid call. This section changes no other file.
+
+**Approved.** The Kavana source is final for V0.1:
+- the Stage 2 review says passed, with 2 open questions (f5 and f6, below);
+- `check` reports 52 units, 0 errors and 0 waiting;
+- every line of the nine `kavana/src` files ends in CRLF.
+
+Taken in from the main session, 22 Dec 2026:
+- **f5, Bring back.** It is an opening like Open: it calls `showDocument`, so it takes its own start, with no special
+  case. The finding stays open for Ariel.
+- **f6, the tutorial.** The studio has no link to the tutorial. The README and the Pages site link to it. The finding
+  stays open for Ariel.
+- **The slot-1 note** becomes `one layer, ready for Split` (today `1 layer, ready for Split`, `samples.js` 7).
+- **Example 2.** `_v1/sample/presets/poster.png` is copied to `app/samples/example-2.jpg` with its bytes unchanged:
+  565,314 bytes, sha256 `428606300852B5B2D7988DD1E8F49FE6C3D7323DC1CBA2FEADCEFDDE301333EC`. It is a JPEG (`FF D8 FF`)
+  under a `.png` name. It gets no thumbnail, and no other picture is copied.
+- **The tutorial** is `app/tutorial.html` with `app/css/tutorial.css` (R9, `tutorial.kav`).
+- **The UI texts the code adds:** the sixth hint `Ctrl + drag:` `slide the view`; the tips
+  `Back to the start: the view and the layers` and `Back to the start view`; the undo step `Reset`; the tutorial's
+  texts (J8c).
+
+**Ariel's word of 22 Dec 2026**, given during J7, removed 8.6 and every step that came from it (see 8.6 above). One
+change of the plan came only from that section's rules: dropping the `100vh` fallbacks in `app.css` 7 and 396, with
+`docs/DESIGN.md` 82 (8.11, reading 10). It is withdrawn: `app.css` 7 and 396 and `docs/DESIGN.md` stay as they are.
+The tutorial uses no viewport unit at all.
+
+Where this approval corrects the drafts of 8.5, 8.7 and 8.8, after reading the code:
+1. **M-fixture.** 8.7 C2 opened the fixture with `actions.openFiles` and expected the name `paper-theatre` and the
+   source `file`. The code gives the name `Paper theatre` (`import.js` 29-32 and 434-435) and the source `svg`. So a
+   check that only needs the 13 layers on the table gets them as the work this browser brings back (**M4**: seed the
+   session, then load). M4 builds the document as the old first load did: `docFromSvgText(text, 'Paper theatre')`,
+   then `meta.source = 'demo'` (`main.js` 250-262). Where an opening itself is tested, the check opens the fixture
+   with `actions.openFiles` (**M-open**). No test-only seam is added to the product.
+2. **C1, S5-run 2142 and 2152.** `openSample` needs a sample id, so they use `example-2`, not the fixture.
+3. **Reset's undo step.** 8.5 named one `replaceLayers` step. The approval uses the store's gesture form: `updateLayer`
+   with `live: true` for each layer but the last, and a last call labelled `Reset` (`store.js` 264-289). It keeps the
+   layer objects, the order and the choice, and the store pushes one undo entry that holds the state from before.
+4. **N5's words.** `gemini` alone would match the model names in `direct.js` 8-9, so the words are `gemini:` and
+   `caps.gemini`. A comment may not say `/api/` either, so the new `api.js` header and `direct.js` 240 avoid it.
+5. **The name of an opened sample.** `topbar.kav`, the agent line of `opened`: "a sample gives its name in {samples}".
+   Today `fetchSample` names the File after its file (`samples.js` 31), which gives `Lighthouse flat`. The File is
+   named after the entry instead, so the picture and its layer take the entry's name.
+6. **The harness's sample stubs** (`app/dev/ui-test.js` 155-158) point at the two real pictures, because a card now
+   shows `s.file`, and a missing file would be a console error.
+7. **The IDE page's second copy.** No git worktree is registered now: `.git/worktrees` does not exist (Glob, 22 Dec).
+   The `kavana` branch's copy, which the README's IDE link shows, changes only by a commit on that branch. So J8d
+   edits only `kavana/kavana-ide-nb3.html`. When the main session commits, after Ariel approves, it puts the same bytes
+   in `kavana-ide-nb3.html` on the `kavana` branch. N9 proves that one edit serves both copies.
+
+#### Part 1. The code, file by file (J8)
+
+There are four Sonnet jobs, with one owner for each file. A job runs no command except the `git`, `cp`, `mkdir` and
+`rmdir` lines given to it. Line numbers are today's, counted before any edit of the same file. Quoted text is exact.
+Each file keeps its own line ends:
+- CRLF: `app.css`, `main.js`, `inspector.js`, `samples.js`, `dialog-samples.js`, `api.js`, `direct.js`, `key.js`,
+  `store.js`, `dialog-key.js`, `dialogs.js`, `topbar.js` and `shell.js`;
+- LF: `stage.js` and `rig.js`;
+- the two new files: LF, with no BOM.
+
+**J8a (Sonnet): `app/js/stage/rig.js`, `app/js/stage/stage.js`, `app/js/main.js` and `app/js/ui/inspector.js`.**
+
+`app/js/stage/rig.js` (R3 and R4: a glide to a given view):
+- Before 364 (the JSDoc of `class Rig`), insert these two lines and a blank line:
+  ```js
+  /** Where the framing glide lands when no goal is given: pan 0,0 and zoom 1. */
+  const HOME = Object.freeze({ zoom: 1, x: 0, y: 0 });
+  ```
+- 375 becomes `    this.framing = false; // pan and zoom glide to this.goal while true`. After it, insert
+  `    this.goal = { ...HOME }; // where the framing glide lands (frame)`.
+- After 540 (the end of `toPreset`), insert a blank line and:
+  ```js
+    /**
+     * Glides (or jumps) to UI angles, as toPreset does for a preset; `landed` then holds exactly these angles.
+     * @param {{x: number, y: number, z: number}} rot angles in degrees.
+     * @param {boolean} instant true = jump.
+     */
+    toRot(rot, instant) {
+      this.wx = 0;
+      this.wy = 0;
+      this.target = null;
+      this.timed = null;
+      this.asked = { x: rot.x, y: rot.y, z: rot.z };
+      this.landed = null;
+      const q = uiToQuat(this.asked, new THREE.Quaternion());
+      if (instant) {
+        this.Q.copy(q);
+        this.landed = this.asked;
+      } else this.target = q;
+    }
+  ```
+- 542-555 (`frame`) become:
+  ```js
+    /**
+     * Glides (or jumps) pan and zoom to a goal: by default pan 0,0 and zoom 1.
+     * @param {boolean} instant true = jump.
+     * @param {{zoom: number, x: number, y: number}} [goal] the zoom and the pan to land on.
+     */
+    frame(instant, goal = HOME) {
+      this.goal = { zoom: clamp(goal.zoom, ZOOM_MIN, ZOOM_MAX), x: goal.x, y: goal.y };
+      if (instant) {
+        this.pan.x = this.goal.x;
+        this.pan.y = this.goal.y;
+        this.zoom = this.goal.zoom;
+        this.framing = false;
+      } else {
+        this.framing = true;
+      }
+    }
+  ```
+- 604-616 (the framing step) become:
+  ```js
+      if (this.framing) {
+        const G = this.goal;
+        const a = instant ? 1 : 1 - Math.exp(-dt * 10);
+        this.pan.x += (G.x - this.pan.x) * a;
+        this.pan.y += (G.y - this.pan.y) * a;
+        this.zoom = G.zoom * Math.exp(Math.log(this.zoom / G.zoom) * (1 - a));
+        const near = Math.abs(this.pan.x - G.x) < 1e-5 && Math.abs(this.pan.y - G.y) < 1e-5
+          && Math.abs(Math.log(this.zoom / G.zoom)) < 1e-4;
+        if (instant || near) {
+          this.pan.x = G.x;
+          this.pan.y = G.y;
+          this.zoom = G.zoom;
+          this.framing = false;
+        }
+        changed = true;
+      }
+  ```
+  With the default goal every number is today's, bit for bit, because `x - 0`, `x / 1` and `1 * x` are exact.
+
+`app/js/stage/stage.js` (R1 and R3):
+- After 124 (the end of `frame()`), insert a blank line and:
+  ```js
+    /**
+     * Glides the view to an angle, a zoom and a slide, or jumps there under reduced motion (Centre and Reset).
+     * Inertia and every glide stop first; the stretch, the lens and the switches stay as they are.
+     * @param {{rot: {x: number, y: number, z: number}, zoom: number, pan: {x: number, y: number}}} v the view.
+     */
+    glideTo(v) {
+      this.rig.cancelMotion();
+      this.rig.toRot(v.rot, this.instant);
+      this.rig.frame(this.instant, { zoom: v.zoom, x: v.pan.x, y: v.pan.y });
+      this._rigChanged();
+    }
+  ```
+- 194: `One deterministic frame for video.` becomes `One deterministic still frame (the stage tests use it).` The rest
+  of the line stays.
+- 836 becomes `      moved: false, pick: null, t0: now, ctrlClick: false,`.
+- 844-845 (`      if (this._space) g.mode = 'pan';` and `      else if (e.shiftKey) {`) become:
+  ```js
+        if (this._space) g.mode = 'pan';
+        else if (e.ctrlKey) {
+          g.mode = 'pan'; // decision 1: Ctrl + drag slides the picture
+          g.ctrlClick = true; // and a Ctrl click with no drag still picks, where the drag ends
+        } else if (e.shiftKey) {
+  ```
+- 953: `(g.mode === 'orbit' || g.mode === 'layer')` becomes `(g.mode === 'orbit' || g.mode === 'layer' || g.ctrlClick)`.
+
+`app/js/main.js` (R2 to R8):
+- After 7, insert `import { PRESETS } from './stage/rig.js';`.
+- 9 becomes `import { docFromFiles, docFromImageDataURL, layersFromFiles } from './io/import.js';`.
+- 12 becomes `import { requestLog, checkKey } from './nb3/api.js';`.
+- 17-18 become:
+  ```js
+  const DEMO = SAMPLES[0]; // the demo is the first example of the samples (shell.kav, SessionKeeper)
+  const DEMO_NAME = DEMO.name;
+  ```
+- 22 (`VIDEO_MISSING`) is deleted.
+- After 202 (`  store.setDoc(doc);`), insert
+  `  takeStart(doc, FLAT_START); // R2: an opening comes to rest straight on; showDocument sets the open-up's view`.
+- After 241 (`let lastSplit = null;`), insert a blank line and:
+  ```js
+  // ---------------------------------------------------------------- the start (Centre and Reset, R2)
+
+  /** The view and the layers of the picture as it was opened in this visit: Centre and Reset go back to them. */
+  const start = { view: null, layers: new Map() };
+
+  /** Where an opening with one visible layer comes to rest (flatView): straight on, zoom 1, no slide. */
+  const FLAT_START = Object.freeze({ rot: { x: 0, y: 0, z: 0 }, zoom: 1, pan: { x: 0, y: 0 } });
+
+  /** Where the open-up comes to rest (stage.playOpen): the three-quarter angle, zoom 1, no slide. */
+  function openedView() {
+    const [x, y, z] = PRESETS.threeQuarter;
+    return { rot: { x, y, z }, zoom: 1, pan: { x: 0, y: 0 } };
+  }
+
+  /** The start of a picture that has just taken the table: the view it aims at, and every layer as it lands. */
+  function takeStart(doc, view) {
+    start.view = { rot: { ...view.rot }, zoom: view.zoom, pan: { ...view.pan } };
+    start.layers = new Map(doc.layers.map((l) => [l.id, { t: { ...l.t }, visible: l.visible }]));
+  }
+
+  /** Gives a start to the layers a split or a retry makes, as they land; a layer that has one keeps it. */
+  function addStart(ids) {
+    for (const id of ids) {
+      const l = store.layer(id);
+      if (l && !start.layers.has(id)) start.layers.set(id, { t: { ...l.t }, visible: l.visible });
+    }
+  }
+  ```
+- 244-248 (`showDocument`) become:
+  ```js
+  async function showDocument(doc, message, kind, opts) {
+    await replaceDocument(doc, message, kind, opts);
+    const n = visibleCount();
+    if (n >= 2) {
+      start.view = openedView(); // R2: the open-up comes to rest at three-quarter
+      stage.playOpen({ stretch: openStretch(n) }).catch(() => {});
+    }
+  }
+  ```
+- 250-262 (`fetchDemo`) become:
+  ```js
+  async function fetchDemo() {
+    let file;
+    try {
+      file = await fetchSample(DEMO.id);
+    } catch {
+      throw new Error('The demo picture could not be loaded.');
+    }
+    const doc = await docFromFiles([file]);
+    doc.meta.source = 'demo';
+    return doc;
+  }
+  ```
+- 310-314 become:
+  ```js
+  /** Recomputes the key flags of the capabilities: `openrouter` is true when this browser holds a usable key. */
+  function syncKeyCaps() {
+    const browserKey = looksLikeKey(getKey());
+    store.setCaps({ browserKey, openrouter: browserKey });
+  }
+  ```
+- 366-369 become the three lines `  keyInfo() {`, `    return { stored: maskKey(getKey()) };` and `  },`.
+- 425-427 (`showVideo`) are deleted.
+- After 477 (`      addBase(doc, result.layers.map((l) => l.id));`), insert
+  `      addStart(result.layers.map((l) => l.id)); // the layers a split makes get their start as they land`.
+- After 556 (`        addBase(doc, newIds);`), insert `        addStart(newIds);`.
+- 642-668 (`exportVideo`) are deleted, with the blank line after them.
+- After 687 (the end of the `frame()` action), insert:
+  ```js
+    /** Centre (R3): the view glides back to the start; no layer moves, and it is no undo step. */
+    centre() {
+      if (!store.state.doc || !start.view) return;
+      if (store.state.view.spin) store.setView({ spin: false });
+      stage.glideTo(start.view);
+    },
+    /** Reset (R4): Centre, then every layer that has a start goes back to it, in one undo step named Reset. */
+    reset() {
+      const doc = store.state.doc;
+      if (!doc || !start.view) return;
+      endNudge();
+      actions.centre();
+      const back = doc.layers.filter((l) => {
+        const s = start.layers.get(l.id);
+        return s && (l.visible !== s.visible || Object.keys(s.t).some((k) => l.t[k] !== s.t[k]));
+      });
+      back.forEach((l, i) => {
+        const s = start.layers.get(l.id);
+        const opts = i === back.length - 1 ? { label: 'Reset' } : { live: true };
+        store.updateLayer(l.id, { t: { ...s.t }, visible: s.visible }, opts);
+      });
+    },
+  ```
+- After 897 (`      store.setDoc(session.doc);`), insert
+  `      takeStart(session.doc, store.state.view); // R2: the work this browser brings back starts as it came back`.
+- After 904 (`    store.setDoc(demo);`), insert `    takeStart(demo, FLAT_START);`.
+- After 914 (`  if (!doc || visibleCount() < 2) return;`), insert
+  `  start.view = openedView(); // R2: the intro's open-up is where this picture comes to rest`.
+- 984-992 (the `getStatus()` block) become one line:
+  `  syncKeyCaps(); // browser only (decision 5): the key flags come from this browser`.
+
+`app/js/ui/inspector.js` (R5 and the sixth hint):
+- 5 (`import { T0 } from '../model.js';`) is deleted. `roundTo` stays imported (47, 62).
+- After 10 (`  ['Right-drag:', 'slide the view'],`), insert `  ['Ctrl + drag:', 'slide the view'],`. The order is
+  the order of `panels.kav`, InspectorPanel.
+- 19 becomes ` * @param {{store: object, actions: object}} args.ctx the shell context.`, and 23 becomes
+  `  const { store, actions } = ctx;`.
+- 88-105 become:
+  ```js
+    const btnReset = h('button', {
+      class: 'btn', type: 'button', 'data-act': 'reset', tip: 'Back to the start: the view and the layers',
+    }, 'Reset');
+    const btnCentre = h('button', { class: 'btn', type: 'button', 'data-act': 'centre', tip: 'Back to the start view' },
+      'Centre');
+    onPress(btnReset, () => actions.reset());
+    onPress(btnCentre, () => actions.centre());
+    // Reset and Centre stand under either heading (R5): refresh() moves this row into the body that is shown
+    const actionsRow = h('div', { class: 'insp-actions' }, btnReset, btnCentre);
+  ```
+- 114-115 become one line, `    irow('Opacity', 'irow__fields--one', fields.opacity.el));`.
+- After 132 (`    pictureBody.hidden = Boolean(layer);`), insert:
+  ```js
+      const host = layer ? layerBody : pictureBody;
+      if (actionsRow.parentNode !== host) host.append(actionsRow);
+      setDisabled(btnReset, !doc);
+      setDisabled(btnCentre, !doc);
+  ```
+- 147-148 (`setDisabled(btnReset, locked);` and `setDisabled(btnCentre, locked);`) are deleted.
+- `app.css` 382-383 (`.insp-actions`) has no scope, so the row looks the same under Picture. No CSS change.
+
+**J8b (Sonnet): `app/js/nb3/api.js`, `app/js/nb3/direct.js`, `app/js/nb3/key.js`, `app/js/store.js`,
+`app/js/ui/dialog-key.js`, `app/js/ui/dialogs.js`, `app/js/ui/topbar.js` and `app/js/ui/shell.js`, and it deletes
+`app/js/video.js` and `app/js/ui/dialog-video.js`.**
+
+`app/js/nb3/api.js` (R7):
+- 1-3 become:
+  ```js
+  // api.js — the calls to Nano Banana 3 and the call log (NB3.md §2). The page talks to openrouter.ai itself through
+  // direct.js, with the key saved in this browser (key.js, docs/KEY.md §3, §4). There is no server mode: the page
+  // never calls the studio server.
+  ```
+- 4 (`import { getKey } …`) is deleted. 5 becomes
+  `import { directImage, directDetect, directKey, directLog } from './direct.js';`.
+- 7 (`DOWN`), 9 (`KEY_HEADER`) and 11 (`MODE`) are deleted, with one of the blank lines around 11. 8 (`STOPPED`) and
+  13-15 (`stoppedError`) stay.
+- 17-122 are deleted: `call`, `compact`, `DIRECT_STATUS`, `RETRY_MS`, `isStudio`, `probeStatus`, `mode`, `getStatus`
+  and `ensureMode`. One blank line stays between `stoppedError` and the JSDoc of `checkKey`.
+- `checkKey`: 125-126 of its JSDoc become these two lines, and its body (131-142) becomes the two lines after them:
+  ```js
+   * Asks OpenRouter about a key: GET https://openrouter.ai/api/v1/key, through direct.js.
+   * It is free: it makes no picture. Rejects with an Error whose message is a sentence.
+  ```
+  ```js
+    const given = typeof key === 'string' && key.trim() ? key.trim() : undefined;
+    return directKey(given);
+  ```
+- `requestImage`: 159-161 become one line,
+  `  const j = await directImage({ prompt, aspect, size, images, background, purpose, signal });`.
+  Its other lines stay, the aborted test and the return shape (158, 162) among them.
+- `requestDetect`: 175-177 become `  const j = await directDetect({ image, max, signal });`. 174 and 178 stay.
+- 181-196 (`requestSvgLayers` with its JSDoc and the blank line after it) are deleted.
+- `requestLog`: 198 becomes
+  ` * Reads this browser's list of past calls and what they cost (direct.js keeps the last 200).`,
+  and 203-205 become `  return directLog(tail);`.
+- Every other JSDoc line stays as it is.
+
+`app/js/nb3/direct.js` (R7):
+- 1-3 become:
+  ```js
+  // direct.js — the page talks to openrouter.ai itself, with the key from key.js (docs/KEY.md section 4). It is the
+  // only route: the page has no server mode. Every payload, prompt and sentence below is a copy of server.js, which
+  // still serves the page; the comment on each names the server function it mirrors. Keep them in step.
+  ```
+  4 (the CORS line) stays.
+- 21 becomes `export const COULD_NOT_REACH = 'The browser could not reach openrouter.ai. Check your connection.';`.
+- 22 (`NO_SVG`) is deleted.
+- 235-238 (`directSvgLayers` with its comment) are deleted, with the blank line after them.
+- 240 becomes:
+  ```js
+  /**
+   * GET /key on OpenRouter (free). Answers { ok, source, label, limit, limitRemaining, usage, isFreeTier }, the shape
+   * that checkKey returns; `key` defaults to the stored one.
+   */
+  ```
+
+`app/js/nb3/key.js` (R7, the comment only): 2-3 become:
+```js
+// The key lives in this browser's localStorage and nowhere else; direct.js sends it straight to openrouter.ai, in
+// the Authorization header of each call.
+```
+
+`app/js/store.js` (R7):
+- 45 becomes `    caps: { openrouter: false, browserKey: false, previous: null },`.
+- 503 becomes
+  `     * @param {{openrouter?: boolean, browserKey?: boolean, previous?: string|null}} patch flags to set.`.
+
+`app/js/ui/dialog-key.js` (R7):
+- 7 (`SERVER_LINE`) and 9 (`ENV_LINE`) are deleted.
+- 40 becomes `    const info = typeof actions.keyInfo === 'function' ? actions.keyInfo() : { stored: '' };`.
+- 41 becomes `    const st = { stored: info.stored || '', value: '', busy: '', error: '', good: '' };`.
+- 69 becomes `        h('p', { class: 'dlg-intro' }, DIRECT_LINE),`, and 71 (the `.env` note) is deleted.
+
+`app/js/ui/dialogs.js` (R6 and R7):
+- In 1, `video, ` is deleted from the list `{ generate, split, rebuild, video, shortcuts, log, key, samples }`.
+- 2 becomes `// Generate, Shortcuts and the call log live here; Split, Rebuild, Key and Samples have their own files.`.
+- 11 (`import { createVideo } …`) is deleted.
+- 180-181 become:
+  ```js
+        h('p', { class: 'log__foot' }, 'All time ' + money(data ? data.total : 0)
+          + '. Calls made from this page are kept in this browser (the last 200).'),
+  ```
+- In 212 (the `@returns` type), `video: object, ` is deleted.
+- 221 (`    video: createVideo(e),`) is deleted.
+
+`app/js/ui/topbar.js` (R6): 8 (`NO_FFMPEG`), 9 (`NO_VIDEO_WEB`), 157 (`const ffmpeg = …`), 169 (the separator) and 170
+(the Video item) are deleted. `Project file` is then the last item of the Export menu.
+
+`app/js/ui/shell.js` (R6): in 23 (the `dialogs:` type), `video: object, ` is deleted.
+
+Deleted, from `<repo>` in Git Bash: `git rm -q app/js/video.js app/js/ui/dialog-video.js`. If `git rm` refuses,
+J8b stops and reports. Nothing else in `app/js` imports them: `main.js` 646 goes in J8a, and `dialogs.js` 11 in this
+job. The dev pages and the checks that still import `video.js` are P3 (8.7 A).
+
+**J8c (Sonnet): `app/js/io/samples.js`, `app/js/ui/dialog-samples.js`, `app/css/app.css`, `app/tutorial.html` (new),
+`app/css/tutorial.css` (new) and `docs/SAMPLES.md`, and the files of `app/samples/` and `app/demo/`.**
+
+First its commands, from `<repo>` in Git Bash, in this order:
+```bash
+cp _v1/sample/presets/poster.png app/samples/example-2.jpg
+git rm -q app/samples/lighthouse-layers.nb3.json app/samples/night-city.svg app/samples/under-the-sea.svg \
+  app/samples/desert-caravan.svg
+git rm -q -r app/samples/thumbs
+mkdir -p build/checks/fixtures
+git mv app/demo/paper-theatre.svg build/checks/fixtures/paper-theatre.svg
+rmdir app/demo 2>/dev/null; test -e app/demo && echo "app/demo still there" || echo "app/demo gone"
+```
+The last line must print `app/demo gone`. If a `git` line refuses, J8c stops and reports. `cp` keeps the bytes, and N10
+proves it. `build/tools/make-samples.mjs` is not run.
+
+`app/js/io/samples.js` (R8, the slot-1 note, example 2, correction 5):
+- 3 becomes `/** @type {{id: string, name: string, note: string, file: string}[]} */`.
+- 5-10 become the two entries of `studio-sample.kav` 9-10:
+  ```js
+    {
+      id: 'lighthouse-flat', name: 'Lighthouse bay, one picture', note: 'one layer, ready for Split',
+      file: './samples/lighthouse-flat.jpg',
+    },
+    {
+      id: 'example-2', name: 'Jazz poster with a saxophone',
+      note: 'A saxophone, the Eiffel Tower and the title Paris Jazz 2026; one layer, ready for Split',
+      file: './samples/example-2.jpg',
+    },
+  ```
+- 31-33 become:
+  ```js
+    const ext = (s.file.split('.').pop() || '').toLowerCase();
+    // the File is named after the entry, so the picture and its layer take the entry's name (topbar.kav, opened)
+    return new File([blob], s.name + '.' + ext, { type: TYPES[ext] || blob.type || 'application/octet-stream' });
+  ```
+  `import.js` 25-32 turn `Lighthouse bay, one picture.jpg` back into `Lighthouse bay, one picture`.
+
+`app/js/ui/dialog-samples.js` (R8): 15 becomes
+`    const thumb = h('img', { class: 'samples__thumb', src: s.file, alt: '', loading: 'lazy', draggable: 'false' });`.
+
+`app/css/app.css` (R6 and R8):
+- 425-426 become these four lines:
+  ```css
+  /* samples dialog (ui/dialog-samples.js, docs/SAMPLES.md): one card for each sample, laid out to suit one card or
+     more; the card shows the picture itself, scaled to fit, at a whole-pixel height */
+  .samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 340px)); justify-content: center;
+    gap: 12px; }
+  ```
+- In 431, `height: 134px;` becomes `height: 180px;`, and `object-fit: cover;` becomes `object-fit: contain;`.
+- 435-436 (the two `@media` rules of `.samples`) are deleted.
+- 497-513 (the classes that only `dialog-video.js` uses: `.radios`, `.radio*`, `.frames`, `.bar`, `.bar__fill`,
+  `.vid-wrap`, `.vid`, `.saved*`) are deleted, with the blank line 514. One blank line stays before `.pop--log`.
+- 7 and 396 do not change (the withdrawn point above).
+
+`app/tutorial.html` (new; R9, `tutorial.kav`). UTF-8, LF, no BOM, no script and no outside address:
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>NB3 Studio tutorial</title>
+LINE 8 OF app/index.html, COPIED BYTE FOR BYTE (the inline icon)
+<link rel="stylesheet" href="./css/tokens.css">
+<link rel="stylesheet" href="./css/tutorial.css">
+</head>
+<body>
+<main class="tut">
+  <header class="tut__head">
+    <h1 class="tut__title">NB3 Studio tutorial</h1>
+    <a href="./">Open the studio</a>
+  </header>
+  <ol class="tut__steps">
+    <li class="tut__step">
+      <h2><a href="./">Open the studio</a></h2>
+      <p>STEP TEXT 1</p>
+    </li>
+    (steps 2 to 6 the same, each with its heading as plain text)
+  </ol>
+</main>
+</body>
+</html>
+```
+The six headings and step texts:
+
+| Step | `h2` | `p` |
+|---|---|---|
+| 1 | `Open the studio` (the link `./`) | `The first visit shows a flat Nano Banana 3 picture, and later visits bring back what this browser kept.` |
+| 2 | `Add your key` | `The Key button in the top bar (yellow while no usable key is saved), paste the OpenRouter key, Check the key (free), Save. The key stays in this browser.` |
+| 3 | `Open an example` | `Open ▾, then Samples…, then a card. It opens as a new project with one layer, ready for Split.` |
+| 4 | `Move the view` | `Drag to turn, the wheel to zoom, Ctrl + drag to slide left, right, up and down.` |
+| 5 | `Reset and Centre` | `At the bottom of the side panel: Centre takes the view back to how it stood when you opened the picture. Reset does that too, and puts back the layers you moved, turned, resized, faded or hid.` |
+| 6 | `Export` | `Export ▾ saves the view or the flat picture as PNG, the layers as one SVG, or the whole project as a file. Everything is a download to this computer, and the project file keeps your work outside this browser.` |
+
+The page has no footer and no credit: no Kavana, no Claude and no "Built with".
+
+`app/css/tutorial.css` (new; LF, no BOM). Only tokens of `tokens.css`, and no viewport unit:
+```css
+/* tutorial.css: the tutorial page (tutorial.html), one dark column in the studio's tokens. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--c-bg); color: var(--c-text); }
+body { font: 430 15px/24px var(--font); }
+.tut { max-width: 720px; margin: 0 auto; padding: 40px 20px 56px; }
+.tut__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 8px 24px; padding-bottom: 20px; border-bottom: 1px solid var(--c-line); }
+.tut__title { margin: 0; font-size: 26px; line-height: 32px; font-weight: 700; }
+.tut a { color: var(--c-accent); text-decoration: underline; text-underline-offset: 3px; }
+.tut a:hover { color: var(--c-accent-press); }
+.tut a:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 2px; }
+.tut__steps { margin: 28px 0 0; padding-left: 28px; }
+.tut__step { margin-top: 24px; padding-left: 6px; }
+.tut__step::marker { color: var(--c-accent); font-weight: 700; }
+.tut__step h2 { margin: 0; font-size: 17px; line-height: 28px; font-weight: 650; }
+.tut__step p { margin: 4px 0 0; color: var(--c-text-2); }
+```
+
+`docs/SAMPLES.md` is written again (plain English, no local path):
+- a sample is a flat picture made by Nano Banana 3: a JPEG in `app/samples/` that opens as a new project with one layer;
+- the list lives in `app/js/io/samples.js` and in `kavana/src/studio-sample.kav` (`var samples`), and the two stay the
+  same; the first entry is the demo, which the first visit opens;
+- a table of the two entries: id, name, note, file, bytes, and where the picture came from (`lighthouse-flat.jpg` as it
+  was; `example-2.jpg` copied from `_v1/sample/presets/poster.png`);
+- the rules: no thumbnails (a card shows the picture scaled to fit); all pictures together under 4 MB; a picture is
+  copied, never re-encoded; a new picture is a paid call and needs Ariel's word;
+- removed on 22 Dec 2026: the five other samples and the six thumbnails. The paper theatre now lives at
+  `build/checks/fixtures/paper-theatre.svg`, for the checks only.
+
+**J8d (Sonnet): `kavana/kavana-ide-nb3.html` only** (R10, correction 7). Its five edits, by today's lines:
+- 6426 (`VideoDialog()`) is deleted;
+- in 6510 (ExportMenu), the clause from `, and Video of a move… opens the record dialog;` to the end of its tip
+  (`…needs the studio on this computer`) is deleted;
+- in 6588 (BusyChip), `Recording… and` is deleted, and the list keeps its `and`;
+- in 6592 (Toasts), `when a video is not installed,` is deleted;
+- 6658-6660 (the `webpart VideoDialog() {…}` block) are deleted, with the blank line 6661.
+
+582, 835-837 and 6205 stay: they are the IDE's own Video building block (8.11, reading 8). The CSS comment
+"v0.2: agent chip, …" stays too. The file keeps its line ends. The `kavana` branch's copy is the main session's step at
+the commit (correction 7).
+
+#### Part 2. The check edits and the new checks (J9)
+
+There are four Sonnet jobs, with one owner for each file. Each job reads every file before it edits it, and reports
+each changed line, old and new. A check is never deleted or loosened. P1, P2 and P3 are the rules of 8.2. An edited
+check that has P3 points ends with `RESULT: n passed, m failed, k not run`, and a `NOT RUN` point never counts as
+passed. Each job also reports, for every check it edits, its number of points before and after.
+
+The shared names come first. J9a writes them, and the other jobs import them as written here.
+
+`build/checks/fixture-lib.mjs` (new, J9a; it imports no product code):
+- `FIXTURE_PATH`: `build/checks/fixtures/paper-theatre.svg`, found from `import.meta.url`;
+- `FIXTURE_NAME = 'Paper theatre'`, and `FIXTURE_TEXT`, the file read once with `fs.readFileSync(FIXTURE_PATH, 'utf8')`;
+- `FLAT_VIEW = { stretch: 0, rot: { x: 0, y: 0, z: 0 }, zoom: 1, pan: { x: 0, y: 0 } }`;
+- `fixtureUrl(url)`: the same URL without its `fresh` and `demo` parameters;
+- `navigateFresh(b, url, timeout = 20000)`: the steps of `navigate` in S5-run 77-88, so that a check never reads the
+  page it is leaving. When the page is already at that address (the hash aside), it goes to `about:blank` first; it
+  sets `window.__stale = true`, sends `Page.navigate`, waits for `!window.__stale && document.readyState ===
+  "complete"`, then for `document.body.dataset.ready === "1"`. (`b.goto` of `cdp.mjs` does not do this, so the fixture
+  helpers never use it.)
+- `seedFixture(b, url, view = FLAT_VIEW)` (M4):
+  1. `navigateFresh` to the same path with the query `?fresh=1&stretch=0` and no hash. That page is in debug mode
+     (`stretch` is a state parameter, `main.js` 25 and 46), so it never saves (`main.js` 274-285);
+  2. in the page, import `js/io/import.js` and `js/io/persist.js` with `new URL(…, document.baseURI)`;
+  3. build `docFromSvgText(FIXTURE_TEXT, 'Paper theatre')` and set `meta.source = 'demo'`;
+  4. save it with `saveSession(doc, { ...store.state.view, ...view, spin: false })`;
+  5. throw `fixture: expected 13 layers, got N` unless the document has 13 layers;
+- `openFixture(b, url)`: `seedFixture(b, url)`, then `navigateFresh(b, fixtureUrl(url))`, then throw unless 13 layers
+  are on the table. The page brings the fixture back as saved work, flat, with no intro (`main.js` 890-899, 1016);
+- `openFixtureFile(b, { wait = true } = {})` (M-open): in the page, `actions.openFiles([new File([FIXTURE_TEXT],
+  'paper-theatre.svg', { type: 'image/svg+xml' })])`. With `wait: true` it awaits the call and throws unless 13 layers
+  are then on the table; with `wait: false` it starts the call and returns at once, for a check that samples the
+  open-up while it runs (S5-run 1.3 to 1.7b). The open-up starts by itself (`showDocument`);
+- `injectFixture(b)`: `Page.addScriptToEvaluateOnNewDocument` with `window.__FIXTURE_SVG = <FIXTURE_TEXT as JSON>;`,
+  for the pages that read the fixture themselves.
+
+**J9a (Sonnet): `build/checks/fixture-lib.mjs` (new), `build/checks/S5-lib.mjs`, `build/checks/S5-run.mjs`,
+`build/checks/S5-sizes.mjs` and `build/checks/V01-centre-reset.mjs` (new, N2 and N3).**
+
+`build/checks/S5-lib.mjs`, the in-page fake (8.7 B):
+- It answers what the page now calls, in OpenRouter's shapes, and never lets those requests reach the network:
+  - POST `https://openrouter.ai/api/v1/images` answers
+    `{ data: [{ b64_json, media_type: 'image/png' }], usage: { cost } }`, with the picture that `answerImage` draws
+    today and its cost;
+  - POST `https://openrouter.ai/api/v1/chat/completions` answers `{ choices: [{ message: { content } }],
+    usage: { cost: 0.002 } }`, where `content` is the JSON text of `{ parts: PARTS, background: 'sky and hills' }`;
+  - GET `https://openrouter.ai/api/v1/key` answers
+    `{ data: { label: 'S5 fake key', limit: null, limit_remaining: null, usage: 0, is_free_tier: false } }`;
+  - any other `https://openrouter.ai/` request, and a POST to `/api/image`, `/api/detect` or `/api/svg-layers` on the
+    page's origin, answers 500 `The check refuses this route.` and is listed in `window.__fake.refused`.
+- The body is read the new way: the images are `input_references[].image_url.url`, the aspect is `aspect_ratio`, the
+  size is `resolution`, and the background is `background`.
+- `direct.js` sends no purpose, so the fake infers it: no images means `generate`; a prompt holding
+  `Keep only one thing: ` means `cutout`; a prompt holding `Remove these things completely: ` means `plate`
+  (`pipeline.js` 110, 121, 132); any other means `rebuild`. The part comes from the prompt as today (`partOf`).
+- The log and `calls` keep their fields. `route` stays `/api/image` or `/api/detect` as the name of the call's kind
+  (P1). `keyHeader` holds the Bearer value of the `Authorization` header, and a new field `url` holds the address.
+- A rule answers by its status in OpenRouter's error shape `{ error: { message } }`. `direct.js` 34-42 then makes the
+  same sentences that the server made:
+
+  | Rule status | The fake answers | Upstream message |
+  |---|---|---|
+  | 401 | 401 | empty |
+  | 402 | 402 | empty |
+  | 403 | 403 | `This model is not available for the account.` |
+  | 429 | 429 | empty |
+  | 502 | 500 | `Provider returned error` |
+
+- The demo-failure rule (453) matches `/\/samples\/lighthouse-flat\.jpg$/` in place of the paper theatre.
+- The `/api/status` fake (456-463) goes. In its place, `Storage.prototype.getItem` is wrapped once, and lazily: for the
+  key `nb3.openrouterKey` it returns `FAKE_KEY` only while `window.__fake.opts.statusKey === true` and nothing is
+  stored. Then a section that installs `statusKey: 'none'` or `false` later still gets no key.
+- `export const FAKE_KEY = 'sk-or-v1-S5FAKEKEY0123456789abcdef0123';`.
+- 1-3 and 500-503 (its comments) say what it fakes now. 76 (Node reads the server's `/api/status`) stays.
+
+`build/checks/S5-run.mjs`:
+- `load(query = 'fresh=1&nointro=1')` (94-98) becomes `openFixture(b, base + '/?' + query)`, then `settle()` (M4).
+  Every caller keeps its query.
+- s1 (274-319) becomes two parts on one page:
+  - Part A, `/?fresh=1` as today. 1.1 is unchanged. 1.2 becomes
+    `st.n === 1 && st.name === 'Lighthouse bay, one picture'`. A new 1.2b: for 2 s after ready, every sample has
+    stretch 0 and rot 0,0,0, and `doc.meta.source === 'demo'`. 1.8 to 1.12 are unchanged. Then shot
+    `01-first-screen`.
+  - Part B: `openFixtureFile(b, { wait: false })`, then the same sampler as today until the open-up has ended. 1.3 to
+    1.7b and 1.13 are unchanged, timed from that call. Then shot `01b-open-up`.
+- s2 (321-353) is unchanged: the autosave keeps the fixture that Part B opened.
+- 1065: `dropFiles([FIXTURE_PATH], 500, 400)`. 1150: `load('fresh=1&nointro=1&demo=1')` stays.
+- s11: 11.1 and 11.2 are unchanged. 11.7 becomes
+  `stD.n === 1 && stD.name === 'Lighthouse bay, one picture' && stD.stretch === 0`. 11.8 is unchanged.
+- s13: 13.1 becomes "no Export item starts with `Video`" (P2). 13.2 to 13.5 print
+  `NOT RUN: removed in V0.1 (decision 4)` (P3), and their code stays.
+- s14: 14.10 expects 1 layer named `Lighthouse bay, one picture`, `meta.source === 'demo'`, and the layer visible.
+  14.11 becomes two points:
+  - 14.11a: the first load under reduced motion is 1 layer with stretch 0 and rot 0,0,0;
+  - 14.11b: `openFixtureFile` under reduced motion has, after two frames, the stretch `openStretchRef(13)` and rot
+    -14,-38,0.
+- s17:
+  - 17.0, 17.3 and 17.9 expect `Object.keys(caps).sort()` to equal `['browserKey', 'openrouter', 'previous']`, with
+    `openrouter` and `browserKey` as each point expects today;
+  - 17.4 expects the logged call to have `url === 'https://openrouter.ai/api/v1/images'`, `route === '/api/image'` and
+    `keyHeader === KEY_GOOD`;
+  - 17.7 always runs, with its `NOT RUN` branch (2031-2036) gone;
+  - 17.10 is unchanged;
+  - the two allowed console patterns (2073-2078) are deleted (stricter).
+- s18: 18.2 expects `ids.length >= 1`, and the card ids to equal the ids of `listSamples()`. 2098 clicks
+  `[data-sample="lighthouse-flat"]`. 18.3 expects 1 layer. 18.4 is unchanged.
+- s19: 2142 calls `openSample('example-2')`. 2152 clicks `[data-sample="example-2"]`. 19.3 expects
+  `cardsOff.length === listSamples().length`.
+- The other failure rules (1301, 1790-1933, 2291, 2354) keep their route, purpose, part, status, sentence and delay.
+- The name of 10.17 says "this browser's records". The titles at 2479, 2491, 2495 and 2496 drop the removed things.
+  2507 becomes `hooks.statusKey = true;`.
+- Expected: `RESULT: 374 passed, 0 failed, 4 not run` (376, plus 1.2b and 14.11b, less the four of 13.2 to 13.5).
+
+`build/checks/S5-sizes.mjs`:
+- 287: `openFixture(b, base + '/?fresh=1')`, then `actions.playOpen()`, then wait until `stage.rig.busy` is false. 291
+  is unchanged.
+- 391: `openFixture(b, base + '/?fresh=1&nointro=1')`.
+- 393-401 (the Video dialog) print `NOT RUN: removed in V0.1 (decision 4)` in place of the one `dialogFit` point
+  (P3). That point runs once for each of the two sizes (18), so 2 points are not run.
+- 418: `installHooks(b, { statusKey: true })`. 437 adds `, k not run`.
+- Expected: `RESULT (sizes): 107 passed, 0 failed, 2 not run`.
+
+`build/checks/V01-centre-reset.mjs` (new; N2 and N3). Static server 4578, hidden Chrome. Each point prints `ok` or
+`FAIL`:
+1. `#inspector [data-act="reset"]` reads `Reset` with `data-tip` `Back to the start: the view and the layers`;
+   `#inspector [data-act="centre"]` reads `Centre` with `data-tip` `Back to the start view`; and no
+   `[data-act="reset-layer"]` or `[data-act="centre-layer"]` is left.
+2. The `.insp-actions` row is inside the shown body, with a box larger than zero, both with no layer chosen (Picture)
+   and with a layer chosen (Layer).
+3. The hints read, in order: `Drag: turn the deck`, `Shift + drag: roll it`, `Right-drag: slide the view`,
+   `Ctrl + drag: slide the view`, `Scroll: zoom`, `Click a part: select its layer`.
+4. After `store.setDoc(null)`, both buttons have `aria-disabled="true"`. With a picture, neither has it, and neither
+   has it while a locked layer is chosen.
+5. Centre after an opening of 13 layers: `openFixture(b, BASE + '/?nointro=1')`, then `openFixtureFile(b)`, and wait
+   for the open-up. Then change the view with a real Ctrl drag, a wheel zoom and a plain drag, and turn Spin on. Click
+   Centre and wait until `stage.rig.busy` is false. Then the view is rot -14,-38,0, zoom 1 and pan 0,0, exactly;
+   Spin is off; the stretch, every layer's `t` and `visible`, and the undo label are as before the click.
+6. Centre after a one-layer opening (`actions.openSample(actions.listSamples()[0].id)`), after a view change: rot
+   0,0,0, zoom 1, pan 0,0.
+7. Centre after the page brings work back: `seedFixture` with the view rot 10,20,0, zoom 1.5 and pan 12,-8, then
+   `navigateFresh` to `/?nointro=1`, then change the view and click Centre: the view is that saved view again.
+8. Reset after `openFixtureFile`, with the start recorded once the open-up has settled:
+   - layer 1 moved (`t.x + 40`, `t.z + 5`), layer 2 turned (`t.ry = 20`) and scaled (`sx = sy = 1.3`), layer 3 faded
+     (`opacity 0.5`), layer 4 hidden, and layer 5 moved (`t.y + 30`) and then locked;
+   - one layer added by hand (`actions.addLayerFiles` with a 16 × 16 PNG made in the page) and moved (`t.x + 15`);
+   - the view changed, and layer 2 chosen;
+   - then Reset: the view is the start; layers 1 to 5 have their start `t` and `visible`; layer 5 is still locked; the
+     added layer keeps its moved place; layer 2 is still chosen.
+9. The last `history` payload after Reset has `undoLabel === 'Reset'`. After one `actions.undo()`, it holds the label
+   it had before Reset.
+10. That one Undo puts layers 1 to 5 and the added layer back as they were just before Reset (`t`, `visible`,
+    `locked`), and the view stays where Reset left it.
+11. A split's layers get their start (8.11, reading 1). With `installHooks(b, { statusKey: true })` (S5-lib), open
+    `lighthouse-flat`, and run `actions.split({ parts, size: '1K', cutout: 'auto' })` with the three parts of S5-run
+    2452. Move one cut-out (`t.x + 30`), then Reset: the cut-out is where the split placed it, and the view is rot
+    0,0,0 (the opening had one layer).
+12. Bring back takes its own start (f5). `openFixtureFile`, move layer 1 (`t.x + 50`), then
+    `openSample(actions.listSamples()[0].id)`, which puts the fixture aside (`main.js` 190-197). Click
+    `#topbar [data-act="bring-back"]` and wait for the open-up. Move layer 1 again (`t.x + 20`), change the view,
+    and Reset: layer 1 is at its place as it came back (start x + 50), and the view is rot -14,-38,0.
+13. Under reduced motion (`Emulation.setEmulatedMedia` with `prefers-reduced-motion: reduce`, set before the load),
+    `store.state.view` is the start in the same `eval` as `actions.centre()`, with no frame waited.
+
+Expected: `RESULT: 13 passed, 0 failed`.
+
+**J9b (Sonnet): `build/checks/K1-key.mjs`, `build/checks/K2-subpath.mjs`, `build/checks/SA-samples.mjs`,
+`build/checks/F0-store.test.mjs`, `app/dev/io-test.js`, `build/checks/S6-app.mjs`, `build/checks/V01-browser-only.mjs`
+(new, N5) and `build/checks/V01-samples.mjs` (new, N6).**
+
+`build/checks/K1-key.mjs` keeps its 26 points:
+- The CDP handler (152-172, pattern `https://openrouter.ai/*`) is installed before the first page. In phase 1 it
+  answers with the values of the old Node fake (37-54): the key `{ label: 'k1 test key', limit: 5,
+  limit_remaining: 4.25, usage: 0.75, is_free_tier: false }`, and the picture `QUJD` at cost 0.04. So items 2 to 6
+  keep their expectations.
+- Item 1 is P2. The page that `server.js` serves on 4582 has no `getStatus` and no `mode` export in `api.js`, makes no
+  request to `http://127.0.0.1:4582/` under `api/`, and the Node fake upstream sees 0 requests.
+- Items 2 to 6 run through openrouter.ai. The path is `/api/v1/images` or `/api/v1/key`, the header
+  `Authorization: Bearer <key>`, and item 6 uses the handler's hold mode.
+- Item 7 is P2: no request for `api/status` in 2 s.
+- Item 8 is P2: the Node import of `api.js` calls `fetch` 0 times and exports no `getStatus`.
+- Item 9 is P2: the text of `api.js` holds no `api/status`.
+- Item 10 is P2: the caps keys are exactly `browserKey`, `openrouter` and `previous`, and no error toast shows.
+- Item 19 is P2: `requestSvgLayers` is not exported by `api.js`, and `directSvgLayers` not by `direct.js`.
+- Item 20 expects the new `COULD_NOT_REACH`: `UNREACHABLE` (21) is that text. `NO_SVG` (22) is deleted.
+- Items 11 to 18 and 21 to 26 are unchanged.
+- Expected: `RESULT: 26 passed, 0 failed`.
+
+`build/checks/K2-subpath.mjs`, with 15 points for the two samples:
+- `EXPECT` (17) gives way to `listSamples()`, read in the page.
+- 3 (70): the caps keys are exactly `browserKey`, `openrouter` and `previous`.
+- 4 (71): no request path holds `/api/`, under the sub-path or at the host root.
+- 5 (73): the cards equal the entries: ids, names, notes, and an `img` whose `src` ends with the entry's file.
+- 6 and on: one point for each entry, which opens with 1 layer.
+- D2 (84-90) is P2: no Export item starts with `Video`. `VIDEO_WEB` goes.
+- 85: it opens the first entry and the last entry.
+- D3 (95) is unchanged.
+- D4 (99-118): open the first entry, and move its layer (`t.x + 10`) so that it is worth keeping; then open the last
+  entry. Its three checks keep their expectations.
+- Phase 2 (121-126): no request path holds `/api/` at all.
+- The console filter (130-131) allows only the favicon.
+- Expected: `RESULT: 15 passed, 0 failed`.
+
+`build/checks/SA-samples.mjs`, with 14 points and 3 not run for the two samples:
+- `EXPECT` becomes `{ 'lighthouse-flat': { layers: 1, w: 1152, h: 864 }, 'example-2': { layers: 1 } }`.
+- 73: the ids equal the keys of `EXPECT`, with `lighthouse-flat` first.
+- 77: 1 layer, and a frame equal to the picture's own size, decoded in the page with `createImageBitmap` from
+  `fetch(s.file)`. Where `EXPECT` gives `w` and `h`, the frame equals them too.
+- 79 is P2: the entry has no `thumb` field (`Object.hasOwn(s, 'thumb') === false`). The `PAGE` fetch of
+  `s.thumb || '/nope'` (38-39) goes.
+- 85, 86 and 88 (the placement of `lighthouse-layers`) print `NOT RUN: removed in V0.1 (decision 6)`.
+- 108: the filter allows only the favicon.
+- Expected: `RESULT: 14 passed, 0 failed, 3 not run`.
+
+`build/checks/F0-store.test.mjs`:
+- 122: `assert.equal(store.state.caps.gemini, false)` becomes `assert.equal('gemini' in store.state.caps, false)`.
+- 127 expects `{ openrouter: false, browserKey: false, previous: null }`.
+- 129 becomes `assert.equal(store.state.caps.browserKey, true); assert.equal('envKey' in store.state.caps, false);`
+  `assert.equal('direct' in store.state.caps, false);`.
+- Expected: `15 passed`.
+
+`app/dev/io-test.js`, run by S3-run:
+- 2 and 282-298: `stub=1` answers the openrouter.ai addresses in OpenRouter's shapes, as S5-lib does, in place of
+  `/api/*`.
+- 1359-1364 and 1398 are P2: `API.getStatus` and `API.requestSvgLayers` are undefined.
+- 1400 and 1405 expect the new `COULD_NOT_REACH`.
+- Expected for S3-run: `20 of 20 pass`, with the 13 required tests 13 of 13.
+
+`build/checks/S6-app.mjs` is P2:
+- 38 and 75 use `openFixture` with their own queries;
+- its video checks become: `actions.exportVideo` and `actions.showVideo` are undefined, and `js/video.js` answers 404.
+- Expected: `FAILURES: 0`.
+
+`build/checks/V01-browser-only.mjs` (new; N5, decision 5):
+1-18. The text of `app/index.html`, `app/tutorial.html`, `app/css/*.css` and `app/js/**/*.js` (never `app/vendor/`)
+   holds none of these words, one point each:
+   - `/api/` (a match inside `https://openrouter.ai/api/v1` is allowed);
+   - `api/status`, `X-OpenRouter-Key`, `getStatus`, `envKey`, `openrouterEnv`, `gemini:`, `caps.gemini` and `ffmpeg`;
+   - `SERVER_LINE`, `ENV_LINE`, `calls.jsonl`, `start-studio`, `node server.js` and `caps.direct`;
+   - `requestSvgLayers`, `directSvgLayers` and `NO_SVG`.
+19. The exports of `app/js/nb3/api.js` are exactly `checkKey`, `requestDetect`, `requestImage` and `requestLog`.
+
+20-25. On the static server, 4578. A CDP Fetch handler like K1's catches `https://openrouter.ai/*`, and every
+   answer carries the CORS headers. OPTIONS gets 204. GET `/api/v1/key` gets `{ data: { label: 'v01 fake',
+   limit: null, limit_remaining: null, usage: 0, is_free_tier: false } }`. POST `/api/v1/images` gets
+   `{ data: [{ b64_json, media_type: 'image/png' }], usage: { cost: 0.05 } }`, where `b64_json` is a valid 1 × 1 PNG.
+   Anything else gets 500 and fails point 22. CDP Network records every request. The steps:
+   - boot `/?fresh=1&nointro=1` and open the Key dialog with the Key button;
+   - type the made-up key `sk-or-v1-V01FAKEKEY0123456789abcdef0123`, press Check the key, and wait for its answer;
+   - press Save (the dialog closes);
+   - open the call log, open `example-2` from a Samples card, and run
+     `actions.generate({ prompt: 'a test', aspect: '1:1', size: '1K' })`.
+
+   The six points:
+   - 20: the caps keys are exactly `browserKey`, `openrouter` and `previous`;
+   - 21: no request path on the page's origin holds `/api/`;
+   - 22: every request outside the origin is a caught openrouter.ai one;
+   - 23: Check the key sends one GET to `https://openrouter.ai/api/v1/key` with `Authorization: Bearer` and the
+     made-up key, and the dialog shows `Key works · v01 fake · no limit`;
+   - 24: the Key dialog's intro is `DIRECT_LINE`, and the log's footer ends
+     `. Calls made from this page are kept in this browser (the last 200).`;
+   - 25: Generate sends one POST to `https://openrouter.ai/api/v1/images` with that header, and its picture opens.
+
+26-31. The same six points through `server.js` on 4589, started hidden as S2-real does and stopped at the end.
+
+32. `logs/calls.jsonl` has as many lines at the end as at the start. It is counted and never edited.
+
+Expected: `RESULT: 32 passed, 0 failed`.
+
+`build/checks/V01-samples.mjs` (new; N6, decision 6). It counts the samples from the list: 10 points, and 2 more for
+each entry.
+1. `SAMPLES`, imported in the page, equals the entries of `var samples` in `kavana/src/studio-sample.kav`, in order and
+   field for field, with `app/` read as `./`. No entry has any other field.
+2. `SAMPLES[0].id === 'lighthouse-flat'`, and its note is exactly `one layer, ready for Split`.
+3. For each entry: its file is `./samples/<id>.jpg`, and that file in `app/samples/` starts with the bytes
+   `FF D8 FF`.
+4. For each entry: `actions.openSample(id)` gives 1 layer. The frame equals the picture's own size, decoded in the
+   page, and the document and its layer are both named the entry's name.
+5. The Samples dialog shows one card for each entry, in order. Each card's `img.samples__thumb` src ends with its
+   file, and its name and note are the entry's.
+6. These are gone: `app/samples/lighthouse-layers.nb3.json`, `night-city.svg`, `under-the-sea.svg`,
+   `desert-caravan.svg`, `app/samples/thumbs/` and `app/demo/`. And `build/checks/fixtures/paper-theatre.svg` is there.
+7. The files of `app/samples/` together are under 4 MB.
+8. The sha256 of `app/samples/lighthouse-flat.jpg` equals that of `git show HEAD:app/samples/lighthouse-flat.jpg`, run
+   with `execFileSync` and `windowsHide: true`.
+9. The first load (`/?fresh=1`, no debug) shows 1 layer named `Lighthouse bay, one picture`, with
+   `meta.source === 'demo'`. For 2 s the stretch stays 0 and rot 0,0,0: there is no open-up.
+10. With the made-up key saved (`actions.saveKey`), Split has `btn--primary` and Key does not. After
+    `actions.forgetKey()`, Key has it.
+11. No request leaves the origin during points 4, 5 and 9 (CDP Network).
+12. There is no console error, except the favicon.
+
+With the two entries, that is 14 points. Expected: `RESULT: 14 passed, 0 failed`.
+
+**J9c (Sonnet): `build/checks/S2-behaviour.mjs`, `app/dev/ui-test.js`, `build/checks/S2-yellow.mjs`,
+`build/checks/S2-shots.mjs`, `build/checks/S2-real.mjs`, `build/checks/Q1-lens.mjs`, `build/checks/P1-import.mjs`,
+`build/checks/P1-shots.mjs`, `build/checks/P1-contrast.mjs`, `app/dev/demo-sheet.html`, `build/checks/S4-gen.mjs`,
+and the new `build/checks/V01-ctrl-pan.mjs` (N1), `build/checks/V01-no-video.mjs` (N4) and
+`build/checks/V01-tutorial.mjs` (N7).**
+
+`build/checks/S2-behaviour.mjs` keeps 347 points:
+- K7 (1286-1288) expects the intro `DIRECT_LINE` (`dialog-key.js` 8): `For testing. The key stays in this browser and
+  goes straight to openrouter.ai. On a shared address like github.io, other pages of the same site can read it.` Its
+  other two conditions stay, and its name says `K7 default (browser only, no stored key): the browser line only, no
+  "Saved key", no .env line`.
+- K23 (1364-1366) is P2: with `haskey=1&envkey=1`, the Key dialog holds no text
+  `The studio server also has a key in .env. The key saved here is used first.`, and its one `.note` is the free line
+  `Free: it asks OpenRouter about the key, it makes no picture.` (`dialog-key.js` 165).
+- K24 is unchanged.
+- O1, O1b and O2 (1831-1842) are P2: under each of their queries, no Export item starts with `Video`.
+- O3 (1850-1851) expects `All time $1.14. Calls made from this page are kept in this browser (the last 200).`.
+- O4 and O4b are unchanged.
+- 699 (a test toast whose text is the old server-down sentence) only tests how an error toast stays, and stays.
+- Expected: `all 347 checks passed`.
+
+`app/dev/ui-test.js` (the harness):
+- 153: `keyMode` keeps only `stored`.
+- 154: `openrouter` follows the stored key only.
+- 155-158: the two stubs keep their ids, names and notes, lose `thumb: null`, and their files become
+  `../samples/lighthouse-flat.jpg` and `../samples/example-2.jpg`.
+- 162: `keyInfo: () => ({ stored: mask(keyMode.stored) })`.
+- After 322 (the `frame` stub), insert `    centre: rec('centre', () => {}),` and `    reset: rec('reset', () => {}),`:
+  a press of the inspector's Centre or Reset in the harness is recorded and throws no error.
+- 337-340: the `setCaps` call loses the keys `gemini`, `ffmpeg`, `envKey` and `direct`. Its `openrouter` and
+  `browserKey` stay as they are.
+- 5-7: the parameter notes say that `envkey`, `direct` and `noffmpeg` are still accepted and change nothing.
+- The video stubs stay, and `dialog=video` opens nothing (392-418, unchanged).
+
+`build/checks/S2-yellow.mjs`: the row whose query starts with `dialog=video` (29) prints
+`--- <its title>: NOT RUN: removed in V0.1 (decision 4)`, and the row stays. Expected: exit 0.
+
+`build/checks/S2-shots.mjs`: the video rows (38-40) print the same `NOT RUN` line in place of a shot. 30, 31 and 43 are
+unchanged, and their shots now show the browser state.
+
+`build/checks/S2-real.mjs` keeps 8 points:
+- 114-115: `openFixture(b, BASE + '/?fresh=1')`, then `actions.playOpen()`, then the wait for `stretch > 0.1` as
+  today (R1, R1b, R2, R2b).
+- 142: `openFixture(b, BASE + '/?fresh=1&nointro=1')` (R4 needs at least 4 rows).
+- 156 (R5, the empty state) is unchanged.
+- It asserts nothing about keys, so 8.7's "to re-read" point needs nothing more. Q1-lens asserts nothing either.
+- Expected: `all 8 checks passed`.
+
+`build/checks/Q1-lens.mjs` (35): ``openFixture(b, `${BASE}/?demo=1&${q}&fov=${fov}`)``. It is a quick look, not
+run.
+
+`build/checks/P1-import.mjs`: 15 reads `FIXTURE_PATH`; 4 names it; `injectFixture(b)` runs before 58. Expected:
+`13 passed, 0 failed`.
+
+`build/checks/P1-shots.mjs`: `injectFixture(b)` runs before 44 and 47. 51 goes to `pathToFileURL(FIXTURE_PATH).href`.
+
+`build/checks/P1-contrast.mjs`: `injectFixture(b)` runs before 18. 21 reads `window.__FIXTURE_SVG` in place of the
+fetch.
+
+`app/dev/demo-sheet.html`: 75 reads `window.__FIXTURE_SVG`, in place of fetching `../demo/paper-theatre.svg`. With no
+fixture it fails as a failed fetch does today. 7 says where the fixture comes from.
+
+`build/checks/S4-gen.mjs`: `OUT` (4) becomes `path.join(HERE, 'fixtures', 'paper-theatre.svg')`, with `HERE` from
+`import.meta.url`, so it holds no local path. 1 names it. It is not run.
+
+`build/checks/V01-ctrl-pan.mjs` (new; N1, decision 1). `openFixture(b, BASE + '/?nointro=1&stretch=0')`: a debug page,
+so motion is instant with no inertia. Before each drag the view is set to rot -14,-38,0, zoom 1 and pan 0,0.
+1. A Ctrl + left drag (`b.drag(700, 450, 820, 510, { ctrl: true })`) changes `view.pan`, and leaves `view.rot` and
+   `view.zoom` exactly as they were. With Ctrl it does not matter whether the drag starts on a sheet.
+2. A right drag along the same path gives the same `view.pan`, within 1e-6.
+3. A plain left drag along the same path changes `view.rot`, and leaves `view.pan` at 0,0.
+4. With the Move tool, a Ctrl drag that starts on a sheet slides the view, and the layer's `t` does not change.
+5. A Ctrl click picks as a plain click does. At the screen point of layer 3's frame point 330,230
+   (`stage.framePointToScreen`): `store.select(null)`, a plain click, and the choice is read; then `store.select(null)`
+   and a Ctrl click there. Both choices are the same layer, not null, and the Ctrl click leaves the view as it was.
+6. With the Rotate tool and layer 3 chosen, the Y ring is found as `stage-test.js` 408-422 finds it, by synthetic
+   pointer moves in the page. A Ctrl drag of it, 140 px, leaves `t.ry` a multiple of 15 other than 0, with `t.rx` and
+   `t.rz` at 0, and `view.rot` unchanged.
+
+Expected: `RESULT: 6 passed, 0 failed`.
+
+`build/checks/V01-no-video.mjs` (new; N4, decision 4):
+1. `app/js/video.js` and `app/js/ui/dialog-video.js` do not exist.
+2. The text of `app/index.html`, `app/tutorial.html`, `app/css/*.css` and `app/js/**/*.js` (never `app/vendor/`)
+   holds none of: `showVideo`, `exportVideo`, `createVideo`, `dialog-video`, `video.js`, `VIDEO_MISSING`, `NO_FFMPEG`,
+   `NO_VIDEO_WEB`, `Video of a move`, `Recording…`, `.vid-wrap`, `.saved__path`, `.radio__dot` or `.bar__fill`.
+3. With the fixture open (`openFixture`), the Export menu's `.menu__label` texts are, in order: `View as PNG`,
+   `View as PNG, no background`, `Flat picture as PNG`, `Layered SVG`, `Project file`.
+4. `shell.dialogs.video`, `actions.showVideo` and `actions.exportVideo` are undefined.
+5. `/?nointro=1&dialog=video` opens no `.modal__sheet[role="dialog"]`, and logs no console error.
+
+Expected: `RESULT: 5 passed, 0 failed`.
+
+`build/checks/V01-tutorial.mjs` (new; N7, decision 7):
+1. `app/tutorial.html` and `app/css/tutorial.css` have LF line ends only and no BOM. The page starts with
+   `<!doctype html>` and holds no `<script` (any case).
+2. The title, and the text of `h1.tut__title`, are both `NB3 Studio tutorial`.
+3. There are exactly six `ol.tut__steps > li`, and each one's `h2` and `p` texts are those of the J8c table.
+4. The page has exactly two `a` elements, both `href="./"` and both reading `Open the studio`: one in the header, and
+   one as the heading of step 1.
+5. While it loads, every request goes to the page's own origin (CDP Network), and the console shows no error.
+6. The page text holds none of `Kavana`, `Claude`, `Anthropic` or `Built with` (any case).
+7. At 390 × 844 (mobile) there is no sideways scroll (`scrollWidth <= innerWidth`), and `.tut` is at most 720 px
+   wide. Shot `build/checks/V01-tutorial-390.png`.
+8. The same at 1440 × 900. Shot `build/checks/V01-tutorial-1440.png`.
+9. `app/js/ui/topbar.js` holds the labels `'Key'`, `'Open'`, `'Samples…'` and `'Export'`.
+10. `app/js/ui/dialog-key.js` holds `'Check the key'` and `'Save'`.
+11. `app/js/ui/inspector.js` holds `'Ctrl + drag:'`, `'Reset'` and `'Centre'`.
+12. Every `var(--…)` of `tutorial.css` is defined in `tokens.css`, and the file holds no viewport unit (no number
+    followed by `vh`, `vw`, `dvh`, `svh` or `lvh`).
+13. The README links `app/tutorial.html`: `NOT RUN: the README link is written in J13`.
+14. No studio file links the tutorial (f6): `app/index.html` and `app/js/**/*.js` hold no `tutorial.html`.
+
+Expected before J13: `RESULT: 13 passed, 0 failed, 1 not run`.
+
+**J9d (Sonnet): the QA record scripts.** These are `build/checks/QA-A-lib`, `QA-B2-lib`, `QA-A-nosrv`, `QA-A-files`,
+`QA-A-files2`, `QA-A-files3`, `QA-A-alive`, `QA-A-dbg1`, `QA-A-keys`, `QA-A-keys2`, `QA-A-keys3`, `QA-A-rot`,
+`QA-A-rot2`, `QA-A-smoke`, `QA-B2-1-story`, `QA-B2-2-motion`, `QA-B2-3-hebrew`, `QA-B2-4-white`, `QA-B2-5-sentences` and
+`QA-B2-6-reference` (`.mjs`). They are edited, not run (Part 5).
+- `QA-A-lib` 142 (`openPage`): a path with `fresh` or `demo` opens through `openFixture`. Its `statusKey = true` means
+  the made-up browser key of S5-lib (`FAKE_KEY`, through the same lazy `getItem` wrapper).
+- `QA-A-lib` 4 and 95, `QA-B2-lib` 4 and 32: the guards also refuse any request to `https://openrouter.ai/*` that
+  their fake does not answer (stricter).
+- `QA-A-nosrv`: V1 (38) checks that the caps keys are exactly `browserKey`, `openrouter` and `previous`. V2 and V2b
+  (3, 41-64) use the entries of the list, and V2b clicks the last card.
+- `QA-A-files` 61 opens `window.__FIXTURE_SVG` (with `injectFixture`), and its N4 goes over the entries of the list.
+- `QA-B2-1-story` 104-105 and 138 use the ids of `listSamples()`.
+- `QA-B2-4-white` 29 and `QA-B2-6-reference` 18 open the fixture with `openFixtureFile`.
+- `QA-B2-5-sentences` 16-22 record that the Video item is absent.
+- The others use `openFixture` where they loaded the first picture.
+
+Unchanged:
+- `H1-check` and `QA-A-server` (they test `server.js`);
+- `S5-store.test`, `S1-assert`, `S1-real`, `S1-edgeon`, `S1-shots` and `S1-urls` (they use the dev stage page);
+- `S2-classes`, `S2-contrast`, `S2-strings` (a listing), `S3-run` (its page is `io-test.js`), `S3-nostub`,
+  `S3-probe-canvas` and `S3-probe-edge`;
+- `QA-A-edit`, `QA-A-geom`, `QA-A-geom2`, `QA-A-rot3` and `QA-A-shots1`: they open the page only through
+  `QA-A-lib`'s `openPage`, which J9d changes;
+- `S2-zoom` (the harness page), `CDP-selfcheck`, `P1-lab` and `P1-flatdiff` (files given to them), and
+  `SMOKE-report-check` and `SMOKE-report-check2` (a saved report);
+- `S6-run`, `S6-peek` and `app/dev/video-test.*` (P3);
+- `SMOKE-run`, `SMOKE-lib`, `SMOKE-cmd` and `SMOKE-hook.js` (paid; Part 5).
+
+#### Part 3. The run (J10, Haiku)
+
+One job, run in Git Bash with hidden processes only. `<repo>` is the repository folder, `<scratch>` the session's
+scratch folder, and `<kavana-tool>` the tool of the installed `kavana` plugin. Steps 1 to 3 run from `<repo>`. Steps 4
+to 17 run in `<scratch>/v01-copy`: the job starts each of their blocks with `cd "<scratch>/v01-copy"`, because the
+shell does not keep it. Steps 11 to 13 and 15 are the checks: one that fails does not stop the run, every check runs,
+and each one's output is reported. Any other step that does not match stops the job, which then runs step 17 (and
+step 16 once the lock is taken) and reports.
+
+1. The D2R gate. Expected: it prints nothing.
+   ```bash
+   tasklist | MSYS_NO_PATHCONV=1 findstr /i D2R
+   ```
+2. The ports of the checks are free. Expected: it prints nothing.
+   ```bash
+   netstat -ano | grep -E ':(457[7-9]|458[0-9]|4590) ' | grep -i LISTENING
+   ```
+3. The keyless copy, with its `.git`, `logs` and `build`; no `.env` file is copied. Expected: `exit 0` to `exit 7`
+   (robocopy's codes for success).
+   ```bash
+   MSYS_NO_PATHCONV=1 robocopy "<repo>" "<scratch>\v01-copy" /E /XF .env .env.* /NFL /NDL /NJH /NJS /NP
+   echo "exit $?"
+   ```
+4. No key can be found from the copy. It tests existence only and opens no file. Expected: `clean`, and no `PRESENT`
+   line.
+   ```bash
+   cd "<scratch>/v01-copy"
+   for f in .env ../.env "../Claude Movies/.env"; do test -e "$f" && echo "PRESENT $f"; done
+   test -z "$OPENROUTER_API_KEY" && echo clean
+   ```
+5. N0, the call log before the run. Expected: `14`.
+   ```bash
+   grep -c . logs/calls.jsonl
+   ```
+6. The lock. Expected: exit 0.
+   ```bash
+   node build/tools/lock.mjs take V01
+   ```
+7. The changed files, before any commit. Expected: exactly the 36 lines given after this list.
+   ```bash
+   LC_ALL=C git status --short -- app docs/SAMPLES.md kavana/kavana-ide-nb3.html build/checks/fixtures | LC_ALL=C sort
+   ```
+8. No tracked file of the page has mixed line ends. Expected: `0`.
+   ```bash
+   git ls-files --eol -- app/index.html app/css app/js | grep -c 'w/mixed'
+   ```
+9. Each changed file kept its line ends. Expected: `13`, then `2`.
+   ```bash
+   git ls-files --eol -- app/css/app.css app/js/main.js app/js/io/samples.js app/js/ui/inspector.js \
+     app/js/nb3/api.js app/js/nb3/direct.js app/js/nb3/key.js app/js/store.js app/js/ui/dialog-key.js \
+     app/js/ui/dialog-samples.js app/js/ui/dialogs.js app/js/ui/shell.js app/js/ui/topbar.js | grep -c 'w/crlf'
+   git ls-files --eol -- app/js/stage/stage.js app/js/stage/rig.js | grep -c 'w/lf'
+   ```
+10. The syntax check. Expected: `files checked: 52, failures: 0` (54 today, less the two deleted files).
+    ```bash
+    node build/tools/syntax-check.mjs
+    ```
+11. N8, the Kavana source. Expected, in order: 0 errors and 0 waiting; 52 units; passed; then `0`, `1`, `1` and `1`.
+    ```bash
+    node "<kavana-tool>" check --dir kavana
+    node "<kavana-tool>" units --dir kavana
+    node "<kavana-tool>" review status --dir kavana
+    grep -cE '^\s+src:\s+image' kavana/src/studio-sample.kav
+    grep -c 'var prices: CallPrices = {' kavana/src/studio-sample.kav
+    grep -c 'A layer faded below full opacity counts as moved off its first place.' kavana/src/topbar.kav
+    grep -c 'project should have few nb3 generated images as examples for user to start play with. thats it.' \
+      kavana/src/dialogs.kav
+    ```
+12. N9, the IDE page. Expected: two equal hashes; `3`, a tab, `8`, a tab and `kavana/kavana-ide-nb3.html`;
+    `582 835 836 837 6205 `; and a diff that removes only the video text of R10, which J10 prints in full.
+    ```bash
+    git rev-parse HEAD:kavana/kavana-ide-nb3.html kavana:kavana-ide-nb3.html
+    git diff --numstat HEAD -- kavana/kavana-ide-nb3.html
+    grep -n -i video kavana/kavana-ide-nb3.html | cut -d: -f1 | tr '\n' ' '; echo
+    git diff HEAD -- kavana/kavana-ide-nb3.html
+    ```
+13. N10, the copied picture. Expected: the hash `428606300852b5b2d7988dd1e8f49fe6c3d7323dc1cba2feadcefdde301333ec`
+    on both lines, then `565314`.
+    ```bash
+    sha256sum app/samples/example-2.jpg _v1/sample/presets/poster.png
+    stat -c %s app/samples/example-2.jpg
+    ```
+14. The D2R gate again, then the static server, started in the background, then its answer. Expected: nothing; then
+    `200`.
+    ```bash
+    tasklist | MSYS_NO_PATHCONV=1 findstr /i D2R
+    node build/tools/static.mjs 4578
+    curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4578/index.html
+    ```
+15. The checks of the table below, one at a time and in its order, each as `node build/checks/<name>`. S5-run runs in
+    the background, and the job waits for it to end. After each check the job runs
+    `node build/tools/lock.mjs beat V01` (expected: `BEAT by V01`), so that the lock never looks stale.
+16. N0 again, then the lock. Expected: `14`; then `LOCK RELEASED`.
+    ```bash
+    grep -c . logs/calls.jsonl
+    node build/tools/lock.mjs release V01
+    ```
+17. Last, stop everything. Expected: listeners 0 after, hidden Chromes 0, `logs\calls.jsonl: 14 lines, total $0.5878`,
+    `exports\: 0 files`.
+    ```bash
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "build\tools\stop-all.ps1"
+    ```
+
+The copy stays after the run, because the shots of the checks are read there. The main session removes it once it
+has read the report.
+
+The 36 lines of step 7, as `LC_ALL=C sort` sorts them:
+```text
+ M app/css/app.css
+ M app/dev/demo-sheet.html
+ M app/dev/io-test.js
+ M app/dev/ui-test.js
+ M app/js/io/samples.js
+ M app/js/main.js
+ M app/js/nb3/api.js
+ M app/js/nb3/direct.js
+ M app/js/nb3/key.js
+ M app/js/stage/rig.js
+ M app/js/stage/stage.js
+ M app/js/store.js
+ M app/js/ui/dialog-key.js
+ M app/js/ui/dialog-samples.js
+ M app/js/ui/dialogs.js
+ M app/js/ui/inspector.js
+ M app/js/ui/shell.js
+ M app/js/ui/topbar.js
+ M docs/SAMPLES.md
+ M kavana/kavana-ide-nb3.html
+?? app/css/tutorial.css
+?? app/samples/example-2.jpg
+?? app/tutorial.html
+D  app/js/ui/dialog-video.js
+D  app/js/video.js
+D  app/samples/desert-caravan.svg
+D  app/samples/lighthouse-layers.nb3.json
+D  app/samples/night-city.svg
+D  app/samples/thumbs/desert-caravan.webp
+D  app/samples/thumbs/lighthouse-flat.webp
+D  app/samples/thumbs/lighthouse-layers.webp
+D  app/samples/thumbs/night-city.webp
+D  app/samples/thumbs/paper-theatre.webp
+D  app/samples/thumbs/under-the-sea.webp
+D  app/samples/under-the-sea.svg
+R  app/demo/paper-theatre.svg -> build/checks/fixtures/paper-theatre.svg
+```
+
+The checks of step 15:
+
+| Check | Expected (the last line, or the line named) |
+|---|---|
+| `F0-store.test.mjs` | `15 passed` |
+| `S5-store.test.mjs` | `2 of 2 passed` |
+| `H1-check.mjs` | `145 passed, 0 failed` |
+| `S3-run.mjs` | `summary line: 20 of 20 pass (the 13 required tests: 13 of 13) …` |
+| `S1-assert.mjs`, `S1-real.mjs`, `S1-edgeon.mjs` | `FAILURES: 0` each |
+| `S2-behaviour.mjs` | `all 347 checks passed` |
+| `S2-real.mjs` | `all 8 checks passed` |
+| `S2-strings.mjs` | exit 0; J10 copies the `NOT FOUND` count and list (REG-W: 13) |
+| `S2-classes.mjs` | exit 0; `required files missing: none` |
+| `S2-contrast.mjs` | exit 0 |
+| `S2-yellow.mjs` | exit 0, with one `NOT RUN: removed in V0.1 (decision 4)` line |
+| `S6-app.mjs` | `FAILURES: 0` |
+| `P1-import.mjs` | `13 passed, 0 failed` |
+| `S5-sizes.mjs` | `RESULT (sizes): 107 passed, 0 failed, 2 not run` |
+| `K1-key.mjs` | `RESULT: 26 passed, 0 failed` |
+| `K2-subpath.mjs` | `RESULT: 15 passed, 0 failed` |
+| `SA-samples.mjs` | `RESULT: 14 passed, 0 failed, 3 not run` |
+| `S5-run.mjs` (background) | `RESULT: 374 passed, 0 failed, 4 not run` |
+| `S6-run.mjs` | not started; reported `NOT RUN: removed in V0.1 (decision 4)` |
+| `V01-ctrl-pan.mjs` (N1) | `RESULT: 6 passed, 0 failed` |
+| `V01-centre-reset.mjs` (N2, N3) | `RESULT: 13 passed, 0 failed` |
+| `V01-no-video.mjs` (N4) | `RESULT: 5 passed, 0 failed` |
+| `V01-browser-only.mjs` (N5) | `RESULT: 32 passed, 0 failed` |
+| `V01-samples.mjs` (N6) | `RESULT: 14 passed, 0 failed` |
+| `V01-tutorial.mjs` (N7) | `RESULT: 13 passed, 0 failed, 1 not run` |
+
+#### Part 4. The test list, in plain words (it replaces 8.10)
+
+1. Hold Ctrl and drag on the picture: it slides left, right, up and down, and does not turn. A plain drag still turns
+   it. A Ctrl click on a part still chooses its layer.
+2. **Centre**, at the bottom of the side panel, now under both headings, Picture and Layer: the view goes back to how
+   it was when you opened the picture, with the same zoom, angle and position. The layers stay where they are, and a
+   running Spin stops.
+3. **Reset**, beside it: the view goes back as with Centre, and every layer goes back to how it was when you opened the
+   picture: its place (depth too), turn, size, see-through, and shown or hidden.
+   - A layer made by Split goes back to where Split placed it.
+   - A layer you added by hand keeps its place.
+   - A locked layer moves back too, and its lock stays on.
+   - One Undo brings it all back. The undo step is called Reset.
+   - Bring back counts as opening: the picture you bring back starts again from how it came back.
+4. The Export menu has no Video item.
+5. The studio works in the browser only. It never talks to the studio server, also when you run it on your computer.
+   You always add your own OpenRouter key with the Key button. The list of calls is the one kept in this browser (the
+   last 200).
+6. Samples are two Nano Banana 3 pictures:
+   - `Lighthouse bay, one picture`, with the note `one layer, ready for Split`. The note changed: it said
+     `1 layer, ready for Split`;
+   - `Jazz poster with a saxophone`, with the note
+     `A saxophone, the Eiffel Tower and the title Paris Jazz 2026; one layer, ready for Split`.
+
+   Choosing one opens it as a new picture with one layer, ready for Split, named as in the list. The first visit shows
+   the lighthouse picture, flat and straight on. A paid run for more samples needs Ariel's word, with the count and the
+   size.
+7. A tutorial page, `app/tutorial.html`, with six short steps: open the studio, add your key, open an example, move
+   the view, Reset and Centre, export. It links back to the studio. The README will link to it (J13). The studio has
+   no link to it (f6, still open).
+8. The README is called NB3 Studio V0.1.
+9. The old Kavana IDE page no longer mentions the studio's video. The Kavana Video building block stays, because it
+   belongs to Kavana.
+
+Removed, for Ariel to see:
+- video: the Export item, the recording and its dialog;
+- the server mode of the page: the use of the server's `.env` key, the server's call list, and layered SVG through
+  Google;
+- the per-layer Centre;
+- the inspector's per-layer Reset (the layer menu's Reset position still takes one layer's place, turn and size back
+  to none, keeping its see-through);
+- the samples `Paper theatre`, `Lighthouse bay, split by Nano Banana 3`, `Night city`, `Under the sea` and
+  `Desert caravan`, and all six thumbnails;
+- the paper-theatre first load. The paper theatre stays only as a test picture of the checks.
+
+Not changed: `server.js` still serves the page on this computer.
+
+#### Part 5. What the code cannot decide, and the check that settles it
+
+1. **The exact counts of the edited checks.** S5-run 374 + 4, S5-sizes 107 + 2, K2 15 and SA 14 + 3 follow from this
+   plan. J9 reports the points of each check before and after, and J10's lines settle them. A count that differs is
+   explained, or the check goes back to J9; it is never accepted as it is.
+2. **Whether the `kavana` branch holds the same IDE page as this folder.** N9's `git rev-parse` (step 12) settles it.
+   If the two hashes differ, the branch copy is not touched, and the main session decides.
+3. **Whether openrouter.ai accepts calls from a web page (CORS, `direct.js` 4).** No free check here can settle it
+   without a real key, and the checks only ever answer the calls themselves. Only Ariel's own free "Check the key" in
+   the browser, on the Pages site or on this computer, settles it. Until then the browser-only studio is unproven
+   against the real OpenRouter.
+4. **M4 in place of C2's `openFiles`** was decided from the code (correction 1). The main session may overrule it.
+5. **The `100vh` withdrawal** follows from the removal of 8.6. If the main session wants the fallbacks dropped for
+   their own sake, it says so, and the edit goes back into J8c.
+6. **The QA record scripts** (J9d) are edited but not run in J10: they record, and give no verdict. Running them is the
+   main session's call.
+7. **SMOKE** (paid) is neither edited nor run. Before any paid run it needs a rewrite, because it watches `/api/image`,
+   which the page no longer calls. That waits for Ariel's word.
+8. **The side panel at 1280 × 720**, with the Reset and Centre row now under Picture too: S2-real R4, S5-sizes 332 and
+   N2/N3 point 2 settle it.
+9. **The S2-strings listing.** `docs/DESIGN.md` section 8 still quotes texts that this round removes, so its
+   `NOT FOUND` count grows. Each new entry must be a text of the removed list in Part 4. J10 lists them, and the main
+   session reads them.
 
 ## Not done in this job, and why
 
