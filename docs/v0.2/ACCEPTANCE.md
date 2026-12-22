@@ -92,12 +92,12 @@ point is proven. `DESIGN.md` holds the exact look, words and numbers; this file 
 | Id | Must be true | How |
 |---|---|---|
 | CH 1 | Two real links, `image-studio/` and `game-studio/`, in this order, with the names and lines of DESIGN 1.1. Title text exact | auto |
-| CH 2 | Wide: cube edge 324 px within 2; both cubes stand on one line; title, cubes, names and footer all inside the window; no scroll bar | auto |
+| CH 2 | Wide: cube edge 324 px within 2; both cubes stand on one line; title, cubes, names and footer all inside the window; no scroll bar; the awake tree clears the title and stays inside the focus ring | auto |
 | CH 3 | Phone: cards stacked, both whole inside 390x844, no scrolling in either direction. Low: side by side, names shown, lines hidden | auto |
 | CH 4 | Hover and keyboard focus wake a card; leaving brings it back to rest. The other card does not move | auto |
 | CH 5 | The Game cube awake: three wrong tiles turned right and the gold line whole. The Image cube awake: the layers stand apart | auto, LOOK 2 |
-| CH 6 | Click, Enter and tap open the studio. Ctrl, Cmd, Shift and middle click stay plain links. Coming Back shows both cubes at rest | auto |
-| CH 7 | Keyboard only: Tab reaches exactly the two cards, the focus ring is seen | auto, LOOK 2 |
+| CH 6 | Click, Enter and tap open the studio. Ctrl, Cmd, Shift and middle click stay plain links; a second click while the card is leaving is not lost. Coming Back shows both cubes at rest | auto |
+| CH 7 | Keyboard only: Tab reaches exactly the two cards, the focus ring is seen and touches neither the title nor the footer line | auto, LOOK 2 |
 | CH 8 | Reduced motion: no animation runs, both cubes stand still in their awake state | auto |
 | CH 9 | At rest nothing animates (no running animation 6 s after the load) | auto |
 | CH 10 | No WebGL, no three.js, no request outside the site, no console error | auto |
@@ -147,7 +147,7 @@ point is proven. `DESIGN.md` holds the exact look, words and numbers; this file 
 | PRJ 3 | Renaming saves on Enter and on leaving, at most 60 characters; empty becomes `Untitled game` | auto |
 | PRJ 4 | Remove asks first; Cancel keeps; Remove deletes only that project. Sample 01 has no Remove | auto |
 | PRJ 5 | Storage blocked, or broken data in it: the page still works, and says the sentence of DESIGN 2.2 when blocked | auto |
-| PRJ 6 | The idea box of DESIGN 2.2 with its words; `Start project` sleeps while the box is empty; a chip fills the box and does not start; `Start project` opens `Untitled game` with the text as its first note, which is answered; `New project` has no note; the Sample 01 card is two columns wide at 1440, one at 390 | auto |
+| PRJ 6 | The idea box of DESIGN 2.2 with its words; `Start project` sleeps while the box is empty; a chip fills the box and does not start; `Start project` opens `Untitled game` with the text as its first note, which is answered; `New project` has no note; the Sample 01 card is two columns wide at 1440, one at 390; at 390x844 the chips stand in one row that slides sideways and the sample's `Play` is whole on the first screen | auto |
 
 ## AST: assets
 

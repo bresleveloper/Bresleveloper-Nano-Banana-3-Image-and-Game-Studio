@@ -36,13 +36,14 @@ CSS 3D only: no WebGL, no three.js, nothing animating at rest.
 | Background | `#101116`, with two still pools of light on it: left `radial-gradient(38vw 46vh at 29% 56%, rgba(96,170,214,.30), transparent 70%)`, right `radial-gradient(38vw 46vh at 71% 56%, rgba(132,186,84,.28), transparent 70%)`. The pools are the one place in the product with coloured light |
 | Table | a band from 72% of the height down: `linear-gradient(#14161B, #0C0D10)` with a 1 px `rgba(255,255,255,.05)` top line |
 | Top left | the studio mark and `NB3 Studio`, 15 px, weight 600, `--c-text`, 24 px from the edges |
-| Title | `What would you like to make?` Archivo 700, `font-stretch: 112%`, `clamp(26px, 3.4vw, 48px)`, centred, top at 11vh |
+| Title | `What would you like to make?` Archivo 700, `font-stretch: 112%`, `clamp(26px, 3.4vw, 48px)`, centred, top at 7vh |
 | Footer line | `Samples are free. A key, if you add one, stays in this browser.` 13 px, `--c-text-3`, 24 px from the bottom. Hidden under 700 px height |
 
 Two cards, centred, gap `clamp(40px, 9vw, 150px)`. Each card is one real `<a>` (`href="image-studio/"`,
-`href="game-studio/"`), radius 28 px, padding 28 px 36 px, holding cube, pad, name, line. The cube is `aria-hidden`.
+`href="game-studio/"`), radius 28 px, padding `clamp(14px, .1E + 10px, 50px) clamp(10px, 2.5vw, 36px) 6px`, holding cube, pad, name, line. The cube is `aria-hidden`.
+The focus ring stays 4 px or more from the title and from the footer line.
 
-- Cube edge `E = clamp(150px, min(27vw, 36vh), 440px)`: 324 px at 1440x900, about 420 px on screen with its top and side.
+- Cube edge `E = clamp(150px, min(27vw, 36vh, (89vh - 218px) / 1.75), 440px)` (under 700 px height: 186 for 218): 324 px at 1440x900, about 420 px on screen with its top and side.
   Big is the point: this is the largest size at which title, tree, names and footer fit. Do not shrink it further.
 - Cube room: height `1.65 * E` in both cards on wide screens, so that both cubes and names stand on one line; the cube sits
   at the bottom of its room, the tree uses the space above.
@@ -52,7 +53,7 @@ Two cards, centred, gap `clamp(40px, 9vw, 150px)`. Each card is one real `<a>` (
 | Card | Name | Line |
 |---|---|---|
 | Left | `Image Studio` | `Split a picture into layers and move them in 3D.` |
-| Right | `Game Studio` | `Play a painted puzzle. Your own games come next.` |
+| Right | `Game Studio` | `Play a painted puzzle. Your own games come next.` (the line breaks after its first sentence) |
 | Left, width under 700 px, extra line at 13 px | | `Made for a computer screen.` |
 
 ### 1.2 Cube mechanics (both)
@@ -74,7 +75,7 @@ for the studio's own Lighthouse sample, so the cube shows a true result. No paid
 | `box-back.webp` (sky, sun, sea, hills) | 0, 0, 100% | `-0.50E` | same |
 | `box-lighthouse.webp` | 77%, 21%, 13% | `-0.38E` | `-0.26E` |
 | `box-clouds.webp` | 2%, 11%, 78% | `-0.20E` | `0.02E` |
-| `box-boat.webp` | 9%, 44%, 30% | `0.02E` | `0.26E` (it sails out of the box) |
+| `box-boat.webp` | 9%, 44%, 30% | `0.02E` | `0.58E`, scale 1.18 (it sails out, in front of the frame) |
 | Front frame: four bars, 5% of E, `#F6F2E8`, inner radius 6 px | edges | `0.50E` | same |
 
 - Inner left wall `#A9CBDB`, inner floor `#2F86AE`, inner right wall and ceiling `#C5DDE8` (mostly unseen).
@@ -82,7 +83,7 @@ for the studio's own Lighthouse sample, so the cube shows a true result. No paid
   `#2F86AE`, `#6FA05A`, `#F2C14E`, `#D8413C`, `#FFFFFF`. They read as the edges of stacked sheets: "layers".
 - Each floating piece carries a soft shadow piece behind it: same image, `brightness(0)`, opacity .18, offset 6 px 8 px,
   `0.02E` further back. `filter` is safe here because an `<img>` is a leaf. No shadow piece for the lighthouse.
-- Hover also draws a 1.5 px `rgba(255,255,255,.85)` rectangle, radius 4 px, around clouds, lighthouse and boat: the
+- Hover also draws a 1.5 px `rgba(255,255,255,.85)` rectangle, radius 4 px, around lighthouse and boat: the
   "selected layer" look. They fade in over 160 ms.
 
 ### 1.4 The trail block (Game Studio)
@@ -112,7 +113,7 @@ round caps, revealed with `stroke-dashoffset`:
 | Leave or blur | After 250 ms everything returns the same way in 320 ms |
 | Name on hover | turns `--c-accent`, 120 ms |
 | Focus ring | on the card: `outline: 3px solid #FFD23F; outline-offset: 4px` |
-| Click or tap | cube turns square on (`rotateX(0) rotateY(0)`) and scales to 1.12 in 200 ms, then the page goes. Ctrl, Cmd, Shift and middle click stay plain links. On `pageshow` reset to rest |
+| Click or tap | cube turns square on (`rotateX(0) rotateY(0)`) and scales to 1.12 in 200 ms, then the page goes. Ctrl, Cmd, Shift and middle click stay plain links. A second click while the card is leaving goes through as a plain link. On `pageshow` reset to rest |
 | Touch | no hover state; a tap goes straight in |
 | Reduced motion | no rise, no tilt, no turning, no zoom. Both cubes stand still in their hover state (layers apart; trail whole and gold) |
 
@@ -151,7 +152,8 @@ Max width 1080 px, centred, 40 px top padding, 24 px side padding. `Projects`, 2
 - Title `What do you want to play?`, centred, 32 px on a 38 px line, weight 700 (on a phone 26 on 32).
 - A text box of three lines (two under 700 px): 16 px type on a 24 px line, `dir="auto"`, label and placeholder
   `Describe your game idea...`, at most 10,000 characters, not resizable.
-- The three idea chips of 2.3, centred. A chip fills the box, wakes the button and gives the box the focus.
+- The three idea chips of 2.3, centred. A chip fills the box, wakes the button and gives the box the focus. Under 700 px they
+  stand in one row that slides sideways to the screen's edges, the last visible chip cut and faded.
 - A large plain button `Start project` (not yellow: `Play` stays the first thing to press). It sleeps while the trimmed box
   is empty. Enter in the box makes a new line. The button makes a new project with the text as its first note and opens it,
   with the focus in the chat box.
