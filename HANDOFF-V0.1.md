@@ -1,18 +1,18 @@
 # NB3 Studio V0.1: handoff
 
 Written 22 Dec 2026, at Ariel's word: "write bulki handoff and stop. push everything to git in another branch with the handoff. we will contines in another machines. include v2 and its sound track."
-Brought up to date later on 22 Dec 2026, after the code round.
+Brought up to date later on 22 Dec 2026, after the code round, and again at the release (log 8.15).
 
-Read this file first, on this machine or on another one. Then `CLAUDE.md`, then section 8.12 of `kavana/REVERSE-MAP-LOG.md`, which is the approved plan for V0.1, and 8.13, its results. The older v2 files `HANDOFF.md` and `build/jobs/LEDGER.md` (14-15 Dec) now point here.
+Read this file first, on this machine or on another one. Then `CLAUDE.md`, then section 8.12 of `kavana/REVERSE-MAP-LOG.md`, which is the approved plan for V0.1, and 8.13, its results, with 8.14 and 8.15 for the samples and the final results. The older v2 files `HANDOFF.md` and `build/jobs/LEDGER.md` (14-15 Dec) now point here.
 
 ## 0. The short version
 
 - **The code round of 8.12 is done** (22 Dec, on a second machine, Linux): J8 (code), J9 (checks), J10 (run), J11 and J12 (`CODE-MAP.md` and its checks), J13 (README, results, this handoff).
-- **The run:** 20 checks matched, 6 did not, and S6-run was not run. The diagnoses found no product bug, and the full S5-run gave 374 passed, 0 failed, 4 not run (section 6). No paid call.
-- **After Ariel's test (22 Dec):** the five removed samples and the paper-theatre first load are back, beside the Jazz poster (log 8.14).
-- **Not committed.** The round is in the working tree of `v0.1-handoff`, on top of `9400483`. GitHub does not have it.
-- **Next:** Ariel's final test of the served copy (section 5). His approval is open.
-- **Not yet:** nothing goes to `main`, to `gh-pages`, to the public copies, or to the pull requests until Ariel approves.
+- **The run:** 20 checks matched, 6 did not, and S6-run was not run (J10, log 8.13). The diagnoses found no product bug. After the samples came back, the run of 22 Dec (log 8.15) passed its checks, except S5-run's point 1.8 (ready within 9 s), which fails on this slow, CPU-capped machine and is left failing (section 6).
+- **After the owner's test (22 Dec):** the five removed samples and the paper-theatre first load are back, beside the Jazz poster (log 8.14).
+- **Committed.** The code round is on `v0.1-handoff` as `027d1f9`, on top of `9400483`.
+- **Released (22 Dec 2026).** The owner tested and approved. Branch `v0.1` is kept as history, `main` is updated to it, the public site is published, and the older branches are tagged under `archive/` and removed (log 8.15).
+- **Next:** v0.2 (the Game Studio) is being built on branch `v0.2-game-studio`. Removing the one-layer lighthouse sample is part of it.
 
 **Do not, without Ariel's own word in his own message:**
 - make a paid call (a POST to `/api/image`, `/api/detect` or `/api/svg-layers` on a real server), buy credits, or run step 7 of `docs/PLAN.md` (the paid Rebuild call);
@@ -38,6 +38,7 @@ Section 7 lists what Ariel should test, and what was removed.
 
 Dated where the date is known. Quoted text is his; the rest is paraphrase.
 
+- **22 Dec 2026, the owner's final test:** tested and approved; V0.1 released (log 8.15).
 - **22 Dec 2026, after testing V0.1:** "should have multiple test images". The removed samples come back (log 8.14).
 - **22 Dec 2026:** "update decision - we are still on v 0.1." The release is **V0.1**. The labels V0.2 and V1.1 are superseded. The Kavana IDE page has its own version history, which mentions v0.2 in a CSS comment; that stays.
 - **22 Dec 2026:** "write bulki handoff and stop. push everything to git in another branch with the handoff. we will contines in another machines. include v2 and its sound track." This file; the branch `v0.1-handoff`; the folder `docs/v0.2` with its sound track.
@@ -45,7 +46,7 @@ Dated where the date is known. Quoted text is his; the rest is paraphrase.
 - **22 Dec 2026:** delete the old check report `REG-K1`. Done.
 - **22 Dec 2026:** the old folders. The Kavana worktree is gone, and its branch `kavana` is kept. The archive folder was removed after its 20 heads were checked to be in this repo. The old studio folder under `Claude Movies` was already gone. The Kavana plugin folder: "plugin is not about you, dont touch."
 - **22 Dec 2026:** "Claude Code chat history - none of ur business." Not touched.
-- **22 Dec 2026, later:** before any push, the final studio page is served to him for a final test. And he asked to end with one `main` plus `gh-pages`; the plan for that waits for his "go" (section 5).
+- **22 Dec 2026, later:** before any push, the final studio page is served to him for a final test. And he asked to end with one `main` plus `gh-pages`; that end state was carried out on 22 Dec (section 5, log 8.15).
 - **Earlier:** "We do a 100% browser-based product for now, for this version."
 - **Earlier:** "project should have few nb3 generated images as examples for user to start play with. thats it. anything the user does is his, and is currently saved in local storage." And: "i meant browser's local storage."
 - **Earlier:** bring the picture back ("put back") and "back to start" stay; local storage stays; the video goes ("remove").
@@ -70,7 +71,7 @@ These are not Ariel's words. He can change any of them; each default holds until
 7. **Reset** is one undo step, labelled "Reset". It uses the store's gesture form (`store.js` 264-289), and keeps the layers, their order and their choices.
 8. **The samples in S5-run** are the ones it used before V0.1 (log 8.14).
 9. **The 100vh fallbacks** in `app/css/app.css` (lines 7 and 396) and `docs/DESIGN.md` line 82 stay as they are. The plan had dropped them under a step that Ariel removed; that withdrawal is final.
-10. **The IDE page:** there is no git worktree for the `kavana` branch any more. `kavana/kavana-ide-nb3.html` was edited in J8d. If the end state of section 5 is approved, the README's IDE link moves to `main` and the `kavana` branch needs no commit; if not, that branch gets the same bytes after approval. Check N9 proves that one edit serves both copies.
+10. **The IDE page:** there is no git worktree for the `kavana` branch any more. `kavana/kavana-ide-nb3.html` was edited in J8d. The end state of section 5 was carried out on 22 Dec (log 8.15). Check N9 proves that one edit serves both copies.
 11. **The paper theatre** is the demo again, in app/demo/. The checks' fixture is that same file.
 12. **Kavana output:** `kavana/kavana.json` names `app` as its output folder. That folder is relative to the Kavana project, so it means `kavana/app/`, not the studio's `app/`. Nothing is written there now.
 
@@ -80,29 +81,29 @@ These are not Ariel's words. He can change any of them; each default holds until
 |---|---|---|
 | Kavana source for V0.1, the round 3 plan and its approval | Done. Check: 52 units, 0 errors, 0 waiting. Review passed, with two open findings (f5, f6). | `kavana/src/`, `kavana/REVERSE-MAP-LOG.md` |
 | Kavana handoff (the planner's) | As of the review. | `kavana/HANDOFF-REVERSE-MAP.md` |
-| Product code (J8) | Done, not committed. `server.js` is unchanged. | `app/` |
-| Sample pictures, the tutorial page, `docs/SAMPLES.md` (J8) | Done, not committed. | `app/samples/`, `app/tutorial.html`, `docs/SAMPLES.md` |
-| Check edits and new checks (J9) | Done, not committed. 33 existing check files edited. New: `fixture-lib.mjs` and six `V01-*.mjs`. | `build/checks/`, `app/dev/` |
-| The run (J10) and its diagnoses | Done. The full S5-run: 374 passed, 0 failed, 4 not run (see section 6). | `build/reports/V01-J10.md`, log 8.13 |
-| The samples restored (log 8.14) | See that section for the result. | app/demo/, app/samples/ |
+| Product code (J8) | Done, committed in `027d1f9`. `server.js` is unchanged. | `app/` |
+| Sample pictures, the tutorial page, `docs/SAMPLES.md` (J8) | Done, committed in `027d1f9`. | `app/samples/`, `app/tutorial.html`, `docs/SAMPLES.md` |
+| Check edits and new checks (J9) | Done, committed in `027d1f9`. 33 existing check files edited. New: `fixture-lib.mjs` and six `V01-*.mjs`. | `build/checks/`, `app/dev/` |
+| The run (J10) and its diagnoses | Done. The full S5-run: 374 passed, 0 failed, 4 not run (see section 6). The later whole run gave 372 passed, 2 failed, 4 not run (log 8.15). | `build/reports/V01-J10.md`, log 8.13 |
+| The samples restored (log 8.14) | Done. Checked on 22 Dec (log 8.15). | app/demo/, app/samples/ |
 | `CODE-MAP.md` (J11, J12) | Done. Checks 1 to 6 pass, with the one difference noted in log 8.13. | `kavana/CODE-MAP.md` |
 | README, results, handoff (J13) | Done: title `NB3 Studio V0.1`, tutorial button. | `README.md`, this file |
 | Screenshots | Desktop: all good. Phone width (390x844): unusable, as before V0.1. Samples dialog: cards slightly inset, new in V0.1. | - |
-| Ariel's final test | A copy (`app/` only) is served for it. Approval open. | section 7 |
-| Clean-up on the first machine (old hosting setup, `REG-K1`, worktrees, stash, archive folder) | Done. The seven local tags are kept there. | section 9 |
+| The owner's final test | Tested and approved on 22 Dec. V0.1 released (log 8.15). | section 7 |
+| Clean-up on the first machine (old hosting setup, `REG-K1`, worktrees, stash, archive folder) | Done. The older branches are tagged under `archive/` and removed (22 Dec). | section 9 |
 
 ## 5. Next steps, in order
 
-1. **Ariel's final test** of the served copy, with section 7. Send him the list of changed checks with it. Wait for his word. Nothing is pushed before it.
-2. **Commit** V0.1 on `v0.1-handoff`, on his word.
-3. **The git end state: one `main` plus `gh-pages`** (he asked for it on 22 Dec). Proposed, and waiting for his "go":
-   1. fast-forward `main` to `v0.1-handoff`, and push it;
-   2. repoint the README's IDE link from the `kavana` branch to `main`;
-   3. publish to `gh-pages` with `build/tools/publish-ghpages.sh`, rewritten on 22 Dec to work from any checkout. It publishes `main` unless told otherwise, and pushes only with `--push`. A dry run was tried; its commit and push paths were not. The README's tutorial button works only after this step;
-   4. tag the one old commit of `nb3-v2-finish-14dec` (`a1cc287`) as an archive, and push the tag;
-   5. delete the four other branches: `v0.1-handoff`, `kavana`, `claude/vigilant-babbage-1kkqak` and `nb3-v2-finish-14dec`. PR #1 then shows merged, and PR #2 closes. Read section 8, question 16, before deleting `kavana`.
+Done on 22 Dec (log 8.15), in this order:
 
-A `v0.1` tag only if he wants one. Step 7 of `docs/PLAN.md` (the paid call) stays with his word.
+1. **The owner's final test** of the served copy, with section 7: tested and approved.
+2. **Commit** V0.1 on `v0.1-handoff`: committed as `027d1f9`.
+3. **The git end state: one `main` plus `gh-pages`** (asked for on 22 Dec):
+   1. `main` updated to the release branch `v0.1`;
+   2. the public site published to `gh-pages`, with the tutorial page;
+   3. the older branches tagged under `archive/` and removed.
+
+Step 7 of `docs/PLAN.md` (the paid call) stays with the owner's word.
 
 ## 6. Checks
 
@@ -116,11 +117,11 @@ A `v0.1` tag only if he wants one. Step 7 of `docs/PLAN.md` (the paid call) stay
 | `V01-centre-reset` | the 15 s wait was too short there; now 60 s | 13 passed |
 | `V01-tutorial` | no failing point; the README already linked the tutorial, so the point planned as not run did run | 14 passed |
 | `K1-key` | the dropped static-host "openrouter false" assertion is restored | 26 passed |
-| `S5-run` | timing: 8.2, 8.3, 10.9, 12.6, then 4.12 and 21.10; waits and held toasts, no assertion, expected value or tolerance changed | 374 passed, 0 failed, 4 not run |
+| `S5-run` | timing: 8.2, 8.3, 10.9, 12.6, then 4.12 and 21.10; waits and held toasts, no assertion, expected value or tolerance changed | 374 passed, 0 failed, 4 not run (J10); later, 372 passed, 2 failed, 4 not run, before the 4.8c fix (log 8.15); point 1.8 still fails on this machine |
 | `S1-assert` | the 120 s limit in `build/tools/shot.mjs` is too short there; raised in a scratch copy, 27/27 pass. The tool is not changed | fails there as it is |
 | `S1-real` | slowness: the same five points fail on the code before V0.1 under the same cap | fails there |
 
-final S5-run: 374 passed, 0 failed, 4 not run (the removed recording points). 4.12 now waits for the glide to end before `settle()`. 21.10 keeps its read at its original place, and each "Added" toast is held (`pointerenter`) so that it cannot expire; 10.9 gets the same if it needs it. That full run came before this last form of 21.10: the rerun of sections 10 and 21 is not reported here.
+The S5-run of J10 gave 374 passed, 0 failed, 4 not run (the removed recording points). 4.12 now waits for the glide to end before `settle()`. 21.10 keeps its read at its original place, and each "Added" toast is held (`pointerenter`) so that it cannot expire; 10.9 gets the same if it needs it. That full run came before this last form of 21.10. The later whole run gave 372 passed, 2 failed, 4 not run, before the 4.8c fix; section 4 then passed 41/0 (log 8.15).
 
 - **Running J10 on Linux:** the plan's commands are for Windows; J10's report lists what was changed. The plan's steps 14 and 15 collide: stop the step-14 server before the `V01-*` checks.
 - **Not run, and why:**
@@ -147,7 +148,7 @@ Use this list to test V0.1, on the served copy or on your own computer:
 4. The Export menu has no Video item.
 5. The studio works in the browser only. It never talks to the studio server, also when you run it on your computer. You always add your own OpenRouter key with the Key button. The list of calls is the one kept in this browser (the last 200).
 6. **Open ▾ → Samples…** shows seven cards in three columns: `Paper theatre` (13 layers), `Lighthouse bay, split by Nano Banana 3` (4 layers), `Lighthouse bay, one picture` (1 layer), `Night city`, `Under the sea` and `Desert caravan` (11 layers each) and `Jazz poster with a saxophone` (one layer). A layered one opens flat and then fans apart. A one-layer one stays flat, ready for Split. Each is named as on its card. The first visit shows the Paper theatre, which opens up by itself. A browser that already has saved work shows that work instead: use a private window to see the first visit.
-7. A tutorial page, `app/tutorial.html`, with six short steps: open the studio, add your key, open an example, move the view, Reset and Centre, export. It links back to the studio. The README's tutorial button opens it on the Pages site, so only after the publish. The studio has no link to it (f6, still open).
+7. A tutorial page, `app/tutorial.html`, with six short steps: open the studio, add your key, open an example, move the view, Reset and Centre, export. It links back to the studio. The README's tutorial button opens it on the Pages site, which was published on 22 Dec. The studio has no link to it (f6, still open).
 8. The README is called NB3 Studio V0.1.
 9. The old Kavana IDE page no longer mentions the studio's video. The Kavana Video building block stays, because it belongs to Kavana.
 
@@ -174,11 +175,11 @@ Each one has the default that is already in place. Ariel's answer changes it.
 9. **Test seeding (M4):** the main session's choice; he may overrule it. [in place]
 10. **QA record scripts:** run them or not? [not run]
 11. **SMOKE:** rewrite it before any paid run, and only on his word. [not edited, not run]
-12. **Landing on `main`:** fast-forward, merge, or a pull request from `v0.1-handoff`? [proposed: fast-forward, section 5, step 3; waits for his "go"]
+12. **Landing on `main`:** fast-forward, merge, or a pull request from `v0.1-handoff`? [done 22 Dec: `main` updated to the release branch; section 5]
 13. **`kavana.json` output `app`:** keep it? It means `kavana/app/`. [kept]
-14. **The Windows v2 finish commit:** `nb3-v2-finish-14dec` (`a1cc287`, "NB3 Studio v2: amendments A-I and K, QA passes, step 8 fixes") is on GitHub but not in local `main`, so the new branch does not carry it. Add it to the new branch? [proposed: not added; kept by an archive tag, section 5, step 3]
-15. **Final approval:** does V0.1 pass his final test? [open]
-16. **The `kavana` branch:** deleting it drops three commits that neither `main` nor `gh-pages` holds (`5bf0662`, `abc81b0`, `ed2cd28`). One tag on `5bf0662` keeps all three. Tag it, or let them go? [not decided]
+14. **The Windows v2 finish commit:** `nb3-v2-finish-14dec` (`a1cc287`, "NB3 Studio v2: amendments A-I and K, QA passes, step 8 fixes") is on GitHub but not in local `main`, so the new branch does not carry it. Add it to the new branch? [not added; kept by an archive tag under `archive/`, 22 Dec]
+15. **Final approval:** does V0.1 pass his final test? [passed: the owner tested and approved, 22 Dec]
+16. **The `kavana` branch:** deleting it drops three commits that neither `main` nor `gh-pages` holds (`5bf0662`, `abc81b0`, `ed2cd28`). One tag on `5bf0662` keeps all three. Tag it, or let them go? [the older branches were tagged under `archive/` and removed, 22 Dec]
 17. **Tutorial, two sentences the plan dictated:** the key step does not name openrouter.ai or warn about a shared address (the Key dialog does both), and the Centre sentence does not say that Stretch stays (by design). Change them? [as planned]
 18. **Phone width** (390x844) is unusable, as before V0.1. Leave it for later? [not fixed]
 19. **Samples dialog:** closed. The three-column grid from before V0.1 is back.
@@ -187,14 +188,14 @@ Each one has the default that is already in place. Ariel's answer changes it.
 ## 9. Git
 
 - **Repository:** `origin` is `bresleveloper/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio` on GitHub. The repository is **public**, so the branch, the logs and the audio are public once pushed.
-- **Pages site:** https://bresleveloper.github.io/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/ (Pages is switched on by hand). Its branch is `gh-pages`: `origin/gh-pages` `77d52ac` (on the first machine the local branch is `ed2cd28`). It has no tutorial page yet. Do not push it before his "go".
+- **Pages site:** https://bresleveloper.github.io/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/ (Pages is switched on by hand). Its branch is `gh-pages`. Before the 22 Dec publish, `origin/gh-pages` was `77d52ac` (on the first machine the local branch was `ed2cd28`). It was published on 22 Dec, with the tutorial page.
 - **Push access:** a deploy key of this repository.
-- **`main`:** `origin/main` is `895853e`, an ancestor of `9400483`, so `main` can fast-forward. On the first machine the local `main` is `c4c4a2c`, 55 commits ahead; those commits are on GitHub with `v0.1-handoff`. That `main` contains the v2 line of the Linux container work (`claude/vigilant-babbage-1kkqak`, head `d529775`).
-- **`v0.1-handoff`:** pushed at `9400483`, one commit on top of `c4c4a2c`. The code round after it is not committed. That commit holds: the Kavana source for V0.1, and the round 3 plan with its approval; the `.gitignore` block for the Kavana working files; the deletion of `build/reports/REG-K1.md`; the `docs/v0.2` folder with the sound track `NB3 game studio.m4a`; and this handoff, with its pointers in `HANDOFF.md` and `build/jobs/LEDGER.md`. To check the push: `git ls-remote --heads origin v0.1-handoff`.
-- **`kavana` branch:** kept. It has five commits that are not in `main` (among them `5bf0662` and `abc81b0`). The README's IDE link opens its copy of the IDE page through htmlpreview. Three of the five are on no branch that the proposed end state keeps (section 8, question 16).
+- **`main`:** updated to the release branch on 22 Dec 2026. Before that, `origin/main` was `895853e`, an ancestor of `9400483`. On the first machine the local `main` is `c4c4a2c`, 55 commits ahead; those commits are on GitHub with `v0.1-handoff`. That `main` contains the v2 line of the Linux container work (`claude/vigilant-babbage-1kkqak`, head `d529775`).
+- **`v0.1-handoff`:** pushed at `9400483`, one commit on top of `c4c4a2c`. The code round after it is committed as `027d1f9`. The `9400483` commit holds: the Kavana source for V0.1, and the round 3 plan with its approval; the `.gitignore` block for the Kavana working files; the deletion of `build/reports/REG-K1.md`; the `docs/v0.2` folder with the sound track `NB3 game studio.m4a`; and this handoff, with its pointers in `HANDOFF.md` and `build/jobs/LEDGER.md`. To check the push: `git ls-remote --heads origin v0.1-handoff`.
+- **`kavana` branch:** covered by the 22 Dec clean-up of the older branches (log 8.15; section 8, question 16). It had five commits that were not in `main` (among them `5bf0662` and `abc81b0`). The README's IDE link opened its copy of the IDE page through htmlpreview.
 - **Remote branches (checked 22 Dec, `git ls-remote --heads origin`):** `main` `895853e`; `claude/vigilant-babbage-1kkqak` `d529775` (PR #1, the Linux container's v2 line, contained in local `main`); `nb3-v2-finish-14dec` `a1cc287` (PR #2), one commit, "NB3 Studio v2: amendments A-I and K, QA passes, step 8 fixes", on top of `cbe6e4a`, **not contained in local `main`**; `gh-pages` `77d52ac`; `kavana` `5bf0662`. Since that check `v0.1-handoff` is pushed, at `9400483`.
 - **Local tags (seven, on the first machine only):** `archive/nb3-v2-finish-14dec`, `backup/gh-pages-ed2cd28`, `backup/kavana-5bf0662`, `backup/main-cbe6e4a`, `backup/origin-gh-pages-77d52ac`, `backup/origin-main-895853e`, `backup/vigilant-d529775`. Origin has no tags (checked 22 Dec).
-- **Pull requests (open):** #1 from `claude/vigilant-babbage-1kkqak` to `main`; #2 from `nb3-v2-finish-14dec`. On his "go" for the end state, #1 shows merged (its head is in `v0.1-handoff`) and #2 closes (section 5, step 3).
+- **Pull requests:** #1 from `claude/vigilant-babbage-1kkqak` to `main`; #2 from `nb3-v2-finish-14dec`. They were open before the release. The release steps are in section 5 and log 8.15; their final state was not checked here.
 - **Clean-up done on 22 Dec, on the first machine:** the Kavana worktree (`NB3-kavana`) removed, with its branch kept; the archive folder removed after its 20 heads were checked in this repo; the gh-pages worktree removed, with the branch kept; the one stash dropped; the old check report deleted; the old hosting files and settings removed from the working tree and from the user's profile.
 - **Older history:** three files on `main`, in older commits, still contain the old hosting setup's name. Section 8, question 7.
 - **Identity:** on the first machine the local git identity is set in this repo's `.git/config`, which is not pushed. On another machine, set the identity Ariel uses.
@@ -226,7 +227,7 @@ Each one has the default that is already in place. Ariel's answer changes it.
 
 ## 11. For the next machine
 
-1. Get the branch: `git fetch origin`, then `git switch v0.1-handoff`. On a fresh clone: `git switch -c v0.1-handoff --track origin/v0.1-handoff`. The code round is not committed yet (section 0), so a clone does not have it.
+1. Get the branch: `git fetch origin`, then `git switch v0.1-handoff`. On a fresh clone: `git switch -c v0.1-handoff --track origin/v0.1-handoff`. The code round is committed as `027d1f9` (section 0).
 2. Set the git identity Ariel uses for commits on that machine. Do not put his email in any file.
 3. On Windows, keep `core.autocrlf` true, as on the first machine. The CRLF rules for the `.kav` files and the checks depend on it.
 4. Install Node (the checks are `.mjs` scripts; the server uses Node built-ins) and Chrome. The checks drive a hidden Chrome through `build/tools/cdp.mjs`; check the browser path there.
@@ -251,7 +252,7 @@ Each one has the default that is already in place. Ariel's answer changes it.
 
 - **CORS is unproven** (section 8, question 8). The V0.1 design is browser-only. If openrouter.ai refuses browser calls, that design does not work as planned, and the server mode that V0.1 removes from the page would be needed again. Ariel's free "Check the key" test settles it, so it should come early.
 - **Timing checks are fragile on a slow machine** (`S1-assert`, `S1-real`, `S5-run`, `V01-centre-reset`).
-- **The README's tutorial button** leads to a missing page until `gh-pages` is published.
+- **The README's tutorial button:** `gh-pages` was published on 22 Dec, so the tutorial page is there.
 - **Phone width** (390x844) is unusable, as before V0.1. The Samples dialog's cards sit slightly inset (new in V0.1).
 - **The IDE page** still describes the Samples dialog as six samples with thumbnails. That is not video text, so it was outside the edit.
 - **SMOKE needs a rewrite** before any paid run.
