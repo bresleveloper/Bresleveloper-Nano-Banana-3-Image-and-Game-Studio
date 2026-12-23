@@ -279,6 +279,11 @@ export function createHud(game, on) {
       if (el.textContent !== text) el.textContent = text;
     },
 
+    /** The fewest turns that win this board; css/game.css draws it beside the turns on a wide screen. */
+    setBest(n) {
+      $('turnCount').dataset.best = String(n);
+    },
+
     setAcorns(got, total) {
       const el = $('acornText');
       const text = `${got}/${total}`;

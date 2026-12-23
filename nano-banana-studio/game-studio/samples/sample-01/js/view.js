@@ -696,7 +696,7 @@ export function createView(canvas, clock, on) {
         });
         t.block.geometry = kind === '.' ? geo.ground : next.rooted[i] ? geo.rooted : geo.full;
         t.cap.map = next.pictures[i];
-        t.cap.color.setScalar(UNLIT);
+        t.cap.color.setScalar(kind === '.' ? 0.98 : UNLIT);
         t.cap.needsUpdate = true;
         const badge = next.pair[i];
         if (badge && !t.ring) {
@@ -716,7 +716,8 @@ export function createView(canvas, clock, on) {
         }
         if (next.rooted[i] && !t.roots) {
           t.roots = new THREE.Group();
-          for (let k = 0; k < 2; k++) t.roots.add(decal(texture(THINGS.roots), 0.3, 0.3, 5, { color: 0xe6d3b8 }));
+          for (let k = 0; k < 2; k++) t.roots.add(decal(texture(THINGS.roots), 0.3, 0.3, 5, { color: 0xa88058 }));
+          t.roots.children[1].rotation.y = Math.PI;
           t.group.add(t.roots);
         }
         if (t.roots) {

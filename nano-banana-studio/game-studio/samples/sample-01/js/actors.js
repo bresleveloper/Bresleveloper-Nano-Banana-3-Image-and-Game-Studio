@@ -337,11 +337,11 @@ export function createActors(view, clock) {
       move('lean', ms, (part) => { michael.lean = to * Math.sin(Math.PI * part); });
     },
 
-    /** The trail grew: one hop; `eager` once half of it is there. */
+    /** The trail grew: one hop, a higher one and the 'eager' picture once half of it is there. */
     grew(eager) {
       if (michael.at !== 'start') return;
       actors.pose(eager ? 'eager' : 'sit');
-      if (!calm) actors.hop(0.12, 240);
+      if (!calm) actors.hop(eager ? 0.22 : 0.12, eager ? 320 : 240);
     },
 
     /** The trail broke: he sits down, a little squashed. Never sadder than that. */

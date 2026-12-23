@@ -370,6 +370,7 @@ async function openLevel(n, { seed } = {}) {
   memory.last = n;
   progress.save(memory);
   hud.setLevel(n, level.name, board.acorns.length);
+  hud.setBest(limits.best);
   hud.setTurns(0);
   const windy = n === 1 && !memory.wind && !clock.instant;   // the very first time, the wind shows the goal
   if (windy && !(await blow(angles, generation))) return;
