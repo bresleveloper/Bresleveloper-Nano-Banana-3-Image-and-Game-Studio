@@ -519,10 +519,63 @@ async function firstClick() {
   });
 }
 
+/**
+ * SND 7's ear: an AudioWorklet beside the speakers keeps the peak of every block of sound the game puts out, stamped with
+ * the audio clock. SOUND_PROBE's analyser is read by a timer of the page, and on a busy page (without a graphics card one
+ * picture can take most of a second) the timer comes after a short sound like the rustle is over, and misses it.
+ */
+const EAR = `(() => {
+  const ear = window.__v02ear = { ctx: null, blocks: [], error: '' };
+  const worklet = 'registerProcessor("v02-ear", class extends AudioWorkletProcessor { process(inputs) {'
+    + ' let m = 0; for (const ch of inputs[0]) for (let i = 0; i < ch.length; i++) m = Math.max(m, Math.abs(ch[i]));'
+    + ' this.port.postMessage([currentTime, m]); return true; } });';
+  const connect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (to, ...rest) {
+    const out = connect.call(this, to, ...rest);
+    const ctx = this.context;
+    if (!ear.ctx && to === ctx.destination && !(ctx instanceof OfflineAudioContext)) {
+      ear.ctx = ctx;
+      const heard = this;
+      ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([worklet], { type: 'text/javascript' }))).then(() => {
+        const node = new AudioWorkletNode(ctx, 'v02-ear');
+        const silent = ctx.createGain();
+        silent.gain.value = 0;
+        node.port.onmessage = (e) => { ear.blocks.push(e.data); if (ear.blocks.length > 60000) ear.blocks.splice(0, 20000); };
+        connect.call(heard, node);
+        connect.call(node, silent);
+        connect.call(silent, ctx.destination);
+      }).catch((e) => { ear.error = String(e.message || e); });
+    }
+    return out;
+  };
+})();`;
+
+/** The audio clock now, once the ear is listening. */
+const earNow = async (b) => { await b.waitFor('window.__v02ear.blocks.length > 0', 15000); return b.eval('window.__v02ear.ctx.currentTime'); };
+
+/** The loudest block of the audio clock's [from, to], once the ear has heard up to `to`; an error when it missed some. */
+const earLoudest = (b, from, to) => b.eval(`new Promise((done, fail) => {
+  const ear = window.__v02ear, t0 = performance.now();
+  const wait = () => {
+    if (ear.blocks[ear.blocks.length - 1][0] < ${to}) return performance.now() - t0 > 15000 ? fail(new Error('the sound stopped coming ' + ear.error)) : setTimeout(wait, 20);
+    const inside = ear.blocks.filter(([t]) => t >= ${from} && t <= ${to});
+    if (inside.length < 0.9 * (${to} - ${from}) * ear.ctx.sampleRate / 128) return fail(new Error('only ' + inside.length + ' blocks of sound heard'));
+    done(Math.max(0, ...inside.map((x) => x[1])));
+  };
+  wait();
+})`);
+
 async function switches() {
-  const b = await ses.open({ ...G.WIDE, query: '?anim=0', label: 'switches', before: G.SOUND_PROBE });
+  const b = await ses.open({ ...G.WIDE, query: '?anim=0', label: 'switches', before: [G.SOUND_PROBE, EAR] });
   /** The loudest output in the `ms` after `wait` ms from now. */
-  const listen = async (wait, ms) => { await sleep(wait); const t = await G.pageNow(b); await sleep(ms); return G.loudest(b, t, t + ms); };
+  const listen = async (wait, ms) => { await sleep(wait); const t = await earNow(b); await sleep(ms); return earLoudest(b, t, t + ms / 1000); };
+  /** A tap on tile (0,0): the loudest from just before it to 900 ms after it, however long the page takes over it. */
+  const tapHeard = async () => {
+    const t = await earNow(b);
+    await G.tapTile(b, idx(0, 0));
+    await sleep(900);
+    return earLoudest(b, t, Math.max(t + 0.9, await earNow(b)));
+  };
   const names = async () => [await G.nameOf(b, '#btnSound'), await G.nameOf(b, '#btnMusic')];
   let first = [];
   await part('SND 7', 'music plays after Play', async () => {
@@ -536,20 +589,14 @@ async function switches() {
   await part('SND 7', 'Music off: quiet at once, the sounds still play; only music is off', async () => {
     await click(b, '#btnMusic');
     const still = await listen(350, 1500);
-    const t = await G.pageNow(b);
-    await G.tapTile(b, idx(0, 0));
-    await sleep(900);
-    const rustle = await G.loudest(b, t, t + 900);
+    const rustle = await tapHeard();
     const a = await sound(b);
     return [a.music === false && a.sfx === true && still < 0.005 && rustle > 0.005, { music: a.music, sfx: a.sfx, silence: Number(still.toFixed(4)), rustle: Number(rustle.toFixed(4)) }];
   });
   await part('SND 7', 'Sound off: a tap is silent; music on again plays with the sounds still off', async () => {
     await click(b, '#btnSound');
     await sleep(600);
-    const t = await G.pageNow(b);
-    await G.tapTile(b, idx(0, 0));
-    await sleep(900);
-    const rustle = await G.loudest(b, t, t + 900);
+    const rustle = await tapHeard();
     await click(b, '#btnMusic');
     const music = await listen(300, 3000);
     const a = await sound(b);
