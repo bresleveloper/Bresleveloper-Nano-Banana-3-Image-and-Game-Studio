@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>NB3 Studio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='8.75' y='2.25' width='11' height='11' rx='2.6' fill='%231E2024' stroke='%236F7582' stroke-width='1.5'/%3E%3Crect x='5.25' y='5.75' width='11' height='11' rx='2.6' fill='%231E2024' stroke='%236F7582' stroke-width='1.5'/%3E%3Crect x='1.75' y='9.25' width='11' height='11' rx='2.6' fill='%23FFD23F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="image-studio/css/tokens.css">
+<link rel="stylesheet" href="css/chooser.css">
+<script src="js/chooser.js" defer></script>
+</head>
+<body>
+<div class="brand">
+  <svg class="brand__mark" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" focusable="false">
+    <rect x="8.75" y="2.25" width="11" height="11" rx="2.6" fill="#101116" stroke="#6F7582" stroke-width="1.5"/>
+    <rect x="5.25" y="5.75" width="11" height="11" rx="2.6" fill="#101116" stroke="#6F7582" stroke-width="1.5"/>
+    <rect x="1.75" y="9.25" width="11" height="11" rx="2.6" fill="#FFD23F"/>
+  </svg>
+  <span class="brand__name">NB3 Studio</span>
+</div>
+
+<main class="page">
+  <h1 id="title">What would you like to make?</h1>
+
+  <div class="cards">
+
+    <div class="slot">
+      <a class="card" data-studio="image" data-state="rest" href="image-studio/" aria-labelledby="imageName" aria-describedby="imageLine">
+        <span class="cube__room">
+          <span class="pad" aria-hidden="true"></span>
+          <span class="cube cube--box" aria-hidden="true">
+            <span class="face face--top sheets"></span>
+            <span class="face face--right sheets"></span>
+            <span class="inside">
+              <span class="wall wall--left"></span>
+              <span class="wall wall--floor"></span>
+              <span class="wall wall--right"></span>
+              <span class="wall wall--ceiling"></span>
+              <span class="piece piece--back" data-piece="back"><img src="art/box-back.webp" alt="" draggable="false"></span>
+              <span class="piece piece--lighthouse" data-piece="lighthouse">
+                <img class="layer" src="art/box-lighthouse.webp" alt="" draggable="false">
+                <span class="pick"></span>
+              </span>
+              <span class="piece piece--clouds" data-piece="clouds">
+                <img class="cast" src="art/box-clouds.webp" alt="" draggable="false">
+                <img class="layer" src="art/box-clouds.webp" alt="" draggable="false">
+              </span>
+              <span class="piece piece--boat" data-piece="boat">
+                <img class="cast" src="art/box-boat.webp" alt="" draggable="false">
+                <img class="layer" src="art/box-boat.webp" alt="" draggable="false">
+                <span class="pick"></span>
+              </span>
+            </span>
+            <svg class="frame" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+              <path class="frame__card" fill-rule="evenodd" d="M0 0H100V100H0ZM6.85 5H93.15A1.85 1.85 0 0 1 95 6.85V93.15A1.85 1.85 0 0 1 93.15 95H6.85A1.85 1.85 0 0 1 5 93.15V6.85A1.85 1.85 0 0 1 6.85 5Z"/>
+              <path class="frame__lip" d="M6.85 5H93.15A1.85 1.85 0 0 1 95 6.85V93.15A1.85 1.85 0 0 1 93.15 95H6.85A1.85 1.85 0 0 1 5 93.15V6.85A1.85 1.85 0 0 1 6.85 5Z"/>
+            </svg>
+          </span>
+        </span>
+        <span class="card__name" id="imageName">Image Studio</span>
+        <span class="card__line" id="imageLine">Split a picture into layers and move them in 3D.</span>
+        <span class="card__more">Made for a computer screen.</span>
+      </a>
+    </div>
+
+    <div class="slot">
+      <a class="card" data-studio="game" data-state="rest" href="game-studio/" aria-labelledby="gameName" aria-describedby="gameLine">
+        <span class="cube__room">
+          <span class="pad" aria-hidden="true"></span>
+          <span class="cube cube--blocks" aria-hidden="true">
+            <span class="face face--left block">
+              <span class="side side--g1"></span><span class="side side--g2"></span><span class="side side--g3"></span>
+              <span class="side side--p1"></span><span class="side side--p2"></span><span class="side side--p3"></span>
+              <span class="side side--g4"></span><span class="side side--g5"></span><span class="side side--g6"></span>
+            </span>
+            <span class="face face--top block"><span class="lawn"></span></span>
+            <span class="face face--front block">
+              <span class="cell" data-c="0" data-r="0" data-turn="0"><span class="tile"></span></span>
+              <span class="cell" data-c="1" data-r="0" data-turn="2" data-seq="3"><span class="tile"></span></span>
+              <span class="cell" data-c="2" data-r="0" data-turn="0"><span class="tile"></span></span>
+              <span class="cell" data-c="0" data-r="1" data-turn="0"><span class="tile"></span></span>
+              <span class="cell" data-c="1" data-r="1" data-turn="1" data-seq="2"><span class="tile"></span></span>
+              <span class="cell" data-c="2" data-r="1" data-turn="0"><span class="tile"></span></span>
+              <span class="cell" data-c="0" data-r="2" data-turn="1" data-seq="1"><span class="tile"></span></span>
+              <span class="cell" data-c="1" data-r="2" data-turn="0"><span class="tile"></span></span>
+              <span class="cell" data-c="2" data-r="2" data-turn="0"><span class="tile"></span></span>
+            </span>
+            <span class="trail">
+              <svg viewBox="0 0 300 300" focusable="false">
+                <path id="goldLine" pathLength="1" d="M0 150 A50 50 0 0 1 50 200 A50 50 0 0 0 100 250 A50 50 0 0 0 150 200 L150 100 A50 50 0 0 1 200 50 A50 50 0 0 0 250 0"/>
+              </svg>
+            </span>
+            <span class="roofshade roofshade--tree"></span>
+            <span class="roofshade roofshade--squirrel"></span>
+            <span class="prop prop--tree"><img src="art/cube-tree.webp" alt="" draggable="false"></span>
+            <span class="prop prop--squirrel"><img src="art/cube-squirrel.webp" alt="" draggable="false"></span>
+          </span>
+        </span>
+        <span class="card__name" id="gameName">Game Studio</span>
+        <span class="card__line" id="gameLine"><span class="card__part">Play a painted puzzle.</span> <span class="card__part">Your own games come next.</span></span>
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<p id="footerLine">Samples are free. A key, if you add one, stays in this browser.</p>
+</body>
+</html>

@@ -1,0 +1,494 @@
+/* chooser.css: the first page with the two cubes (docs/v0.2/DESIGN.md, section 1). CSS 3D only.
+   The script only sets data-state (and the data-turn of the tiles); every look follows from those here. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: #101116; }
+body {
+  position: relative;
+  margin: 0;
+  color: var(--c-text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* two still pools of light, and the table below them */
+body::before, body::after {
+  content: "";
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+}
+body::before {
+  top: 0;
+  z-index: -2;
+  background:
+    radial-gradient(38vw 46vh at 29% 56%, rgba(96,170,214,.46), transparent 70%),
+    radial-gradient(38vw 46vh at 71% 56%, rgba(132,186,84,.42), transparent 70%);
+}
+body::after {
+  top: 72%;
+  z-index: -1;
+  background: linear-gradient(#1E222A, #0C0D10);
+  border-top: 1px solid rgba(255,255,255,.05);
+}
+
+.brand { position: absolute; top: 24px; left: 24px; display: flex; align-items: center; gap: 10px; }
+.brand__mark { display: block; }
+.brand__name { font-size: 15px; font-weight: 600; line-height: 22px; white-space: nowrap; }
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+#title {
+  margin: 7vh 16px 0;
+  font-size: clamp(26px, 3.4vw, 48px);
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+.cards {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(40px, 9vw, 150px);
+  padding-bottom: 40px; /* the footer line's room, so that no card or focus ring runs over it */
+}
+#footerLine {
+  position: absolute;
+  left: 0; right: 0; bottom: 24px;
+  margin: 0;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 17px;
+  text-align: center;
+  color: var(--c-text-3);
+}
+
+/* ===== cards ===== */
+.slot { animation: rise 420ms var(--ease) both; }
+.slot + .slot { animation-delay: 90ms; }
+@keyframes rise { from { opacity: 0; translate: 0 24px; } }
+
+.card {
+  /* the third bound only bites under about 860px of height; its 89vh is kept on purpose: it leaves the focus ring its gap */
+  --E: clamp(150px, min(27vw, 36vh, (89vh - 218px) / 1.75), 440px);
+  --lift: 0px;
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(14px, var(--E) * .1 + 10px, 50px) clamp(10px, 2.5vw, 36px) 6px; /* above: the tree's crown, also lifted */
+  border-radius: 28px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.card[data-studio="image"] { --base: -28deg; }
+.card[data-studio="game"] { --base: 28deg; }
+.card:focus { outline: none; }
+.card:focus-visible { outline: 3px solid #FFD23F; outline-offset: 4px; }
+
+.card__name {
+  display: block;
+  margin-top: clamp(12px, 6vh - 34px, 28px);
+  font-size: clamp(24px, 2.4vw, 36px);
+  font-weight: 750;
+  font-stretch: 112%;
+  line-height: 1.2;
+  transition: color 120ms;
+}
+.card__line {
+  display: block;
+  max-width: 300px;
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--c-text-2);
+  text-wrap: balance;
+}
+.card__part { display: inline-block; }
+.card__more { display: none; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--c-text-3); }
+@media (hover: hover) {
+  .card:hover .card__name { color: var(--c-accent); }
+}
+.card:focus-visible .card__name { color: var(--c-accent); }
+
+/* ===== the stage of a cube ===== */
+.cube__room {
+  display: block;
+  position: relative;
+  width: calc(var(--E) * 1.42);
+  height: calc(var(--E) * 1.65);
+  perspective: 1600px;
+  perspective-origin: 50% 57%;
+}
+.pad {
+  position: absolute;
+  left: calc(50% - var(--E) * .625);
+  bottom: calc(var(--E) * -.03);
+  width: calc(var(--E) * 1.25);
+  height: calc(var(--E) * .26);
+  background: radial-gradient(rgba(0,0,0,.78), transparent 68%);
+  transition: scale 320ms var(--ease);
+}
+.cube {
+  display: block;
+  position: absolute;
+  left: calc(50% - var(--E) / 2);
+  bottom: calc(var(--E) * .22);
+  width: var(--E);
+  height: var(--E);
+  transform-style: preserve-3d;
+  translate: 0 var(--lift);
+  transform: rotateX(calc(-16deg + var(--rx))) rotateY(calc(var(--base) + var(--ry)));
+  transition: transform 320ms var(--ease), translate 320ms var(--ease), scale 320ms var(--ease);
+}
+.card[data-state="awake"], .card[data-state="leaving"] { --lift: -12px; }
+.card[data-state="awake"] .cube { transition: transform 120ms var(--ease), translate 220ms var(--ease), scale 220ms var(--ease); }
+.card[data-state="awake"] .pad { scale: .92; transition-duration: 220ms; }
+.card[data-state="leaving"] .cube {
+  transform: rotateX(0deg) rotateY(0deg);
+  scale: 1.12;
+  transition: transform 200ms var(--ease), translate 200ms var(--ease), scale 200ms var(--ease);
+}
+
+.face { display: block; position: absolute; inset: 0; backface-visibility: hidden; }
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(8,10,14,var(--shade, 0));
+  pointer-events: none;
+}
+.face--front { transform: translateZ(calc(var(--E) / 2)); }
+.face--top { --shade: .06; transform: rotateX(90deg) translateZ(calc(var(--E) / 2)); }
+.face--right { --shade: .30; transform: rotateY(90deg) translateZ(calc(var(--E) / 2)); }
+.face--left { --shade: .30; transform: rotateY(-90deg) translateZ(calc(var(--E) / 2)); }
+/* the light comes from above: a side is a little lighter at its upper edge (.30 on the whole) */
+.face--right::after, .face--left::after { background: linear-gradient(rgba(8,10,14,.21), rgba(8,10,14,.39)); }
+
+/* the light each cube throws on the table: faint at rest, brighter when the card is awake */
+.cube__room::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - var(--E) * .8);
+  bottom: calc(var(--E) * -.14);
+  width: calc(var(--E) * 1.6);
+  height: calc(var(--E) * .48);
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  opacity: .85;
+  transition: opacity 320ms var(--ease);
+  pointer-events: none;
+}
+.card[data-studio="image"] { --glow: rgba(96,170,214,.36); }
+.card[data-studio="game"] { --glow: rgba(132,186,84,.36); }
+.card[data-state="awake"] .cube__room::before, .card[data-state="leaving"] .cube__room::before { opacity: 1; transition-duration: 220ms; }
+
+/* ===== the picture box (Image Studio) ===== */
+
+/* outer top and right side: the edges of stacked sheets, six stripes parallel to the front edge */
+.sheets {
+  --stripes:
+    transparent 16%, #5DB4CE 16% 19%, transparent 19% 29%, #2F86AE 29% 32%, transparent 32% 42%, #6FA05A 42% 45%,
+    transparent 45% 55%, #F2C14E 55% 58%, transparent 58% 68%, #D8413C 68% 71%, transparent 71% 81%, #FFFFFF 81% 84%,
+    transparent 84%;
+  background-color: #F6F2E8;
+}
+.face--top.sheets { background-image: linear-gradient(to top, var(--stripes)); }
+.face--right.sheets { background-image: linear-gradient(to right, var(--stripes)); }
+
+/* The inside is a slanted cavity: the deeper a thing is, the more it is drawn toward the opening (--kx, --ky), so that
+   the turned box still shows the whole paper sea. What is left of the viewing angle is --vx, --vy: how far the back
+   seems to stand to the right of and above the front. Each layer is placed by where it is seen in the front square,
+   left - vx * f and top + vy * f, where f is its depth from the front at rest (0 front, 1 back). The script eases
+   --kx and --ky with the pointer tilt, so that nothing slides out of sight. */
+.inside {
+  --kx: .3;
+  --ky: .16;
+  --nky: -.16; /* -ky: kept apart, a matrix takes plain numbers */
+  --vx: 23%;
+  --vy: 16.5%;
+  display: block;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform:
+    translate3d(calc(var(--E) * var(--kx) * -.5), calc(var(--E) * var(--ky) * .5), 0px)
+    matrix3d(1, 0, 0, 0, 0, 1, 0, 0, var(--kx), var(--nky), 1, 0, 0, 0, 0, 1);
+  transition: transform 320ms var(--ease);
+}
+.card[data-state="awake"] .inside { transition-duration: 120ms; }
+/* turned square to the front on the way in, there is nothing left to make up for */
+.card[data-state="leaving"] .inside { transform: none; transition-duration: 200ms; }
+.wall { display: block; position: absolute; inset: 0; backface-visibility: hidden; }
+.wall--left {
+  transform: rotateY(90deg) translateZ(calc(var(--E) / -2));
+  background: linear-gradient(90deg, rgba(8,10,14,0) 20%, rgba(8,10,14,.2)), #A9CBDB;
+}
+.wall--floor {
+  transform: rotateX(90deg) translateZ(calc(var(--E) / -2));
+  background: linear-gradient(0deg, rgba(8,10,14,0) 20%, rgba(8,10,14,.24)), #2F86AE;
+}
+.wall--right { transform: rotateY(-90deg) translateZ(calc(var(--E) / -2)); background: #C5DDE8; }
+.wall--ceiling { transform: rotateX(-90deg) translateZ(calc(var(--E) / -2)); background: #C5DDE8; }
+
+.piece { display: block; position: absolute; transition: transform 320ms var(--ease), translate 320ms var(--ease), scale 320ms var(--ease); }
+.piece img { display: block; width: 100%; height: auto; }
+.piece--back {
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #B5D7E2;
+  transform: translateZ(calc(var(--E) * -.5));
+}
+.piece--back img { position: relative; left: -4%; top: 18%; }
+.piece--back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset calc(var(--E) * .03) calc(var(--E) * .05) calc(var(--E) * .1) rgba(10,32,48,.22);
+}
+.piece--lighthouse, .piece--clouds, .piece--boat { transform-style: preserve-3d; }
+.piece--lighthouse {
+  left: calc(77% - var(--vx) * .88); top: calc(27% + var(--vy) * .88); width: 13%;
+  transform: translateZ(calc(var(--E) * -.38));
+}
+.piece--clouds {
+  left: calc(16.1% - var(--vx) * .7); top: calc(12% + var(--vy) * .7); width: 78%;
+  transform: translateZ(calc(var(--E) * -.20));
+}
+.piece--boat {
+  left: calc(14% - var(--vx) * .48); top: calc(44% + var(--vy) * .48); width: 30%;
+  transform: translateZ(calc(var(--E) * .02));
+}
+.piece .cast {
+  position: absolute;
+  left: 0; top: 0;
+  filter: brightness(0);
+  opacity: .18;
+  transform: translate3d(6px, 8px, calc(var(--E) * -.02));
+}
+.pick {
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid rgba(255,255,255,.85);
+  border-radius: 4px;
+  box-shadow: 0 0 3px rgba(14,54,74,.3), inset 0 0 3px rgba(14,54,74,.3);
+  opacity: 0;
+  transform: translateZ(1px);
+  transition: opacity 160ms;
+}
+.card[data-state="awake"] .pick, .card[data-state="leaving"] .pick { opacity: 1; }
+.card[data-state="awake"] .piece, .card[data-state="leaving"] .piece {
+  transition: transform 420ms var(--ease), translate 420ms var(--ease), scale 420ms var(--ease);
+}
+.card[data-state="awake"] .piece--lighthouse, .card[data-state="leaving"] .piece--lighthouse {
+  transform: translateZ(calc(var(--E) * -.26));
+  translate: 10% -2%;
+  scale: 1.05;
+}
+.card[data-state="awake"] .piece--clouds, .card[data-state="leaving"] .piece--clouds {
+  transform: translateZ(calc(var(--E) * .02));
+  translate: 1.5% -5%;
+  transition-delay: 50ms;
+}
+.card[data-state="awake"] .piece--boat, .card[data-state="leaving"] .piece--boat {
+  transform: translateZ(calc(var(--E) * .58));
+  translate: 5% 3%;
+  scale: 1.18;
+  transition-delay: 100ms;
+}
+
+.frame {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  overflow: visible;
+  transform: translateZ(calc(var(--E) / 2));
+}
+.frame__card { fill: #F6F2E8; }
+.frame__lip { fill: none; stroke: rgba(36,58,72,.28); stroke-width: .6; }
+
+/* ===== the trail block (Game Studio) ===== */
+.block { background: #20301A; }
+.cell { display: block; position: absolute; width: 31.5%; height: 31.5%; }
+.cell[data-c="0"] { left: 1.35%; }
+.cell[data-c="1"] { left: 34.25%; }
+.cell[data-c="2"] { left: 67.15%; }
+.cell[data-r="0"] { top: 1.35%; }
+.cell[data-r="1"] { top: 34.25%; }
+.cell[data-r="2"] { top: 67.15%; }
+.tile, .side, .lawn {
+  border-radius: calc(var(--E) * .03);
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.10), inset 0 0 calc(var(--E) * .05) rgba(16,30,8,.28);
+}
+.tile { display: block; position: absolute; inset: 0; transition: transform 320ms var(--ease); }
+.face--front .tile { filter: brightness(1.12) saturate(1.08); } /* the trail's face a little lighter than the sides */
+.card[data-state="awake"] .tile, .card[data-state="leaving"] .tile { transition: transform 240ms var(--ease); }
+
+/* the front: each tile's picture, and its angle when right (data-turn="0") or turned (1, 2) */
+.cell[data-c="0"][data-r="0"] .tile { background-image: url("../art/cube-ground-a.webp"); }
+.cell[data-c="1"][data-r="0"] .tile { background-image: url("../art/cube-l2.webp"); transform: rotate(450deg); }
+.cell[data-c="1"][data-r="0"][data-turn="2"] .tile { transform: rotate(270deg); }
+.cell[data-c="2"][data-r="0"] .tile { background-image: url("../art/cube-l1.webp"); transform: rotate(270deg); }
+.cell[data-c="0"][data-r="1"] .tile { background-image: url("../art/cube-l3.webp"); transform: rotate(180deg); }
+.cell[data-c="1"][data-r="1"] .tile { background-image: url("../art/cube-i1.webp"); transform: rotate(270deg); }
+.cell[data-c="1"][data-r="1"][data-turn="1"] .tile { transform: rotate(180deg); }
+.cell[data-c="2"][data-r="1"] .tile { background-image: url("../art/cube-ground-a.webp"); transform: rotate(90deg); }
+.cell[data-c="0"][data-r="2"] .tile { background-image: url("../art/cube-l1.webp"); transform: rotate(0deg); }
+.cell[data-c="0"][data-r="2"][data-turn="1"] .tile { transform: rotate(90deg); }
+.cell[data-c="1"][data-r="2"] .tile { background-image: url("../art/cube-l2.webp"); transform: rotate(270deg); }
+.cell[data-c="2"][data-r="2"] .tile { background-image: url("../art/cube-ground-a.webp"); transform: rotate(180deg); }
+
+/* the left side: a straight path across the middle row */
+.side { display: block; position: absolute; width: 31.5%; height: 31.5%; }
+.side--g1, .side--p1, .side--g4 { left: 1.35%; }
+.side--g2, .side--p2, .side--g5 { left: 34.25%; }
+.side--g3, .side--p3, .side--g6 { left: 67.15%; }
+.side--g1, .side--g2, .side--g3 { top: 1.35%; }
+.side--p1, .side--p2, .side--p3 { top: 34.25%; }
+.side--g4, .side--g5, .side--g6 { top: 67.15%; }
+.side--g1, .side--g2, .side--g3, .side--g4, .side--g5, .side--g6 { background-image: url("../art/cube-ground-a.webp"); }
+.side--g2, .side--g6 { rotate: 90deg; }
+.side--g3, .side--g4 { rotate: 180deg; }
+.side--g5 { rotate: 270deg; }
+.side--p1, .side--p3 { background-image: url("../art/cube-i1.webp"); }
+.side--p2 { background-image: url("../art/cube-i2.webp"); }
+
+.lawn {
+  display: block;
+  position: absolute;
+  inset: 1.35%;
+  background-image: url("../art/cube-ground.webp");
+}
+
+/* the gold line, 2 px above the tiles */
+.trail {
+  display: block;
+  position: absolute;
+  inset: 0;
+  transform: translateZ(calc(var(--E) / 2 + 2px));
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+.trail svg { display: block; width: 100%; height: 100%; }
+#goldLine {
+  fill: none;
+  stroke: #FFD23F;
+  stroke-width: 26;
+  stroke-linecap: round;
+  opacity: .75;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.1;
+  transition: stroke-dashoffset 320ms var(--ease);
+}
+.card[data-state="awake"] #goldLine, .card[data-state="leaving"] #goldLine {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 520ms cubic-bezier(.45,.05,.35,1) 420ms;
+}
+
+/* the squirrel and his tree stand upright on the roof */
+.roofshade {
+  display: block;
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.3) 60%, rgba(0,0,0,0));
+}
+.roofshade--tree {
+  left: 55%; top: -7%;
+  width: 38%; height: 14%;
+  transform: translateZ(calc(var(--E) * -.16)) rotateX(90deg) translateZ(1px);
+}
+.roofshade--squirrel {
+  left: 7%; top: -6.5%;
+  width: 33%; height: 13%;
+  transform: translateZ(calc(var(--E) * .12)) rotateX(90deg) translateZ(1px);
+  transition: translate 320ms var(--ease);
+}
+.prop { display: block; position: absolute; }
+.prop img { display: block; width: 100%; height: 100%; }
+.prop--tree {
+  left: 54.8%; top: -48%;
+  width: 38.4%; height: 48%;
+  transform: translateZ(calc(var(--E) * -.16));
+}
+.prop--squirrel {
+  left: 6.6%; top: -36%;
+  width: 34.7%; height: 36%;
+  transform: translateZ(calc(var(--E) * .12));
+  transition: translate 320ms var(--ease);
+}
+.card[data-state="awake"] .prop--squirrel, .card[data-state="leaving"] .prop--squirrel,
+.card[data-state="awake"] .roofshade--squirrel, .card[data-state="leaving"] .roofshade--squirrel {
+  translate: calc(var(--E) * .1) 0;
+  transition: translate 510ms linear 500ms;
+}
+.card[data-state="awake"] .prop--squirrel img, .card[data-state="leaving"] .prop--squirrel img {
+  animation: hop 170ms 500ms 3;
+}
+@keyframes hop {
+  0% { translate: 0 0; animation-timing-function: cubic-bezier(.2,.6,.4,1); }
+  50% { translate: 0 calc(var(--E) * -.07); animation-timing-function: cubic-bezier(.6,0,.8,.4); }
+  100% { translate: 0 0; }
+}
+
+/* ===== screens ===== */
+
+@media (max-height: 699px) {
+  .card { --E: clamp(150px, min(27vw, 36vh, (89vh - 186px) / 1.75), 440px); }
+  #footerLine { display: none; }
+  .cards { padding-bottom: 8px; }
+}
+@media (max-width: 699px) {
+  .card__more { display: block; }
+}
+@media (max-width: 699px) and (orientation: portrait) {
+  .cards { flex-direction: column; gap: 4px; }
+  .card { --E: clamp(130px, min(50vw, 20vh), 260px); padding: 6px 16px; }
+  @supports (height: 1dvh) {
+    .card { --E: clamp(130px, min(50vw, 20dvh), 260px); }
+  }
+  .card[data-studio="image"] .cube__room { height: calc(var(--E) * 1.35); }
+  /* the tree's crown keeps clear of the line above, also lifted: the card's own room is moved to its top */
+  .card[data-studio="game"] { margin-top: 4px; padding-top: 12px; padding-bottom: 0; }
+  .card[data-state="awake"], .card[data-state="leaving"] { --lift: -8px; }
+  .card__name { margin-top: 6px; }
+  .card__line { margin-top: 2px; }
+  .cards { padding-bottom: 4px; }
+  #title { margin: 56px 16px 0; font-size: 24px; } /* two lines, 16px clear of both edges */
+  #footerLine { display: none; }
+  /* stacked, each light stands behind its own cube, and the table has no hard edge (it would cross the lower cube) */
+  body::before {
+    background:
+      radial-gradient(80vw 24vh at 50% 27%, rgba(96,170,214,.42), transparent 70%),
+      radial-gradient(80vw 24vh at 50% 72%, rgba(132,186,84,.38), transparent 70%);
+  }
+  body::after { top: 62%; border-top: 0; background: linear-gradient(rgba(30,34,42,0), rgba(30,34,42,.8) 35%, #0C0D10); }
+}
+@media (max-height: 479px) and (orientation: landscape) {
+  .page { padding-top: 56px; }
+  .card { --E: max(120px, 36vh); padding: 6px 16px 10px; }
+  .card__name { margin-top: 8px; }
+  .card__line, .card__more { display: none; }
+  #title { position: absolute; top: 22px; left: 150px; right: 150px; margin: 0; font-size: 22px; line-height: 26px; }
+}
+
+/* ===== reduced motion: nothing rises, tilts, turns or zooms; the script stands both cubes awake ===== */
+@media (prefers-reduced-motion: reduce) {
+  .slot { animation: none; }
+  .card, .card * , .card *::before, .card *::after { transition: none !important; animation: none !important; }
+}
