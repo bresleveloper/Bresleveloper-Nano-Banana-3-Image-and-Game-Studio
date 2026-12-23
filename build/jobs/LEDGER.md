@@ -12,12 +12,21 @@ yet. Sample 01 is a path puzzle: a squirrel must reach his nut tree over a 5x3 g
 Banana 3; each level is harder; it must be fun. Checks first, then a careful plan, then builders; a checker says VALID or
 INVALID. Research is kept in `Research/`. Version stays 0.2 until the game studio is finished. No women or people in any art.
 
-Team: an Opus lead orders the work and gates it; Opus plans, designs and reviews; Sonnet and Haiku build and check.
+Team: a lead agent orders the work and gates it; Opus plans, designs and reviews; Sonnet and Haiku build and check.
 
 Rulings of the lead (v0.2):
 - G1. Paid art calls only through one guarded script outside the repo (budget $1.90 in all, every call in
   `Research/spend-log.md`). — Keeps the key out of prompts, logs and files. — If wrong: a call is refused, nothing is lost.
 - G2. New check files wait outside `build/checks/` until the V0.1 check fixes are merged. — One owner per folder at a time.
+- G3. The title screen of Sample 01 shows a solved board of its own, not one of the levels. — The first view gives nothing
+  away. — If wrong: one constant in the game.
+- G4. The image studio gets no link back to the chooser; the browser's Back does it. — The brief wants it exactly as it was.
+- G5. Sonnet, not Haiku, builds the chooser, the game studio and the game; Haiku keeps the exact jobs. — Those parts are
+  judged by eye and feel. — If wrong: nothing but cost.
+- G6. `server.js` now prints its address with `/nano-banana-studio/`, so the two expected lines of the H1 check change with
+  it (still exact equality). — A changed requirement, not a loosened check.
+- G7. Michael's five pictures share one pixel scale; `eager` may stand up to 560 px high (DESIGN 4 also said "up to 512",
+  which contradicts its own one-scale rule). ART 1 is corrected to say so. — If wrong: one line and one picture.
 
 | Job | Who | What | State |
 |---|---|---|---|
@@ -26,8 +35,48 @@ Rulings of the lead (v0.2):
 | R-ui | Sonnet | research: chooser and studio screens (`Research/studio-ui.md`) | done |
 | A-spike | Sonnet | Nano Banana 3 repaints a code-drawn 5x3 template: all 60 tile sides right on 3 of 3 sheets, openings within 2.3%; real transparency for sprites (`Research/art-spike.md`) | done, $0.25 |
 | S-move | Sonnet | survey of everything the folder move touches (trap found: the publish script would ship only the redirects) | done |
-| D-design | Opus | `docs/v0.2/DESIGN.md`: chooser, studio screens, Sample 01, art list | running |
-| K-A | Sonnet | Kavana source for the move, the sample removal and `server.js` | running |
+| D-design | Opus | `docs/v0.2/DESIGN.md`: chooser, studio screens, Sample 01, art list | done |
+| PLAN | Opus | `docs/v0.2/ACCEPTANCE.md` (checks first, ids), then `docs/v0.2/PLAN.md` (contracts, jobs) | done |
+| K-A | Sonnet, Opus review, Opus approval | Kavana round A: the move, old addresses, sample removal, `server.js` | approved, committed |
+| MOVE | Haiku, Sonnet checker | part 1: folder move (R100) and the edits outside `build/checks/` | VALID, committed |
+| V0.1 merge | lead | v0.1 (4727d8b, released) merged; `build/checks/` open | done |
+| MOVE-2 | Haiku | part 2: the 29 check edits of the approval | applied; verified by CHECKS-IN |
+| ART | Sonnet | 68 sample pictures + manifest, 13 chooser pictures | done, committed, $0.52 |
+| TESTS-A, TESTS-B | Sonnet | the v0.2 checks, written before the product | done; now in `build/checks/` |
+| KAV-B | Sonnet, Opus review, Opus approval | Kavana round B: chooser, game studio, Sample 01 | approved, committed |
+| RULES | Sonnet, Haiku checker | levels, rules, progress, sound | VALID |
+| CHOOSER | Sonnet, independent checker | the two-cube entry page | INVALID once (boat, focus ring), fixed, VALID |
+| STUDIO | Sonnet, independent checker | projects, chat, preview, assets, key | VALID; small fixes after |
+| GAME-1, GAME-2 | one Sonnet | the playable game, eight levels, its feel and sounds, the polish rounds | built; FINAL is its independent checker |
+| DESIGN-CRITIQUE | Opus, twice | ranked design findings from screenshots | done, built |
+| KAV-C (rounds C to C10) | lead, Opus review, Opus approval | every later change went to Kavana first | approved, committed |
+| CHECKS-C | Sonnet | check and design lines for the polish rounds (none looser) | done |
+| CHECKS-IN | Sonnet, auditor Sonnet | old checks after the move all pass; new checks moved into `build/checks/`; audit CLEAN | done, committed |
+| FINISH | Sonnet | README with roadmap and pictures, card picture, docs, code map | done |
+| SND-7 | Sonnet | one sound point failing on some runs: the check listened too coarsely, the sound was right; same thresholds | fixed, 5 of 5, committed |
+| FINAL | Sonnet, built nothing | every acceptance id, all checks, the V0.1 checks again, screenshots | MOVE, CHOOSER, STUDIO, GAME, FINISH: VALID |
+
+- G8. Round C changes the order of the sample's assets (Michael, Things, Forest, Tiles) and adds points to the checks; the
+  changed lines say exactly the new design and nothing is looser. — A design change, recorded here as PLAN requires.
+- G9. GAME is checked once, by FINAL, not by a separate checker too. — The browser is the bottleneck (one job at a time on a
+  shared, capped machine) and FINAL built nothing. — If wrong: a game fault is found later, by the same checks.
+- G10. The chooser's awake boat comes out in front of the frame (depth 0.58 E, was 0.26 E) and the title sits at 7% (was 11%);
+  CH 5's one expected number changed with the design, same tolerance. — At 0.26 E nothing visibly happened.
+- G11. Three tracked process-id files left by earlier check runs are removed and ignored. — One check stops the process such a
+  file names, and a reused id could belong to another service of the same user.
+
+**End state (23 Dec 2026).** Everything is committed on `v0.2-game-studio`; nothing is pushed or merged. Not met or not done:
+
+- WIN 5, one of its two cases (a tap within 400 ms of the squirrel's arrival): **not run**, on a machine without a graphics
+  card the tap reaches the page too late. The checker's own click right after arrival did bring the card.
+- REL 3 (the owner's test of the final page on the test port) is not run: that port still serves V0.1. REL 4 is the owner's.
+- Old checks: as on V0.1. `S1-real` has the same five speed failures and `S1-assert` the same one; `S5-run` 1.8 (ready
+  within 9 s) fails on both when run back to back.
+- Known small things: on a phone, with keyboard focus, the tree crown crosses the focus ring by 3 px; the root clumps look like pine cones at
+  phone size; nuts are faint on the autumn tree at phone size; the README's game picture
+  predates the best-turns number.
+- Before games built by the chat run in the preview frame, it needs a sandbox.
+- Spent $0.8004 of the $1.90 allowed (`Research/spend-log.md`).
 
 ---
 
