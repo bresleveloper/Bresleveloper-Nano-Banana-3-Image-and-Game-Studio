@@ -95,7 +95,7 @@ webpart BoardScene() implements I_Board {
         intent: "The game's board, a warm forest clearing seen from above and a little tilted: the painted backdrop of the theme from {themes}, a three.js tray of fifteen painted blocks with a start pad and a goal pad, and invisible tile buttons over it, with {special}, {gold}, {tileAcorns}, {michael} and {tree} on it. The trail runs left to right on a wide screen and bottom to top on a tall one, the board stays put between levels, and each level opens with {openings} and ends with {show}.",
         agent:  "Orthographic camera 30 degrees off straight down; column c at x = c - 2, row r at z = r - 1.",
         agent:  "Draw order: tray, tiles, gold, shadows, rings and roots, acorns, bridge, Michael, tree, nuts, leaves.",
-        agent:  "Blocks 0.94 by 0.24 high; unlit tops, no lights or shadow maps: dim #DADADA, lit #FFFFFF in 200 ms."
+        agent:  "Blocks 0.94 by 0.24 high; unlit tops, no lights or shadow maps: dim #DADADA, lit #FFFFFF in 200 ms. Ground #FAFAFA."
     })
     var special = SpecialTiles()
     var gold = GoldTrail()
@@ -220,8 +220,8 @@ webpart TitleScreen(board: I_Board) {
 
 webpart GameHud(board: I_Board) {
     var hud = new webpart({
-        human:  "the game's own buttons, cream paper pills over the forest that sink when pressed: at the top left a pill with Level and its number and name, which opens the map; on levels with acorns an acorn counter like 0/3, and Turns 0; and four round buttons, Hint, Start again, Sound on or Sound off, and Music on or Music off, each with its name as tip and a line drawing, crossed out when off. On a wide screen the round buttons stand at the top right, on a tall one in a row at the bottom, and on a low screen in a column at the right; on very narrow screens the level's name hides. Each time 40 seconds pass without progress, the Hint button breathes once",
-        intent: "The game's own buttons, cream paper pills over the forest: the level pill that opens the map, an acorn counter on levels with acorns, the turns, and round buttons for Hint, Start again, Sound and Music. Their places follow the shape of the screen, and the Hint button breathes once each time 40 seconds pass without progress.",
+        human:  "the game's own buttons, cream paper pills over the forest that sink when pressed: at the top left a pill with Level and its number and name, which opens the map; on levels with acorns an acorn counter like 0/3, and Turns 0, which on a wide screen also shows, smaller, the best for this board, like Turns 3 / best 11, something to aim for; and four round buttons, Hint, Start again, Sound on or Sound off, and Music on or Music off, each with its name as tip and a line drawing, crossed out when off. On a wide screen the round buttons stand at the top right, on a tall one in a row at the bottom, and on a low screen in a column at the right; on very narrow screens the level's name hides. Each time 40 seconds pass without progress, the Hint button breathes once",
+        intent: "The game's own buttons, cream paper pills over the forest: the level pill that opens the map, an acorn counter on levels with acorns, the turns, and round buttons for Hint, Start again, Sound and Music. On a wide screen the turns pill also shows, smaller, the fewest turns that win the board being played, as something to aim for. Their places follow the shape of the screen, and the Hint button breathes once each time 40 seconds pass without progress.",
         agent:  "Paper #FFF6E0, ink #4A2F1B, edge #C9A56B; main buttons #FFC928; Archivo 700, stretch 112%.",
         agent:  "Round buttons 52 px with 10 px gaps, 48 px on low screens; the name hides under 420 px.",
         agent:  "Focus 3 px white in 3 px #2A1A0C. Kept free for them: wide 72 px top, tall 64/76, low 72 a side."
