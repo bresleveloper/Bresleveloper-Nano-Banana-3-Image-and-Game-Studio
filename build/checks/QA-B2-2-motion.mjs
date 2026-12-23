@@ -17,7 +17,7 @@ async function frame(file) {
 }
 async function step() { await b.eval('(() => { const s = window.__nb3.stage; s.advance(1 / 12); s.renderNow(); return 1; })()'); await sleep(30); }
 async function load(query) {
-  await p.go(srv.base + 'app/index.html' + query);
+  await p.go(srv.base + 'nano-banana-studio/image-studio/index.html' + query);
   await sleep(800);
   stageRect = await b.rect('#stageMount');
   await b.eval('window.__nb3.stage.setInstant(false); window.__realRaf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; true');

@@ -4,7 +4,7 @@ import { startPagesServer, openPage, openOut, sleep, SHOTS, fs, path, callLines 
 const say = openOut('3-hebrew');
 const before = callLines();
 const srv = await startPagesServer();
-const p = await openPage({ width: 1440, height: 900, name: 'hebrew', url: srv.base + 'app/index.html?fresh=1&nointro=1&stretch=0.4&rot=-14,-38,0' });
+const p = await openPage({ width: 1440, height: 900, name: 'hebrew', url: srv.base + 'nano-banana-studio/image-studio/index.html?fresh=1&nointro=1&stretch=0.4&rot=-14,-38,0' });
 const b = p.b; const ev = (s) => b.eval(s);
 await b.eval('window.__nb3.stage.setInstant(false); true');
 const shot = async (n, note) => { const f = await p.shot('hebrew-' + n); say(`## ${n} ${note}\n   ${f}`); };
@@ -48,7 +48,7 @@ try {
   say('   textarea dir=' + await ev(`document.querySelector('.modal textarea').dir`));
   await b.clickOn('.modal [data-act=cancel]'); await sleep(300);
   // split dialog part names in Hebrew
-  await ev(`window.__nb3.actions.openSample('lighthouse-flat')`); await sleep(2000);
+  await ev(`window.__nb3.actions.openSample('example-2')`); await sleep(2000);
   await b.clickOn('#topbar [data-act=split]'); await sleep(600);
   for (let i = 0; i < 2; i++) { const t = await ev(`(() => { const e = [...document.querySelectorAll('.modal button')].find((x) => /^Add/.test(x.textContent.trim())); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`); await b.click(t.x, t.y); await sleep(300); }
   await ev(`document.querySelectorAll('.modal .part__name')[0].focus()`); await b.type('מגדלור');

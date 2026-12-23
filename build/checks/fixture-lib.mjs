@@ -1,12 +1,12 @@
 // fixture-lib.mjs — the paper theatre of the checks: the 13-layer picture they work on, whatever the first load is. It is
-// the product's own demo file, app/demo/paper-theatre.svg. It imports no product code: the pages do that themselves.
+// the product's own demo file, nano-banana-studio/image-studio/demo/paper-theatre.svg. It imports no product code: the pages do that themselves.
 //   openFixture(b, url)     the fixture as work this browser brings back: flat, with no intro (a seeded session)
 //   openFixtureFile(b)      the fixture opened by the page's own actions.openFiles, so that it opens up
 //   injectFixture(b)        window.__FIXTURE_SVG, for the pages that read the SVG themselves
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const FIXTURE_PATH = fileURLToPath(new URL('../../app/demo/paper-theatre.svg', import.meta.url));
+export const FIXTURE_PATH = fileURLToPath(new URL('../../nano-banana-studio/image-studio/demo/paper-theatre.svg', import.meta.url));
 export const FIXTURE_NAME = 'Paper theatre';
 export const FIXTURE_TEXT = readFileSync(FIXTURE_PATH, 'utf8');
 export const FLAT_VIEW = { stretch: 0, rot: { x: 0, y: 0, z: 0 }, zoom: 1, pan: { x: 0, y: 0 } };

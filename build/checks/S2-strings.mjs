@@ -1,5 +1,5 @@
 // S2-strings.mjs - every backtick-quoted word of DESIGN.md section 8 must appear, character for character, in the UI
-// code (app/js/ui/*.js and app/index.html). Strings with {placeholders} are split at the placeholders and each fixed
+// code (nano-banana-studio/image-studio/js/ui/*.js and nano-banana-studio/image-studio/index.html). Strings with {placeholders} are split at the placeholders and each fixed
 // part is looked up. The reverse is checked too: visible strings in the code that section 8 does not list are printed
 // for a human to judge (labels built from data, aria text and the like are expected there).
 //   node build/checks/S2-strings.mjs
@@ -12,8 +12,8 @@ const design = readFileSync(join(root, 'docs', 'DESIGN.md'), 'utf8');
 const start = design.indexOf('## 8. Words (exact)');
 const section = design.slice(start);
 
-const uiDir = join(root, 'app', 'js', 'ui');
-let corpus = readFileSync(join(root, 'app', 'index.html'), 'utf8');
+const uiDir = join(root, 'nano-banana-studio', 'image-studio', 'js', 'ui');
+let corpus = readFileSync(join(root, 'nano-banana-studio', 'image-studio', 'index.html'), 'utf8');
 for (const f of readdirSync(uiDir)) if (f.endsWith('.js')) corpus += '\n' + readFileSync(join(uiDir, f), 'utf8');
 
 const wanted = [];

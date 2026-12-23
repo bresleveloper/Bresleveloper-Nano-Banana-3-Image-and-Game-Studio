@@ -4,7 +4,7 @@ import { startPagesServer, openPage, openOut, sleep, fs, path, ASSETS, callLines
 const say = openOut('4-white');
 const before = callLines();
 const srv = await startPagesServer();
-const p = await openPage({ width: 1440, height: 900, name: 'white', url: srv.base + 'app/index.html?fresh=1&nointro=1' });
+const p = await openPage({ width: 1440, height: 900, name: 'white', url: srv.base + 'nano-banana-studio/image-studio/index.html?fresh=1&nointro=1' });
 const b = p.b; const ev = (s) => b.eval(s);
 const quads = [];
 async function grab(name, note, layerName) {

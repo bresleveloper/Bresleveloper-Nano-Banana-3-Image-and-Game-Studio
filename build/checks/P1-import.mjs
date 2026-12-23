@@ -1,7 +1,7 @@
 // P1: does the studio's own importer still read the demo picture as 13 layers, the same names in the same order?
 //   node build/checks/P1-import.mjs
-// Runs docFromSvgText(text, 'Paper theatre') from app/js/io/import.js inside a page served by the dev server
-// (http://127.0.0.1:4578, node build/tools/static.mjs) - once on the current app/demo/paper-theatre.svg and once on
+// Runs docFromSvgText(text, 'Paper theatre') from nano-banana-studio/image-studio/js/io/import.js inside a page served by the dev server
+// (http://127.0.0.1:4578, node build/tools/static.mjs) - once on the current nano-banana-studio/image-studio/demo/paper-theatre.svg and once on
 // build/checks/P1-before.svg (the picture as it was before P1). Prints each layer's name, kind, box and, from the
 // importer's OWN bitmap laid on pure white, the strongest contrast against white and the share of pale pixels.
 // Exit code 1 if any check fails. Hidden Chrome (cdp.mjs); no network; nothing is written.

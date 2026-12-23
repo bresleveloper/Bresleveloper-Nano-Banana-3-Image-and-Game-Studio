@@ -2,8 +2,8 @@
 // S5's store fix: a commit that leaves every layer exactly as the snapshot had it pushes NO undo entry
 // and emits NO `history` (a click on a gizmo handle without moving must not clutter the undo list).
 import assert from 'node:assert/strict';
-import { createStore } from '../../app/js/store.js';
-import { makeLayer, makeDoc } from '../../app/js/model.js';
+import { createStore } from '../../nano-banana-studio/image-studio/js/store.js';
+import { makeLayer, makeDoc } from '../../nano-banana-studio/image-studio/js/model.js';
 
 let passed = 0;
 const t = (name, fn) => { try { fn(); passed++; console.log('ok   ' + name); } catch (e) { console.log('FAIL ' + name + ' :: ' + e.message); process.exitCode = 1; } };

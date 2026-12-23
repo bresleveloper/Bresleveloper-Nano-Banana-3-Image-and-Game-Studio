@@ -84,7 +84,7 @@ const FROM = [700, 450];
 const TO = [820, 510]; // right and down
 
 /**
- * In the page: the Y ring of the selected layer's gizmo, found as app/dev/stage-test.js findHandle finds it (synthetic
+ * In the page: the Y ring of the selected layer's gizmo, found as nano-banana-studio/image-studio/dev/stage-test.js findHandle finds it (synthetic
  * pointer moves outward from the layer's pivot until the gizmo reports 'Y'). Only points where a real mouse reaches the
  * canvas count. Page px, or null.
  */

@@ -13,7 +13,9 @@ import { launch } from '../tools/cdp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REPO = 'Bresleveloper-Nano-Banana-3-Image-and-Game-Studio';
-const EXPECT = { 'paper-theatre': 13, 'lighthouse-layers': 4, 'lighthouse-flat': 1, 'night-city': 11, 'under-the-sea': 11, 'desert-caravan': 11, 'example-2': 1 };
+const EXPECT = { 'paper-theatre': 13, 'lighthouse-layers': 4, 'night-city': 11, 'under-the-sea': 11, 'desert-caravan': 11, 'example-2': 1 };
+const CHOOSER = '/' + REPO + '/nano-banana-studio/'; // the first page: where the root address ends
+const IMAGE = '/' + REPO + '/nano-banana-studio/image-studio/'; // where the studio lives
 const PORT = 4584;
 const BASE = `http://127.0.0.1:${PORT}`;
 const TYPES = {
@@ -63,10 +65,15 @@ let b = null;
 try {
   b = await launch({ width: 1280, height: 800 });
   // ---- phase 1: GitHub-Pages-like host ----
-  await b.goto(`${BASE}/${REPO}/`, { waitFor: 'document.body.dataset.ready === "1" && window.__nb3', timeout: 30000 });
+  // The root address ends at the chooser (V0.2); the image studio is entered from there, by its card.
+  const chooserThere = 'document.readyState === "complete" && document.querySelector(\'a.card[data-studio="image"]\') && document.querySelector(\'a.card[data-studio="game"]\')';
+  await b.goto(`${BASE}/${REPO}/`, { waitFor: `location.pathname === ${JSON.stringify(CHOOSER)} && ${chooserThere}`, timeout: 30000 });
   const where = await b.eval('location.pathname');
-  check('opening /<repo>/ follows the root index.html to /<repo>/app/', where === `/${REPO}/app/`, where);
-  check('the studio booted (document.body.dataset.ready === "1")', (await b.eval('document.body.dataset.ready')) === '1', null);
+  check('opening /<repo>/ follows the root index.html to the chooser at /<repo>/nano-banana-studio/', where === CHOOSER && hits[0] === `/${REPO}/` && hits.includes(CHOOSER), { where, hits: hits.slice(0, 4) });
+  await b.clickOn('a.card[data-studio="image"] .card__name');
+  await b.waitFor(`location.pathname === ${JSON.stringify(IMAGE)} && document.body.dataset.ready === "1" && window.__nb3`, 30000);
+  const entered = await b.eval('[location.pathname, document.body.dataset.ready]');
+  check('the chooser\'s Image Studio card opens the image studio, and it booted (document.body.dataset.ready === "1")', entered[0] === IMAGE && entered[1] === '1', entered);
   await b.sleep(400);
   const capKeys = await b.eval('Object.keys(window.__nb3.store.state.caps).sort()');
   check('the caps keys are exactly browserKey, openrouter and previous (browser only: no server flags)', JSON.stringify(capKeys) === JSON.stringify(['browserKey', 'openrouter', 'previous']), capKeys);
@@ -77,7 +84,7 @@ try {
   await b.waitFor(`document.body.classList.contains('has-modal')`, 4000);
   const entries = await b.eval(`window.__nb3.actions.listSamples().map((s) => ({ id: s.id, name: s.name, note: s.note, file: s.file, thumb: s.thumb }))`);
   const cards = await b.eval(`[...document.querySelectorAll('.samples__card')].map((c) => ({ id: c.dataset.sample, name: c.querySelector('.samples__name').textContent, note: c.querySelector('.samples__note').textContent, src: c.querySelector('img') ? c.querySelector('img').src : null }))`);
-  check('the list holds the seven samples, in order', JSON.stringify(entries.map((s) => s.id)) === JSON.stringify(Object.keys(EXPECT)), entries.map((s) => s.id));
+  check('the list holds the six samples, in order', JSON.stringify(entries.map((s) => s.id)) === JSON.stringify(Object.keys(EXPECT)), entries.map((s) => s.id));
   check('the Samples dialog shows one card for each entry of the list: its id, name, note and its thumbnail',
     entries.length > 0 && cards.length === entries.length && entries.every((s, i) => cards[i].id === s.id && cards[i].name === s.name && cards[i].note === s.note
       && cards[i].src !== null && cards[i].src.endsWith(s.thumb.replace(/^\./, ''))), { entries, cards });
@@ -127,13 +134,33 @@ try {
   const afterUndo = await nameNow();
   check('D4 Undo presses the way back again: the picture that was in front before the first press is back', afterUndo === second, { second, afterUndo });
 
+  // ---- the old addresses: each lands on the new one, the query and the hash kept ----
+  const booted = 'document.body.dataset.ready === "1" && window.__nb3';
+  for (const [old, now, ready] of [
+    ['app/?fresh=1&nointro=1#old-link', '?fresh=1&nointro=1#old-link', booted],
+    ['app/index.html?fresh=1&nointro=1&stretch=0.4#old-link', '?fresh=1&nointro=1&stretch=0.4#old-link', booted],
+    ['app/tutorial.html?from=old#old-link', 'tutorial.html?from=old#old-link', 'document.querySelector("ol.tut__steps")'],
+  ]) {
+    hits.length = 0;
+    await b.goto(`${BASE}/${REPO}/${old}`, { waitFor: `location.pathname.startsWith(${JSON.stringify(IMAGE)}) && ${ready}`, timeout: 30000 }).catch(() => {});
+    const landed = await b.eval('location.pathname + location.search + location.hash');
+    check(`the old address ${old} lands on the image studio's ${now}`, landed === IMAGE + now && hits[0] === `/${REPO}/${old.split('?')[0]}`, { landed, first: hits[0] });
+  }
+  await b.send('Emulation.setScriptExecutionDisabled', { value: true });
+  for (const [old, now] of [['app/', ''], ['app/tutorial.html', 'tutorial.html']]) {
+    await b.goto(`${BASE}/${REPO}/${old}`, { waitFor: `location.pathname === ${JSON.stringify(IMAGE + now)}`, timeout: 15000 }).catch(() => {});
+    const landed = await b.eval('location.pathname');
+    check(`without scripts the old address ${old} still lands on ${now || 'the image studio'}`, landed === IMAGE + now, landed);
+  }
+  await b.send('Emulation.setScriptExecutionDisabled', { value: false });
+
   // ---- phase 2: a decoy studio at the host root ----
   rootStatusAnswers = true;
   hits.length = 0;
-  await b.goto(`${BASE}/${REPO}/app/index.html?fresh=1&nointro=1`, { waitFor: 'document.body.dataset.ready === "1" && window.__nb3', timeout: 30000 });
+  await b.goto(`${BASE}${IMAGE}index.html?fresh=1&nointro=1`, { waitFor: 'document.body.dataset.ready === "1" && window.__nb3', timeout: 30000 });
   await b.sleep(500);
   check('a host root that answers /api/status with { "version": 2 } is never asked: no request path holds /api/ at all',
-    hits.includes(`/${REPO}/app/index.html`) && apiAsks().length === 0, apiAsks());
+    hits.includes(IMAGE + 'index.html') && apiAsks().length === 0, apiAsks());
 
   // ---- console ----
   await b.sleep(300);

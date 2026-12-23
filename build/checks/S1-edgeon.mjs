@@ -1,6 +1,6 @@
 // S1-edgeon.mjs — the edge-on outline checks of round 3, from stills (renderStill, so no window size is involved) and
 // from the live canvas for the selection outline. Headless Chrome over build/tools/cdp.mjs, measurements made in the
-// page by the harness (app/dev/stage-test.js: edgeSeries, edgeSelected, edgeSheet).
+// page by the harness (nano-banana-studio/image-studio/dev/stage-test.js: edgeSeries, edgeSelected, edgeSheet).
 //   node build/checks/S1-edgeon.mjs
 // For one pane and for the 8-layer wall, about Y and about X, at 84, 87, 88.5, 89.5, 90, 90.5 and 93 degrees, at
 // 640x360 and 1920x1080: every pixel an outline painted (the stills drawn with and without outlines are compared)

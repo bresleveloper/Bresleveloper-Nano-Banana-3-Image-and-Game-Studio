@@ -95,7 +95,7 @@ const IMG_BODY = JSON.stringify({ prompt: 'a cat', size: '1K', aspect: '1:1' });
 {
   const tries = ['/..%2f.env', '/%2e%2e/', '/%2e%2e%2f.env', '/..%2fserver.js', '/%2e%2e%2fserver.js', '/../server.js', '/app/../server.js', '/.env', '/%2eenv', '//etc/passwd', '/%2e%2e%2f%2e%2e%2fetc%2fpasswd',
     '/js/..%5c..%5cserver.js', '/js/..\\..\\server.js', '/%00', '/index.html%00.png', '/%c0%ae%c0%ae/server.js', '/logs/calls.jsonl', '/exports/..%2fserver.js', '/exports/x.mp4/../../server.js', '/api/../server.js',
-    '/api%2fstatus', '/js/../../server.js', '/%252e%252e/server.js', '/..;/server.js', '/package.json', '/CLAUDE.md', '/docs/PLAN.md', '/build/jobs/QA.md', '/node_modules', '/.git/config', '/' + 'a'.repeat(20000)];
+    '/api%2fstatus', '/js/../../server.js', '/nano-banana-studio/../server.js', '/nano-banana-studio/..%2fserver.js', '/nano-banana-studio/%2e%2e/logs/calls.jsonl', '/nano-banana-studio/image-studio/../../.env', '/%252e%252e/server.js', '/..;/server.js', '/package.json', '/CLAUDE.md', '/docs/PLAN.md', '/build/jobs/QA.md', '/node_modules', '/.git/config', '/' + 'a'.repeat(20000)];
   const bad = [];
   const table = [];
   for (const p of tries) {

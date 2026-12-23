@@ -8,7 +8,7 @@ const cfg = `${mode}-${W}`;
 const say = openOut('1-story-' + cfg);
 const before = callLines();
 let srv = null, studio = null, url;
-if (mode === 'pages') { srv = await startPagesServer(); url = srv.base; }
+if (mode === 'pages') { srv = await startPagesServer(); url = srv.base + 'nano-banana-studio/image-studio/'; }
 else { studio = await startStudio(); url = studio.base + '/'; say('studio server pid ' + studio.pid + ' status ' + JSON.stringify(studio.status)); }
 const p = await openPage({ width: W, height: H, name: cfg });
 const b = p.b;
@@ -135,7 +135,7 @@ try {
     await click('.modal [data-act=cancel]'); await settle(400);
   });
   await step('split', async () => {
-    await ev(`window.__nb3.actions.openSample('lighthouse-flat')`); await settle(2000);
+    await ev(`window.__nb3.actions.openSample('example-2')`); await settle(2000);
     await click('#topbar [data-act=split]'); await settle(700); await moment('split-dialog', 'Split dialog opened on a one-layer picture');
     say('   modal: ' + await ev(`document.querySelector('.modal').innerText.replace(/\\s+/g,' ')`));
     const addBtn = await ev(`!![...document.querySelectorAll('.modal button')].find((x) => /^Add/.test(x.textContent.trim()))`);

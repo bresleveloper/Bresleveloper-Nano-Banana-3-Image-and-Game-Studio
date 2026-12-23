@@ -1,5 +1,5 @@
 // QA-A group 4: files in and out (and the samples).
-// The page starts on the 13-layer test picture (app/demo/paper-theatre.svg), and the resets open it again.
+// The page starts on the 13-layer test picture (nano-banana-studio/image-studio/demo/paper-theatre.svg), and the resets open it again.
 //   N1 good files open: PNG, JPG, WebP, flat SVG, layered SVG (the test picture), .nb3.json, three pictures at once
 //   N2 bad files give a sentence and no crash: 0 bytes, text named .png/.jpg/.webp/.svg/.json, very large images,
 //      an SVG with scripts and outside links, damaged and hostile projects

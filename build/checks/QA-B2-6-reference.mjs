@@ -3,7 +3,7 @@ import { startPagesServer, openPage, openOut, sleep, SHOTS, fs, path, callLines,
 const say = openOut('6-reference');
 const before = callLines();
 const srv = await startPagesServer();
-const p = await openPage({ width: 1440, height: 900, name: 'ref', url: srv.base + 'app/index.html?fresh=1&nointro=1' });
+const p = await openPage({ width: 1440, height: 900, name: 'ref', url: srv.base + 'nano-banana-studio/image-studio/index.html?fresh=1&nointro=1' });
 const b = p.b; const ev = (s) => b.eval(s);
 await ev('window.__nb3.stage.setInstant(true); true');
 const r = await b.rect('#stageMount');

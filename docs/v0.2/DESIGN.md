@@ -153,7 +153,8 @@ Max width 1080 px, centred, 40 px top padding, 24 px side padding. `Projects`, 2
 - A text box of three lines (two under 700 px): 16 px type on a 24 px line, `dir="auto"`, label and placeholder
   `Describe your game idea...`, at most 10,000 characters, not resizable.
 - The three idea chips of 2.3, centred. A chip fills the box, wakes the button and gives the box the focus. Under 700 px they
-  stand in one row that slides sideways to the screen's edges, the last visible chip cut and faded.
+  stand in one row that slides sideways to the screen's edges, the last visible chip cut and faded. A chip that gets the
+  keyboard's focus slides wholly into view, clear of the fade.
 - A large plain button `Start project` (not yellow: `Play` stays the first thing to press). It sleeps while the trimmed box
   is empty. Enter in the box makes a new line. The button makes a new project with the text as its first note and opens it,
   with the focus in the chat box.
@@ -252,7 +253,8 @@ row, goal pad at column 5 in the end row.
 **Tile block.** `ExtrudeGeometry`, rounded square, outer size 0.94 (so a 0.06 gap), corner radius 0.09, height 0.24, bevel
 0.02. One shared geometry; materials `[top, side]`, both `MeshBasicMaterial`. No lights, no shadow maps.
 
-- Top: the 512 px tile picture. Unlit `color #DADADA`, lit `#FFFFFF` (200 ms). Trail light must be visible in this alone.
+- Top: the 512 px tile picture. Unlit `color #DADADA`, lit `#FFFFFF` (200 ms); ground tiles are always `#FAFAFA`. Trail light
+  must be visible in this alone.
 - Side: vertex colours. The upper 25% is the theme's grass lip, below it soil; multiply by 1.0 for the wall facing the
   camera, 0.80 for left and right, 0.66 for the back.
 
@@ -269,7 +271,8 @@ shadow. Lower and rounder, so they do not look turnable.
 | Night | 7-8 | `#3F6B78` | `#2C3350` | `#141C33` | `#C4CFF2` | `bg-night` | 8 fireflies `#FFE27A` |
 
 Specks: small DOM elements with a CSS transform and opacity animation, 9 to 16 s each. They fly only in the top 22% of the
-screen and the outer 8% at each side, never over the middle of the board. A firefly is a 5 px core in an 18 px halo. No specks
+screen and the outer 8% at each side, never over the middle of the board. A seed is 6 to 9 px with a glow of `0 0 10px 3px`,
+a firefly 5 to 7 px with `0 0 10px 6px`, both at alpha .8. No specks
 under reduced motion, at `?anim=0` or at low quality; they stand still while the game is paused. Theme change: backdrops
 cross-fade over 700 ms.
 
@@ -310,7 +313,7 @@ Mirror by a second texture with `repeat.x = -1, offset.x = 1`. Each stands on a 
 |---|---|
 | Waiting | every 3 to 6 s, at random, one of: a breath (scale y 1.03, 500 ms), a tail-side sway (turn 3 degrees and back, 420 ms), a look at the tree (hop 0.06, 220 ms). In between: still, no frames drawn |
 | A tile is turned | leans 4 degrees toward it for 250 ms |
-| Trail grows | one hop, 0.12 high, 240 ms. From half of the shortest solution on he uses `eager` |
+| Trail grows | one hop, 0.12 high, 240 ms. From half of the shortest solution on he uses `eager` and hops 0.22 high, 320 ms |
 | Trail breaks | back to `sit`, squash 0.94 for 300 ms. Never sadder than that |
 | Tapped | hop 0.25, 320 ms, and the short chatter. Each third tap: a full flip (360 degrees, 450 ms) |
 | Run | one hop a tile, `0.16 * abs(cos(PI * d))` high, `d` being the place on the path in tiles (0 at the near edge of the first tile), so that he lands in the middle of each tile; `run-a` from a landing to the top of the hop, then `run-b`; leans 8 degrees into corners; faces the screen direction he moves in, keeps the last one when moving straight up or down |
@@ -356,7 +359,7 @@ reveals it. Core width 0.20, soft edges to 0.32 (vertex alpha), colour `#FFC928`
 | Tile | Look | Tapped |
 |---|---|---|
 | Ground (levels 1, 2) | `ground` picture, block 0.10 high | a puff of leaves, soft rustle. Not a turn |
-| Rooted (level 6) | two clumps of roots and stones (`roots.webp`, 0.30 each, centres 0.31 from the middle) on opposite corners, never over the path: a corner tile takes the two corners its arc does not touch, a straight either pair; bark-brown lip `#7A5A3C`; block 0.06 lower | wobble 3 degrees twice in 220 ms, dull knock. Not a turn |
+| Rooted (level 6) | two clumps of roots and stones (`roots.webp`, 0.30 each, centres 0.31 from the middle, tint `#A88058`, the second turned 180 degrees) on opposite corners, never over the path: a corner tile takes the two corners its arc does not touch, a straight either pair; bark-brown lip `#7A5A3C`; block 0.06 lower | wobble 3 degrees twice in 220 ms, dull knock. Not a turn |
 | Bridge (level 7) | a straight tile top to bottom, with `bridge.webp` (1.0 x 0.40) lying across it from left to right | same as rooted |
 | Linked pair (level 8) | both carry the same thin inset ring, 0.025 wide, white at .85 before its tint, and one small corner badge (0.15 to 0.18) with a dark outline `#1C3347`: pair A blue `#7CC4F5` with a circle, pair B coral `#FF9E7A` with a diamond | both turn together, second one 40 ms later; counts as 1 turn; rings flash white 150 ms |
 
@@ -429,7 +432,7 @@ is progress, `Play` goes to the first level without a star and a second pill say
 | Place | Wide | Tall |
 |---|---|---|
 | Top left | pill: `Level 3` and the name; tapping it opens the map | same, name hidden under 420 px |
-| Top centre / right | acorn picture with `0/3` (levels with acorns), then `Turns 0` | right |
+| Top centre / right | acorn picture with `0/3` (levels with acorns), then `Turns 0`, and from 900 px wide and 480 px high, smaller, the best for this board: `Turns 3 / best 11` | right, without the best |
 | Buttons | top right, 52 px round, gap 10: hint, start again, sound, music | bottom row, 52 px, centred |
 | Height under 480 px | level pill top left; turns under it; buttons in a column at the right, 48 px | |
 

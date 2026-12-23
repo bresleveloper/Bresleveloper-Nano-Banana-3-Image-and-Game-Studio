@@ -1,6 +1,6 @@
 // V01-centre-reset.mjs — V0.1, decisions 2 and 3: Centre and Reset (kavana/REVERSE-MAP-LOG.md 8.3 R2 to R5, 8.8 N2 and N3).
 //   node build/checks/V01-centre-reset.mjs
-// app/ through build/tools/static.mjs on port 4578, one hidden Chrome (build/tools/cdp.mjs), real mouse and keyboard.
+// nano-banana-studio/image-studio/ through build/tools/static.mjs on port 4578, one hidden Chrome (build/tools/cdp.mjs), real mouse and keyboard.
 // The pictures are the 13-layer fixture (fixture-lib.mjs) and the samples. The split of point 11 is answered by the in-page
 // fake of S5-lib.mjs with its made-up key; a request that gets past the fake to openrouter.ai is stopped and fails point 11.
 import { spawn } from 'node:child_process';
@@ -70,17 +70,17 @@ async function point(n, run) {
 
 // ---------------------------------------------------------------- the static server (hidden)
 
-/** True when the server on the port serves this repository's app/ (main.js, byte for byte). */
+/** True when the server on the port serves this repository's nano-banana-studio/image-studio/ (main.js, byte for byte). */
 async function servesApp() {
   try {
     const res = await fetch(BASE + '/js/main.js');
-    return res.ok && (await res.text()) === readFileSync(join(ROOT, 'app', 'js', 'main.js'), 'utf8');
+    return res.ok && (await res.text()) === readFileSync(join(ROOT, 'nano-banana-studio', 'image-studio', 'js', 'main.js'), 'utf8');
   } catch {
     return false;
   }
 }
 
-/** Starts build/tools/static.mjs on the port. One that already serves this app/ there is used, and left running. */
+/** Starts build/tools/static.mjs on the port. One that already serves this nano-banana-studio/image-studio/ there is used, and left running. */
 async function startStatic() {
   if (await servesApp()) return { stop() {} };
   const child = spawn(process.execPath, [join(ROOT, 'build', 'tools', 'static.mjs'), String(PORT)], { cwd: ROOT, windowsHide: true, stdio: 'ignore' });
@@ -116,7 +116,7 @@ const move = (id, key, by) => NB(`store.updateLayer(${J(id)}, { t: { ${key}: sto
 
 /** Opens a sample with the product's own action; resolves to the number of layers on the table. */
 const openSample = (idExpr) => NB(`actions.openSample(${idExpr}).then(() => store.layers().length)`);
-const ONE_LAYER_SAMPLE = J('lighthouse-flat'); // points 6 and 12 need a one-layer opening
+const ONE_LAYER_SAMPLE = J('example-2'); // points 6 and 12 need a one-layer opening
 
 /**
  * Waits until no glide, spin or open-up runs; false when one still does. The limit is 60 s: the 13-layer open-up alone
@@ -366,7 +366,7 @@ async function resetPoints() {
 async function startPoints() {
   await point(11, async () => {
     await openFixture(b, PAGE);
-    const n = await openSample(J('lighthouse-flat'));
+    const n = await openSample(J('example-2'));
     await idle();
     const parts = [{ name: 'Sun', description: 'the sun' }, { name: 'House', description: 'the house' }, { name: 'Tree', description: 'the tree' }];
     const split = await NB(`actions.split({ parts: ${J(parts)}, size: '1K', cutout: 'auto' }).then((r) => ({ layers: r.layers, failed: r.failed }))`);

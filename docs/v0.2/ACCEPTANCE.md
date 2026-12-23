@@ -147,7 +147,7 @@ point is proven. `DESIGN.md` holds the exact look, words and numbers; this file 
 | PRJ 3 | Renaming saves on Enter and on leaving, at most 60 characters; empty becomes `Untitled game` | auto |
 | PRJ 4 | Remove asks first; Cancel keeps; Remove deletes only that project. Sample 01 has no Remove | auto |
 | PRJ 5 | Storage blocked, or broken data in it: the page still works, and says the sentence of DESIGN 2.2 when blocked | auto |
-| PRJ 6 | The idea box of DESIGN 2.2 with its words; `Start project` sleeps while the box is empty; a chip fills the box and does not start; `Start project` opens `Untitled game` with the text as its first note, which is answered; `New project` has no note; the Sample 01 card is two columns wide at 1440, one at 390; at 390x844 the chips stand in one row that slides sideways and the sample's `Play` is whole on the first screen | auto |
+| PRJ 6 | The idea box of DESIGN 2.2 with its words; `Start project` sleeps while the box is empty; a chip fills the box and does not start; `Start project` opens `Untitled game` with the text as its first note, which is answered; `New project` has no note; the Sample 01 card is two columns wide at 1440, one at 390; at 390x844 the chips stand in one row that slides sideways and the sample's `Play` is whole on the first screen; each chip reached with Tab stands wholly in view | auto |
 
 ## AST: assets
 
@@ -185,16 +185,16 @@ Played in a real browser through the real tile buttons with mouse clicks, at `?a
 |---|---|---|
 | PLAY 1 | The first view is the title over the **whole board of 15 joined tiles** (a solved board of its own, PLAN section 1), its gold trail lit from start to tree. Neither the title nor `Play` covers any of the 15 tiles (wide and phone) | auto, LOOK 4 |
 | PLAY 2 | `Play` opens level 1 | auto |
-| PLAY 3 | All eight levels are won one after the other with clicks only, each in its best number of turns, through `Next level`; one click before the end the level is not won | auto |
+| PLAY 3 | All eight levels are won one after the other with clicks only, each in its best number of turns, through `Next level`; one click before the end the level is not won; the turns pill holds that best, shown on a wide screen only | auto |
 | PLAY 4 | The turn count equals the clicks that turned something. Clicks on ground, rooted and bridge tiles change nothing | auto |
 | PLAY 5 | Fast clicking loses nothing: 9 clicks on a corner as fast as possible, animations on, end at one quarter turn, `Turns 9` | auto |
 | PLAY 6 | The tile buttons lie exactly over the drawn tiles (1 px), without gaps, wide, phone and low, and after a resize | auto |
-| PLAY 7 | Wide: start left, tree right. Phone: start at the bottom, tree on top. Tiles about 137 px in the studio at 1440x900 and 79 px on the phone (10% either way) | auto, LOOK 5, 9 |
+| PLAY 7 | Wide: start left, tree right. Phone: start at the bottom, tree on top. Tiles about 137 px in the studio at 1440x900 and 79 px on the phone (10% either way). At 900x600 the pills and buttons at the top do not touch | auto, LOOK 5, 9 |
 | PLAY 8 | `Start again` brings the starting angles and 0 turns | auto |
 | PLAY 9 | The map opens every level; the current one is marked; stars and their sum are right | auto |
 | PLAY 10 | Level 4 the short way: won, no acorns, fewer than three stars, its own sentence | auto |
 | PLAY 11 | After level 8 with 24 of 24: `The tree is full of nuts!`, then `Levels` and `Play again` work | auto |
-| PLAY 12 | `Again` gives a new scramble that can be won (not in level 1) | auto |
+| PLAY 12 | `Again` gives a new scramble that can be won (not in level 1), and the turns pill holds the scramble's own best | auto |
 
 ## WIN: the win
 

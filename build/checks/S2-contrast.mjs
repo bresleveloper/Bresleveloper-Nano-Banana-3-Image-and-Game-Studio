@@ -1,11 +1,11 @@
-// S2-contrast.mjs - WCAG contrast ratios of the text and control colours in app/css/tokens.css on the surfaces they sit on.
+// S2-contrast.mjs - WCAG contrast ratios of the text and control colours in nano-banana-studio/image-studio/css/tokens.css on the surfaces they sit on.
 //   node build/checks/S2-contrast.mjs
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const css = readFileSync(join(root, 'app', 'css', 'tokens.css'), 'utf8');
+const css = readFileSync(join(root, 'nano-banana-studio', 'image-studio', 'css', 'tokens.css'), 'utf8');
 const tok = {};
 for (const m of css.matchAll(/--([\w-]+):\s*([^;]+);/g)) tok[m[1]] = m[2].trim();
 

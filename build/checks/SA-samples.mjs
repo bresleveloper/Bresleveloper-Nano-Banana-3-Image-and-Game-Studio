@@ -1,8 +1,8 @@
-// SA: the samples (docs/SAMPLES.md). Needs the static server: node build/tools/static.mjs 4578 (serves app/).
+// SA: the samples (docs/SAMPLES.md). Needs the static server: node build/tools/static.mjs 4578 (serves nano-banana-studio/image-studio/).
 //   node build/checks/SA-samples.mjs
 // For every SAMPLES entry: fetchSample(id) gives a File, docFromFiles([file]) builds a document with the expected layer count and
 // frame, every layer has a picture, and the entry has its thumbnail. The real split is flattened in the page and compared with
-// 01-generate.jpg. Total size of app/samples/. Then each sample is opened in the studio itself and shot fanned (build/checks/SA-<id>-fan.png)
+// 01-generate.jpg. Total size of nano-banana-studio/image-studio/samples/. Then each sample is opened in the studio itself and shot fanned (build/checks/SA-<id>-fan.png)
 // and at 100% stretch (SA-<id>-flat3d.png). Hidden Chrome.
 import { launch } from '../tools/cdp.mjs';
 import fs from 'node:fs';
@@ -15,7 +15,6 @@ const BASE = 'http://127.0.0.1:4578';
 const EXPECT = {
   'paper-theatre': { layers: 13, w: 1600, h: 1000 },
   'lighthouse-layers': { layers: 4, w: 1152, h: 864 },
-  'lighthouse-flat': { layers: 1, w: 1152, h: 864 },
   'night-city': { layers: 11, w: 1600, h: 1000 },
   'under-the-sea': { layers: 11, w: 1600, h: 1000 },
   'desert-caravan': { layers: 11, w: 1600, h: 1000 },
@@ -72,7 +71,7 @@ const b = await launch({ width: 1440, height: 900 });
 try {
   await b.goto(`${BASE}/index.html?fresh=1&nointro=1`, { waitFor: 'document.body.dataset.ready === "1"', timeout: 30000 });
   const r = await b.eval(`(${PAGE})(${JSON.stringify(ref)})`);
-  check(JSON.stringify(r.ids) === JSON.stringify(Object.keys(EXPECT)) && r.ids[0] === 'paper-theatre', 'SAMPLES lists the seven ids, the demo first', r.ids.join(','));
+  check(JSON.stringify(r.ids) === JSON.stringify(Object.keys(EXPECT)) && r.ids[0] === 'paper-theatre', 'SAMPLES lists the six ids, the demo first', r.ids.join(','));
   for (const id of r.ids) {
     const s = r.samples[id];
     const e = EXPECT[id] || {};
@@ -91,9 +90,9 @@ try {
 
   let total = 0;
   const walk = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const q = path.join(d, f.name); if (f.isDirectory()) walk(q); else total += fs.statSync(q).size; } };
-  walk(path.join(ROOT, 'app', 'samples'));
-  console.log(`  app/samples total: ${total} bytes`);
-  check(total < 4 * 1024 * 1024, 'app/samples is under 4 MB', String(total));
+  walk(path.join(ROOT, 'nano-banana-studio', 'image-studio', 'samples'));
+  console.log(`  nano-banana-studio/image-studio/samples total: ${total} bytes`);
+  check(total < 4 * 1024 * 1024, 'nano-banana-studio/image-studio/samples is under 4 MB', String(total));
 
   // the studio itself: open each sample through actions.openSample and shoot it
   const errs0 = b.errors.length;

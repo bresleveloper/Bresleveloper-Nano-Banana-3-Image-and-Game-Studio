@@ -15,13 +15,13 @@ const PORT = 4578;
 const BASE = `http://127.0.0.1:${PORT}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const GONE_FILES = ['app/js/video.js', 'app/js/ui/dialog-video.js'];
+const GONE_FILES = ['nano-banana-studio/image-studio/js/video.js', 'nano-banana-studio/image-studio/js/ui/dialog-video.js'];
 const GONE_WORDS = ['showVideo', 'exportVideo', 'createVideo', 'dialog-video', 'video.js', 'VIDEO_MISSING', 'NO_FFMPEG', 'NO_VIDEO_WEB',
   'Video of a move', 'Recording…', '.vid-wrap', '.saved__path', '.radio__dot', '.bar__fill'];
 const EXPORT_ITEMS = ['View as PNG', 'View as PNG, no background', 'Flat picture as PNG', 'Layered SVG', 'Project file'];
 
 const POINTS = [
-  'app/js/video.js and app/js/ui/dialog-video.js do not exist',
+  'nano-banana-studio/image-studio/js/video.js and nano-banana-studio/image-studio/js/ui/dialog-video.js do not exist',
   'no page, style or script of the app names anything of the video feature',
   'the Export menu holds its five items and no video item',
   'shell.dialogs.video, actions.showVideo and actions.exportVideo are undefined',
@@ -98,11 +98,12 @@ async function stopStatic(child) {
 
 await point(1, async () => {
   const left = GONE_FILES.filter((f) => existsSync(path.join(ROOT, f)));
-  return [left.length === 0, { stillThere: left }];
+  const folders = GONE_FILES.map((f) => path.dirname(f)).filter((d) => !existsSync(path.join(ROOT, d))); // a wrong path proves nothing
+  return [left.length === 0 && folders.length === 0, { stillThere: left, noSuchFolder: folders }];
 });
 
 await point(2, async () => {
-  const files = ['app/index.html', 'app/tutorial.html', ...filesIn('app/css', '.css'), ...filesIn('app/js', '.js')];
+  const files = ['nano-banana-studio/image-studio/index.html', 'nano-banana-studio/image-studio/tutorial.html', ...filesIn('nano-banana-studio/image-studio/css', '.css'), ...filesIn('nano-banana-studio/image-studio/js', '.js')];
   const hits = [];
   for (const f of files) {
     if (!existsSync(path.join(ROOT, f))) {

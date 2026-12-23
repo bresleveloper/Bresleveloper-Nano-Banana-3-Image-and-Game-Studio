@@ -159,14 +159,14 @@ try {
     globalThis.location = { hostname: 'user.github.io' };
     globalThis.document = { baseURI: 'https://user.github.io/Repo/app/' };
     globalThis.fetch = async () => { asks++; throw new TypeError('down'); };
-    const apiOff = await import(pathToFileURL(path.join(ROOT, 'app', 'js', 'nb3', 'api.js')).href + '?k1off=' + Date.now());
+    const apiOff = await import(pathToFileURL(path.join(ROOT, 'nano-banana-studio', 'image-studio', 'js', 'nb3', 'api.js')).href + '?k1off=' + Date.now());
     await sleep(100);
     check('the Node import of api.js (a fake page on user.github.io) calls fetch 0 times and exports no getStatus',
       typeof apiOff.requestImage === 'function' && asks === 0 && !('getStatus' in apiOff), { asks, exports: Object.keys(apiOff) });
     globalThis.fetch = realFetch;
     delete globalThis.location; delete globalThis.document;
   }
-  const apiText = fs.readFileSync(path.join(ROOT, 'app', 'js', 'nb3', 'api.js'), 'utf8');
+  const apiText = fs.readFileSync(path.join(ROOT, 'nano-banana-studio', 'image-studio', 'js', 'nb3', 'api.js'), 'utf8');
   check('the text of api.js holds no api/status', !apiText.includes('api/status'), apiText.split('\n').filter((l) => l.includes('api/status')));
 
   // ================= the page on a static host =================

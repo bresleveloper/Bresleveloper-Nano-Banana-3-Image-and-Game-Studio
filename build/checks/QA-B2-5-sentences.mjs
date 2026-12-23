@@ -7,7 +7,7 @@ const before = callLines();
 for (const mode of ['pages', 'server']) {
   const srv = mode === 'pages' ? await startPagesServer() : null;
   const st = mode === 'server' ? await startStudio() : null;
-  const p = await openPage({ width: 1440, height: 900, name: 'sent-' + mode, url: mode === 'pages' ? srv.base : st.base + '/' });
+  const p = await openPage({ width: 1440, height: 900, name: 'sent-' + mode, url: mode === 'pages' ? srv.base + 'nano-banana-studio/image-studio/' : st.base + '/' });
   const b = p.b;
   await sleep(2500);
   await b.clickOn('#topbar [data-act=spend]'); await sleep(700);

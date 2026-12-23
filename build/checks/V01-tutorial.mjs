@@ -2,7 +2,6 @@
 //   node build/checks/V01-tutorial.mjs
 // Points 2 to 8 start build/tools/static.mjs on port 4578 and one hidden Chrome (build/tools/cdp.mjs), and stop both
 // at the end; the other points read the files. Shots: build/checks/V01-tutorial-390.png and V01-tutorial-1440.png.
-// Point 13 is NOT RUN until the README links the page.
 import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createConnection } from 'node:net';
@@ -29,7 +28,7 @@ const STEPS = [
 ];
 const CREDITS = ['Kavana', 'Claude', 'Anthropic', 'Built with'];
 /** A link to the page in Markdown: inline, reference style, an href or a bare address. */
-const README_LINK = /\]\(\s*<?[^)\s>]*app\/tutorial\.html|^\s*\[[^\]]+\]:\s*<?\S*app\/tutorial\.html|href\s*=\s*["'][^"']*app\/tutorial\.html|https?:\/\/[^\s)<>"'`]*app\/tutorial\.html/m;
+const README_LINK = /\]\(\s*<?[^)\s>]*image-studio\/tutorial\.html|^\s*\[[^\]]+\]:\s*<?\S*image-studio\/tutorial\.html|href\s*=\s*["'][^"']*image-studio\/tutorial\.html|https?:\/\/[^\s)<>"'`]*image-studio\/tutorial\.html/m;
 
 const POINTS = [
   'tutorial.html and tutorial.css have LF line ends and no BOM; the page starts with the doctype and holds no script',
@@ -44,7 +43,7 @@ const POINTS = [
   'the key dialog has the controls the steps name: Check the key, Save',
   'the inspector has the controls the steps name: Ctrl + drag, Reset, Centre',
   'every variable of tutorial.css is a token, and it uses no viewport unit',
-  'the README links app/tutorial.html',
+  'the README links nano-banana-studio/image-studio/tutorial.html',
   'no studio file links the tutorial',
 ];
 
@@ -127,12 +126,12 @@ async function stopStatic(child) {
 
 await point(1, async () => {
   const problems = [];
-  for (const rel of ['app/tutorial.html', 'app/css/tutorial.css']) {
+  for (const rel of ['nano-banana-studio/image-studio/tutorial.html', 'nano-banana-studio/image-studio/css/tutorial.css']) {
     const bytes = readFileSync(path.join(ROOT, rel));
     if (bytes.includes(13)) problems.push(rel + ': has CR');
     if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) problems.push(rel + ': has a BOM');
   }
-  const html = read('app/tutorial.html');
+  const html = read('nano-banana-studio/image-studio/tutorial.html');
   if (!html.startsWith('<!doctype html>')) problems.push('does not start with <!doctype html>');
   if (/<script/i.test(html)) problems.push('holds <script');
   return [problems.length === 0, problems];
@@ -217,29 +216,23 @@ for (let n = 2; n <= 8; n++) {
   console.log(`NOT RUN ${n}. ${POINTS[n - 1]}`);
 }
 
-await point(9, async () => holds('app/js/ui/topbar.js', ['Key', 'Open', 'Samples…', 'Export']));
-await point(10, async () => holds('app/js/ui/dialog-key.js', ['Check the key', 'Save']));
-await point(11, async () => holds('app/js/ui/inspector.js', ['Ctrl + drag:', 'Reset', 'Centre']));
+await point(9, async () => holds('nano-banana-studio/image-studio/js/ui/topbar.js', ['Key', 'Open', 'Samples…', 'Export']));
+await point(10, async () => holds('nano-banana-studio/image-studio/js/ui/dialog-key.js', ['Check the key', 'Save']));
+await point(11, async () => holds('nano-banana-studio/image-studio/js/ui/inspector.js', ['Ctrl + drag:', 'Reset', 'Centre']));
 
 await point(12, async () => {
-  const css = read('app/css/tutorial.css');
-  const tokens = new Set([...read('app/css/tokens.css').matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+  const css = read('nano-banana-studio/image-studio/css/tutorial.css');
+  const tokens = new Set([...read('nano-banana-studio/image-studio/css/tokens.css').matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
   const used = [...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]);
   const unknown = used.filter((name) => !tokens.has(name));
   const units = css.match(/\d(?:dvh|svh|lvh|vh|vw)\b/gi) || [];
   return [used.length > 0 && unknown.length === 0 && units.length === 0, { used: used.length, unknown, units }];
 });
 
-if (README_LINK.test(read('README.md'))) {
-  report(13, true);
-} else {
-  seen.add(13);
-  notRun++;
-  console.log('NOT RUN: the README link is written in J13');
-}
+await point(13, async () => [README_LINK.test(read('README.md')), 'no such link in README.md']);
 
 await point(14, async () => {
-  const linking = ['app/index.html', ...filesIn('app/js', '.js')].filter((rel) => read(rel).includes('tutorial.html'));
+  const linking = ['nano-banana-studio/image-studio/index.html', ...filesIn('nano-banana-studio/image-studio/js', '.js')].filter((rel) => read(rel).includes('tutorial.html'));
   return [linking.length === 0, linking];
 });
 

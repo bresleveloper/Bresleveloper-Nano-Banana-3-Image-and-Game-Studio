@@ -4,7 +4,7 @@
 //   node build/checks/P1-shots.mjs before     -> the same two files named P1-before-*.png (a look before a change)
 //   node build/checks/P1-shots.mjs crops      -> P1-crop-<name>.png: zoomed views of the small layers on white
 //   node build/checks/P1-shots.mjs before-crops -> the same views named P1-before-crop-<name>.png (put an old SVG at the fixture's path first)
-// Needs the static dev server for app/ on http://127.0.0.1:4578/ (node build/tools/static.mjs). Hidden Chrome (cdp.mjs).
+// Needs the static dev server for nano-banana-studio/image-studio/ on http://127.0.0.1:4578/ (node build/tools/static.mjs). Hidden Chrome (cdp.mjs).
 import { launch } from '../tools/cdp.mjs';
 import { FIXTURE_PATH, injectFixture } from './fixture-lib.mjs';
 import path from 'node:path';

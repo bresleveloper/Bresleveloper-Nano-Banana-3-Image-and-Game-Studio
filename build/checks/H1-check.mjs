@@ -511,7 +511,7 @@ async function checkCutOff(child) {
 function checkAlreadyRunning() {
   const dup = spawnSync(process.execPath, ['server.js'], { cwd: ROOT, env: { ...process.env, NB3_PORT: String(PORT) }, windowsHide: true, encoding: 'utf8', timeout: 20000 });
   const line = String(dup.stdout || '').trim();
-  const want = `NB3 Studio is already running on http://localhost:${PORT}`;
+  const want = `NB3 Studio is already running on http://localhost:${PORT}/nano-banana-studio/`;
   expect('a second server on the same port prints "already running" and exits 0', dup.status === 0 && line === want,
     { status: dup.status, signal: dup.signal, line }, { status: 0, line: want });
 }
@@ -542,9 +542,29 @@ async function runChecks(child) {
       { status: r.status, type: r.headers['content-type'] }, { status: 200, type: 'font/ttf' });
   }
 
+  // --- the whole nano-banana-studio folder, at its own path ---
+  for (const [inRoot, inFolder] of [['/', '/nano-banana-studio/image-studio/'], ['/js/main.js', '/nano-banana-studio/image-studio/js/main.js']]) {
+    const a = await raw('GET', inRoot);
+    const c = await raw('GET', inFolder);
+    expect(`GET ${inFolder} is the same file as ${inRoot}, and nothing is cached`, a.status === 200 && c.status === 200 && a.buf.length > 0 && a.buf.equals(c.buf)
+      && a.headers['content-type'] === c.headers['content-type'] && c.headers['cache-control'] === 'no-store',
+      { status: [a.status, c.status], bytes: [a.buf.length, c.buf.length], cache: c.headers['cache-control'] }, { status: [200, 200], bytes: 'equal', cache: 'no-store' });
+  }
+  for (const [from, to] of [['/nano-banana-studio', '/nano-banana-studio/'], ['/nano-banana-studio?a=1&b=2', '/nano-banana-studio/?a=1&b=2'],
+    ['/nano-banana-studio/image-studio?a=1', '/nano-banana-studio/image-studio/?a=1']]) {
+    const r = await raw('GET', from);
+    expect(`GET ${from} answers 301 to ${to}`, r.status === 301 && r.headers.location === to, { status: r.status, location: r.headers.location }, { status: 301, location: to });
+  }
+  {
+    const r = await raw('GET', '/nano-banana-studio/image-studio/vendor/three/LICENSE');
+    expect('a kind of file the server does not know is refused under the folder too', r.status === 404, r.status, 404);
+  }
+
   // --- traversal: refused with JSON, never the file ---
   for (const p of ['/../server.js', '/%2e%2e/server.js', '/..%5cserver.js', '/%2e%2e%2fserver.js',
-    '/vendor/../../server.js', '/%00', '/exports/../server.js']) {
+    '/vendor/../../server.js', '/%00', '/exports/../server.js', '/nano-banana-studio/../server.js', '/nano-banana-studio/%2e%2e/server.js',
+    '/nano-banana-studio/..%5cserver.js', '/nano-banana-studio/..%2fserver.js', '/nano-banana-studio/image-studio/../../server.js',
+    '/nano-banana-studio/..', '/nano-banana-studio/%00', '/nano-banana-studiox/image-studio/index.html']) {
     const r = await raw('GET', p);
     const json = (r.headers['content-type'] || '').startsWith('application/json') && jsonOf(r.text) !== null;
     const leak = r.text.includes('IMAGE_MODEL');
@@ -904,8 +924,8 @@ async function main() {
   try {
     child = await startServer();
     pass(`server started on port ${PORT}`);
-    expect('the start line is exactly "NB3 Studio on http://localhost:' + PORT + '"', child.startOutput.trim() === `NB3 Studio on http://localhost:${PORT}`,
-      child.startOutput.trim(), `NB3 Studio on http://localhost:${PORT}`);
+    expect('the start line is exactly "NB3 Studio on http://localhost:' + PORT + '/nano-banana-studio/"', child.startOutput.trim() === `NB3 Studio on http://localhost:${PORT}/nano-banana-studio/`,
+      child.startOutput.trim(), `NB3 Studio on http://localhost:${PORT}/nano-banana-studio/`);
     await runChecks(child);
   } catch (err) {
     bad('server run', String(err && err.message), 'every check run');

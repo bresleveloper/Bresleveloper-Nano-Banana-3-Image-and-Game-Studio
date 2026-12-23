@@ -1,6 +1,6 @@
 // V01-browser-only.mjs — N5 (V0.1, decision 5): the studio runs in the browser alone and makes no server call.
 //   node build/checks/V01-browser-only.mjs
-// Points 1 to 19 read app/: index.html, tutorial.html, css/*.css and js/**/*.js hold none of the server mode's words, and
+// Points 1 to 19 read nano-banana-studio/image-studio/: index.html, tutorial.html, css/*.css and js/**/*.js hold none of the server mode's words, and
 // api.js exports the four calls only. Points 20 to 25 drive the studio on build/tools/static.mjs (port 4578) and points
 // 26 to 31 do the same through server.js (port 4589): boot, Check the key with a made-up one, Save, the call log, a
 // sample card and Generate. Point 32: logs/calls.jsonl has as many lines as at the start (counted, never edited).
@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch } from '../tools/cdp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const APP = path.join(ROOT, 'app');
+const APP = path.join(ROOT, 'nano-banana-studio', 'image-studio');
 const STATIC_PORT = 4578;
 const SERVER_PORT = 4589;
 const OPENROUTER = 'https://openrouter.ai';
@@ -53,7 +53,7 @@ function point(n, name, state, got) {
   console.log(`${state ? 'ok  ' : 'FAIL'} ${n}. ${name}${state ? '' : ' :: got ' + j(got)}`);
 }
 
-// ---------------------------------------------------------------- 1 to 19: what app/ says
+// ---------------------------------------------------------------- 1 to 19: what nano-banana-studio/image-studio/ says
 
 const rel = (f) => path.relative(ROOT, f).split(path.sep).join('/');
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true })
@@ -75,12 +75,12 @@ WORDS.forEach((word, i) => {
     const body = word === '/api/' ? text.replaceAll(OPENROUTER + '/api/v1', '') : text;
     body.split('\n').forEach((line, k) => { if (line.includes(word)) hits.push(`${file}:${k + 1}`); });
   }
-  const name = `app/ holds no "${word}"` + (word === '/api/' ? " outside openrouter.ai's address" : '');
+  const name = `nano-banana-studio/image-studio/ holds no "${word}"` + (word === '/api/' ? " outside openrouter.ai's address" : '');
   point(i + 1, name, hits.length ? false : unread.length ? 'NOT RUN' : true, hits.length ? hits.slice(0, 8) : unread);
 });
 
 {
-  const name = 'app/js/nb3/api.js exports exactly checkKey, requestDetect, requestImage and requestLog';
+  const name = 'nano-banana-studio/image-studio/js/nb3/api.js exports exactly checkKey, requestDetect, requestImage and requestLog';
   try {
     const api = await import(pathToFileURL(path.join(APP, 'js', 'nb3', 'api.js')).href);
     const names = Object.keys(api).sort();

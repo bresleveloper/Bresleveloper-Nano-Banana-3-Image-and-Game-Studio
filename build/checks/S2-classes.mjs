@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'app');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'nano-banana-studio', 'image-studio');
 const uiDir = join(root, 'js', 'ui');
 const jsFiles = readdirSync(uiDir).filter((f) => f.endsWith('.js')).map((f) => join(uiDir, f));
 const appCss = readFileSync(join(root, 'css', 'app.css'), 'utf8');

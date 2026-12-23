@@ -1,4 +1,4 @@
-// QA-A group 7: no-server mode. app/ served by build/tools/static.mjs on port 4587 (no /api/*), hidden Chrome, every request to a
+// QA-A group 7: no-server mode. nano-banana-studio/image-studio/ served by build/tools/static.mjs on port 4587 (no /api/*), hidden Chrome, every request to a
 // host other than 127.0.0.1:4587 is counted and failed by the browser (CDP Fetch), nothing leaves the machine.
 //   V1 the studio boots, the demo opens (the first sample, 13 layers), no error toast, the caps are openrouter, browserKey
 //   and previous, and nothing else   V2 every entry of the samples list opens (menu and dialog)
