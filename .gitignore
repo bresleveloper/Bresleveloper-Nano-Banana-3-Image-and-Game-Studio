@@ -12,3 +12,6 @@ build/.checklock/
 
 # Kavana working files of this machine
 kavana/.kavana/
+
+# process ids written by the checks while they run; a stale one could make a check stop an unrelated process
+build/**/*.pid
