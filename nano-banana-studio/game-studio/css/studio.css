@@ -333,7 +333,7 @@ body[data-screen="projects"] :is(.gs-vr2, .gs-back, .gs-nameslot) { display: non
   /* the chips: one row that slides sideways, out to the screen's edges, the cut chip and the fade saying that more follow */
   .idea .chips {
     flex: none; align-self: stretch; flex-wrap: nowrap; justify-content: flex-start; margin: -4px -16px; padding: 4px 16px;
-    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-padding: 0 16px; scrollbar-width: none;
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
   }

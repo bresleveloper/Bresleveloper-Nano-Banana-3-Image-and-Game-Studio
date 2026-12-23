@@ -105,6 +105,10 @@ function ideaSection(onStart) {
       wake();
       box.focus();
     });
+    // on a phone the chips are one sliding row: the keyboard's focus brings its chip wholly into view
+    chip.addEventListener('focus', () => {
+      if (chip.matches(':focus-visible')) chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
     return chip;
   });
   return h('section', { class: 'idea', 'aria-labelledby': 'ideaTitle' },
