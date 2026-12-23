@@ -15,14 +15,14 @@
   `service` or a `function` would need one. `server.js` is therefore described as two webparts that no page shows
   (`src/local-server.kav`).
 
-`CODE-MAP.md` maps the units and the `when` and `on` clauses to the Image Studio's code, by reading (22 Dec 2026). It
-was made before these changes: its paths are the old `../app/` ones, it has no rows for the chooser, the Game Studio,
-Sample 01 or the old addresses, and it still lists `server.js` as a file that no unit describes. `REVERSE-MAP-LOG.md`
-says how it was made, and `HANDOFF-REVERSE-MAP.md` is the note for the Kavana team.
+`CODE-MAP.md` maps every unit and every `when` and `on` clause to the code, by reading: the Image Studio, the chooser, the
+Game Studio, Sample 01, the old addresses and the server. `REVERSE-MAP-LOG.md` says how the Image Studio's first map was
+made, and `HANDOFF-REVERSE-MAP.md` is the note for the Kavana team.
 
 [<kbd> Open the Kavana IDE </kbd>](https://htmlpreview.github.io/?https://github.com/bresleveloper/Bresleveloper-Nano-Banana-3-Image-and-Game-Studio/blob/main/kavana/kavana-ide-nb3.html)
 
-The IDE here, `kavana-ide-nb3.html`, is the same file as the one on the `kavana` branch: a snapshot of this source at commit 5bf0662.
+The IDE here, `kavana-ide-nb3.html`, is a snapshot of the Image Studio's source from before 0.2, so it does not show the
+chooser, the Game Studio or Sample 01.
 
 - Technology line `@html @static @css @lang("en")`: plain HTML, CSS and JavaScript, no server. Kavana checks and
   reviews a project like this but cannot build it (its only technology guide is Vue, Python and Tailwind), so the
